@@ -1610,7 +1610,7 @@
 .p2-bottom.c-red { color: #C0392B; }
 @keyframes softBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-/* ---------- 64-11: 입찰 전략 · 예상 낙찰가격 → 심층 상담 연결 ---------- */
+/* ---------- 64-11: 입찰 전략 · 낙찰가격 분석 → 심층 상담 연결 ---------- */
 .deep-consult-v8 {
   margin-top: 10px; padding: 10px 12px; border: 1px solid #C6D8FA; background: #F5F9FF; border-radius: 9px;
   font-size: 12.4px; font-weight: 700; color: #1B4D9B; line-height: 1.6;
@@ -3950,7 +3950,7 @@ body.hide-qa .v10-mark { outline: none !important; }
         <div class="export-wrap">
           <button class="btn primary" id="btn-export" onclick="toggleExportMenu(event)" aria-expanded="false">📄 리포트 내보내기 · 상담 연결 ▼</button>
           <button class="btn sm" onclick="goScreen('addon_screen')" style="margin-left:6px;">🧩 부가기능 모음</button>
-          <span class="deep-consult-v8 v8-mark" style="display:inline-block; margin-top:8px;"><span class="v8-new" title="v8에서 새로 추가">🆕</span> <strong>📊 입찰 전략 · 예상 낙찰가격</strong> — 부실채권(채권자 입장) 대응과 예상 낙찰가격 산정은 변호사 유료 심층 상담에서 제공합니다. <button class="btn sm primary" onclick="openOwnerConsult()">변호사 심층 상담 연결</button></span>
+          <span class="deep-consult-v8 v8-mark" style="display:inline-block; margin-top:8px;"><span class="v8-new" title="v8에서 새로 추가">🆕</span> <strong>📊 입찰 전략 · 낙찰가격 분석</strong> — 부실채권(채권자 입장) 대응과 낙찰가격 분석은 변호사 유료 심층 상담에서 제공합니다. <button class="btn sm primary" onclick="openOwnerConsult()">변호사 심층 상담 연결</button></span>
           <div class="export-menu" id="export-menu" style="display:none;">
             <button type="button" onclick="exportAct('print')">🖨️ 인쇄 / PDF 출력 (4페이지 리포트)</button>
             <button type="button" onclick="exportAct('link')">🔗 리포트 링크 복사</button>
@@ -11942,7 +11942,7 @@ function removeBatchCase(uid, ev) {
       var b2 = by[3].body +
         '<div class="p2-bottom c-' + (by[3].sig === 'red' ? 'red' : by[3].sig === 'yellow' ? 'yellow' : 'green') +
         '" id="p2-bottom">입찰 전 변호사에게 심층 검토를 권합니다</div>' +
-        '<div class="deep-consult-v8 v8-mark" id="v8-deep-consult">' + NEW_BADGE + ' <strong>📊 입찰 전략 · 예상 낙찰가격</strong> — 부실채권(채권자 입장) 대응과 예상 낙찰가격 산정은 변호사 유료 심층 상담에서 제공합니다.' +
+        '<div class="deep-consult-v8 v8-mark" id="v8-deep-consult">' + NEW_BADGE + ' <strong>📊 입찰 전략 · 낙찰가격 분석</strong> — 부실채권(채권자 입장) 대응과 낙찰가격 분석은 변호사 유료 심층 상담에서 제공합니다.' +
         '<button class="btn sm primary" onclick="openOwnerConsult()">변호사 심층 상담 연결</button></div>';
       defs.push({ n: 2, title: '2. 핵심 주의사항', sig: by[3].sig, kw: by[3].kw, body: b2, pub: by[3].pub });
     }
