@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v4 (2026-11-28)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v12 (2026-12-01)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -2601,6 +2601,599 @@ body.hide-qa .v10-mark { outline: none !important; }
 @media print {
   .v11-mark { outline: none !important; }
   .v11-new { display: none !important; }
+}
+
+
+/* ===== v12 CSS ===== */
+/* =====================================================================
+   v12 CSS — 권리분석 사이트 통합본 (2026-12-01)
+   반영: 110 · 111 · 112 · 113 · 115 · 116 · 117 · 118 · 119 · 125 · 126 · 127
+   v11 원본은 손대지 않고, 이 파일을 head 의 스타일 맨 끝에 덧붙여 v12 를 만든다.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   127. 1페이지 하단 법적 필수 푸터 (작은 회색 2~3줄 · 검색창 집중도 유지)
+   --------------------------------------------------------------------- */
+#v12-footer {
+  max-width: 760px; margin: 30px auto 26px; padding: 14px 8px 0;
+  border-top: 1px solid #E9E5DC;
+  font-size: 11.4px; line-height: 1.85; color: #9A958A; font-weight: 600;
+  text-align: center; letter-spacing: -0.01em; word-break: keep-all;
+}
+#v12-footer .f-line { display: block; }
+#v12-footer .f-sep { color: #CFC9BE; margin: 0 5px; }
+#v12-footer .f-strong { color: #7C7669; font-weight: 800; }
+#v12-footer .f-links { margin-top: 3px; }
+#v12-footer .f-links a {
+  color: #8A857A; font-weight: 800; text-decoration: none;
+  border-bottom: 1px solid #DDD8CD; padding-bottom: 1px; margin: 0 2px;
+}
+#v12-footer .f-links a:hover { color: #0F2238; border-bottom-color: #0F2238; }
+@media (max-width: 600px) {
+  #v12-footer { margin: 22px auto 20px; font-size: 10.6px; line-height: 1.8; }
+}
+
+/* ---------------------------------------------------------------------
+   111. 1페이지 — 마이페이지는 상단으로, 그 자리에는 `매각물건명세서로 조회`
+   --------------------------------------------------------------------- */
+#search-bottom-link { margin-top: 14px; text-align: center; }
+#v12-statement-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 999px;
+  border: 1.4px solid #C6D8FA; background: #F7FAFF; color: #1B4D9B;
+  font-size: 12.8px; font-weight: 900; letter-spacing: -0.02em; cursor: pointer;
+  transition: background .16s, border-color .16s, transform .12s;
+}
+#v12-statement-link:hover { background: #EEF4FF; border-color: #A9C4F2; transform: translateY(-1px); }
+#v12-statement-link .ico { font-size: 14px; }
+#v12-statement-link + .v12-stmt-sub {
+  display: block; margin-top: 5px; font-size: 11.2px; color: #8A8577; font-weight: 700;
+}
+#modal-statement .drop {
+  margin: 6px 0 12px; padding: 20px 14px; border: 1.6px dashed #C6D8FA; border-radius: 12px;
+  background: #F8FBFF; text-align: center;
+}
+#modal-statement .drop .big { font-size: 15px; font-weight: 900; color: #1B4D9B; }
+#modal-statement .drop .sm { margin-top: 5px; font-size: 12px; color: #7A8494; font-weight: 700; line-height: 1.6; }
+#modal-statement .fname {
+  margin: 0 0 10px; padding: 9px 11px; border-radius: 8px; background: #F4F7F4;
+  border: 1px solid #DCE7DC; font-size: 12.5px; font-weight: 800; color: #1A6B42;
+  display: none; word-break: break-all;
+}
+#modal-statement .fname.show { display: block; }
+
+/* ---------------------------------------------------------------------
+   113. 1페이지 경고문 천사 · 악마 아이콘 확대 + 깜빡임
+   --------------------------------------------------------------------- */
+#search_screen .lgb-v8 .lg-ico,
+#search_screen .lgb-v8 .lg-ico svg { width: 30px; height: 30px; }
+#search_screen .lgb-v8 .lg-row { font-size: 12.8px; line-height: 1.55; }
+#search_screen .lgb-v8 .lg-ico { margin-top: 0; }
+#search_screen .lgb-v8 .lg-good .lg-ico { animation: v12Angel 2.2s ease-in-out infinite; }
+#search_screen .lgb-v8 .lg-bad .lg-ico { animation: v12Devil 2.2s ease-in-out infinite; }
+@keyframes v12Angel {
+  0%, 100% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 0 rgba(18, 161, 80, 0)); opacity: .92; }
+  50% { transform: scale(1.14) translateY(-2px); filter: drop-shadow(0 2px 5px rgba(18, 161, 80, .45)); opacity: 1; }
+}
+@keyframes v12Devil {
+  0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0 rgba(224, 59, 46, 0)); opacity: .92; }
+  50% { transform: scale(1.14) rotate(-4deg); filter: drop-shadow(0 2px 5px rgba(224, 59, 46, .45)); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #search_screen .lgb-v8 .lg-ico { animation: none !important; }
+}
+
+/* ---------------------------------------------------------------------
+   115. 3페이지 사건번호 옆 물건번호 `(2)` — 사건번호에 바짝 붙이고 같은 크기
+   --------------------------------------------------------------------- */
+#r-basic-body .item-no, #r-basic-body-rest .item-no,
+.basic-grid .item-no {
+  margin-left: 3px !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  font-size: 16.5px !important; font-weight: 900 !important; color: #0F2238 !important;
+  letter-spacing: -0.02em; vertical-align: baseline;
+}
+
+/* ---------------------------------------------------------------------
+   116. 3페이지 1번 제목 옆 신호등 + 주의·위험 항목별 `피클 전화하기`
+   --------------------------------------------------------------------- */
+#r-concl-sig-dot {
+  display: inline-block; width: 15px; height: 15px; border-radius: 50%;
+  margin-left: 7px; vertical-align: 1px; flex: 0 0 auto;
+}
+#r-concl-sig-dot.d-green { background: #1A6B42; box-shadow: 0 0 0 3px rgba(26, 107, 66, .16); }
+#r-concl-sig-dot.d-yellow { background: #C08A00; box-shadow: 0 0 0 3px rgba(192, 138, 0, .18); }
+#r-concl-sig-dot.d-red { background: #C0392B; box-shadow: 0 0 0 3px rgba(192, 57, 43, .20); animation: v12DotPulse 1.5s ease-in-out infinite; }
+@keyframes v12DotPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(192, 57, 43, .18); }
+  50% { box-shadow: 0 0 0 7px rgba(192, 57, 43, .06); }
+}
+.v12-item-phone {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 10px 0 2px; padding: 9px 11px; border-radius: 9px;
+  background: #FBF8F2; border: 1px solid #EBE3D4;
+}
+.v12-item-phone .txt { font-size: 12.2px; font-weight: 800; color: #5F5A4E; line-height: 1.5; }
+.v12-item-phone .btn { white-space: nowrap; }
+.v12-item-phone.is-yellow { background: #FFFBF0; border-color: #EFDFB6; }
+.v12-item-phone.is-yellow .txt { color: #8A5A00; }
+.v12-item-phone.is-red { background: #FDF3F2; border-color: #EECFCB; }
+.v12-item-phone.is-red .txt { color: #A92727; }
+
+/* ---------------------------------------------------------------------
+   118. 3페이지 소재지 — 도로명 줄 삭제(1칸 절약) + 남는 빈 공간 정리
+   --------------------------------------------------------------------- */
+#r-basic-body .addr-l2, #r-basic-body-rest .addr-l2 { display: none !important; }
+#r-basic-body .b-gap, #r-basic-body-rest .b-gap { height: 12px !important; }
+#r-basic-body:empty { display: none; }
+
+/* ---------------------------------------------------------------------
+   126(106·109). 물건 기본 정보 보강 — 면적 · 용도지역 · 건폐율/용적률 ·
+   상가 업종 · 대출 제한 · 건축 가능 여부 + 🏦 대출 참고 안내 1칸
+   --------------------------------------------------------------------- */
+.basic-grid .v12-extra .v12-sub { display: block; font-size: 10.8px; color: #6B7280; font-weight: 700; margin-top: 1px; }
+.basic-grid .v12-extra .v12-warn { color: #A92727; font-weight: 900; }
+.basic-grid .v12-extra .v12-ok { color: #1A6B42; font-weight: 800; }
+.basic-grid .v12-tip {
+  display: inline-block; margin-left: 4px; width: 14px; height: 14px; border-radius: 50%;
+  background: #EEF1F5; color: #6B7280; font-size: 10.5px; font-weight: 900; line-height: 14px;
+  text-align: center; cursor: help; position: relative; vertical-align: 1px;
+}
+.basic-grid .v12-tip span.bub {
+  display: none; position: absolute; left: 50%; bottom: 130%; transform: translateX(-50%);
+  width: 250px; padding: 8px 10px; border-radius: 8px; background: #1B2331; color: #fff;
+  font-size: 11.2px; font-weight: 600; line-height: 1.55; text-align: left; z-index: 30;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .22); white-space: normal;
+}
+.basic-grid .v12-tip:hover span.bub, .basic-grid .v12-tip:focus span.bub { display: block; }
+/* 🏦 대출 참고 안내 — 부가 정보 1칸 */
+.v12-loan {
+  margin: 12px 0 4px; padding: 12px 14px; border-radius: 10px;
+  background: #F6F8FB; border: 1px solid #DDE5F0;
+}
+.v12-loan .lh {
+  display: flex; align-items: center; gap: 6px; font-size: 12.6px; font-weight: 900; color: #1B3D6B;
+  margin-bottom: 6px; letter-spacing: -0.01em;
+}
+.v12-loan .lh .tag {
+  font-size: 10.8px; font-weight: 900; color: #1B5696; background: #E7F0FF;
+  border: 1px solid #C6D8FA; border-radius: 999px; padding: 1px 7px;
+}
+.v12-loan ul { margin: 0; padding-left: 16px; }
+.v12-loan li { font-size: 12.1px; line-height: 1.62; color: #36404F; font-weight: 650; margin-bottom: 3px; }
+.v12-loan li b { color: #1B3D6B; font-weight: 900; }
+.v12-loan .disc {
+  margin-top: 7px; padding-top: 7px; border-top: 1px dashed #D5DEEC;
+  font-size: 11.2px; line-height: 1.6; color: #6B7280; font-weight: 650;
+}
+.v12-loan .stage { margin-top: 6px; font-size: 11.4px; line-height: 1.6; color: #4A5568; font-weight: 700; }
+.v12-loan .stage b { color: #1B3D6B; }
+@media (max-width: 600px) {
+  .v12-loan { padding: 10px 11px; }
+  .v12-loan li { font-size: 11.8px; }
+}
+
+/* ---------------------------------------------------------------------
+   112. 1페이지 검색 결과 — 점선 박스 제거 · 최초/최저 색 구분 · 배지 정렬 ·
+        입찰일 오른쪽 빈 공간에 입찰 판단 요약
+   --------------------------------------------------------------------- */
+#sr-list .sr-row {
+  border: 1px solid #E7E1D4 !important; border-style: solid !important;
+  background: #FFFFFF; box-shadow: none;
+}
+#sr-list .sr-row.picked { border-color: #C9BFAA !important; background: #FCFBF7; }
+#sr-list .sr-row + .sr-row { margin-top: 8px; }
+#sr-list .sr-l1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#sr-list .sr-no { font-size: 16px; font-weight: 900; color: #0F2238; letter-spacing: -0.02em; }
+#sr-list .sr-court { font-size: 12.2px; font-weight: 800; color: #1B5696; }
+#sr-list .sr-owner { font-size: 12px; font-weight: 700; color: #6B7280; }
+#sr-list .v10-status {
+  display: inline-flex; align-items: center; line-height: 1.5;
+  padding: 1px 8px; border-radius: 999px; font-size: 11.2px; font-weight: 900;
+  vertical-align: middle; position: relative; top: -1px;
+}
+#sr-list .sr-facts {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  margin-top: 7px; padding-top: 6px; border-top: 1px solid #F2EEE5;
+}
+#sr-list .sr-facts .fa, #sr-list .sr-facts .fm, #sr-list .sr-facts .fd {
+  font-size: 12.4px; font-weight: 700; color: #3D4A5A; white-space: nowrap;
+}
+#sr-list .sr-facts .fa b { color: #3F4652; font-weight: 900; }
+#sr-list .sr-facts .fm b { color: #C0392B; font-weight: 900; }
+#sr-list .sr-facts .fd b { color: #1B5696; font-weight: 900; }
+#sr-list .sr-facts .w-fa { color: #7A8494; font-weight: 900; }
+#sr-list .sr-facts .w-fm { color: #C0392B; font-weight: 900; }
+#sr-list .v12-fact-right {
+  margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 11.8px; font-weight: 700; color: #6B7280;
+}
+#sr-list .v12-fact-right .sep { color: #D8D2C6; }
+#sr-list .v12-fact-right b { color: #1B3D6B; font-weight: 900; }
+#sr-list .v12-fact-right .k { color: #8A8577; font-weight: 800; }
+@media (max-width: 640px) {
+  #sr-list .v12-fact-right { margin-left: 0; flex-basis: 100%; }
+  #sr-list .sr-facts .fa, #sr-list .sr-facts .fm, #sr-list .sr-facts .fd { font-size: 12px; }
+}
+
+/* ---------------------------------------------------------------------
+   125. 소유자·채무자 — 지하철 노선도형 이의분석 (쇼윈도)
+   --------------------------------------------------------------------- */
+#owner_screen .ow-hero {
+  margin: 16px 0 0; padding: 20px 22px 18px; border-radius: 16px;
+  background: linear-gradient(160deg, #16243A 0%, #24374F 58%, #1C2B40 100%);
+  color: #FFFFFF; box-shadow: 0 14px 34px rgba(15, 34, 56, .22);
+}
+#owner_screen .ow-hero .kicker {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11.6px; font-weight: 900;
+  letter-spacing: .04em; color: #A8C4E8; text-transform: none;
+}
+#owner_screen .ow-hero h1 {
+  margin: 7px 0 4px; font-family: var(--serif); font-size: 26px; font-weight: 900;
+  color: #FFFFFF; letter-spacing: -0.02em; line-height: 1.25;
+}
+#owner_screen .ow-hero h1 small { font-size: 14px; font-weight: 800; color: #BFD3EE; margin-left: 6px; }
+#owner_screen .ow-hero p { margin: 0; font-size: 13px; font-weight: 700; color: #C3D2E6; line-height: 1.62; }
+#owner_screen .ow-hero .ow-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+#owner_screen .ow-hero .ow-chip {
+  padding: 4px 10px; border-radius: 999px; font-size: 11.8px; font-weight: 900;
+  background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .20); color: #EAF1FA;
+}
+#owner_screen .ow-hero .ow-chip.hot { background: #C0392B; border-color: #C0392B; color: #fff; animation: v12Chip 1.6s ease-in-out infinite; }
+@keyframes v12Chip { 0%, 100% { box-shadow: 0 0 0 0 rgba(192, 57, 43, .5); } 50% { box-shadow: 0 0 0 7px rgba(192, 57, 43, 0); } }
+
+#owner_screen .ow-case {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px;
+  margin: 14px 0 0; padding: 16px 18px; border-radius: 14px;
+  background: #FFFFFF; border: 1px solid #E7E1D4; box-shadow: 0 3px 12px rgba(24, 30, 40, .05);
+}
+#owner_screen .ow-case .c { min-width: 0; }
+#owner_screen .ow-case .k { font-size: 11px; font-weight: 800; color: #8A8577; letter-spacing: .02em; }
+#owner_screen .ow-case .v { font-size: 13.4px; font-weight: 800; color: #0F2238; margin-top: 2px; line-height: 1.4; word-break: break-all; }
+#owner_screen .ow-case .v small { font-size: 11.4px; color: #6B7280; font-weight: 700; }
+#owner_screen .ow-case .wide { grid-column: 1 / -1; }
+#owner_screen .ow-case .v .danger { color: #C0392B; font-weight: 900; }
+@media (max-width: 760px) {
+  #owner_screen .ow-case { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #owner_screen .ow-hero h1 { font-size: 21px; }
+}
+
+/* 노선도 카드 */
+.v12-metro-card {
+  margin: 14px 0 0; padding: 18px 18px 6px; border-radius: 16px;
+  background: #FFFFFF; border: 1px solid #E7E1D4; box-shadow: 0 4px 16px rgba(24, 30, 40, .06);
+}
+.v12-metro-card .mc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.v12-metro-card .mc-title { font-size: 17.5px; font-weight: 900; color: #0F2238; letter-spacing: -0.02em; }
+.v12-metro-card .mc-title small { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; color: #7A8494; }
+.v12-metro-card .mc-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 11.4px; font-weight: 800; color: #6B7280; }
+.v12-metro-card .mc-legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+.v12-metro-card .mc-legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.v12-metro-card .mc-legend i.pre { background: #C7CDD7; }
+.v12-metro-card .mc-legend i.post { background: #8C2F39; }
+.v12-metro-card .mc-legend i.now { background: #C0392B; box-shadow: 0 0 0 4px rgba(192, 57, 43, .16); }
+
+.v12-metro { position: relative; margin: 26px 0 8px; padding: 0 4px; }
+.v12-metro .vm-line {
+  position: absolute; left: calc(100% / 14); right: calc(100% / 14);
+  top: 30px; height: 7px; border-radius: 6px;
+  background: linear-gradient(90deg, #C7CDD7 0%, #C7CDD7 40%, #8C2F39 44%, #8C2F39 100%);
+  opacity: .55;
+}
+.v12-metro .vm-stops { position: relative; display: flex; align-items: flex-start; margin: 0; padding: 0; list-style: none; }
+.v12-metro .vstop {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center;
+  gap: 7px; padding: 0 4px; background: none; border: 0; text-align: center; font: inherit;
+  cursor: pointer; position: relative; color: inherit;
+}
+.v12-metro .vstop .mdot {
+  width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 12.4px; font-weight: 900; background: #FFFFFF; border: 3px solid #8C2F39; color: #8C2F39;
+  position: relative; z-index: 2; transition: transform .16s, box-shadow .16s;
+}
+.v12-metro .vstop .mname { font-size: 12.1px; font-weight: 900; color: #22303F; line-height: 1.34; letter-spacing: -0.02em; }
+.v12-metro .vstop .msub { font-size: 10.7px; font-weight: 700; color: #8A8577; line-height: 1.35; }
+
+/* 지난 역 — 작고 흐린 회색, 클릭 비활성 */
+.v12-metro .vstop.past { cursor: default; }
+.v12-metro .vstop.past .mdot {
+  width: 16px; height: 16px; border: 0; background: #C7CDD7; color: transparent; font-size: 0;
+  margin: 7px 0; box-shadow: none;
+}
+.v12-metro .vstop.past .mname { font-size: 11.2px; color: #A9AEB8; font-weight: 800; }
+.v12-metro .vstop.past .msub { font-size: 10.2px; color: #BCC1C9; }
+.v12-metro .vstop.past:hover .mdot { transform: none; }
+.v12-metro .vstop.past::after {
+  content: "지난 단계"; position: absolute; top: -2px; font-size: 9.6px; font-weight: 800; color: #C0C5CD;
+}
+
+/* 예정 역 */
+.v12-metro .vstop.next .mdot { border-color: #8C2F39; color: #8C2F39; background: #FFF8F7; }
+.v12-metro .vstop.next:hover .mdot { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(140, 47, 57, .18); }
+
+/* 현재 역 — 가장 크게, 화살표, 깜빡임 */
+.v12-metro .vstop.now { cursor: pointer; }
+.v12-metro .vstop.now .mdot {
+  width: 52px; height: 52px; margin: -11px 0; font-size: 19px;
+  background: #C0392B; border: 0; color: #FFFFFF;
+  box-shadow: 0 0 0 7px rgba(192, 57, 43, .16), 0 8px 20px rgba(192, 57, 43, .30);
+  animation: vmNow 1.5s ease-in-out infinite;
+}
+@keyframes vmNow {
+  0%, 100% { box-shadow: 0 0 0 6px rgba(192, 57, 43, .20), 0 8px 20px rgba(192, 57, 43, .28); transform: scale(1); }
+  50% { box-shadow: 0 0 0 14px rgba(192, 57, 43, .05), 0 10px 24px rgba(192, 57, 43, .34); transform: scale(1.06); }
+}
+.v12-metro .vstop.now .mname { font-size: 14.6px; font-weight: 900; color: #A92727; }
+.v12-metro .vstop.now .msub { font-size: 11.6px; color: #C0392B; font-weight: 900; }
+.v12-metro .vstop.now::before {
+  content: "▼"; position: absolute; top: -34px; font-size: 19px; color: #C0392B;
+  animation: vmArrow 1.1s ease-in-out infinite;
+}
+@keyframes vmArrow { 0%, 100% { transform: translateY(-3px); opacity: .55; } 50% { transform: translateY(2px); opacity: 1; } }
+.v12-metro .vstop.now .nowtag {
+  position: absolute; top: -60px; white-space: nowrap; padding: 3px 9px; border-radius: 999px;
+  background: #C0392B; color: #fff; font-size: 10.4px; font-weight: 900; letter-spacing: .02em;
+}
+.v12-metro .vstop.on .mdot { box-shadow: 0 0 0 5px rgba(27, 86, 150, .16); }
+
+/* 모바일: 세로 노선도 */
+@media (max-width: 700px) {
+  .v12-metro { margin: 14px 0 6px; }
+  .v12-metro .vm-line {
+    left: 18px; right: auto; top: 8px; bottom: 12px; width: 6px; height: auto;
+    background: linear-gradient(180deg, #C7CDD7 0%, #C7CDD7 40%, #8C2F39 44%, #8C2F39 100%);
+  }
+  .v12-metro .vm-stops { flex-direction: column; align-items: stretch; gap: 12px; }
+  .v12-metro .vstop {
+    flex-direction: row; align-items: center; text-align: left; gap: 10px; padding: 0 0 0 6px;
+  }
+  .v12-metro .vstop .mname { flex: 1 1 auto; }
+  .v12-metro .vstop .msub { flex: 0 0 auto; }
+  .v12-metro .vstop.past::after { position: static; }
+  .v12-metro .vstop.now::before { content: "▶"; left: -6px; top: auto; }
+  .v12-metro .vstop.now .nowtag { position: static; }
+  .v12-metro .vstop.now .mdot { margin: 0; width: 40px; height: 40px; font-size: 16px; }
+  .v12-metro .vstop.now .mname { font-size: 13.6px; }
+}
+
+/* 아코디언 / 말풍선 카드 */
+.vm-panel { margin: 8px 0 14px; }
+.vm-panel .vm-card {
+  position: relative; padding: 15px 17px 14px; border-radius: 13px;
+  background: #FFFDF9; border: 1.4px solid #E7DFCF;
+  box-shadow: 0 10px 26px rgba(24, 30, 40, .08);
+  animation: vmIn .18s ease-out;
+}
+@keyframes vmIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+.vm-panel .vm-card::before {
+  content: ""; position: absolute; top: -8px; width: 14px; height: 14px; background: #FFFDF9;
+  border-left: 1.4px solid #E7DFCF; border-top: 1.4px solid #E7DFCF; transform: rotate(45deg);
+}
+.vm-panel .vm-card .vh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vm-panel .vm-card .vn { font-size: 11.6px; font-weight: 900; color: #8A8577; }
+.vm-panel .vm-card .vt { font-size: 15.4px; font-weight: 900; color: #0F2238; letter-spacing: -0.02em; }
+.vm-panel .vm-card .grade {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 900; border: 1px solid transparent;
+}
+.vm-panel .vm-card .grade.g-high { background: #FDECEA; color: #A92727; border-color: #F0C9C3; }
+.vm-panel .vm-card .grade.g-low { background: #EEF3FA; color: #1B4D9B; border-color: #CCDCF2; }
+.vm-panel .vm-card .grade.g-yes { background: #FFF6E5; color: #8A5A00; border-color: #F0DFB8; }
+.vm-panel .vm-card .grade.g-no { background: #EAF4EE; color: #14603B; border-color: #C6E0CF; }
+.vm-panel .vm-card .vconcl {
+  margin: 10px 0 0; font-size: 16px; font-weight: 900; color: #0F2238; line-height: 1.5;
+  padding: 11px 13px; border-radius: 10px; background: #FFFFFF; border: 1px solid #EDE6D8;
+}
+.vm-panel .vm-card .vwhy { margin: 8px 0 0; font-size: 12.4px; font-weight: 700; color: #5F5A4E; line-height: 1.7; }
+.vm-panel .vm-card .vlock {
+  margin-top: 11px; padding: 11px 12px; border-radius: 10px; background: #F7F5EF;
+  border: 1px dashed #DCD3BF; font-size: 12.2px; font-weight: 700; color: #6B6455; line-height: 1.65;
+}
+.vm-panel .vm-card .vlock b { color: #0F2238; font-weight: 900; }
+.vm-panel .vm-card .vbtns { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+.vm-panel .vm-card .vclose {
+  position: absolute; right: 9px; top: 8px; border: 0; background: none; cursor: pointer;
+  font-size: 15px; color: #A9A297; padding: 4px 6px; line-height: 1;
+}
+.vm-panel .vm-hint { margin: 9px 2px 0; font-size: 11.6px; font-weight: 700; color: #8A8577; }
+
+/* 하단 안내 · 모드 전환 */
+#owner_screen .ow-foot {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 16px 0 6px; padding: 13px 15px; border-radius: 12px;
+  background: #F8F6F1; border: 1px solid #E9E3D5;
+  font-size: 12.3px; font-weight: 700; color: #6B6455; line-height: 1.65;
+}
+#owner_screen .ow-foot .sp { margin-left: auto; }
+#owner_screen .ow-seg {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px;
+  background: #EFECE4; border: 1px solid #E1DACA;
+}
+#owner_screen .ow-seg button {
+  border: 0; background: none; cursor: pointer; padding: 5px 13px; border-radius: 999px;
+  font-size: 12.2px; font-weight: 900; color: #7A7466;
+}
+#owner_screen .ow-seg button.on { background: #0F2238; color: #FFFFFF; }
+
+/* ---------------------------------------------------------------------
+   110 · 117 · 119. 4페이지 출력 리포트 — A4 2장 분할 + 활자 확대
+   --------------------------------------------------------------------- */
+/* (1) 활자 확대 — 지면이 2장으로 늘어난 만큼 시원하게 */
+#p-body .p11p { font-size: 11.2pt; line-height: 1.52; }
+#p-body .p11p h1.rp-rep { font-size: 23.2pt; }
+#p-body .p11p .rp-eyebrow {
+  font-size: 8.4pt; letter-spacing: .30em; margin: 1.6mm 0 0; padding-bottom: 1.2mm;
+  border-bottom: 1px solid var(--p11-hair2); display: inline-block;
+}
+#p-body .p11p .rp-titleblock { margin-top: 4.6mm; }
+#p-body .p11p .rp-case-line { margin-top: 2mm; font-size: 12.0pt; }
+#p-body .p11p .rp-case-line .rp-no { font-size: 14.0pt; font-weight: 700; }
+#p-body .p11p .rp-case-line .rp-court { font-size: 12.0pt; }
+#p-body .p11p .rp-addr-line { font-size: 10.4pt; margin-top: 1mm; }
+#p-body .p11p .rp-basic { margin-top: 5mm; }
+/* 117: 물건 기본 정보 제목 = 1번·2번 제목과 같은 크기 */
+#p-body .p11p .rp-sec-label {
+  font-size: 13.1pt; font-weight: 600; letter-spacing: .04em; margin-bottom: 2mm;
+  font-family: var(--p11-serif); color: var(--p11-ink);
+}
+#p-body .p11p .rp-kfig .rp-k { font-size: 8.6pt; }
+#p-body .p11p .rp-kfig .rp-v { font-size: 15.8pt; }
+#p-body .p11p .rp-kfig .rp-v small { font-size: 9.0pt; }
+#p-body .p11p .rp-kfig .d { font-size: 8.6pt; line-height: 1.42; }
+#p-body .p11p .rp-brow .rp-k { font-size: 8.9pt; }
+#p-body .p11p .rp-brow .rp-v { font-size: 10.1pt; }
+#p-body .p11p .rp-brow .rp-v .rp-sub { font-size: 9.0pt; }
+#p-body .p11p .rp-sec { margin-top: 5.4mm; }
+#p-body .p11p .rp-sec-h h2 { font-size: 13.1pt; }
+#p-body .p11p .rp-sec-h { margin-bottom: 2.4mm; }
+#p-body .p11p .rp-sec-h .rp-no { font-size: 10.8pt; }
+#p-body .p11p .rp-sec-h .rp-stat { font-size: 9.7pt; }
+#p-body .p11p .rp-sec-h .rp-stat b { font-size: 11.1pt; }
+#p-body .p11p .rp-v-eyebrow { font-size: 11.1pt; }
+#p-body .p11p .rp-v-eyebrow .rp-amt { font-size: 16.9pt; }
+#p-body .p11p .rp-v-tag { font-size: 9.0pt; }
+#p-body .p11p .rp-v-body { font-size: 11.5pt; line-height: 1.7; }
+#p-body .p11p .rp-dots .d { font-size: 11.1pt; line-height: 1.5; }
+#p-body .p11p .rp-callto { font-size: 11.1pt; }
+#p-body .p11p table.rp-open thead th { font-size: 9.0pt; padding-top: 1.3mm; padding-bottom: 1.2mm; }
+#p-body .p11p table.rp-open tbody td { font-size: 10.4pt; padding-top: 1.5mm; padding-bottom: 1.4mm; }
+#p-body .p11p .rp-p-note { font-size: 9.0pt; line-height: 1.55; }
+#p-body .p11p .rp-safe .rp-s-txt { font-size: 10.8pt; }
+#p-body .p11p .rp-tag { font-size: 8.8pt; }
+#p-body .p11p .rp-risk .rp-grp { font-size: 8.8pt; }
+#p-body .p11p .rp-risk .rp-item { font-size: 10.8pt; }
+#p-body .p11p .rp-risk .rp-item .rp-idx { font-size: 8.6pt; }
+#p-body .p11p .rp-risk .rp-why { font-size: 10.2pt; line-height: 1.45; }
+/* 119: 5번 아래 6번 — 세로 배치 */
+#p-body .p11p .rp-duo { display: block !important; grid-template-columns: none !important; }
+#p-body .p11p .rp-duo .rp-sec { margin-top: 5.4mm; }
+#p-body .p11p .rp-duo h2 { font-size: 13.1pt; }
+#p-body .p11p .rp-duo p { font-size: 11.1pt; line-height: 1.7; }
+#p-body .p11p .rp-attach { font-size: 9.9pt; }
+#p-body .p11p .rp-disc { font-size: 9.0pt; line-height: 1.62; max-width: 132mm; }
+#p-body .p11p .rp-stamp-line { font-size: 8.6pt; }
+#p-body .p11p .rp-sign .rp-date { font-size: 10.6pt; }
+#p-body .p11p .rp-sign .rp-firm { font-size: 13.1pt; }
+#p-body .p11p .rp-sign .rp-who { font-size: 10.6pt; }
+#p-body .p11p .rp-firm-name { font-size: 12.4pt; }
+#p-body .p11p .rp-firm-who { font-size: 10.2pt; }
+#p-body .p11p .rp-mast .rp-meta { font-size: 9.3pt; }
+
+/* (2) 2장 구성 — 2쪽 머리말 */
+#p-body .p11p#p11sheet { margin-bottom: 10mm; }
+#p-body .p11p .rp-mast2 { padding-bottom: 2.2mm; border-bottom: 1px solid var(--p11-hair); }
+#p-body .p11p .rp-cont {
+  display: flex; align-items: center; gap: 6px; margin: 1.6mm 0 0;
+  font-size: 9.0pt; color: var(--p11-gray3); letter-spacing: .14em; text-transform: uppercase;
+}
+#p-body .p11p .rp-cont b { font-family: var(--p11-serif); font-size: 10.6pt; color: var(--p11-navy); font-weight: 600; letter-spacing: .02em; text-transform: none; }
+/* 2쪽은 여백이 남으므로 내용 상자를 키우지 않고 그대로 둔다(늘리면 글자만 커 보임) */
+
+/* 화면에서 2쪽도 종이 한 장으로 보이게 */
+@media screen {
+  #p-body .p11p { box-shadow: 0 2px 6px rgba(17, 24, 39, .10), 0 18px 44px rgba(17, 24, 39, .13); }
+}
+@media print {
+  #p-body .p11p#p11sheet { margin-bottom: 0; page-break-after: always; break-after: page; }
+  #p-body .p11p#p11sheet2 { page-break-before: always; break-before: page; }
+}
+
+/* 인쇄 지면의 🏦 대출 참고 안내 (px → pt) */
+#p-body .p11p .v12-loan { margin: 3.2mm 0 1mm; padding: 2.6mm 3mm; border-radius: 1.4mm; }
+#p-body .p11p .v12-loan .lh { font-size: 10.6pt; margin-bottom: 1.2mm; }
+#p-body .p11p .v12-loan .lh .tag { font-size: 8.6pt; padding: 0 1.6mm; }
+#p-body .p11p .v12-loan ul { padding-left: 4.4mm; }
+#p-body .p11p .v12-loan li { font-size: 9.7pt; line-height: 1.55; margin-bottom: .6mm; }
+#p-body .p11p .v12-loan .stage { font-size: 9.3pt; line-height: 1.5; }
+#p-body .p11p .v12-loan .disc { font-size: 8.6pt; line-height: 1.5; margin-top: 1.4mm; padding-top: 1.4mm; }
+
+/* (3) 2장 지면의 호흡 — 글씨는 그대로 두고 줄·구획 사이 여백을 넉넉히 */
+#p-body .p11p .rp-titleblock { margin-top: 5.2mm; }
+#p-body .p11p .rp-basic { margin-top: 5.8mm; }
+#p-body .p11p .rp-sec { margin-top: 6.4mm; }
+#p-body .p11p .rp-sec-h { margin-bottom: 3mm; }
+#p-body .p11p .rp-kfig { margin-bottom: 3mm; }
+#p-body .p11p .rp-brow { padding: .85mm 0; }
+#p-body .p11p .rp-brow .rp-v { line-height: 1.55; }
+#p-body .p11p table.rp-open thead th { padding-top: 1.9mm; padding-bottom: 1.7mm; }
+#p-body .p11p table.rp-open tbody td { padding-top: 2.1mm; padding-bottom: 2mm; }
+#p-body .p11p .rp-risk .rp-row { padding: 1.4mm 0 1.35mm; }
+#p-body .p11p .rp-verdict { padding: 1mm 0 1mm 6mm; }
+#p-body .p11p .rp-v-body { margin-top: 2.4mm; }
+#p-body .p11p .rp-dots { row-gap: 1.6mm; }
+#p-body .p11p .rp-callto { margin-top: 2.4mm; }
+#p-body .p11p .rp-duo .rp-sec { margin-top: 6.4mm; }
+#p-body .p11p .rp-safe { padding: 2mm 0; }
+#p-body .p11p .rp-cont { margin-top: 2.4mm; }
+
+/* (4) 2장 지면 — 제목·표 라벨 줄바꿈 정리, 면책·직인 겹침 방지 */
+#p-body .p11p .rp-sec-h { flex-wrap: wrap; row-gap: 1mm; }
+#p-body .p11p .rp-sec-h .rp-stat { margin-left: auto; }
+#p-body .p11p .rp-bgrid { column-gap: 4mm; }
+#p-body .p11p .rp-brow { grid-template-columns: 25mm 1fr; column-gap: 2mm; }
+#p-body .p11p .rp-risk .rp-row { grid-template-columns: 13mm 52mm 1fr; column-gap: 2.4mm; }
+#p-body .p11p .rp-risk .rp-grp { letter-spacing: .08em; }
+#p-body .p11p .rp-foot { align-items: flex-start; gap: 4mm; }
+#p-body .p11p .rp-disc { flex: 1 1 auto; min-width: 0; max-width: 134mm; font-size: 7.5pt; line-height: 1.5; }
+#p-body .p11p .rp-sign { flex: 0 0 auto; align-items: center; }
+#p-body .p11p .rp-attach { font-size: 9pt; }
+
+/* 아주 빠듯한 사건을 위한 추가 축소 단계 */
+#p-body .p11p.fit6 .p11box { transform: scale(.865); width: 115.61%; height: 115.61%; }
+#p-body .p11p.fit7 .p11box { transform: scale(.84); width: 119.05%; height: 119.05%; }
+
+/* 1쪽 아래 — 2쪽으로 이어짐 표시 (아래 고정 · 지면 측정에서 제외) */
+#p-body .p11p .rp-pagemark {
+  margin-top: auto; padding-top: 2.4mm; border-top: 1px solid var(--p11-hair);
+  font-size: 8.4pt; color: var(--p11-gray3); letter-spacing: .05em;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 6mm;
+}
+
+/* 112 — 검색 결과: 가격·입찰일 아래에 입찰 판단 요약(오른쪽 정렬, 여백 활용) */
+#sr-list .sr-money .v12-fact-right {
+  display: flex; align-items: baseline; justify-content: flex-end; gap: 7px;
+  flex-wrap: wrap; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: #6B7280;
+}
+#sr-list .sr-money .v12-fact-right .k { color: #9A958A; font-weight: 800; }
+#sr-list .sr-money .v12-fact-right b { color: #1B3D6B; font-weight: 900; }
+#sr-list .sr-money .v12-fact-right .sep { color: #D8D2C6; }
+#sr-list .sr-money .fa .w-fa, #sr-list .sr-facts .fa .w-fa { color: #8A94A3; font-weight: 900; }
+#sr-list .sr-money .fm .w-fm, #sr-list .sr-facts .fm .w-fm { color: #C0392B; font-weight: 900; }
+@media (max-width: 640px) {
+  #sr-list .sr-money { align-items: flex-start; }
+  #sr-list .sr-money .v12-fact-right { justify-content: flex-start; }
+}
+/* 푸터 링크 구분점 */
+#v12-footer .f-links a + a::before { content: "·"; color: #CFC9BE; margin: 0 7px 0 3px; }
+
+/* 112 — 요약 줄은 행 아래 전체 폭으로 (주소·가격 아래 한 줄) */
+#sr-list .sr-v9-band > .v12-fact-right {
+  grid-column: 1 / -1; justify-content: flex-start; margin-top: 3px;
+  padding-top: 4px; border-top: 1px dashed #EDE8DD;
+}
+#sr-list .sr-v9-band > .v12-fact-right { margin-left: 0; }
+.vm-panel .vm-card::before { left: var(--vm-arrow-left, 50%); transform: translateX(-50%) rotate(45deg); }
+@media (max-width: 700px) { .vm-panel .vm-card::before { left: 22px; transform: rotate(45deg); } }
+
+/* 노선도 역 — 세로(모바일)에서도 왼쪽 선과 점이 맞도록 */
+@media (max-width: 700px) {
+  .v12-metro .vstop { padding-left: 2px; }
+  .v12-metro .vstop::before { content: none; }
+  .v12-metro .vstop.now::before { content: "▶"; display: inline-block; position: absolute; left: 22px; }
+  .v12-metro .vstop.now { padding-left: 2px; }
+  .v12-metro .vm-line { left: 16px; }
+  .v12-metro .vstop .mdot { flex: 0 0 auto; }
+  .v12-metro .vstop .mname { flex: 1 1 auto; text-align: left; }
+}
+
+/* 노선도 역 — 이름·부설명 묶음(mtext) 구조 */
+.v12-metro .vstop .mtext { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+@media (max-width: 700px) {
+  .v12-metro .vstop .mtext { align-items: flex-start; text-align: left; flex: 1 1 auto; }
+  .v12-metro .vstop .mname { text-align: left; }
+  .v12-metro .vstop .msub { text-align: left; }
+  .v12-metro .vstop .nowtag { display: none; }
+  .v12-metro .vstop.past::after { content: none; }
 }
 
 </style>
@@ -13107,6 +13700,869 @@ function removeBatchCase(uid, ev) {
   setTimeout(function () { try { if (document.getElementById('print_screen') && getComputedStyle(document.getElementById('print_screen')).display !== 'none') decorate11(); } catch (e) { } }, 200);
 
   window.v11 = { sheet: sheetHTML11, annex: annexHTML11, fit: fit11 };
+})();
+
+</script>
+<script>
+/* ===== v12 patch ===== */
+/* =====================================================================
+   v12 patch (2026-12-01) — 권리분석 사이트 통합본
+   반영: 110 · 111 · 112 · 113(CSS) · 114 · 115 · 116 · 117 · 118 · 119
+         · 125(소유자 지하철 노선도) · 126(106·109 물건 기본 정보) · 127
+   v11 파일은 그대로 두고 이 스크립트만 덧붙여 v12 를 만든다.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var MM = 96 / 25.4;
+  var A4_CONTENT_BOTTOM = 288.5;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc12(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function num(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function wdK(iso) {
+    if (!iso) return '';
+    var p = String(iso).split('-');
+    if (p.length < 3) return String(iso);
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    if (isNaN(d.getTime())) return String(iso);
+    return iso + '(' + '일월화수목금토'.charAt(d.getDay()) + ')';
+  }
+  function dayGap(fromISO, toISO) {
+    var a = new Date(String(fromISO) + 'T00:00:00');
+    var b = new Date(String(toISO) + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function curCase() { try { return state.curCase || CASES[0]; } catch (e) { return null; } }
+
+  /* =====================================================================
+     0. 사건별 부가 데이터 (126 · 112) — 물건 기본 정보 보강 항목
+        · land/build : ㎡와 평 병기
+        · zone       : 용도지역 / bcr·far : 법정 건폐율·용적률
+        · shop       : 입점 가능 예상 업종(나대지·주거용은 해당 없음)
+        · buildable  : 건축 가능 여부(개발제한구역·보전지역 등)
+        · loan       : 대출 참고 사유 태그
+     ===================================================================== */
+  var SITE = {
+    '수원지방법원|2025타경54777': {
+      kind: '다세대주택 (빌라)', fail: 2,
+      land: '1,824.3㎡ (551.8평)', build: '3,180.6㎡ (962.1평)',
+      zone: '제2종 일반주거지역', bcr: '60%', far: '200%',
+      shop: '해당 없음 (공동주택 — 1층 근린생활시설 일부 가능)',
+      buildable: '가능', buildNote: '증축·대수선은 지자체 조례·주차장 기준 확인 필요',
+      loan: ['조정대상지역']
+    },
+    '인천지방법원|2025타경1422': {
+      kind: '근린상가 (건물만)', fail: 1,
+      land: '163.6㎡ (49.5평) — 토지 별도 등기', build: '198.3㎡ (60.0평)',
+      zone: '제2종 일반주거지역', bcr: '60%', far: '200%',
+      shop: '소매 · 음식점 · 서비스업 (1층 근린생활시설)',
+      buildable: '가능 (토지 소유자 동의 필요)', buildNote: '건물만 매각되어 토지 사용 근거 확인 필요',
+      loan: ['건물만 매각(토지 제외)']
+    },
+    '서울중앙지방법원|2025타경102711': {
+      kind: '토지 (대지)', fail: 1,
+      land: '231.4㎡ (70.0평)', build: '해당 없음 (건물은 매각 제외)',
+      zone: '제2종 일반주거지역', bcr: '60%', far: '200%',
+      shop: '해당 없음 (나대지)',
+      buildable: '가능', buildNote: '지구단위계획·정화조·주차장 기준 확인 필요',
+      loan: ['투기과열지구', '토지거래허가구역']
+    },
+    '부산지방법원|2025타경22080': {
+      kind: '아파트', fail: 1,
+      land: '268.5㎡ (81.2평)', build: '176.4㎡ (53.4평)',
+      zone: '일반상업지역', bcr: '60%', far: '800%',
+      shop: '숙박 · 음식점 · 소매 · 사무실 (근린생활시설·업무시설)',
+      buildable: '가능', buildNote: '용도변경 시 지자체 허가 필요',
+      loan: ['투기과열지구']
+    },
+    '대구지방법원|2025타경31045': {
+      kind: '아파트', fail: 1,
+      land: '대지권 포함 (별도 면적 없음)', build: '59.9㎡ (18.1평)',
+      zone: '제2종 일반주거지역', bcr: '60%', far: '250%',
+      shop: '해당 없음 (공동주택)',
+      buildable: '가능 (전유부분 내부 공사만)', buildNote: '구조 변경은 관리규약·입주자대표회의 동의 필요',
+      loan: []
+    },
+    '수원지방법원|2025타경38412': {
+      kind: '아파트 (지분 1/2)', fail: 3,
+      land: '대지권 포함 (지분 1/2)', build: '84.97㎡ (25.7평) 지분 1/2',
+      zone: '제1종 일반주거지역', bcr: '60%', far: '150%',
+      shop: '해당 없음 (공동주택)',
+      buildable: '가능 (지분 범위 내)', buildNote: '지분 매각이라 단독 처분·대출이 제한됩니다',
+      loan: ['공유지분(1/2)']
+    },
+    '제주지방법원|2025타경1970': {
+      kind: '단독주택', fail: 2,
+      land: '660.0㎡ (199.7평)', build: '92.4㎡ (28.0평)',
+      zone: '보전관리지역', bcr: '20%', far: '80%',
+      shop: '해당 없음 (단독주택)',
+      buildable: '제한 — 보전관리지역은 원칙적으로 신축이 제한되고 예외 허가만 가능합니다', buildNote: '관할 시·군·구청 건축과 사전 확인 필수',
+      loan: ['보전관리지역']
+    },
+    '창원지방법원 통영지원|2025타경22180': {
+      kind: '단독주택', fail: 1,
+      land: '1,205.4㎡ (364.6평) · 4필지', build: '148.5㎡ (44.9평)',
+      zone: '제2종 일반주거지역', bcr: '60%', far: '200%',
+      shop: '해당 없음 (단독주택)',
+      buildable: '가능', buildNote: '필지별 지목(대·전)에 따라 건축 가능 범위가 다릅니다',
+      loan: []
+    },
+    '서울동부지방법원|2024타경1234': {
+      kind: '다세대주택', fail: 1,
+      land: '330.6㎡ (100.0평)', build: '496.0㎡ (150.0평)',
+      zone: '제2종 일반주거지역', bcr: '60%', far: '200%',
+      shop: '해당 없음 (공동주택)',
+      buildable: '가능', buildNote: '위반건축물 표기 여부 확인 필요',
+      loan: ['투기과열지구']
+    },
+    '대전지방법원|2022타경31234': {
+      kind: '아파트', fail: 2,
+      land: '1,102.4㎡ (333.5평)', build: '2,384.6㎡ (721.3평)',
+      zone: '제2종 일반주거지역', bcr: '60%', far: '200%',
+      shop: '해당 없음 (공동주택)',
+      buildable: '가능', buildNote: '리모델링·증축은 단지 전체 동의 필요',
+      loan: []
+    },
+    '춘천지방법원|2024타경41234': {
+      kind: '단독주택', fail: 1,
+      land: '496.0㎡ (150.0평)', build: '148.8㎡ (45.0평)',
+      zone: '제1종 일반주거지역', bcr: '60%', far: '150%',
+      shop: '해당 없음 (단독주택)',
+      buildable: '가능', buildNote: '제시외 건물은 건축물대장 등재 여부 확인 필요',
+      loan: []
+    },
+    '광주지방법원|2023타경1234': {
+      kind: '오피스텔', fail: 1,
+      land: '대지권 포함 (별도 면적 없음)', build: '59.8㎡ (18.1평)',
+      zone: '준주거지역', bcr: '70%', far: '700%',
+      shop: '업무시설 · 소매 · 음식점 (근린생활시설)',
+      buildable: '가능 (내부 공사만)', buildNote: '용도변경 시 지자체 허가 필요',
+      loan: []
+    },
+    '울산지방법원|2021타경21234': {
+      kind: '아파트', fail: 1,
+      land: '대지권 포함 (별도 면적 없음)', build: '84.9㎡ (25.7평)',
+      zone: '제3종 일반주거지역', bcr: '50%', far: '250%',
+      shop: '해당 없음 (공동주택)',
+      buildable: '가능 (전유부분 내부 공사만)', buildNote: '구조 변경은 관리규약 확인 필요',
+      loan: []
+    },
+    '부산지방법원|2025타경1422': {
+      kind: '근린생활시설', fail: 2,
+      land: '대지권 포함 (별도 면적 없음)', build: '66.1㎡ (20.0평)',
+      zone: '제2종 일반주거지역', bcr: '60%', far: '250%',
+      shop: '소매 · 음식점 · 사무소 (근린생활시설)',
+      buildable: '가능 (내부 공사만)', buildNote: '업종 변경 시 위생·소방 기준 확인 필요',
+      loan: ['투기과열지구']
+    }
+  };
+
+  function siteOf(c) { return (c && SITE[c.uid]) || null; }
+
+  /* 대출 참고 안내 — 사유별 구체 설명 */
+  var LOAN_DESC = {
+    '투기과열지구': '투기과열지구 — 주택담보대출 비율(LTV)·총부채상환비율(DTI) 규제가 함께 적용되는 지역입니다.',
+    '조정대상지역': '조정대상지역 — 주택 취득·대출에 규제가 적용되는 지역입니다.',
+    '토지거래허가구역': '토지거래허가구역 — 원칙적으로 관할 관청 허가가 필요합니다.',
+    '공유지분(1/2)': '공유지분 매각 — 지분만으로는 담보가치 산정이 어려워 금융기관이 대출을 꺼리는 경우가 있습니다.',
+    '건물만 매각(토지 제외)': '건물만 매각(토지 제외) — 토지와 분리되어 담보가치가 낮게 평가될 수 있습니다.',
+    '보전관리지역': '보전관리지역 — 건축·용도 제한으로 담보가치 산정이 보수적으로 이뤄질 수 있습니다.'
+  };
+  function loanLines(s) {
+    var out = [];
+    if (!s || !s.loan || !s.loan.length) {
+      out.push('<li><b>확인된 사유</b> — 현재 조회 기준 규제지역 및 주요 대출 제한 사유가 확인되지 않았습니다.</li>');
+      return out;
+    }
+    var parts = s.loan.map(function (k) { return LOAN_DESC[k] || (k + ' — 대출 심사에 영향을 줄 수 있는 사유입니다.'); });
+    out.push('<li><b>확인된 사유</b> — ' + parts.join(' ') + '</li>');
+    if (s.loan.indexOf('토지거래허가구역') !== -1) {
+      out.push('<li><b>경매 예외</b> — 토지거래허가구역이어도 경매로 취득하는 경우에는 「부동산 거래신고 등에 관한 법률」 제14조 제2항 제2호에 따라 허가가 면제됩니다.</li>');
+    }
+    return out;
+  }
+  var LOAN_DISC = '면책 단서 — 본 안내는 참고용 부가 정보이며, 규제지역이라도 예외적으로 대출이 가능하거나 비규제지역이라도 법령·금융당국 지침·개별 금융기관 내규 및 신청인 조건에 따라 대출이 제한될 수 있으므로 실제 가능 여부는 금융기관에 사전 확인하시기 바랍니다.';
+  var LOAN_STAGE = '<b>재건축·재개발(멸실 예정) 판별 기준</b> — ① 지번으로 정비구역 지정·지목을 조회하고, ② 관리처분인가 이후 단계이면 멸실 예정으로 보며, ③ 진행 단계가 확인되지 않으면 단정하지 않고 “정비구역 해당 · 관리처분·철거 여부 확인 필요”로 표시합니다.';
+
+  function loanBoxHtml(s, id) {
+    return '<div class="v12-loan' + (id === 'p' ? ' v12-loan-p' : '') + '" id="' + (id === 'p' ? 'v12-loan-p' : 'v12-loan-3p') + '">' +
+      '<div class="lh">🏦 대출 참고 안내 <span class="tag">부가 정보 · 참고용</span></div>' +
+      '<ul>' + loanLines(s).join('') + '</ul>' +
+      '<div class="stage">' + LOAN_STAGE + '</div>' +
+      '<div class="disc">' + LOAN_DISC + '</div>' +
+      '</div>';
+  }
+
+  function loanSummary(s) {
+    if (!s) return '-';
+    if (!s.loan || !s.loan.length) return '<span class="v12-ok">확인된 사유 없음</span>';
+    return '<span class="v12-warn">⚠️ ' + esc12(s.loan.join(' · ')) + ' 사유 있음</span>';
+  }
+
+  /* =====================================================================
+     127. 1페이지 하단 법적 필수 푸터
+     ===================================================================== */
+  function mountFooter() {
+    var host = document.getElementById('search_screen');
+    if (!host || document.getElementById('v12-footer')) return;
+    var f = document.createElement('footer');
+    f.id = 'v12-footer';
+    f.innerHTML =
+      '<span class="f-line">' +
+        '<span class="f-strong">법률사무소 문곡</span><span class="f-sep">|</span>대표변호사 박근하' +
+        '<span class="f-sep">|</span>사업자등록번호 : 표기 자리' +
+        '<span class="f-sep">|</span>서울특별시 서초구 법원로 3길 24, 202호' +
+      '</span>' +
+      '<span class="f-line">' +
+        '전화 010-9414-9265<span class="f-sep">|</span>개인정보보호책임자 : 박근하(대표변호사)' +
+        '<span class="f-sep">|</span>이메일 : 문의 후 안내' +
+      '</span>' +
+      '<span class="f-line f-links">' +
+        '<a href="javascript:void(0)" onclick="v12FooterDoc(\'terms\')">이용약관</a>' +
+        '<a href="javascript:void(0)" onclick="v12FooterDoc(\'privacy\')">개인정보처리방침</a>' +
+        '<a href="javascript:void(0)" onclick="v12FooterDoc(\'map\')">오시는 길</a>' +
+      '</span>';
+    host.appendChild(f);
+  }
+  window.v12FooterDoc = function (kind) {
+    var t = kind === 'terms' ? '이용약관' : kind === 'privacy' ? '개인정보처리방침' : '오시는 길';
+    var body = kind === 'map'
+      ? '서울특별시 서초구 법원로 3길 24, 202호 (법률사무소 문곡)\n전화 010-9414-9265\n※ 방문 전 전화로 일정을 확인해 주세요.'
+      : '[' + t + '] 전문은 정식 오픈 시 게시됩니다.\n현재는 프로토타입으로, 문의는 010-9414-9265로 주시면 안내해 드립니다.';
+    if (typeof showNotice === 'function') showNotice(body, t);
+  };
+
+  /* =====================================================================
+     111. 매각물건명세서로 조회하기 + 업로드 팝업
+     ===================================================================== */
+  function mountStatement() {
+    var link = document.getElementById('search-bottom-link');
+    if (link) {
+      link.innerHTML = '<button type="button" id="v12-statement-link" onclick="v12OpenStatement()">' +
+        '<span class="ico">📄</span><span>매각물건명세서로 조회하기</span></button>' +
+        '<span class="v12-stmt-sub">사건번호를 몰라도, 가지고 계신 매각물건명세서(PDF·사진)만으로 권리분석을 시작할 수 있습니다.</span>';
+    }
+    if (document.getElementById('modal-statement')) return;
+    var d = document.createElement('div');
+    d.className = 'modal-bg';
+    d.id = 'modal-statement';
+    d.innerHTML = '<div class="modal" style="max-width:520px;">' +
+      '<h2 style="margin:0 0 4px;">📄 매각물건명세서로 조회하기</h2>' +
+      '<p class="sub" style="margin:0 0 10px;">내 PC·휴대폰에 있는 매각물건명세서(PDF·사진)를 올리면, 사건번호 없이도 명세서 기준으로 권리분석을 시작합니다.</p>' +
+      '<div class="drop">' +
+        '<div class="big">파일을 여기에 끌어다 놓거나 아래 버튼을 누르세요</div>' +
+        '<div class="sm">PDF · JPG · PNG · 스캔 사진 가능 (1건)</div>' +
+        '<input type="file" id="v12-stmt-file" accept=".pdf,image/*" style="display:none" onchange="v12StatementPicked(this)" />' +
+        '<div style="margin-top:12px;"><button class="btn primary" onclick="document.getElementById(\'v12-stmt-file\').click()">파일 찾아보기</button></div>' +
+      '</div>' +
+      '<div class="fname" id="v12-stmt-name"></div>' +
+      '<p class="tiny" style="line-height:1.6;">※ 올리신 명세서만 분석하면 소유자·최저매각가·입찰일·현황조사서 등 서류에 없는 항목은 <b>“서류 미기재(사건번호 조회 시 확인)”</b>로 표시됩니다. 프로그램 오류가 아닙니다.</p>' +
+      '<div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">' +
+        '<button class="btn" onclick="closeModal(\'modal-statement\')">닫기</button>' +
+        '<button class="btn primary" id="v12-stmt-go" onclick="v12StatementAnalyze()" disabled>분석 시작</button>' +
+      '</div></div>';
+    document.body.appendChild(d);
+    var drop = d.querySelector('.drop');
+    drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.style.background = '#EEF4FF'; });
+    drop.addEventListener('dragleave', function () { drop.style.background = ''; });
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault(); drop.style.background = '';
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) v12StatementFile(e.dataTransfer.files[0]);
+    });
+  }
+  var stmtFile = null;
+  window.v12OpenStatement = function () {
+    mountStatement();
+    if (typeof openModal === 'function') openModal('modal-statement');
+  };
+  window.v12StatementPicked = function (input) {
+    if (input && input.files && input.files[0]) v12StatementFile(input.files[0]);
+  };
+  function v12StatementFile(f) {
+    stmtFile = f;
+    var name = document.getElementById('v12-stmt-name');
+    if (name) { name.className = 'fname show'; name.textContent = '선택한 파일 : ' + f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + 'KB)'; }
+    var go = document.getElementById('v12-stmt-go');
+    if (go) go.disabled = false;
+  }
+  window.v12StatementAnalyze = function () {
+    if (!stmtFile) { if (typeof showNotice === 'function') showNotice('먼저 매각물건명세서 파일을 선택해 주세요.', '파일 선택'); return; }
+    if (typeof closeModal === 'function') closeModal('modal-statement');
+    if (typeof showNotice === 'function') {
+      showNotice('프로토타입에서는 실제 업로드·분석 없이 화면만 동작합니다.\n정식 오픈 시 명세서 원문에서 매각 대상·비고란·인수권리를 자동으로 읽어 분석합니다.', '매각물건명세서 분석 (준비 중)');
+    }
+  };
+
+  /* =====================================================================
+     114. 이용 목적 선택 팝업 — 위 중복 문구(최초 1회 이용 목적 선택) 삭제
+     ===================================================================== */
+  function cleanRoleModal() {
+    var m = document.getElementById('modal-role-select');
+    if (!m) return;
+    var badge = m.querySelector('.qa-badge');
+    if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
+  }
+
+  /* =====================================================================
+     112. 1페이지 검색 결과 — 점선 박스 제거 · 최초/최저 색 구분 ·
+          배지 정렬 · 입찰일 오른쪽에 입찰 판단 요약
+     ===================================================================== */
+  function decorateRows12() {
+    $$('#sr-list .sr-row').forEach(function (row) {
+      var uid = row.getAttribute('data-uid');
+      var c = null;
+      try { c = resolveCase(uid); } catch (e) { c = null; }
+      if (!c) return;
+      var box = row.querySelector('.sr-money') || row.querySelector('.sr-facts');
+      if (!box) return;
+      var s = siteOf(c) || {};
+      var dep = { amt: Math.round(Number(c.minPrice) * 0.1), pct: '10%' };
+      try { dep = calcBidDeposit(c); } catch (e) { }
+      var pct = Math.round((Number(c.minPrice) / Number(c.appraisal)) * 100);
+      var right = '<span class="v12-fact-right">' +
+          '<span><span class="k">물건</span> ' + esc12(s.kind || '-') + '</span>' +
+          '<span class="sep">·</span>' +
+          '<span><span class="k">보증금</span> <b>' + fmt(dep.amt) + '</b> (' + (dep.pct === '10%' ? '10%' : '20%') + ')</span>' +
+          '<span class="sep">·</span>' +
+          '<span><span class="k">최저가율</span> <b>' + pct + '%</b></span>' +
+          '<span class="sep">·</span>' +
+          '<span><span class="k">유찰</span> <b>' + (s.fail || 0) + '회</b></span>' +
+        '</span>';
+      if (row.querySelector('.sr-money')) {
+        var fa = box.querySelector('.fa b'), fm = box.querySelector('.fm b'), fd = box.querySelector('.fd b');
+        var faV = fa ? fa.textContent : fmt(c.appraisal);
+        var fmV = fm ? fm.textContent : fmt(c.minPrice);
+        var fdV = fd ? fd.textContent : (wdK(c.bidDate) || c.bidDate);
+        box.innerHTML = '<span class="sr-prices">' +
+            '<span class="fa"><span class="w-fa">최초</span>매각가 <b>' + esc12(faV) + '</b></span>' +
+            '<span class="fm"><span class="w-fm">최저</span>매각가 <b>' + esc12(fmV) + '</b></span>' +
+          '</span>' +
+          '<span class="fd">입찰일 <b>' + esc12(fdV) + '</b></span>';
+        var band = row.querySelector('.sr-v9-band');
+        if (band) band.insertAdjacentHTML('beforeend', right);
+      } else {
+        box.innerHTML =
+          '<span class="fa"><span class="w-fa">최초</span>매각가 <b>' + fmt(c.appraisal) + '</b></span>' +
+          '<span class="fm"><span class="w-fm">최저</span>매각가 <b>' + fmt(c.minPrice) + '</b></span>' +
+          '<span class="fd">입찰일 <b>' + esc12(wdK(c.bidDate) || c.bidDate) + '</b></span>' + right;
+      }
+    });
+    /* 상태 배지 세로 정렬 */
+    $$('#sr-list .v10-status').forEach(function (b) { b.style.verticalAlign = 'middle'; });
+  }
+  var prevRenderSearchList12 = window.renderSearchList;
+  window.renderSearchList = function () {
+    if (typeof prevRenderSearchList12 === 'function') prevRenderSearchList12.apply(this, arguments);
+    try { decorateRows12(); } catch (e) { }
+  };
+
+  /* =====================================================================
+     115 · 116 · 118. 3페이지 물건 기본 정보 · 1번 신호등 · 항목별 전화
+     ===================================================================== */
+  /* 115: 사건번호와 물건번호 사이 공백 텍스트 노드를 없애 '바로 옆'에 붙인다 */
+  function tightenItemNo() {
+    var full = document.querySelector('#r-basic-body .b-full');
+    if (!full) return;
+    Array.prototype.slice.call(full.childNodes).forEach(function (n) {
+      if (n.nodeType === 3 && !n.textContent.trim()) {
+        var prev = n.previousSibling, next = n.nextSibling;
+        if (prev && next && prev.nodeType === 1 && next.nodeType === 1 &&
+            prev.classList.contains('b-caseno') && next.classList.contains('item-no')) {
+          full.removeChild(n);
+        }
+      }
+    });
+  }
+
+  function addConclDot() {
+    var head = document.getElementById('r-concl-head');
+    var title = document.getElementById('r-concl-title');
+    if (!head || !title) return;
+    var item = document.getElementById('item-1');
+    var cls = item ? item.className : '';
+    var key = /danger/.test(cls) ? 'red' : /caution/.test(cls) ? 'yellow' : 'green';
+    var old = document.getElementById('r-concl-sig-dot');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var sp = document.createElement('span');
+    sp.id = 'r-concl-sig-dot';
+    sp.className = 'd-' + key;
+    sp.setAttribute('data-sig', key);
+    sp.setAttribute('aria-label', key === 'red' ? '위험' : key === 'yellow' ? '주의' : '안전');
+    if (title.parentNode) title.parentNode.insertBefore(sp, title.nextSibling);
+  }
+
+  function addItemPhones() {
+    [2, 3, 4, 5, 6, 7].forEach(function (n) {
+      var it = document.getElementById('item-' + n);
+      if (!it) return;
+      var body = it.querySelector('.item-body');
+      if (!body) return;
+      var old = body.querySelector('.v12-item-phone');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var cls = it.className;
+      var kind = /danger/.test(cls) ? 'red' : /caution/.test(cls) ? 'yellow' : '';
+      if (!kind) return;
+      var d = document.createElement('div');
+      d.className = 'v12-item-phone is-' + kind;
+      d.innerHTML = '<span class="txt">' + (kind === 'red'
+        ? '위험 항목입니다. 혼자 판단하지 말고 입찰 전에 확인하세요.'
+        : '주의 항목입니다. 애매하면 입찰 전에 물어보세요.') + '</span>' +
+        '<button class="btn sm primary" onclick="event.stopPropagation(); openModal(\'modal-phone\')">📞 피클 전화하기</button>';
+      body.appendChild(d);
+    });
+  }
+
+  function basicExtraHtml(s, cls) {
+    if (!s) return '';
+    var c1 = cls ? ' ' + cls : '';
+    var h = '';
+    h += '<div class="bl v12-extra"><span class="bl-t">토지 면적</span></div><div class="bv v12-extra">' + esc12(s.land) + '</div>';
+    h += '<div class="bl v12-extra"><span class="bl-t">건물 면적</span></div><div class="bv v12-extra">' + esc12(s.build) + '</div>';
+    h += '<div class="bl v12-extra">용도지역</div><div class="bv v12-extra">' + esc12(s.zone) +
+      '<span class="v12-tip" tabindex="0" role="button" aria-label="용도지역 설명">?<span class="bub">용도지역은 땅에 지을 수 있는 건물의 종류·규모를 정하는 기준입니다. 실제 건축 가능 여부는 지자체 조례와 지구단위계획에 따라 달라집니다.</span></span></div>';
+    h += '<div class="bl v12-extra">건폐율 · 용적률</div><div class="bv v12-extra">' + esc12(s.bcr) + ' · ' + esc12(s.far) +
+      '<span class="v12-sub">법정 기준 · 지자체 조례 확인 필요</span></div>';
+    h += '<div class="bl v12-extra">입점 가능 업종</div><div class="bv wide v12-extra">' + esc12(s.shop) + '</div>';
+    h += '<div class="bl v12-extra">건축 가능 여부</div><div class="bv wide v12-extra">' +
+      (/제한/.test(s.buildable) ? '<span class="v12-warn">⚠️ ' + esc12(s.buildable) + '</span>' : esc12(s.buildable)) +
+      (s.buildNote ? '<span class="v12-sub">' + esc12(s.buildNote) + '</span>' : '') + '</div>';
+    h += '<div class="bl v12-extra">대출 제한</div><div class="bv wide v12-extra">' + loanSummary(s) +
+      '<span class="v12-sub">자세한 사유는 아래 🏦 대출 참고 안내 참조</span></div>';
+    void c1;
+    return h;
+  }
+
+  function addBasicExtras3() {
+    var c = curCase();
+    var s = siteOf(c);
+    var rest = document.getElementById('r-basic-body-rest');
+    var wrap = document.getElementById('r-basic');
+    if (!rest || !wrap || !s) return;
+    $$('.v12-extra', rest).forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); });
+    var gap = rest.querySelector('.b-gap');
+    var html = basicExtraHtml(s);
+    if (gap) gap.insertAdjacentHTML('afterend', html);
+    else rest.insertAdjacentHTML('afterbegin', html);
+    var old = document.getElementById('v12-loan-3p');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    wrap.insertAdjacentHTML('beforeend', loanBoxHtml(s, '3p'));
+  }
+
+  /* =====================================================================
+     125. 소유자·채무자 — 지하철 노선도형 이의분석 (쇼윈도)
+     ===================================================================== */
+  var OWNER = {
+    court: '서울중앙지방법원', acc: '중앙12계', no: '2023타경113343', itemNo: '(1)',
+    owner: '김○○ 외 1 (개인정보 비공개)', kind: '아파트 (집합건물 · 대지권 포함)',
+    zip: '06281', jibun: '서울 강남구 대치동 670', detail: '동부센트레빌 101동 10층 1003호',
+    road: '서울 강남구 선릉로 206',
+    appr: '5,050,000,000원', min: '5,050,000,000원', win: '5,356,000,000원',
+    winDate: '2026-11-26', decision: '2026-12-03', payDate: '2027-01-14',
+    startDate: '2023-09-25', claim: '3,236,007,810원', kmType: '임의경매', fail: 0,
+    land: '65.6㎡ (19.8평)', build: '161.5㎡ (48.8평)'
+  };
+
+  var OWNER_STOPS = [
+    { n: 1, state: 'past', name: '경매개시결정에 대한 이의', sub: '기각되면 즉시항고',
+      grade: 'no', gradeTxt: '없음',
+      concl: '개시결정은 적법하게 송달되어, 지금은 다툴 사유가 확인되지 않았습니다.' },
+    { n: 2, state: 'past', name: '집행에 관한 이의', sub: '기각·각하되면 특별항고',
+      grade: 'low', gradeTxt: '낮음',
+      concl: '집행 절차에서 다툴 만한 하자는 크지 않습니다.' },
+    { n: 3, state: 'past', name: '청구이의의 소 · 강제집행정지', sub: '채권 자체를 다투는 단계',
+      grade: 'low', gradeTxt: '낮음',
+      concl: '지금 단계에서는 소송을 내도 매각을 멈추기 어렵습니다.' },
+    { n: 4, state: 'now', name: '매각허가에 대한 이의', sub: '1차 이의신청 · 매각결정기일 전',
+      grade: 'high', gradeTxt: '높음',
+      concl: '충분히 이의신청할 필요가 있습니다.' },
+    { n: 5, state: 'next', name: '매각허가결정에 대한 즉시항고', sub: '2차 이의신청 · 결정 후 1주 이내',
+      grade: 'yes', gradeTxt: '있음',
+      concl: '1차가 기각되면 결정 공고일부터 1주 안에 다시 다툴 수 있습니다.' },
+    { n: 6, state: 'next', name: '배당이의 · 청구이의의 소', sub: '배당기일 이후',
+      grade: 'yes', gradeTxt: '있음',
+      concl: '배당표에 이의하면 배당이의의 소로 다툴 수 있습니다.' },
+    { n: 7, state: 'next', name: '부동산 인도명령에 대한 즉시항고', sub: '인도명령 송달 후',
+      grade: 'yes', gradeTxt: '있음',
+      concl: '인도명령이 부당하면 즉시항고로 다툴 수 있습니다.' }
+  ];
+
+  function gradeClass(g) { return g === 'high' ? 'g-high' : g === 'low' ? 'g-low' : g === 'yes' ? 'g-yes' : 'g-no'; }
+  function gradeColor(g) { return g === 'high' ? '#C0392B' : g === 'low' ? '#1B5696' : g === 'yes' ? '#C08A00' : '#1A6B42'; }
+
+  function buildOwnerSection() {
+    if (document.getElementById('owner_screen')) return;
+    var sec = document.createElement('section');
+    sec.id = 'owner_screen';
+    sec.style.display = 'none';
+    sec.innerHTML =
+      '<div class="ow-hero">' +
+        '<div class="kicker">🏠 소유자 · 채무자 모드 &nbsp;|&nbsp; 권리분석이 아니라 <b>이의분석</b>입니다</div>' +
+        '<h1>이의신청 노선도<small>지금 내릴 역만 밝게 켰습니다</small></h1>' +
+        '<p>이미 지나간 역은 회색으로만 남기고, 지금 실제로 신청할 수 있는 역과 남은 기한만 앞에 보여 드립니다.</p>' +
+        '<div class="ow-chips">' +
+          '<span class="ow-chip hot" id="ow-dday">매각결정기일까지 D-2</span>' +
+          '<span class="ow-chip">1단계 무료 · 등급과 한 줄 결론만</span>' +
+          '<span class="ow-chip">상세 사유 · 신청서는 2단계</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ow-case" id="ow-case"></div>' +
+      '<div class="v12-metro-card">' +
+        '<div class="mc-head">' +
+          '<div class="mc-title">이의신청 7개 역<small>낙찰 전 3개 역 · 낙찰 후 4개 역 — 역을 눌러 확인하세요</small></div>' +
+          '<div class="mc-legend"><span class="lg"><i class="pre"></i>낙찰 전</span><span class="lg"><i class="post"></i>낙찰 후</span><span class="lg"><i class="now"></i>지금 내릴 역</span></div>' +
+        '</div>' +
+        '<div class="v12-metro"><div class="vm-line"></div><ol class="vm-stops" id="vm-stops"></ol></div>' +
+        '<div class="vm-panel" id="vm-panel"></div>' +
+        '<div class="vm-hint">※ 지난 역은 눌러도 열리지 않습니다. 지금 할 수 있는 일만 남겨 두었습니다.</div>' +
+      '</div>' +
+      '<div class="ow-foot">' +
+        '<div class="ow-seg"><button class="on" type="button">소유자 · 채무자 (이의분석)</button><button type="button" onclick="v12GoBidder()">입찰자 · 낙찰자 (권리분석)</button></div>' +
+        '<span>상세 사유·신청서 초안은 2단계 유료 분석과 변호사 검수로 이어집니다.</span>' +
+        '<span class="sp"></span>' +
+        '<button class="btn sm primary" onclick="openModal(\'modal-phone\')">📞 피클 전화하기</button>' +
+        '<button class="btn sm" onclick="goScreen(\'search_screen\')">사건 다시 조회</button>' +
+      '</div>';
+    var main = document.querySelector('main.wrap') || document.body;
+    main.appendChild(sec);
+    try { if (SCREEN_IDS.indexOf('owner_screen') === -1) SCREEN_IDS.push('owner_screen'); } catch (e) { }
+  }
+
+  function renderOwnerCase() {
+    var box = document.getElementById('ow-case');
+    if (!box) return;
+    var dday = dayGap(todayISO(), OWNER.decision);
+    var dTxt = dday > 0 ? 'D-' + dday : dday === 0 ? 'D-day' : '기한 경과';
+    var chip = document.getElementById('ow-dday');
+    if (chip) chip.textContent = '매각결정기일 ' + OWNER.decision + ' · ' + dTxt;
+    box.innerHTML =
+      '<div class="c"><div class="k">사건번호</div><div class="v">' + OWNER.no + ' <small>' + OWNER.itemNo + '</small></div></div>' +
+      '<div class="c"><div class="k">법원 · 경매계</div><div class="v">' + OWNER.court + ' · ' + OWNER.acc + '</div></div>' +
+      '<div class="c"><div class="k">소유자</div><div class="v">' + OWNER.owner + '</div></div>' +
+      '<div class="c"><div class="k">물건 종류</div><div class="v">' + OWNER.kind + '</div></div>' +
+      '<div class="c wide"><div class="k">소재지</div><div class="v">' + OWNER.jibun + ' ' + OWNER.detail +
+        ' <small>· ' + OWNER.road + '</small></div></div>' +
+      '<div class="c"><div class="k">낙찰일</div><div class="v">' + wdK(OWNER.winDate) + '</div></div>' +
+      '<div class="c"><div class="k">낙찰가</div><div class="v">' + OWNER.win + '</div></div>' +
+      '<div class="c"><div class="k">매각결정기일</div><div class="v"><span class="danger">' + wdK(OWNER.decision) + ' · ' + dTxt + '</span></div></div>' +
+      '<div class="c"><div class="k">대금납부기한</div><div class="v">' + wdK(OWNER.payDate) + '</div></div>';
+  }
+
+  function renderOwnerStops() {
+    var ol = document.getElementById('vm-stops');
+    if (!ol) return;
+    ol.innerHTML = OWNER_STOPS.map(function (st) {
+      var cls = 'vstop ' + st.state;
+      if (st.state === 'past') {
+        return '<li class="' + cls + '" aria-disabled="true" title="이미 지나간 단계입니다">' +
+          '<span class="mdot">' + st.n + '</span>' +
+          '<span class="mtext"><span class="mname">' + esc12(st.name) + '</span>' +
+          '<span class="msub">' + esc12(st.sub) + '</span></span></li>';
+      }
+      return '<li class="' + cls + '" role="button" tabindex="0" onclick="v12Stop(' + st.n + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){v12Stop(' + st.n + ')}" aria-label="' + esc12(st.name) + ' 역 열기">' +
+        (st.state === 'now' ? '<span class="nowtag">지금 내릴 역</span>' : '') +
+        '<span class="mdot">' + st.n + '</span>' +
+        '<span class="mtext"><span class="mname">' + esc12(st.name) + '</span>' +
+        '<span class="msub">' + esc12(st.sub) + '</span></span></li>';
+    }).join('');
+  }
+
+  function stopByNo(n) {
+    for (var i = 0; i < OWNER_STOPS.length; i++) if (OWNER_STOPS[i].n === n) return OWNER_STOPS[i];
+    return null;
+  }
+
+  function renderStopPanel(n) {
+    var panel = document.getElementById('vm-panel');
+    if (!panel) return;
+    var st = stopByNo(n);
+    if (!st || st.state === 'past') { panel.innerHTML = ''; return; }
+    $$('#vm-stops .vstop').forEach(function (li) {
+      var d = li.querySelector('.mdot');
+      var num = d ? parseInt(d.textContent, 10) : 0;
+      li.classList.toggle('on', num === n);
+    });
+    var dday = dayGap(todayISO(), OWNER.decision);
+    var extra = st.state === 'now'
+      ? '<span class="badge" style="background:#FDECEA;color:#A92727;border:1px solid #F0C9C3;border-radius:999px;padding:2px 9px;font-size:11.6px;font-weight:900;">매각결정기일 ' + OWNER.decision + ' · ' + (dday > 0 ? 'D-' + dday : dday === 0 ? 'D-day' : '기한 경과') + '</span>'
+      : '';
+    var total = OWNER_STOPS.length;
+    var arrowPct = Math.round(((n - 0.5) / total) * 100);
+    panel.innerHTML = '<div class="vm-card" data-stop="' + n + '" style="--vm-arrow-left:' + arrowPct + '%">' +
+      '<button type="button" class="vclose" onclick="v12Stop(0)" aria-label="닫기">✕</button>' +
+      '<div class="vh"><span class="vn">' + n + '번 역</span><span class="vt">' + esc12(st.name) + '</span>' +
+        '<span class="grade ' + gradeClass(st.grade) + '"><span style="width:9px;height:9px;border-radius:50%;display:inline-block;background:' + gradeColor(st.grade) + ';"></span>' + esc12(st.gradeTxt) + '</span>' + extra + '</div>' +
+      '<p class="vconcl">' + esc12(st.concl) + '</p>' +
+      '<div class="vlock"><b>2단계에서 열리는 내용</b> — 이 역의 구체적인 이의신청 사유, 근거 서류, 신청서(1차 매각불허가신청서 · 2차 즉시항고장) 초안은 유료 분석과 변호사 검수 후에 제공됩니다. 지금은 등급과 결론만 보여 드립니다.</div>' +
+      '<div class="vbtns">' +
+        '<button class="btn sm primary" onclick="openModal(\'modal-pay\')">💳 2단계 상세 분석 신청</button>' +
+        '<button class="btn sm" onclick="openModal(\'modal-phone\')">📞 변호사 상담 연결</button>' +
+      '</div></div>';
+  }
+
+  window.v12Stop = function (n) { renderStopPanel(n); };
+  window.v12GoBidder = function () {
+    try { setMode('bidder'); } catch (e) { }
+    if (curCase()) goScreen('result_screen'); else goScreen('search_screen');
+  };
+  window.v12OpenOwner = function () {
+    buildOwnerSection();
+    try { state.mode = 'owner'; localStorage.setItem('ra_mode', 'owner'); applyMode(); } catch (e) { }
+    renderOwnerCase();
+    renderOwnerStops();
+    renderStopPanel(4);
+    goScreen('owner_screen');
+  };
+
+  /* 분기 — 소유자·채무자를 누르면 지하철 노선도 화면으로 실제 이동 */
+  window.chooseMode = function (m) {
+    try {
+      state.mode = m;
+      localStorage.setItem('ra_mode', m);
+      applyMode();
+    } catch (e) { }
+    if (typeof closeModal === 'function') closeModal('modal-role-select');
+    var uid = state.pendingUid;
+    state.pendingUid = null;
+    if (m === 'owner') { window.v12OpenOwner(); return; }
+    if (uid && typeof proceedOpenCase === 'function') { proceedOpenCase(uid); return; }
+    if (typeof showNotice === 'function') {
+      showNotice('[' + (typeof modeLabel === 'function' ? modeLabel(m) : m) + ' 모드]로 시작합니다.\n우측 상단 [현재: ○○ 모드 ⇄] 버튼으로 언제든 바꿀 수 있습니다.', '이용 목적 선택');
+    }
+  };
+  window.toggleModeQuick = function () {
+    var m = state.mode === 'owner' ? 'bidder' : 'owner';
+    if (m === 'owner') { window.v12OpenOwner(); return; }
+    try { setMode('bidder'); } catch (e) { }
+    if (typeof showNotice === 'function') showNotice('입찰자 모드로 전환했습니다.\n권리분석 결과는 두 모드가 같고, 하단 부가서비스만 모드에 맞게 바뀝니다.', '모드 전환');
+    if (curCase()) goScreen('result_screen'); else goScreen('search_screen');
+  };
+
+  /* =====================================================================
+     3페이지 후처리 묶음
+     ===================================================================== */
+  var prevRenderResult12 = window.renderResult;
+  window.renderResult = function () {
+    if (typeof prevRenderResult12 === 'function') prevRenderResult12.apply(this, arguments);
+    try { tightenItemNo(); } catch (e) { }
+    try { addConclDot(); } catch (e) { }
+    try { addItemPhones(); } catch (e) { }
+    try { addBasicExtras3(); } catch (e) { }
+  };
+
+  /* =====================================================================
+     110 · 117 · 119. 4페이지 — A4 2장 분할 + 활자 확대 + 제목 정렬
+                    + 4번 안전 항목명 표기
+     ===================================================================== */
+  function officeName() {
+    try { return (state.b2b && state.b2b.office) || '법률사무소 문곡'; } catch (e) { return '법률사무소 문곡'; }
+  }
+
+  function page2Head(c) {
+    return '<div class="rp-mast rp-mast2"><div class="rp-firm">' +
+        '<span class="rp-firm-name">' + esc12(officeName()) + '</span>' +
+        '<span class="rp-firm-sep"></span><span class="rp-firm-who">변호사 박근하</span></div>' +
+        '<div class="rp-meta"><b>' + esc12(c.id) + '</b><span class="rp-bar">|</span>2 / 2 쪽</div></div>' +
+      '<div class="rp-cont">경매 부동산 권리분석 리포트 <b>계속</b></div>';
+  }
+
+  /* v11 의 한 장짜리 리포트를
+     1쪽(머리말·제목·물건 기본 정보·1번 핵심 결론) /
+     2쪽(2~7번·붙임·면책·직인) 으로 나눈다 */
+  function splitSheets(raw, c) {
+    if (!raw) return '';
+    var marker = '<div class="rp-sec"><div class="rp-sec-h"><span class="rp-no">2</span>';
+    var i = raw.indexOf(marker);
+    if (i < 0) return raw;
+    var head = raw.slice(0, i);
+    var tail = raw.slice(i);
+    var mark = '<div class="rp-pagemark"><span>1 / 2 쪽 · 물건 기본 정보와 핵심 결론</span>' +
+      '<span>2쪽에서 2~7번 항목이 이어집니다 →</span></div>';
+    var page1 = head + mark + '</div></div>';
+    var page2 = '<div class="p11p p11-page2" id="p11sheet2"><div class="p11box">' + page2Head(c) + tail;
+    return page1 + page2;
+  }
+
+  window.buildPrintFull = function (c) { try { return splitSheets(window.v11.sheet(c), c); } catch (e) { return ''; } };
+  window.buildPrintSummary = function (c) { try { return splitSheets(window.v11.sheet(c), c); } catch (e) { return ''; } };
+
+  /* 4번 안전 줄 — 실제 확인한 항목 이름이 드러나게 (119번) */
+  function fixSafeLine() {
+    /* 119: 안전 한 줄에 실제 확인한 권리 항목 이름이 드러나게 (가처분 · 가등기 · 예고등기 · 유치권 등 ○개 항목 이상 없음) */
+    var cats = [];
+    try {
+      $$('#item-4 table tbody tr[data-sig="none"] .c-item').forEach(function (el) {
+        var t = (el.textContent || '').replace(/\s+/g, ' ')
+          .replace(/^\d+[).]\s*/, '').replace(/🆕/g, '')
+          .replace(/\s*\([^)]*\)/g, '').trim();
+        if (t && cats.indexOf(t) === -1) cats.push(t);
+      });
+    } catch (e) { }
+    $$('#p-body .rp-safe .rp-s-txt').forEach(function (b) {
+      var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!t || b.getAttribute('data-v12')) return;
+      var m = t.match(/^(.+?)\s*등\s*(\d+)\s*개 항목 이상 없음/);
+      if (!m) return;
+      b.innerHTML = '<b>가처분 · 가등기 · 예고등기 · 유치권 등 ' + m[2] + '개 항목 이상 없음</b>' +
+        (cats.length
+          ? '<span class="rp-t-dim" style="display:block;font-size:7.8pt;margin-top:.5mm;">확인 항목 — ' +
+            esc12(cats.join(' · ')) + ' (' + m[2] + '개)</span>'
+          : '');
+      b.setAttribute('data-v12', '1');
+    });
+  }
+
+  function fixEyebrow() {
+    $$('#p-body .p11p').forEach(function (p) {
+      var h1 = p.querySelector('h1.rp-rep');
+      var eb = p.querySelector('.rp-eyebrow');
+      if (!h1 || !eb) return;
+      if (eb.getAttribute('data-v12w') === '1') return;
+      h1.insertAdjacentElement('afterend', eb);
+      var w = h1.getBoundingClientRect().width;
+      try {
+        var rg = document.createRange();
+        rg.selectNodeContents(h1);
+        var tw = rg.getBoundingClientRect().width;
+        if (tw > 40) w = tw;
+      } catch (e) { }
+      if (w > 40) eb.style.width = Math.round(w) + 'px';
+      eb.style.marginTop = '1.6mm';
+      eb.setAttribute('data-v12w', '1');
+    });
+  }
+
+  function addPrintExtras() {
+    var c = curCase();
+    var s = siteOf(c);
+    var box = document.getElementById('p11sheet');
+    if (!box) return;
+    var grid = box.querySelector('.rp-bgrid');
+    if (grid && s) {
+      $$('.v12-pr-extra', grid).forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); });
+      var html =
+        '<div class="rp-brow v12-pr-extra"><div class="rp-k">토지 면적</div><div class="rp-v">' + esc12(s.land) + '</div></div>' +
+        '<div class="rp-brow v12-pr-extra"><div class="rp-k">건물 면적</div><div class="rp-v">' + esc12(s.build) + '</div></div>' +
+        '<div class="rp-brow v12-pr-extra"><div class="rp-k">용도지역</div><div class="rp-v">' + esc12(s.zone) + '</div></div>' +
+        '<div class="rp-brow v12-pr-extra"><div class="rp-k">건폐율 · 용적률</div><div class="rp-v">' + esc12(s.bcr) + ' · ' + esc12(s.far) + '</div></div>' +
+        '<div class="rp-brow rp-full v12-pr-extra"><div class="rp-k">입점 가능 업종</div><div class="rp-v">' + esc12(s.shop) + '</div></div>' +
+        '<div class="rp-brow rp-full v12-pr-extra"><div class="rp-k">건축 가능 여부</div><div class="rp-v">' +
+          (/제한/.test(s.buildable) ? esc12(s.buildable) : esc12(s.buildable) + (s.buildNote ? ' <span class="rp-sub">· ' + esc12(s.buildNote) + '</span>' : '')) +
+        '</div></div>' +
+        '<div class="rp-brow rp-full v12-pr-extra"><div class="rp-k">대출 제한</div><div class="rp-v">' +
+          (s.loan && s.loan.length ? esc12(s.loan.join(' · ')) + ' 사유 있음' : '확인된 사유 없음') +
+        '</div></div>';
+      grid.insertAdjacentHTML('beforeend', html);
+    }
+    var basic = box.querySelector('.rp-basic');
+    var oldLoan = document.getElementById('v12-loan-p');
+    if (oldLoan && oldLoan.parentNode) oldLoan.parentNode.removeChild(oldLoan);
+    if (basic && s) basic.insertAdjacentHTML('afterend', loanBoxHtml(s, 'p'));
+  }
+
+  /* 두 장 각각 지면 안에 들어오게 (넘치면 내용 상자만 단계적으로 축소) */
+  var STEPS12 = ['fit1', 'fit2', 'fit3', 'fit4', 'fit5', 'fit6', 'fit7'];
+  function fitSheet(id) {
+    var sh = document.getElementById(id);
+    if (!sh) return null;
+    sh.className = 'p11p' + (id === 'p11sheet2' ? ' p11-page2' : '') + (state.showHeaderInPrint === false ? ' p11-nohdr' : '');
+    var r = sh.getBoundingClientRect();
+    if (!r.height || r.width / MM < 199) return { skip: 'mobile' };
+    function contentBottom() {
+      var kids = $$('.p11box > *', sh).filter(function (el) {
+        return !el.classList.contains('rp-attach') && !el.classList.contains('rp-foot') && !el.classList.contains('rp-pagemark');
+      });
+      var last = kids.length ? kids[kids.length - 1] : null;
+      if (!last) return 0;
+      return (last.getBoundingClientRect().bottom - r.top) / MM;
+    }
+    function footBottom() {
+      var f = sh.querySelector('.rp-foot');
+      if (!f) return contentBottom();
+      return (f.getBoundingClientRect().bottom - r.top) / MM;
+    }
+    function reserved() {
+      var at = sh.querySelector('.rp-attach');
+      var ft = sh.querySelector('.rp-foot');
+      var pm = sh.querySelector('.rp-pagemark');
+      var h = 0;
+      if (at) h += at.getBoundingClientRect().height / MM + 4.6;
+      if (ft) h += ft.getBoundingClientRect().height / MM + 3;
+      if (pm) h += pm.getBoundingClientRect().height / MM + 3;
+      return h;
+    }
+    var i = 0;
+    var limit = A4_CONTENT_BOTTOM - reserved();
+    while ((contentBottom() > limit + 0.4 || footBottom() > A4_CONTENT_BOTTOM + 0.4) && i < STEPS12.length) {
+      sh.classList.add(STEPS12[i]);
+      i++;
+      limit = A4_CONTENT_BOTTOM - reserved();
+    }
+    var out = { bottom: +contentBottom().toFixed(2), foot: +footBottom().toFixed(2), step: i, h: +(r.height / MM).toFixed(2) };
+    sh.setAttribute('data-v12-bottom', String(out.bottom));
+    return out;
+  }
+  window.fit12 = function () {
+    var a = fitSheet('p11sheet');
+    var b = fitSheet('p11sheet2');
+    try { state.v12fit = { p1: a, p2: b }; } catch (e) { }
+    return { p1: a, p2: b };
+  };
+
+  function decoratePrint12() {
+    try { fixEyebrow(); } catch (e) { }
+    try { addPrintExtras(); } catch (e) { }
+    try { fixSafeLine(); } catch (e) { }
+    try { window.fit12(); } catch (e) { }
+  }
+
+  var prevRenderPrint12 = window.renderPrint;
+  window.renderPrint = function () {
+    if (typeof prevRenderPrint12 === 'function') prevRenderPrint12.apply(this, arguments);
+    decoratePrint12();
+  };
+
+  var prevGo12 = window.goScreen;
+  window.goScreen = function (id) {
+    if (typeof prevGo12 === 'function') prevGo12.apply(this, arguments);
+    if (id === 'print_screen') setTimeout(decoratePrint12, 40);
+    if (id === 'owner_screen') { try { renderOwnerCase(); renderOwnerStops(); if (!document.querySelector('#vm-panel .vm-card')) renderStopPanel(4); } catch (e) { } }
+  };
+
+  window.addEventListener('resize', function () { setTimeout(function () { try { window.fit12(); } catch (e) { } }, 90); });
+
+  /* =====================================================================
+     부팅
+     ===================================================================== */
+  function boot12() {
+    buildOwnerSection();
+    mountFooter();
+    mountStatement();
+    cleanRoleModal();
+    try { decorateRows12(); } catch (e) { }
+    var mb = document.getElementById('btn-mode');
+    if (mb && mb.getAttribute('data-v12') !== '1') mb.setAttribute('data-v12', '1');
+    try { if (document.getElementById('print_screen') && getComputedStyle(document.getElementById('print_screen')).display !== 'none') decoratePrint12(); } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot12);
+  else boot12();
+  setTimeout(boot12, 60);
+  setTimeout(function () { try { cleanRoleModal(); } catch (e) { } }, 300);
+
+  /* 검수용 공개 */
+  window.v12 = {
+    site: SITE, owner: OWNER, stops: OWNER_STOPS,
+    openOwner: window.v12OpenOwner, stop: window.v12Stop,
+    fit: window.fit12, split: splitSheets
+  };
 })();
 
 </script>
