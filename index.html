@@ -4053,7 +4053,8 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v15-root .v15-basic .v b { font-weight: 900; }
 #v15-root .v15-basic .v .fa { color: #1B4D9B; font-weight: 900; }
 #v15-root .v15-basic .v .fm { color: var(--v15-danger); font-weight: 900; }
-#v15-root .v15-basic .v .sm { font-size: 10.4px; font-weight: 800; color: #8A8577; white-space: nowrap; }
+#v15-root .v15-basic .v .sm { font-size: 10.4px; font-weight: 800; color: #8A8577; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#v15-root .v15-basic .v .fa, #v15-root .v15-basic .v .fm { flex: 0 0 auto; }
 #v15-root .v15-basic .v.v-pr { font-size: 13px; }
 #v15-root .v15-basic .v.v-pr .fa, #v15-root .v15-basic .v.v-pr .fm { font-size: 13px; }
 #v15-root .v15-basic .wide {
@@ -18940,15 +18941,17 @@ function removeBatchCase(uid, ev) {
       html += full('소재지', addrFull);
       html += full('도로명', road ? ESC(road) : '<span class="sm">도로명 없음(지번 기준)</span>');
       html += row('건물면적', build, '토지면적 · 지목', land + ' / ' + ESC(jimok));
+      var failTxt = (s && s.fail) ? (s.fail + '회 유찰 · ') : '최초대비 ';
       html += row('최초매각가', '<span class="fa">' + WON(c.appraisal) + '</span>',
-        '최저매각가', '<span class="fm">' + WON(c.minPrice) + '</span> <span class="sm">' + (s && s.fail || 0) + '회 유찰 · ' + pct15(c) + '%</span>', '', 'v-pr');
+        '최저매각가', '<span class="fm">' + WON(c.minPrice) + '</span> <span class="sm">' + failTxt + pct15(c) + '%</span>', '', 'v-pr');
       html += row('입찰일', '<b>' + wd15(c.bidDate) + '</b>', '입찰보증금', WON(dep.amt) + ' <span class="sm">' + (dep.pct || '10%') + '</span>', '', 'v-pr');
       html += row('다음입찰일', wd15(nextBid15(c)), '다음최저매각가', WON(nextMin15(c)));
       html += row('낙찰일', ESC(c.winDate || '미정'), '매각결정기일', wd15(addDays15(c.bidDate, 7)));
     } else {
       var loan = (s && s.loan && s.loan.length) ? '<span style="color:#C0392B;font-weight:900;">⚠️ ' + ESC(s.loan.join(' · ')) + '</span>' : '확인된 사유 없음';
+      var bf = (s && s.bcr && s.far) ? (s.bcr + ' · ' + s.far) : '미확인';
       html += row('용도지역', ESC((s && s.zone) || '미확인') + qBtn15('zone'),
-        '건폐율 · 용적률', ESC((s && s.bcr) || '-') + ' · ' + ESC((s && s.far) || '-') + qBtn15('far'));
+        '건폐율 · 용적률', ESC(bf) + qBtn15('far'));
       html += row('가능업종', ESC((s && s.shop) || '미확인') + qBtn15('shop'), '대출제한', loan + qBtn15('loan'));
       html += row('재개발 · 재건축', '해당 없음' + qBtn15('redev'), '기타', ESC(etc15(c, s)));
       /* 160: 오피스텔 용도 전환을 소비자 눈높이로 1줄 안내 */
@@ -19652,6 +19655,14 @@ function removeBatchCase(uid, ev) {
       if (typeof state !== 'undefined') state.v13SkipStage = false;
     }
     setTimeout(function () { try { window.scrollTo(0, 0); } catch (e) { } }, 60);
+    /* 부팅 뒤 늦게 뜨는 안내 창(역할 선택)까지 한 번 더 닫는다 */
+    [120, 420, 900].forEach(function (ms) {
+      setTimeout(function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.modal-bg'), function (m) {
+          if (m.id !== 'modal-v15-test') m.style.display = 'none';
+        });
+      }, ms);
+    });
   };
   W.v15CloseTest = function () {
     var el = document.getElementById('modal-v15-test');
