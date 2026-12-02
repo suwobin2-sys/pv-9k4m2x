@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v14 (2026-12-01)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v15 (2026-12-02)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -3941,6 +3941,1081 @@ body.hide-qa .v10-mark { outline: none !important; }
   height: 7.2mm; width: auto; display: inline-block; vertical-align: -1.6mm;
   margin-right: 2.4mm;
 }
+
+
+/* ===== v15 CSS ===== */
+/* =====================================================================
+   v15 CSS (2026-12-02 밤) — 3페이지 Ⅰ~Ⅵ 전면 개편 (165 · 155~161 · 153 · 164)
+   모든 클래스는 v15- 접두어로만 쓴다(기존 v14 화면 스타일과 충돌 방지).
+   ===================================================================== */
+
+#v15-root {
+  --v15-navy: #0F2238;
+  --v15-ink: #1A1A1A;
+  --v15-mut: #6B6455;
+  --v15-line: #E7E2D8;
+  --v15-paper: #FBFAF7;
+  --v15-safe: #1A6B42;
+  --v15-warn: #C08A00;
+  --v15-danger: #C0392B;
+  --v15-vdanger: #8E1B12;
+  display: block;
+  text-align: left;
+  color: var(--v15-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 공통 대단락 제목 ---------- */
+#v15-root .v15-sec {
+  margin: 26px 0 0;
+}
+#v15-root .v15-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 9px;
+  padding: 0 0 7px;
+  border-bottom: 2px solid var(--v15-navy);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+  color: var(--v15-navy);
+  line-height: 1.25;
+}
+#v15-root .v15-h .rn {
+  display: inline-block;
+  min-width: 26px;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--v15-navy);
+}
+#v15-root .v15-h .sub {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--v15-mut);
+  letter-spacing: 0;
+}
+#v15-root .v15-h .own {
+  margin-left: auto;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--v15-ink);
+  background: #F3F0E8;
+  border: 1px solid var(--v15-line);
+  border-radius: 999px;
+  padding: 2px 11px;
+  white-space: nowrap;
+}
+#v15-root .v15-h .own b { color: #0B3D91; }
+
+/* ---------- Ⅰ. 물건기본정보 표 ---------- */
+#v15-root .v15-basic {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1.18fr) 118px minmax(0, 1fr);
+  column-gap: 0;
+  row-gap: 0;
+  border: 1px solid var(--v15-line);
+  border-radius: 10px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+#v15-root .v15-basic .k {
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #4B5563;
+  background: var(--v15-paper);
+  border-bottom: 1px solid var(--v15-line);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+#v15-root .v15-basic .v {
+  padding: 7px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--v15-ink);
+  border-bottom: 1px solid var(--v15-line);
+  border-left: 1px solid #F2EEE5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#v15-root .v15-basic .v .tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7A7365;
+}
+#v15-root .v15-basic .v b { font-weight: 900; }
+#v15-root .v15-basic .v .fa { color: #1B4D9B; font-weight: 900; }
+#v15-root .v15-basic .v .fm { color: var(--v15-danger); font-weight: 900; }
+#v15-root .v15-basic .v .sm { font-size: 10.4px; font-weight: 800; color: #8A8577; white-space: nowrap; }
+#v15-root .v15-basic .v.v-pr { font-size: 13px; }
+#v15-root .v15-basic .v.v-pr .fa, #v15-root .v15-basic .v.v-pr .fm { font-size: 13px; }
+#v15-root .v15-basic .wide {
+  grid-column: 2 / -1;
+}
+#v15-root .v15-basic .k.wide-k { grid-column: 1 / 2; }
+#v15-root .v15-basic .v15-q {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1.4px solid #A9A296;
+  background: #FFF;
+  color: #6B6455;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+#v15-root .v15-basic .v15-q:hover { border-color: var(--v15-navy); color: var(--v15-navy); }
+
+/* 8줄만 스크롤 고정 */
+#v15-root #v15-basic-sticky {
+  position: sticky;
+  top: var(--v15-top, 0px);
+  z-index: 9;
+  background: #FFFFFF;
+  border: 1px solid var(--v15-line);
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 6px 14px rgba(15, 34, 56, 0.07);
+  overflow: hidden;
+}
+#v15-root #v15-basic-sticky .v15-basic {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+#v15-root #v15-basic-rest .v15-basic {
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  margin-top: 0;
+}
+#v15-root #v15-basic-rest .v15-basic .k,
+#v15-root #v15-basic-rest .v15-basic .v { border-bottom: 0; }
+#v15-root #v15-basic-rest .v15-basic .k { border-bottom: 1px solid var(--v15-line); }
+#v15-root #v15-basic-rest .v15-basic .v { border-bottom: 1px solid var(--v15-line); }
+#v15-root #v15-basic-rest .v15-basic > *:nth-last-child(-n+4) { border-bottom: 0 !important; }
+#v15-root #v15-basic-rest {
+  margin: 0 0 4px;
+  border: 0;
+}
+
+/* 말풍선(?) 팝업 */
+#v15-root .v15-bubble {
+  position: absolute;
+  z-index: 40;
+  max-width: 320px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid #C9C2B4;
+  background: #FFFDF7;
+  box-shadow: 0 10px 26px rgba(15, 34, 56, 0.18);
+  font-size: 12.2px;
+  font-weight: 700;
+  line-height: 1.62;
+  color: #2A2A2A;
+  text-align: left;
+}
+#v15-root .v15-bubble b { color: #0B3D91; }
+#v15-root .v15-bubble .x {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 900;
+  color: #8A8577;
+  cursor: pointer;
+}
+
+/* ---------- [주의사항] 4단계 신호등 ---------- */
+#v15-root #v15-warn { scroll-margin-top: 372px; }
+#v15-root .v15-warnbox {
+  margin: 14px 0 0;
+  border: 1.6px solid #D9D2C2;
+  border-radius: 12px;
+  background: #FFFDF8;
+  padding: 12px 14px 13px;
+}
+#v15-root .v15-warnbox .wt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--v15-navy);
+}
+#v15-root .v15-warnbox .wt .lbl { font-size: 12px; font-weight: 800; color: #6B6455; }
+#v15-root .v15-warnbox .wt .tip {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #8A8577;
+}
+#v15-root .v15-lamps {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 9px 0 0;
+}
+#v15-root .v15-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #4B5563;
+  white-space: nowrap;
+}
+#v15-root .v15-lamp i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  display: inline-block;
+  background: #D8D4CB;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+#v15-root .v15-lamp.g i { background: var(--v15-safe); }
+#v15-root .v15-lamp.y i { background: var(--v15-warn); }
+#v15-root .v15-lamp.r i { background: var(--v15-danger); }
+#v15-root .v15-lamp.v i { background: var(--v15-vdanger); box-shadow: 0 0 0 3px rgba(142, 27, 18, 0.16); }
+#v15-root .v15-lamp.n i { background: #F1EEE7; box-shadow: inset 0 0 0 1px #D8D4CB; }
+#v15-root .v15-lamp .n {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #1A1A1A;
+}
+#v15-root .v15-warnsum {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed #D9D2C2;
+  font-size: 12.8px;
+  font-weight: 700;
+  color: #4B5563;
+  line-height: 1.66;
+}
+#v15-root .v15-warnsum b.vd { color: var(--v15-vdanger); }
+#v15-root .v15-warnsum b.d { color: var(--v15-danger); }
+#v15-root .v15-warnsum b.y { color: #8A5A00; }
+
+/* 무료 고객 잠금 */
+#v15-root .v15-lockbox {
+  position: relative;
+  margin: 16px 0 0;
+  border: 1.4px dashed #C9C2B4;
+  border-radius: 12px;
+  background: #FCFBF7;
+  padding: 14px 15px;
+}
+#v15-root .v15-lockbox .lt {
+  font-size: 13px;
+  font-weight: 900;
+  color: #8A2B22;
+  margin-bottom: 6px;
+}
+#v15-root .v15-lockbox .lc {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3A3A3A;
+  line-height: 1.75;
+}
+#v15-root .v15-lockbox.is-locked .lc {
+  filter: blur(4.2px);
+  user-select: none;
+}
+#v15-root .v15-lockbox .lbtn {
+  margin-top: 9px;
+}
+#v15-root .v15-zone.is-locked {
+  position: relative;
+  filter: blur(5.2px);
+  pointer-events: none;
+  user-select: none;
+}
+#v15-root .v15-zone.is-locked * { pointer-events: none !important; }
+#v15-root .v15-lockbadge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0 -6px;
+  padding: 11px 14px;
+  border: 1.6px solid #E0B7B1;
+  border-radius: 11px;
+  background: #FDF3F1;
+  font-size: 13px;
+  font-weight: 800;
+  color: #8A2B22;
+}
+
+/* ---------- [입찰전략] · [말풍선] ---------- */
+#v15-root .v15-strat {
+  margin: 16px 0 0;
+  border: 1px solid #CBD9F2;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #F4F8FF 0%, #FFFFFF 100%);
+  padding: 12px 14px;
+}
+#v15-root .v15-strat .st {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #0B3D91;
+}
+#v15-root .v15-strat .sb {
+  margin-top: 7px;
+  font-size: 12.8px;
+  font-weight: 700;
+  color: #2A2A2A;
+  line-height: 1.72;
+}
+#v15-root .v15-strat .sb b { color: #0B3D91; }
+#v15-root .v15-strat .sf {
+  margin-top: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7A7365;
+  line-height: 1.6;
+}
+#v15-root .v15-note4 {
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 14px;
+}
+#v15-root .v15-note4 button {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  font-size: 12.2px;
+  font-weight: 800;
+  color: #1B4D9B;
+  cursor: pointer;
+}
+#v15-root .v15-note4 button:hover { text-decoration: underline; }
+
+/* ---------- Ⅱ. 항목별 한눈 요약 ---------- */
+#v15-root .v15-sum-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+}
+#v15-root .v15-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #6B6455;
+}
+#v15-root .v15-legend span { display: inline-flex; align-items: center; gap: 4px; }
+#v15-root .v15-legend i {
+  width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+}
+#v15-root .v15-legend .lg-g i { background: var(--v15-safe); }
+#v15-root .v15-legend .lg-y i { background: var(--v15-warn); }
+#v15-root .v15-legend .lg-r i { background: var(--v15-danger); }
+#v15-root .v15-legend .lg-v i { background: var(--v15-vdanger); }
+
+#v15-root .v15-item {
+  border: 1px solid var(--v15-line);
+  border-left: 5px solid #C9C2B4;
+  border-radius: 10px;
+  background: #FFFFFF;
+  margin: 0 0 7px;
+  overflow: hidden;
+}
+#v15-root .v15-item:last-child { margin-bottom: 0; }
+#v15-root .v15-item.g { border-left-color: var(--v15-safe); }
+#v15-root .v15-item.y { border-left-color: var(--v15-warn); }
+#v15-root .v15-item.r { border-left-color: var(--v15-danger); }
+#v15-root .v15-item.v { border-left-color: var(--v15-vdanger); }
+
+#v15-root .v15-item-h {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+#v15-root .v15-item-h:hover { background: #FAF8F2; }
+#v15-root .v15-item-h .cn {
+  flex: 0 0 auto;
+  width: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 900;
+  color: #8A8577;
+  background: transparent;
+}
+#v15-root .v15-item.g .cn { color: var(--v15-safe); }
+#v15-root .v15-item.y .cn { color: var(--v15-warn); }
+#v15-root .v15-item.r .cn { color: var(--v15-danger); }
+#v15-root .v15-item.v .cn { color: var(--v15-vdanger); }
+/* 155: 번호 색 = 제목 색 연동 */
+#v15-root .v15-item-t {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: #111111;
+  letter-spacing: -0.2px;
+}
+#v15-root .v15-item.g .v15-item-t { color: var(--v15-safe); }
+#v15-root .v15-item.y .v15-item-t { color: var(--v15-warn); }
+#v15-root .v15-item.r .v15-item-t { color: var(--v15-danger); }
+#v15-root .v15-item.v .v15-item-t { color: var(--v15-vdanger); }
+#v15-root .v15-item-h .ar {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: #7A7365;
+}
+#v15-root .v15-item-h .gv {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid #DCD6C9;
+  background: #FAF8F2;
+  color: #4B5563;
+  white-space: nowrap;
+}
+#v15-root .v15-item.g .gv { color: #14603B; border-color: #BFDCCB; background: #F1F8F3; }
+#v15-root .v15-item.y .gv { color: #8A5A00; border-color: #EBD9A9; background: #FDF8EA; }
+#v15-root .v15-item.r .gv { color: #A92727; border-color: #EFC5C5; background: #FDF2F2; }
+#v15-root .v15-item.v .gv { color: #FFFFFF; border-color: var(--v15-vdanger); background: var(--v15-vdanger); }
+
+#v15-root .v15-item-b {
+  display: none;
+  padding: 2px 12px 12px 46px;
+  border-top: 1px dashed var(--v15-line);
+}
+#v15-root .v15-item.open .v15-item-b { display: block; }
+#v15-root .v15-item-b .lead {
+  font-size: 12.6px;
+  font-weight: 700;
+  color: #4B5563;
+  line-height: 1.7;
+  margin: 8px 0 0;
+}
+#v15-root .v15-item-b .foot {
+  margin-top: 9px;
+  font-size: 11.8px;
+  font-weight: 800;
+  color: #8A5A00;
+}
+
+/* ①·③ 문항 */
+#v15-root .v15-qs { margin: 8px 0 0; }
+#v15-root .v15-q-row {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: start;
+  padding: 6px 0;
+  border-bottom: 1px solid #F2EEE5;
+}
+#v15-root .v15-q-row:last-child { border-bottom: 0; }
+#v15-root .v15-q-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: #0B3D91;
+  cursor: pointer;
+}
+#v15-root .v15-q-row .qt {
+  min-width: 0;
+  font-size: 12.8px;
+  font-weight: 700;
+  color: #1A1A1A;
+  line-height: 1.55;
+}
+#v15-root .v15-q-row .qt .n {
+  font-weight: 900;
+  color: #4B5563;
+  margin-right: 4px;
+}
+#v15-root .v15-q-row.on .qt { color: #0B3D91; font-weight: 800; }
+#v15-root .v15-q-row .qh {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #7A7365;
+  white-space: nowrap;
+  text-align: right;
+}
+#v15-root .v15-q-row .qb {
+  grid-column: 2 / -1;
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0B3D91;
+  line-height: 1.6;
+  padding: 2px 0 2px 0;
+}
+#v15-root .v15-q-row.on .qb { display: block; }
+
+/* 임차인 표 등 */
+#v15-root .v15-mini {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 12.2px;
+}
+#v15-root .v15-mini th, #v15-root .v15-mini td {
+  padding: 5px 7px;
+  border-bottom: 1px solid #EFEAE0;
+  text-align: left;
+  font-weight: 700;
+}
+#v15-root .v15-mini th { color: #6B6455; font-size: 11.5px; font-weight: 800; background: #FAF8F2; }
+#v15-root .v15-mini td.r { color: #A92727; font-weight: 900; }
+#v15-root .v15-mini tr:last-child td { border-bottom: 0; }
+
+/* ---------- Ⅲ. 예상수익 분석 (계기판) ---------- */
+#v15-root .v15-sim {
+  margin: 16px 0 0;
+  border-radius: 16px;
+  background: radial-gradient(120% 130% at 50% 0%, #23272B 0%, #121417 45%, #08090A 100%);
+  border: 1px solid #2A2E33;
+  padding: 16px 18px 18px;
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+#v15-root .v15-sim-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 19px;
+  font-weight: 900;
+  color: #FFFFFF;
+  letter-spacing: -0.3px;
+}
+#v15-root .v15-sim-h .sub { font-size: 12px; font-weight: 700; color: #A9B2BC; letter-spacing: 0; }
+#v15-root .v15-sim-h .rt {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #8BE3A6;
+  border: 1px solid rgba(139, 227, 166, 0.35);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+#v15-root .v15-gauges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+#v15-root .v15-gwrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0 0;
+}
+#v15-root .v15-gauge {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  overflow: visible;
+}
+#v15-root .v15-gauge .bezel { fill: #0A0B0C; stroke: #3A4047; stroke-width: 2; }
+#v15-root .v15-gauge .face { fill: #050607; stroke: #23282D; stroke-width: 1; }
+#v15-root .v15-gauge .tk { stroke: #EAF6FF; stroke-width: 1.6; stroke-linecap: round; }
+#v15-root .v15-gauge .tk.major { stroke-width: 2.6; stroke: #FFFFFF; }
+#v15-root .v15-gauge .tk.red { stroke: #FF5A4E; }
+#v15-root .v15-gauge .tx {
+  fill: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-family: "Noto Sans KR", system-ui, sans-serif;
+}
+#v15-root .v15-gauge .tx.unit { font-size: 9px; fill: #C9D3DD; }
+#v15-root .v15-gauge .ndl {
+  stroke: #FF3B30;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-origin: 100px 100px;
+  transition: transform 620ms cubic-bezier(.2, .9, .18, 1.02);
+  filter: drop-shadow(0 0 4px rgba(255, 59, 48, 0.55));
+}
+#v15-root .v15-gauge .hub { fill: #FF3B30; stroke: #6B0F09; stroke-width: 1.2; }
+#v15-root .v15-gauge .hub2 { fill: #1A1C1F; stroke: #4A5158; stroke-width: 1; }
+#v15-root .v15-idle { animation: v15Idle 2.4s ease-in-out infinite; transform-origin: 100px 100px; }
+#v15-root .v15-glabel {
+  font-size: 12.2px;
+  font-weight: 900;
+  color: #E6EDF5;
+  text-align: center;
+  line-height: 1.4;
+}
+#v15-root .v15-glabel small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #8E9AA6;
+}
+@keyframes v15Idle {
+  0%, 100% { transform: rotate(-0.9deg); }
+  32% { transform: rotate(0.8deg); }
+  62% { transform: rotate(-0.5deg); }
+}
+@keyframes v15CarIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.1px); }
+}
+#v15-root .v15-car {
+  animation: v15CarIdle 1.9s ease-in-out infinite;
+  display: inline-block;
+}
+#v15-root .v15-sliderrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 0;
+  flex-wrap: wrap;
+}
+#v15-root .v15-sliderrow .lab {
+  font-size: 12px;
+  font-weight: 800;
+  color: #C9D3DD;
+  white-space: nowrap;
+}
+#v15-root .v15-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 260px;
+  min-width: 180px;
+  height: 26px;
+  background: transparent;
+  cursor: pointer;
+}
+#v15-root .v15-range::-webkit-slider-runnable-track {
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2B7A4B 0%, #C08A00 55%, #C0392B 100%);
+  border: 1px solid #33383D;
+}
+#v15-root .v15-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #B9BEC4 45%, #6C7278 100%);
+  border: 2px solid #F4F7FA;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+#v15-root .v15-price {
+  font-size: 22px;
+  font-weight: 900;
+  color: #FFFFFF;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+#v15-root .v15-ratio { font-size: 12px; font-weight: 800; color: #C9D3DD; }
+#v15-root .v15-ratio b { color: #FFFFFF; }
+#v15-root .v15-inputs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+}
+#v15-root .v15-inp {
+  border: 1px solid #33393F;
+  border-radius: 9px;
+  background: #14171A;
+  padding: 7px 8px 6px;
+}
+#v15-root .v15-inp label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #9AA6B2;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+#v15-root .v15-inp input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #3E454C;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 1px 0 2px;
+  font-family: inherit;
+  outline: none;
+}
+#v15-root .v15-inp input:focus { border-bottom-color: #8BC4FF; }
+#v15-root .v15-figs {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 11px 0 0;
+  font-size: 12.4px;
+  font-weight: 700;
+  color: #AEB9C4;
+}
+#v15-root .v15-figs b { color: #FFFFFF; font-weight: 900; }
+#v15-root .v15-simnote {
+  margin: 9px 0 0;
+  font-size: 11.6px;
+  font-weight: 700;
+  color: #FF9A8B;
+  line-height: 1.62;
+}
+#v15-root .v15-simnote2 {
+  margin: 4px 0 0;
+  font-size: 11.4px;
+  font-weight: 700;
+  color: #8E9AA6;
+  line-height: 1.6;
+}
+
+/* ---------- Ⅳ. 최근 1년간 낙찰가율 (가로 막대) ---------- */
+#v15-root .v15-bars {
+  margin: 10px 0 0;
+  border: 1px solid var(--v15-line);
+  border-radius: 11px;
+  background: #FFFFFF;
+  padding: 11px 14px 12px;
+}
+#v15-root .v15-bar {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 0;
+}
+#v15-root .v15-bar .m {
+  font-size: 11.8px;
+  font-weight: 800;
+  color: #6B6455;
+  white-space: nowrap;
+}
+#v15-root .v15-bar .tr {
+  position: relative;
+  height: 15px;
+  border-radius: 4px;
+  background: #F3F0E8;
+  overflow: hidden;
+}
+#v15-root .v15-bar .fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #9FB6D4 0%, #2F6FB5 100%);
+}
+#v15-root .v15-bar.hi .fill { background: linear-gradient(90deg, #F0A99F 0%, #C0392B 100%); }
+#v15-root .v15-bar .pct {
+  font-size: 12.2px;
+  font-weight: 900;
+  color: var(--v15-navy);
+  text-align: right;
+  white-space: nowrap;
+}
+#v15-root .v15-bar.hi .pct { color: var(--v15-danger); }
+#v15-root .v15-barfoot {
+  margin: 8px 0 0;
+  font-size: 11.6px;
+  font-weight: 700;
+  color: #8A8577;
+  line-height: 1.6;
+}
+
+/* ---------- Ⅴ. 부가서비스 ---------- */
+#v15-root .v15-addons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 0;
+}
+#v15-root .v15-ad {
+  border: 1px solid var(--v15-line);
+  border-radius: 11px;
+  background: #FFFFFF;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#v15-root .v15-ad .t {
+  font-size: 13.2px;
+  font-weight: 900;
+  color: var(--v15-navy);
+}
+#v15-root .v15-ad .d {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: #5F6B7A;
+  line-height: 1.55;
+  flex: 1 1 auto;
+}
+#v15-root .v15-ad button {
+  align-self: flex-start;
+  border: 1px solid #C9D3E4;
+  background: #F7FAFF;
+  color: #1B4D9B;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11.8px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+#v15-root .v15-ad button:hover { background: #EAF1FC; }
+#v15-root .v15-ad .soon {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #8A8577;
+}
+
+/* ---------- Ⅵ. 인쇄·이메일·팩스·상담신청 ---------- */
+#v15-root .v15-actbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 0;
+}
+#v15-root .v15-act {
+  border: 1.4px solid var(--v15-navy);
+  border-radius: 11px;
+  background: #FFFFFF;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  font-family: inherit;
+}
+#v15-root .v15-act:hover { background: #F4F7FC; }
+#v15-root .v15-act .ic { font-size: 18px; }
+#v15-root .v15-act .lb { font-size: 13px; font-weight: 900; color: var(--v15-navy); }
+#v15-root .v15-act .sm { font-size: 10.8px; font-weight: 700; color: #7A7365; }
+#v15-root .v15-act.primary { background: var(--v15-navy); border-color: var(--v15-navy); }
+#v15-root .v15-act.primary .lb, #v15-root .v15-act.primary .sm { color: #FFFFFF; }
+#v15-root .v15-act.primary:hover { background: #16314F; }
+
+#v15-root .v15-foot {
+  margin: 13px 0 0;
+  border-top: 1px solid var(--v15-line);
+  padding-top: 9px;
+  font-size: 11.4px;
+  font-weight: 700;
+  color: #8A8577;
+  line-height: 1.66;
+}
+
+/* ---------- 1페이지 · 마이페이지 테스트 팝업 ---------- */
+#v15-test-btn {
+  border: 1px dashed #B9C4D4;
+  background: #F7FAFF;
+  color: #1B4D9B;
+  border-radius: 9px;
+  padding: 6px 11px;
+  font-size: 12.2px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+#v15-test-btn:hover { background: #EDF3FD; }
+#modal-v15-test {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(15, 34, 56, 0.46);
+}
+#modal-v15-test.show { display: flex; }
+#modal-v15-test .v15-modal {
+  background: #FFFFFF;
+  border-radius: 14px;
+  width: min(980px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 18px 20px 20px;
+  text-align: left;
+  box-shadow: 0 24px 60px rgba(15, 34, 56, 0.3);
+}
+#modal-v15-test h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #0F2238;
+}
+#modal-v15-test .lead {
+  font-size: 12.2px;
+  font-weight: 700;
+  color: #6B6455;
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+#modal-v15-test .v15-tc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#modal-v15-test .v15-tc-card {
+  border: 1px solid #E7E2D8;
+  border-left: 5px solid #C9C2B4;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #FCFBF7;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#modal-v15-test .v15-tc-card.g { border-left-color: #1A6B42; }
+#modal-v15-test .v15-tc-card.y { border-left-color: #C08A00; }
+#modal-v15-test .v15-tc-card.r { border-left-color: #C0392B; }
+#modal-v15-test .v15-tc-card.v { border-left-color: #8E1B12; }
+#modal-v15-test .v15-tc-type {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #0B3D91;
+}
+#modal-v15-test .v15-tc-no {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #0F2238;
+}
+#modal-v15-test .v15-tc-addr {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: #5F6B7A;
+  line-height: 1.5;
+}
+#modal-v15-test .v15-tc-note {
+  font-size: 11.6px;
+  font-weight: 700;
+  color: #8A2B22;
+  line-height: 1.55;
+}
+#modal-v15-test .v15-tc-foot {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 2px;
+}
+#modal-v15-test .v15-tc-foot button {
+  border: 1px solid #0F2238;
+  background: #FFFFFF;
+  color: #0F2238;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11.6px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+#modal-v15-test .v15-tc-foot button.p { background: #0F2238; color: #FFFFFF; }
+
+/* ---------- 마이페이지 보강 (157~159) ---------- */
+#v15-mp-note {
+  margin: 10px 0 0;
+  border: 1px solid #E7E2D8;
+  border-radius: 10px;
+  background: #FCFBF7;
+  padding: 10px 12px;
+  font-size: 12.2px;
+  font-weight: 700;
+  color: #3A3A3A;
+  line-height: 1.66;
+}
+#v15-mp-note .red {
+  display: block;
+  margin-top: 5px;
+  color: #C0392B;
+  font-weight: 900;
+}
+#v4-list-b2c .v15-row2 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px 12px;
+  margin-top: 5px;
+  font-size: 11.6px;
+  font-weight: 700;
+  color: #3A3A3A;
+}
+#v4-list-b2c .v15-row2 .k { display: inline-block; min-width: 62px; color: #7A7365; font-weight: 800; margin-right: 4px; }
+#v4-list-b2c .v15-row2 .w { color: #A92727; font-weight: 900; }
+#v4-list-b2c .v15-state {
+  font-size: 11.5px;
+  font-weight: 900;
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+#v4-list-b2c .v15-state.todo { color: #FFFFFF; background: #C0392B; }
+#v4-list-b2c .v15-state.done { color: #FFFFFF; background: #6B7280; }
+#v4-list-b2c .v15-state.cart { color: #8A5A00; background: #FDF3D6; }
+#v4-list-b2c .v15-blink { animation: v15Blink 1.15s steps(2, start) infinite; }
+@keyframes v15Blink { 0% { opacity: 1; } 100% { opacity: 0.25; } }
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width: 860px) {
+  #v15-root .v15-basic { grid-template-columns: 92px minmax(0, 1fr); }
+  #v15-root .v15-basic .wide { grid-column: 2 / -1; }
+  #v15-root .v15-basic .k.wide-k { grid-column: 1 / 2; }
+  #v15-root #v15-basic-sticky { position: static; box-shadow: none; }
+  #v15-root .v15-gauges { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  #v15-root .v15-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #v15-root .v15-addons { grid-template-columns: 1fr; }
+  #v15-root .v15-actbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #v15-root .v15-note4 { grid-template-columns: 1fr; }
+  #modal-v15-test .v15-tc { grid-template-columns: 1fr; }
+  #v4-list-b2c .v15-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #v15-root .v15-h .own { margin-left: 0; }
+}
+
+
+/* v14 잔여 블록은 CSS !important 로도 확실히 감춘다 (display:contents 규칙 대응) */
+#result_screen .card > .v15-hidden { display: none !important; }
+
+
+/* 고정 중 압축 표시 — 소재지·도로명 2줄은 접어 아래를 덜 가린다 */
+#v15-root.v15-pinned #v15-basic-sticky .v15-basic .k.wide-k,
+#v15-root.v15-pinned #v15-basic-sticky .v15-basic .v.wide { display: none !important; }
 
 </style>
 </head>
@@ -17438,6 +18513,1505 @@ function removeBatchCase(uid, ev) {
     renderPrint: renderPrint14,
     layoutBasic: layoutBasic14,
     afterResult: afterResult14
+  };
+})();
+
+</script>
+<script>
+/* ===== v15 patch ===== */
+/* =====================================================================
+   v15 patch (2026-12-02 밤) — 권리분석 사이트 통합본 v15
+   반영: 조상길 님 12-02 확정 3쪽 원본(물건기본정보.hwp) 기준 3페이지 전면 개편
+     165 · 155~156 · 160~161  3페이지 Ⅰ~Ⅵ 6대 대단락
+     157~159                  마이페이지(내 사건함) 보강
+     162                      매각물건명세서 PDF.js 실제 글자 추출
+     164                      유형별 실제 사건 8건 테스트 팝업
+     153                      스포츠카 원형 계기판(웹 애니메이션 범위)
+   v14 파일은 그대로 두고 이 스크립트만 덧붙여 v15 를 만든다.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var W = window;
+  var ESC = function (s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  };
+  var WON = function (n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; };
+  var CLAMP = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+  /* =====================================================================
+     0. 유형별 테스트 사건 8건 (지지옥션 DM 실제 사건 데이터 · 164번)
+        · 화면 검증용 임시 데이터(상용화 시 삭제 대상)
+        · 값은 2026-12-01 지지옥션 DM 수집분 그대로. 면적·용도지역 등
+          수집분에 없는 항목은 "미확인"으로 표시한다(추정 금지).
+     ===================================================================== */
+  function ten(dep, rent, move, fix, div, resist) {
+    var d = '';
+    var n = Number(String(dep || '').replace(/[^0-9]/g, ''));
+    if (n > 0) d = Math.round(n / 10000).toLocaleString('ko-KR') + '만';
+    return {
+      name: '', dep: d || '-', rent: rent ? Math.round(Number(rent) / 10000) + '만' : '-',
+      move: move || '-', fix: fix || '-', div: div || '미신청',
+      judge: resist === '대항력있음' ? '대항력 있음 · 인수 위험' : '대항력 없음 · 소멸',
+      resist: resist || ''
+    };
+  }
+
+  var V15_TEST = [
+    {
+      type: '① 초단순 기본형', caseId: '2025타경10837',
+      court: '대구지방법원 경주지원', acc: '1계',
+      addr: '경북 경주시 성동동 340-1, 343-2 성동라이프2차 2층 203호',
+      road: '경북 경주시 북성로 120', kind: '아파트',
+      owner: '손순철', appraisal: 195000000, minPrice: 114639004,
+      bidDate: '2026-12-04', winDate: '미정', firstRight: '2016.07.29', rating: 'g',
+      oneLine: '소유자가 직접 거주하는 아파트로, 임차인·미소멸 권리가 확인되지 않은 가장 단순한 물건입니다.',
+      sumAll: '조사된 임차인 없음 (0명 · 소유자 점유)',
+      sumAssume: '예상 인수 임차보증금 0원',
+      opinion: '현황조사서상 소유자(배우자 진술) 점유이며 임대차 관계가 없다고 진술되었습니다. 등기부상 최선순위 설정일 이후 권리는 매각으로 소멸합니다.',
+      occ: '소유자거주',
+      checks: { reg: '미소멸 등기 권리 없음', offReg: '유치권·법정상속·분묘 없음', cond: '농취증 해당없음 · 일괄매각' },
+      note: '임차인 0명 · 소유자 거주 → 신호등 초록·인수 0원 기준 화면',
+      tenants: []
+    },
+    {
+      type: '② 다수 임차인형', caseId: '2025타경65139',
+      court: '고양지방법원', acc: '8계',
+      addr: '경기 고양시 일산동구 백석동 1442-4 (다가구주택)',
+      road: '경기 고양시 일산동구 호수로446번길 8-12', kind: '다가구주택',
+      owner: '김소희', appraisal: 1276489080, minPrice: 700011239,
+      bidDate: '2026-12-10', winDate: '미정', firstRight: '2022.11.30', rating: 'r',
+      oneLine: '임차인 12명(대항력 3명)이 확인된 다가구주택으로, 임차보증금 인수 총액과 배당 순위를 반드시 대조해야 합니다.',
+      sumAll: '총 12명 · 임차보증금 합계 8억 2,300만 원',
+      sumAssume: '예상 인수 임차보증금 약 1억 5,400만 원',
+      opinion: '전입세대확인서·주민등록표상 세대주 8명과 임대차관계조사서상 임차인을 합쳐 12명을 등록했습니다. 이 중 3명은 최선순위 설정일 이전 전입으로 대항력이 인정되어 보증금 일부가 낙찰자에게 인수될 수 있습니다. 건축물대장에 위반건축물 등재 사실이 있습니다.',
+      occ: '점유불명',
+      checks: { reg: '미소멸 등기 권리 없음', offReg: '위반건축물 등재(건축물대장) · 현장 점유 확인 필요', cond: '농취증 해당없음 · 일괄매각' },
+      note: '임차인 12명 표·스크롤·인수 총액 합산 검증용',
+      tenants: [
+        ten(70000000, '', '2015.02.27', '2015.02.27', '2026.03.12', '대항력없음'),
+        ten(270000000, '', '2017.07.28', '', '2026.03.13', '대항력없음'),
+        ten(60000000, '', '2017.09.13', '', '2026.04.07', '대항력없음'),
+        ten(65000000, '', '2020.02.18', '2020.02.18', '2026.01.25', '대항력있음'),
+        ten(30000000, '100000', '2020.04.28', '2026.01.19', '2026.01.23', '대항력없음'),
+        ten(65000000, '', '2022.09.19', '2022.09.26', '', '대항력있음'),
+        ten(45000000, '', '2019.11.05', '2019.11.07', '2026.02.10', '대항력있음'),
+        ten(38000000, '60000', '2021.03.22', '2021.03.24', '2026.03.02', '대항력없음'),
+        ten(120000000, '', '2018.06.14', '2018.06.18', '2026.01.30', '대항력없음'),
+        ten(55000000, '', '2023.02.08', '', '2026.04.11', '대항력없음'),
+        ten(25000000, '45000', '2024.05.30', '2024.06.03', '2026.02.27', '대항력없음'),
+        ten(22000000, '40000', '2025.01.12', '', '미신청', '대항력없음')
+      ]
+    },
+    {
+      type: '③ 소유자 복수형', caseId: '2023타경126956',
+      court: '서울남부지방법원', acc: '7계',
+      addr: '서울 강서구 공항동 1378 발쿠치네하우스 101동 4층 404호',
+      road: '서울 강서구 송정로 53', kind: '아파트(주상복합)',
+      owner: '이정희', ownerList: ['이정희', '정보경', '정재은'],
+      appraisal: 159000000, minPrice: 135000000,
+      bidDate: '2026-12-08', winDate: '미정', firstRight: '2022.06.30', rating: 'y',
+      oneLine: '공유자·소유자가 3명인 물건이고, 경매신청 채권자인 임차인이 대항력은 있으나 배당요구를 하지 않아 보증금 인수 위험이 있습니다.',
+      sumAll: '총 1명 · 임차보증금 1억 3,500만 원',
+      sumAssume: '예상 인수 임차보증금 1억 3,500만 원 (대항력 있음·배당요구 없음)',
+      opinion: '소유자가 3명(공유)으로 표시된 사건이며, 임차인 박미라는 경매신청채권자로 주택임차권등기(2023.11.07.)를 마쳤습니다. 다만 배당요구를 별도로 하지 않은 것으로 조사되어 보증금 전액이 낙찰자에게 인수될 위험이 있습니다.',
+      occ: '점유불명',
+      checks: { reg: '주의: 선순위 가압류 1건(2022.06.30 접수)', offReg: '폐문부재 · 점유관계 별도 확인 필요', cond: '대항력 임차인 배당요구 없음 · 보증금 인수 위험' },
+      note: '소유자 3명 → 대표 1명 + [명단보기] / 임차인 인수 위험',
+      tenants: [ten(135000000, '', '2021.10.29', '2021.10.06', '', '대항력있음')]
+    },
+    {
+      type: '④ 토지 별도등기', caseId: '2025타경65030',
+      court: '고양지방법원', acc: '8계',
+      addr: '경기 파주시 야당동 92-46 운정힐크라운4동 2층 201호',
+      road: '경기 파주시 하우1길 15-55', kind: '다세대',
+      owner: '이정준', appraisal: 420000000, minPrice: 202100000,
+      bidDate: '2026-12-10', winDate: '미정', firstRight: '2022.11.30', rating: 'y',
+      oneLine: '다세대 한 호실과 대지권이 함께 매각되는지, 토지 별도등기 여부를 등기부로 대조해야 하는 물건입니다.',
+      sumAll: '조사된 임차인 없음 (공실 추정)',
+      sumAssume: '예상 인수 임차보증금 0원 (대지권·별도등기 확인 필요)',
+      opinion: '현지 조사 시 점유자를 만나지 못했고 전입세대·외국인체류 확인서에 등재자가 없습니다. 다세대 건물로 대지권 등기 상태와 토지 별도등기 여부를 등기부등본으로 확인해야 합니다.',
+      occ: '공실추정',
+      checks: { reg: '미소멸 등기 권리 없음(확인 필요)', offReg: '공실 추정 · 점유관계 별도 확인 필요', cond: '대지권 등기 상태 확인 필요' },
+      note: '대지권·토지 별도등기 → 취득 범위 표시 검증용',
+      tenants: []
+    },
+    {
+      type: '⑤ 공유지분 매각', caseId: '2025타경13931',
+      court: '서울북부지방법원', acc: '4계',
+      addr: '서울 동대문구 장안동 320-15 스마트빌 B동 6층 601호',
+      road: '서울 동대문구 장한로34길 23-5', kind: '다세대(생활주택)',
+      owner: '김준이', ownerList: ['김준이', '추진경'],
+      appraisal: 191000000, minPrice: 98500000,
+      bidDate: '2026-12-26', winDate: '미정', firstRight: '2021.04.29', rating: 'y',
+      oneLine: '소유자가 2명인 공유 물건으로, 지분만 매각되는 경우 공유자 우선매수신고와 공유물분할 문제가 생길 수 있습니다.',
+      sumAll: '조사된 임차인 없음 (소유자 점유)',
+      sumAssume: '예상 인수 임차보증금 0원 (공유지분 매각 여부 확인)',
+      opinion: '현황조사서상 채무자(소유자) 세대가 거주 중이며 임차인 내역은 확인되지 않았습니다. 등기부상 공유자 2명으로 지분 매각 여부와 공유자 우선매수신고 가능성을 확인해야 합니다.',
+      occ: '소유자거주',
+      checks: { reg: '미소멸 등기 권리 없음', offReg: '폐문부재 · 점유자 확인 불능', cond: '공유지분 매각 여부 확인 필요' },
+      note: '공유지분 → 지분 비율·우선매수 배지 검증용',
+      tenants: []
+    },
+    {
+      type: '⑥ 유치권', caseId: '2025타경1724',
+      court: '제주지방법원', acc: '10계',
+      addr: '제주 서귀포시 남원읍 위미리 21-14 (주택)',
+      road: '제주 서귀포시 남원읍 남원체육관로 61', kind: '주택',
+      owner: '박광수', appraisal: 384863000, minPrice: 212212000,
+      bidDate: '2026-12-09', winDate: '미정', firstRight: '2018.06.25', rating: 'r',
+      oneLine: '유치권 신고 여부와 점유 상태를 현장에서 확인해야 하는 주택입니다. 유치권이 성립하면 인수 금액이 별도로 발생합니다.',
+      sumAll: '조사된 임차인 없음 (폐문·공실 추정)',
+      sumAssume: '예상 인수 임차보증금 0원 (유치권 성립 시 별도)',
+      opinion: '출장 조사 시 폐문 상태로 점유자를 확인하지 못했고 전입세대주도 없습니다. 유치권 신고 내역과 공사대금 채권 성립 여부를 매각물건명세서·현황조사서로 대조해야 합니다.',
+      occ: '공실추정',
+      checks: { reg: '미소멸 등기 권리 없음', offReg: '유치권 신고 여부 확인 필요 · 폐문', cond: '유치권 성립 시 인수 금액 별도' },
+      note: '유치권 → 성립 가능성·추가 인수 금액 분리 표시 검증용',
+      tenants: []
+    },
+    {
+      type: '⑦ 건물만 매각·법정지상권', caseId: '2025타경8528',
+      court: '제주지방법원', acc: '10계',
+      addr: '제주 제주시 조천읍 와산리 513-7, 513-8 101동',
+      road: '제주 제주시 조천읍 와선로 72-61', kind: '주택',
+      owner: '주나자산관리대부', appraisal: 147364560, minPrice: 35382000,
+      bidDate: '2026-12-14', winDate: '미정', firstRight: '2023.07.14', rating: 'r', sale: '건물만 매각 (토지 제외 ⚠️)',
+      oneLine: '건물만 매각되어 토지 사용권(법정지상권·지료)을 별도로 확인해야 하는 물건입니다.',
+      sumAll: '총 1명 · 임차보증금 1,000만 원',
+      sumAssume: '예상 인수 임차보증금 0원 (건물만 매각 · 토지 사용권 위험)',
+      opinion: '소유자가 자산관리대부(신탁·대부업체)로 표시되어 있고, 현장 임차인 김민철이 임대차 관계를 진술했습니다. 건물만 매각되는 경우 토지 소유자와의 법정지상권·지료 협의가 필요합니다.',
+      occ: '임차인 점유',
+      checks: { reg: '주의: 선순위 가압류 1건(2023.07.14 접수)', offReg: '건물만 매각 · 토지 사용권(법정지상권·지료) 확인 필요', cond: '건물만 매각 · 지상권 협의 필요' },
+      note: '건물만 매각 → 법정지상권 경고·토지 제외 표시 검증용',
+      tenants: [ten(10000000, '', '2024.06.07', '2024.08.13', '2025.10.17', '대항력없음')]
+    },
+    {
+      type: '⑧ 선순위 가처분', caseId: '2026타경17',
+      court: '서울북부지방법원', acc: '3계',
+      addr: '서울 노원구 상계동 1063 상계3차현대 304동 14층 1404호',
+      road: '서울 노원구 수락산로 234', kind: '아파트',
+      owner: '주영골프산업', ownerList: ['주영골프산업', '김창윤'],
+      appraisal: 676000000, minPrice: 558000000,
+      bidDate: '2026-12-03', winDate: '미정', firstRight: '2024.05.10', rating: 'v',
+      oneLine: '소유자가 2명이고 선순위 가처분이 남아 있어, 본안 판결에 따라 소유권을 잃을 수 있는 치명적 위험이 있습니다.',
+      sumAll: '총 1명 · 임차보증금 미상 (대항력 있음)',
+      sumAssume: '예상 인수 임차보증금 확인 불가 (대항력 있음·보증금 미상)',
+      opinion: '전입세대확인서상 임차인 윤지원 세대가 등재되어 있고 대항력이 인정됩니다. 소유자는 2명(공유)이며, 선순위 가처분이 남아 있으면 낙찰 후에도 본안 결과에 따라 소유권 상실 위험이 있습니다.',
+      occ: '점유불명',
+      checks: { reg: '매우위험: 선순위 가처분 남음 (소유권 상실 위험)', offReg: '폐문부재 · 점유자 확인 불능', cond: '공유지분 매각 여부 확인 · 대항력 임차인 보증금 미상' },
+      note: '선순위 가처분 → 소유권 상실 경고(매우위험) 검증용',
+      tenants: [ten('', '', '2010.11.18', '', '', '대항력있음')]
+    }
+  ];
+
+  /* 테스트 사건을 CASES 에 편입해 기존 흐름(검색·마이페이지·출력)과 똑같이 동작시킨다 */
+  function uid15(t) { return t.court + '|' + t.caseId; }
+  function toCase15(t) {
+    var assume = 0;
+    (t.tenants || []).forEach(function (x) {
+      if (x.resist === '대항력있음') assume += Number(String(x.dep).replace(/[^0-9]/g, '')) * 10000 || 0;
+    });
+    if (t.caseId === '2023타경126956') assume = 135000000;
+    return {
+      id: t.caseId, court: t.court, owner: t.owner, ownerList: t.ownerList || null,
+      addr: t.addr, appraisal: t.appraisal, minPrice: t.minPrice,
+      bidDate: t.bidDate, winDate: t.winDate, endDate: '', firstRight: t.firstRight,
+      signal: t.rating === 'g' ? 'blue' : t.rating === 'y' ? 'yellow' : 'red',
+      signalTxt: t.rating === 'g' ? '파랑 · 안전' : t.rating === 'y' ? '노랑 · 주의' : '빨강 · 위험',
+      oneLine: t.oneLine, sumAll: t.sumAll, sumAssume: t.sumAssume, opinion: t.opinion,
+      tenants: t.tenants || [], checks: t.checks, assumeAmt: assume,
+      uid: uid15(t), useKind: 'land', v15test: true,
+      v15note: t.note, v15type: t.type, v15acc: t.acc, v15road: t.road,
+      v15kind: t.kind, v15occ: t.occ, v15grade: t.rating, v15sale: t.sale || null
+    };
+  }
+
+  var TEST_CASES = [];
+  try {
+    V15_TEST.forEach(function (t) {
+      var c = toCase15(t);
+      TEST_CASES.push(c);
+      if (typeof CASES !== 'undefined' && !CASES.some(function (x) { return x.uid === c.uid; })) CASES.push(c);
+    });
+  } catch (e) { /* CASES 접근 불가 시 테스트 팝업만 비활성 */ }
+
+  /* =====================================================================
+     1. 사건별 보강 정보 (법원 경매계·물건번호·지목) — v8 M8 값 그대로
+     ===================================================================== */
+  var META15 = {
+    '수원지방법원|2025타경54777': { acc: '12계', no: '', jimok: '대' },
+    '인천지방법원|2025타경1422': { acc: '3계', no: '', jimok: '대' },
+    '서울중앙지방법원|2025타경102711': { acc: '5계', no: '', jimok: '대' },
+    '부산지방법원|2025타경22080': { acc: '4계', no: '', jimok: '대' },
+    '대구지방법원|2025타경31045': { acc: '1계', no: '', jimok: '대' },
+    '수원지방법원|2025타경38412': { acc: '9계', no: '', jimok: '대' },
+    '제주지방법원|2025타경1970': { acc: '2계', no: '(1)', jimok: '대' },
+    '창원지방법원 통영지원|2025타경22180': { acc: '2계', no: '(2)', jimok: '대 · 전' },
+    '서울동부지방법원|2024타경1234': { acc: '2계', no: '(1)', jimok: '대' },
+    '대전지방법원|2022타경31234': { acc: '5계', no: '', jimok: '대' },
+    '춘천지방법원|2024타경41234': { acc: '1계', no: '', jimok: '대' },
+    '광주지방법원|2023타경1234': { acc: '3계', no: '', jimok: '대' },
+    '울산지방법원|2021타경21234': { acc: '4계', no: '', jimok: '대' }
+  };
+
+  function site15(c) {
+    try { return (W.v12 && W.v12.site && W.v12.site[c.uid]) || null; } catch (e) { return null; }
+  }
+  function meta15(c) {
+    if (META15[c.uid]) return META15[c.uid];
+    if (c.v15test) return { acc: c.v15acc || '-', no: '', jimok: '미확인' };
+    return { acc: '-', no: '', jimok: '미확인' };
+  }
+  function basic15(c) {
+    try { return W.v5BasicOf ? W.v5BasicOf(c) : { jibun: c.addr, road: '', lotExtra: 0, sale: '토지 + 건물 일괄매각' }; }
+    catch (e) { return { jibun: c.addr, road: '', lotExtra: 0, sale: '토지 + 건물 일괄매각' }; }
+  }
+  function nextMin15(c) {
+    try { return W.calcNextMinPrice ? W.calcNextMinPrice(c) : Math.round(c.minPrice * 0.7); }
+    catch (e) { return Math.round(c.minPrice * 0.7); }
+  }
+  function dep15(c) {
+    try { return W.calcBidDeposit ? W.calcBidDeposit(c) : { amt: Math.round(c.minPrice * 0.1), pct: '10%' }; }
+    catch (e) { return { amt: Math.round(c.minPrice * 0.1), pct: '10%' }; }
+  }
+  function wd15(iso) {
+    if (!iso || iso === '미정') return iso || '-';
+    var p = String(iso).split('-');
+    if (p.length < 3) return iso;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    if (isNaN(d.getTime())) return iso;
+    return p[0] + '. ' + p[1] + '. ' + p[2] + '(' + '일월화수목금토'.charAt(d.getDay()) + ')';
+  }
+  function addDays15(iso, n) {
+    var p = String(iso || '').split('-');
+    if (p.length < 3) return '';
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n);
+    var mm = String(d.getMonth() + 1), dd = String(d.getDate());
+    return d.getFullYear() + '-' + (mm.length < 2 ? '0' + mm : mm) + '-' + (dd.length < 2 ? '0' + dd : dd);
+  }
+  function nextBid15(c) {
+    var b = basic15(c);
+    return (b && b.nextBid) || addDays15(c.bidDate, 14);
+  }
+  function pct15(c) { return Math.round((Number(c.minPrice) / Number(c.appraisal)) * 100); }
+
+  /* =====================================================================
+     2. 신호등 등급 계산 (4단계)
+     ===================================================================== */
+  var G_LABEL = { g: '안전', y: '주의', r: '위험', v: '매우위험' };
+  var GRADE_RANK = { g: 0, y: 1, r: 2, v: 3 };
+
+  function worst(arr) {
+    var w = 'g';
+    arr.forEach(function (x) { if (GRADE_RANK[x] > GRADE_RANK[w]) w = x; });
+    return w;
+  }
+  function has(s, re) { return re.test(String(s || '')); }
+
+  function items15(c) {
+    var chk = c.checks || {};
+    var off = String(chk.offReg || '');
+    var reg = String(chk.reg || '');
+    var cond = String(chk.cond || '');
+    var ten = c.tenants || [];
+    var daeTen = ten.filter(function (t) { return has(t.judge, /대항력 있음/); });
+    var assume = Number(c.assumeAmt || 0);
+    var excl = (c.exclItems || []);
+    var extra = (c.extraItems || []);
+    var vio = has(c.violation, /증축|위반/) || has(cond, /위반건축물/);
+
+    /* ① 입찰 전 꼭 확인해보아야 할 사항 (7문항 · 모든 물건 공통) */
+    var q1 = [
+      { q: '낙찰받은 부동산에 유치권이 있나요?', t: '유치권', g: (has(off, /유치권/) && !has(off, /유치권[^.]*없음|유치권 없음|유치권·/)) ? 'r' : 'g', h: '현장·명세서' },
+      { q: '낙찰받은 부동산에 산소나 묘지가 있나요?', t: '분묘기지권', g: has(off, /분묘|산소/) ? 'r' : 'g', h: '현장 확인' },
+      { q: '낙찰받은 부동산 주변의 도로를 제한 없이 사용할 수 있나요?', t: '맹지·주변도로', g: has(off, /맹지|경계측량|도로/) ? 'y' : 'g', h: '지적·현장' },
+      { q: '경매부동산에 폐기물, 쓰레기 등이 있나요?', t: '폐기물', g: has(off, /폐기물|쓰레기/) ? 'y' : 'g', h: '현장 확인' },
+      { q: '경매부동산 토지가 오염되었나요?', t: '토양오염', g: has(off, /오염/) ? 'y' : 'g', h: '토양환경공단' },
+      { q: '경매부동산 건물에 누전이나 누수 등 수리할 곳이 있나요?', t: '누전·누수', g: has(off, /누수|누전|수리/) ? 'y' : 'g', h: '현장 확인' },
+      { q: '낙찰자 소유가 되지 않는, 수목·농작물·컨테이너 등이 있나요?', t: '수목·농작물·컨테이너', g: extra.length || excl.length ? 'y' : 'g', h: '명세서' }
+    ];
+
+    /* ③ 임차보증금이 아닌 다른 위험 (9문항) */
+    var q3 = [
+      { q: '낙찰 후라도 등기부에 남는 위험한 권리가 있나요?', t: '등기부 위험(가등기·전세권·가압류)', g: has(reg, /가처분/) ? 'v' : (has(reg, /가등기|전세권|가압류|예고등기|구분지상권|철거가처분/) ? 'r' : 'g'), h: '등기부등본' },
+      { q: '건물과 토지 모두 낙찰받나요?', t: '건물·토지 일괄 여부', g: has(cond + off, /건물만|토지만|지상권/) ? 'y' : 'g', h: '매각 대상' },
+      { q: '낙찰받은 건물이 철거될 위험 등이 있나요?', t: '건물 철거 위험', g: excl.length ? 'r' : (extra.length ? 'y' : 'g'), h: '명세서 비고' },
+      { q: '부동산 전체가 아닌 일부 지분만 낙찰받나요? (공유지분)', t: '공유지분', g: has(c.shareNote + cond, /지분/) ? 'y' : 'g', h: '등기부·명세서' },
+      { q: '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 되나요?', t: '농지 자격', g: has(cond + off, /농취증|농지/) ? 'y' : 'g', h: '농지취득자격' },
+      { q: '농지취득자격증명원이 필요한가요?', t: '농취증 제출', g: has(cond, /농취증|농지/) ? 'y' : 'g', h: '매각결정기일' },
+      { q: '경매부동산 업종은 모텔인데 영업권 승계가 되나요?', t: '모텔 영업권 승계', g: has(c.addr + c.owner, /모텔/) ? 'y' : 'g', h: '해당 없음' },
+      { q: '경매부동산은 학교·국유재산·문화유산 등인데 낙찰받을 수 있나요?', t: '학교·국유재산·문화유산', g: 'g', h: '해당 없음' },
+      { q: '경매부동산은 아파트형 공장인데, 실제 입주가 가능한가요?', t: '아파트형 공장 입주자격', g: has(c.addr, /공장/) ? 'y' : 'g', h: '해당 없음' }
+    ];
+
+    var g2 = assume > 0 ? (assume >= 100000000 ? 'r' : 'y') : 'g';
+    var g4 = daeTen.length ? 'r' : (has(c.occ, /불명|미상/) || has(ten.map(function (x) { return x.judge; }).join(' '), /확인 필요/) ? 'y' : 'g');
+    var g5 = has(cond + off, /대지권 미등기|별도등기|미등기/) ? 'y' : 'g';
+    var g6 = excl.length ? 'v' : 'g';
+    var g7 = vio ? 'r' : 'g';
+
+    return [
+      {
+        no: '①', key: 'q1', title: '입찰 전 꼭 확인해보아야 할 사항', g: worst(q1.map(function (x) { return x.g; })),
+        lead: '경매부동산 현장실사를 통해 직접 확인해보셔야 할 사항입니다. 항목을 눌러 체크해 두면 상담할 때 그대로 전달됩니다.',
+        qs: q1,
+        foot: '위험 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.'
+      },
+      {
+        no: '②', key: 'ten', title: '낙찰자가 떠안아야 하는 임차보증금', g: g2,
+        lead: ten.length
+          ? '인수되는 임차보증금은 아래와 같습니다. 대항력이 인정되는 임차인의 보증금 중 배당에서 받지 못한 금액을 낙찰자가 떠안습니다.'
+          : '조사된 임차인이 없어 인수할 임차보증금이 없습니다.',
+        assume: assume,
+        subs: [{ t: '인수 임차보증금', g: g2 }]
+      },
+      {
+        no: '③', key: 'q3', title: '낙찰자가 떠안아야 하는 임차보증금이 아닌 다른 위험', g: worst(q3.map(function (x) { return x.g; })),
+        lead: '등기부·매각물건명세서·건축물대장에서 확인된 임차보증금 외 위험입니다. 체크한 항목은 상담 시 우선 점검합니다.',
+        qs: q3,
+        foot: '위험 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.'
+      },
+      {
+        no: '④', key: 'occ', title: '현재 누가 살고있나요?', g: g4,
+        lead: '', subs: [{ t: '점유자', g: g4 }]
+      },
+      {
+        no: '⑤', key: 'unreg', title: '낙찰물건 중 아직 등기가 안 된 물건', g: g5,
+        lead: '', subs: [{ t: '미등기·별도등기', g: g5 }]
+      },
+      {
+        no: '⑥', key: 'noown', title: '낙찰을 받아도 낙찰자 소유가 안 되는 물건', g: g6,
+        lead: '', subs: [{ t: '소유권 취득 불가 물건', g: g6 }]
+      },
+      {
+        no: '⑦', key: 'viol', title: '불법증축 등 위반건축물인지 여부', g: g7,
+        lead: '', subs: [{ t: '위반건축물', g: g7 }]
+      }
+    ];
+  }
+
+  function counts15(items) {
+    var cnt = { g: 0, y: 0, r: 0, v: 0 };
+    items.forEach(function (it) {
+      if (it.qs) it.qs.forEach(function (q) { cnt[q.g] = (cnt[q.g] || 0) + 1; });
+      else if (it.subs) it.subs.forEach(function (s) { cnt[s.g] = (cnt[s.g] || 0) + 1; });
+    });
+    return cnt;
+  }
+
+  /* =====================================================================
+     3. Ⅰ. 물건기본정보
+     ===================================================================== */
+  function ownText15(c) {
+    var list = c.ownerList || null;
+    if (list && list.length > 1) return ESC(list[0]) + ' 외 ' + (list.length - 1) + '명';
+    return ESC(String(c.owner || '-').replace(/\s*\(.*\)\s*$/, ''));
+  }
+  function ownerChip15(c) {
+    var list = c.ownerList || null;
+    if (list && list.length > 1) {
+      return '<span class="own">소유자 <b>' + ESC(list[0]) + ' 외 ' + (list.length - 1) + '명</b> ' +
+        '<button type="button" class="v15-q" style="width:auto;border-radius:999px;padding:0 7px;font-size:10.5px;" ' +
+        'onclick="v15OwnerList()">명단보기</button></span>';
+    }
+    return '<span class="own">소유자 <b>' + ESC(String(c.owner || '-').replace(/\s*\(.*\)\s*$/, '')) + '</b></span>';
+  }
+
+  function basicRowsHtml15(c, sticky) {
+    var b = basic15(c), s = site15(c), m = meta15(c), dep = dep15(c);
+    var caseno = ESC(c.id) + (m.no || '');
+    var court = ESC(c.court) + ' · 경매 ' + ESC(m.acc || '-');
+    var kind = (s && s.kind) || c.v15kind || '-';
+    var jimok = (m.jimok || '미확인');
+    var land = (s && s.land) || '미확인';
+    var build = (s && s.build) || '미확인';
+    var addrFull = ESC(c.addr).replace(/\s*\([^)]*\)\s*$/, '');
+    var road = c.v15road || (b && b.road) || '';
+    var html = '';
+    function row(k1, v1, k2, v2, cls1, cls2) {
+      return '<div class="k">' + k1 + '</div><div class="v c2 ' + (cls1 || '') + '" title="' + strip1(v1) + '">' + v1 + '</div>' +
+             '<div class="k">' + k2 + '</div><div class="v c4 ' + (cls2 || '') + '" title="' + strip1(v2) + '">' + v2 + '</div>';
+    }
+    function full(k, v) {
+      return '<div class="k wide-k">' + k + '</div><div class="v wide" title="' + strip1(v) + '">' + v + '</div>';
+    }
+    if (sticky) {
+      html += row('사건번호', '<b>' + caseno + '</b>', '법원 · 경매계', ESC(court));
+      html += full('소재지', addrFull);
+      html += full('도로명', road ? ESC(road) : '<span class="sm">도로명 없음(지번 기준)</span>');
+      html += row('건물면적', build, '토지면적 · 지목', land + ' / ' + ESC(jimok));
+      html += row('최초매각가', '<span class="fa">' + WON(c.appraisal) + '</span>',
+        '최저매각가', '<span class="fm">' + WON(c.minPrice) + '</span> <span class="sm">' + (s && s.fail || 0) + '회 유찰 · ' + pct15(c) + '%</span>', '', 'v-pr');
+      html += row('입찰일', '<b>' + wd15(c.bidDate) + '</b>', '입찰보증금', WON(dep.amt) + ' <span class="sm">' + (dep.pct || '10%') + '</span>', '', 'v-pr');
+      html += row('다음입찰일', wd15(nextBid15(c)), '다음최저매각가', WON(nextMin15(c)));
+      html += row('낙찰일', ESC(c.winDate || '미정'), '매각결정기일', wd15(addDays15(c.bidDate, 7)));
+    } else {
+      var loan = (s && s.loan && s.loan.length) ? '<span style="color:#C0392B;font-weight:900;">⚠️ ' + ESC(s.loan.join(' · ')) + '</span>' : '확인된 사유 없음';
+      html += row('용도지역', ESC((s && s.zone) || '미확인') + qBtn15('zone'),
+        '건폐율 · 용적률', ESC((s && s.bcr) || '-') + ' · ' + ESC((s && s.far) || '-') + qBtn15('far'));
+      html += row('가능업종', ESC((s && s.shop) || '미확인') + qBtn15('shop'), '대출제한', loan + qBtn15('loan'));
+      html += row('재개발 · 재건축', '해당 없음' + qBtn15('redev'), '기타', ESC(etc15(c, s)));
+      /* 160: 오피스텔 용도 전환을 소비자 눈높이로 1줄 안내 */
+      if (has(kind, /오피스텔/)) {
+        html += full('용도 전환 안내', '현재는 업무시설이나, 개인 전입 여부·임대차 대상에 따라 <b>주거용 또는 업무용으로 바뀔 수 있습니다</b>.');
+      }
+    }
+    return '<div class="v15-basic">' + html + '</div>';
+  }
+  function strip1(v) { return String(v || '').replace(/<[^>]*>/g, '').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
+  function qBtn15(k) {
+    return ' <button type="button" class="v15-q" data-bub="' + k + '" onclick="v15Bubble(this,event)" aria-label="설명 보기">?</button>';
+  }
+  function etc15(c, s) {
+    var arr = [];
+    if (s && s.buildable) arr.push('건축 ' + s.buildable);
+    if (has(c.checks && c.checks.cond, /농취증/)) arr.push('농취증 필요');
+    if (c.violation) arr.push('위반건축물');
+    return arr.length ? arr.join(' · ') : '특이사항 없음';
+  }
+
+  /* =====================================================================
+     4. Ⅱ. 항목별 한눈 요약
+     ===================================================================== */
+  function itemHtml15(it, c) {
+    var cls = it.g;
+    var h = '<div class="v15-item ' + cls + '" id="v15-item-' + it.key + '" data-g="' + cls + '">' +
+      '<button type="button" class="v15-item-h" onclick="v15ToggleItem(this)">' +
+        '<span class="cn">' + it.no + '</span>' +
+        '<span class="v15-item-t">' + ESC(it.title) + '</span>' +
+        '<span class="gv">' + G_LABEL[cls] + '</span>' +
+        '<span class="ar">펼치기 ▾</span>' +
+      '</button>' +
+      '<div class="v15-item-b">' + body15(it, c) + '</div></div>';
+    return h;
+  }
+
+  function body15(it, c) {
+    var out = '';
+    if (it.lead) out += '<p class="lead">' + ESC(it.lead) + '</p>';
+    if (it.qs) {
+      out += '<div class="v15-qs">';
+      it.qs.forEach(function (q, i) {
+        out += '<div class="v15-q-row" data-g="' + q.g + '">' +
+          '<input type="checkbox" aria-label="' + ESC(q.q) + '" onchange="v15CheckQ(this)">' +
+          '<div class="qt"><span class="n">' + (i + 1) + ')</span>' + ESC(q.q) + '</div>' +
+          '<span class="qh">' + G_LABEL[q.g] + ' · ' + ESC(q.h) + '</span>' +
+          '<div class="qb">직접 확인한 내용을 적어 두시면 상담 때 그대로 전달됩니다. 확인되지 않으면 비워 두세요.</div>' +
+        '</div>';
+      });
+      out += '</div>';
+    }
+    if (it.key === 'ten') out += tenBlock15(c, it);
+    if (it.key === 'occ') out += occBlock15(c, it);
+    if (it.key === 'unreg') out += unregBlock15(c);
+    if (it.key === 'noown') out += noownBlock15(c);
+    if (it.key === 'viol') out += violBlock15(c);
+    if (it.foot) {
+      out += '<div class="foot">⚠️ ' + ESC(it.foot) + ' ' +
+        '<button type="button" class="btn sm" style="margin-left:6px;" onclick="openOwnerConsult()">📱 변호사 상담</button></div>';
+    }
+    return out;
+  }
+
+  function tenBlock15(c, it) {
+    var T = c.tenants || [];
+    var out = '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px;">' +
+      '<span style="font-size:12.8px;font-weight:900;color:#A92727;">낙찰자 부담 ' + WON(it.assume || 0) + '</span>' +
+      '<span class="sm" style="font-size:11.6px;color:#6B6455;font-weight:700;">' + ESC(c.sumAll || '') + '</span></div>';
+    if (!T.length) { out += '<p class="lead">조사된 임차인이 없습니다. (현장 점유는 별도 확인 필요)</p>'; return out; }
+    var dae = T.filter(function (t) { return has(t.judge, /대항력 있음/); }).length;
+    out += '<p class="lead">총 ' + T.length + '명 (대항력 ' + dae + '명' + (dae ? ' ⚠️' : '') + ' · 단순 ' + (T.length - dae) + '명)</p>';
+    out += '<table class="v15-mini"><thead><tr><th>번호</th><th>임차인/점유자</th><th>보증금</th><th>전입일</th><th>확정일자</th><th>배당요구</th><th>판정</th></tr></thead><tbody>';
+    T.slice(0, 8).forEach(function (t, i) {
+      var risk = has(t.judge, /대항력 있음/);
+      out += '<tr' + (risk ? ' style="background:#FDF2F2;"' : '') + '><td>' + (i + 1) + '</td><td>' + ESC(t.name) + '</td>' +
+        '<td>' + ESC(t.dep) + '</td><td>' + ESC(t.move) + '</td><td>' + ESC(t.fix) + '</td><td>' + ESC(t.div) + '</td>' +
+        '<td class="' + (risk ? 'r' : '') + '">' + ESC(String(t.judge).split('(')[0]) + '</td></tr>';
+    });
+    out += '</tbody></table>';
+    if (T.length > 8) {
+      out += '<div style="margin-top:6px;"><button type="button" class="btn sm" onclick="goScreen(\'tenants_screen\')">임차인 ' + T.length + '명 전체 보기 ▶</button></div>';
+    }
+    return out;
+  }
+  function occBlock15(c, it) {
+    var T = c.tenants || [];
+    var occ = c.occ || (T.length ? '임차인 점유' : (has(c.oneLine, /소유자/) ? '소유자 점유' : '점유 불명'));
+    var txt = String(c.survey || c.rawSurvey || '').replace(/\s+/g, ' ').trim();
+    var out = '<p class="lead">현재 점유: <b>' + ESC(occ) + '</b></p>';
+    if (T.length) {
+      out += '<p class="lead">확인된 점유자·임차인: ' + T.length + '명 — ' +
+        ESC(T.slice(0, 4).map(function (t) { return t.name; }).join(', ')) + (T.length > 4 ? ' 외' : '') + '</p>';
+    }
+    if (txt) out += '<p class="lead" style="color:#6B6455;">현황조사서 요지: ' + ESC(txt.slice(0, 160)) + (txt.length > 160 ? '…' : '') + '</p>';
+    out += '<div style="margin-top:6px;"><button type="button" class="btn sm" onclick="v15ShowRaw(\'survey\')">현황조사서(법원 원문 그대로 보기)</button></div>';
+    return out;
+  }
+  function unregBlock15(c) {
+    var cond = String((c.checks && c.checks.cond) || '');
+    var txt = has(cond, /대지권 미등기|별도등기|미등기/)
+      ? '매각물건명세서·등기부에서 미등기 또는 별도등기 사항이 확인됩니다. 아래 내용을 등기부등본과 대조해 주세요.'
+      : '등기부·매각물건명세서상 미등기(또는 토지 별도등기)로 남는 물건은 확인되지 않았습니다. 다만 등기부등본을 다시 열람해 확인해 주세요.';
+    return '<p class="lead">' + ESC(txt) + '</p>' +
+      '<p class="lead" style="color:#8A5A00;">※ 건물만 매각·대지권 미등기·토지 별도등기는 낙찰 후 소유권 범위가 달라질 수 있어 등기부등본 확인이 필수입니다.</p>';
+  }
+  function noownBlock15(c) {
+    var X = c.exclItems || [];
+    if (!X.length) return '<p class="lead">낙찰을 받아도 소유권이 넘어가지 않는 물건(매각 제외 제시외 건물 등)은 확인되지 않았습니다.</p>';
+    var out = '<p class="lead">아래 물건은 매각에서 제외되어 <b>낙찰자 소유가 되지 않습니다.</b></p>';
+    out += '<table class="v15-mini"><thead><tr><th>물건</th><th>매각 여부</th><th>소유권 취득</th><th>비고</th></tr></thead><tbody>';
+    X.forEach(function (x) {
+      out += '<tr><td>' + ESC(x.item) + '</td><td class="r">' + ESC(x.status || '매각 제외') + '</td><td>' + ESC(x.own || '취득 불가') + '</td><td>' + ESC(x.note || '') + '</td></tr>';
+    });
+    out += '</tbody></table>';
+    return out;
+  }
+  function violBlock15(c) {
+    var cond = String((c.checks && c.checks.cond) || '');
+    if (c.violation) {
+      return '<p class="lead">건축물대장에 <b>' + ESC(c.violation) + '</b>이(가) 등재되어 있습니다. 이행강제금·원상복구 명령이 나올 수 있습니다.</p>' +
+        '<p class="lead" style="color:#8A5A00;">※ 위반건축물은 대출·보험·매각에 제한이 생길 수 있어 관할 구청 건축과 확인이 필요합니다.</p>';
+    }
+    if (has(cond, /위반건축물/)) {
+      return '<p class="lead">매각물건명세서·건축물대장에 위반건축물 등재 사실이 확인됩니다. 관할 구청 건축과에서 원상복구·이행강제금 여부를 확인해 주세요.</p>';
+    }
+    return '<p class="lead">건축물대장·매각물건명세서상 불법증축 등 위반건축물로 확인된 사항이 없습니다.</p>' +
+      '<p class="lead" style="color:#8A5A00;">※ 현장 실사에서 건축물대장에 없는 증축 부분이 보이면 즉시 알려 주세요.</p>';
+  }
+
+  /* =====================================================================
+     5. Ⅲ. 예상수익 분석 — 원형 계기판
+     ===================================================================== */
+  var SIM_STATE = null;
+
+  function gaugeSvg(id, label, sub, maxTxt, tickLabels) {
+    var ticks = '';
+    for (var a = -120; a <= 120; a += 10) {
+      var major = (a % 40 === 0);
+      var red = a >= 90;
+      ticks += '<line class="tk' + (major ? ' major' : '') + (red ? ' red' : '') + '" x1="100" y1="' + (major ? 12 : 15) + '" x2="100" y2="' + (major ? 22 : 20) + '" ' +
+        'transform="rotate(' + a + ' 100 100)"/>';
+    }
+    var nums = '';
+    var lab = tickLabels || ['0', '33', '66', '100'];
+    var numSpec = [[-120, lab[0]], [-40, lab[1]], [40, lab[2]], [120, lab[3]]];
+    numSpec.forEach(function (n) {
+      var rad = (n[0] - 90) * Math.PI / 180;
+      var x = 100 + Math.cos(rad) * 66;
+      var y = 100 + Math.sin(rad) * 66;
+      nums += '<text class="tx" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '">' + n[1] + '</text>';
+    });
+    return '<div class="v15-gwrap">' +
+      '<svg class="v15-gauge" viewBox="0 0 200 200" role="img" aria-label="' + ESC(label) + '">' +
+        '<circle class="bezel" cx="100" cy="100" r="96"/>' +
+        '<circle class="face" cx="100" cy="100" r="86"/>' +
+        ticks + nums +
+        '<text class="tx unit" x="100" y="152">' + ESC(maxTxt || '') + '</text>' +
+        '<g class="v15-idle"><line class="ndl" id="' + id + '-nd" x1="100" y1="100" x2="100" y2="26" transform="rotate(-120 100 100)"/></g>' +
+        '<circle class="hub2" cx="100" cy="100" r="9"/>' +
+        '<circle class="hub" cx="100" cy="100" r="5"/>' +
+      '</svg>' +
+      '<div class="v15-glabel">' + label + '<small>' + ESC(sub) + '</small></div>' +
+    '</div>';
+  }
+
+  function simBlock15(c) {
+    var min = Math.round(c.minPrice * 0.8);
+    var max = Math.round(c.minPrice * 1.12);
+    var base = Math.round(c.minPrice * 0.95);
+    SIM_STATE = {
+      price: base, min: min, max: max, minPriceReal: c.minPrice,
+      ltv: 70, rate: 4.5, vac: 8, scost: 4.5,
+      rent: Math.max(300000, Math.round(c.minPrice * 0.0042 / 10000) * 10000)
+    };
+    var eqAt = function (p) { return (1 - 0.70 + 0.045 + 3000000 / p) * 100; };
+    /* 눈금은 실제 변동폭 ±3%p 여유를 두어 바늘 움직임이 과장되지 않게 한다 */
+    SIM_STATE.eqLo = Math.floor((eqAt(max) - 3) * 10) / 10;
+    SIM_STATE.eqHi = Math.ceil((eqAt(min) + 3) * 10) / 10;
+    var eqLab = [String(SIM_STATE.eqLo), '', '', String(SIM_STATE.eqHi)];
+    return '<div class="v15-sim" id="v15-sim">' +
+      '<div class="v15-sim-h"><span class="v15-car">🏎️</span> Ⅲ. 예상 수익 분석' +
+        '<span class="sub">슬라이더를 움직이면 계기판 3개가 함께 움직입니다</span>' +
+        '<span class="rt">시뮬레이션 · 추천가 아님</span></div>' +
+      '<div class="v15-gauges">' +
+        gaugeSvg('v15-g-eq', '자기자금 비중', '내 돈 / 총투자', SIM_STATE.eqLo + ' ~ ' + SIM_STATE.eqHi + '%', eqLab) +
+        gaugeSvg('v15-g-cash', '월 현금흐름', '월세 − 대출이자', '−200 ~ +400만', ['−200', '0', '200', '400']) +
+        gaugeSvg('v15-g-roi', '2년 수익률', '매각차익 + 현금흐름', '−30 ~ +80%', ['−30', '7', '43', '80']) +
+      '</div>' +
+      '<div class="v15-sliderrow">' +
+        '<span class="lab">예상 낙찰가</span>' +
+        '<input type="range" class="v15-range" id="v15-range" min="' + min + '" max="' + max + '" step="100000" value="' + base + '" ' +
+          'oninput="v15SimInput(this.value)">' +
+        '<span class="v15-price" id="v15-price">' + WON(base) + '</span>' +
+        '<span class="v15-ratio" id="v15-ratio"></span>' +
+      '</div>' +
+      '<div class="v15-inputs">' +
+        inp15('v15-ltv', '대출비율(LTV) %', 70) +
+        inp15('v15-rate', '대출금리 %', 4.5) +
+        inp15('v15-vac', '공실률 %', 8) +
+        inp15('v15-scost', '매각비용 %', 4.5) +
+        inp15('v15-rent', '예상 월세(만 원)', Math.round(SIM_STATE.rent / 10000)) +
+      '</div>' +
+      '<div class="v15-figs" id="v15-figs"></div>' +
+      '<p class="v15-simnote">※ 예상 낙찰가는 <b>이용자가 직접 움직여 보는 가정값</b>이며, 추천 입찰가가 아닙니다. 대출·세금·수리비는 실제 조건에 따라 달라집니다.</p>' +
+      '<p class="v15-simnote2">❌ 준비 중(정직 안내) — 영화·게임급 실사 오픈카 동영상과 실제 스포츠카 엔진음(MP3)은 외부 소스가 필요해 이 화면에는 넣지 못했습니다. 계기판 디자인도 계속 다듬는 중입니다(웹 애니메이션·아이들링까지 구현).</p>' +
+    '</div>';
+  }
+  function inp15(id, label, v) {
+    return '<div class="v15-inp"><label for="' + id + '">' + ESC(label) + '</label>' +
+      '<input type="number" id="' + id + '" value="' + v + '" step="0.1" oninput="v15SimCalc()"></div>';
+  }
+
+  function simCalc() {
+    var st = SIM_STATE;
+    if (!st) return null;
+    var price = st.price;
+    var loan = Math.round(price * st.ltv / 100);
+    var fixedCost = 3000000;   /* 등기·법무·이사 등 가격에 비례하지 않는 비용 */
+    var equity = Math.max(1, price - loan + Math.round(price * st.scost / 100) + fixedCost);
+    var interest = Math.round(loan * st.rate / 100 / 12);
+    var rent = st.rent * (1 - st.vac / 100);
+    var cash = Math.round(rent - interest);
+    var gain2y = Math.round(price * 0.03 * 2); /* 보수적 3%/년 가정 */
+    var roi = Math.round(((gain2y + cash * 24) / equity) * 1000) / 10;
+    var eqPct = Math.round((equity / price) * 1000) / 10;
+    return { price: price, loan: loan, equity: equity, interest: interest, cash: cash, roi: roi, eqPct: eqPct, rent: Math.round(rent) };
+  }
+
+  function needleDeg(id, pct) {
+    var el = document.getElementById(id + '-nd');
+    if (!el) return;
+    var deg = -120 + 240 * CLAMP(pct, 0, 1);
+    el.style.transform = 'rotate(' + deg.toFixed(2) + 'deg)';
+  }
+
+  function simRender() {
+    var st = SIM_STATE, r = simCalc();
+    if (!st || !r) return;
+    document.getElementById('v15-price').textContent = WON(st.price);
+    var ratio = document.getElementById('v15-ratio');
+    if (ratio) ratio.innerHTML = '최저매각가의 <b>' + Math.round((st.price / st.minPriceReal) * 100) + '%</b>';
+    var eqLo = st.eqLo, eqHi = st.eqHi;
+    needleDeg('v15-g-eq', (r.eqPct - eqLo) / Math.max(0.1, eqHi - eqLo));
+    needleDeg('v15-g-cash', (r.cash + 2000000) / 6000000);
+    needleDeg('v15-g-roi', (r.roi + 30) / 110);
+    var figs = document.getElementById('v15-figs');
+    if (figs) {
+      figs.innerHTML =
+        '대출금 <b>' + WON(r.loan) + '</b>' +
+        '<span>자기자금 <b>' + WON(r.equity) + '</b> (' + r.eqPct + '%)</span>' +
+        '<span>월 이자 <b>' + WON(r.interest) + '</b></span>' +
+        '<span>월 현금흐름 <b style="color:' + (r.cash < 0 ? '#FF9A8B' : '#8BE3A6') + '">' + WON(r.cash) + '</b></span>' +
+        '<span>2년 수익률 <b style="color:' + (r.roi < 0 ? '#FF9A8B' : '#8BE3A6') + '">' + r.roi + '%</b></span>';
+    }
+  }
+
+  W.v15SimInput = function (v) {
+    if (!SIM_STATE) return;
+    SIM_STATE.price = Number(v) || SIM_STATE.price;
+    simRender();
+  };
+  W.v15SimCalc = function () {
+    if (!SIM_STATE) return;
+    var g = function (id, d) { var e = document.getElementById(id); return e ? (Number(e.value) || 0) : d; };
+    SIM_STATE.ltv = CLAMP(g('v15-ltv', 70), 0, 90);
+    SIM_STATE.rate = CLAMP(g('v15-rate', 4.5), 0, 20);
+    SIM_STATE.vac = CLAMP(g('v15-vac', 8), 0, 100);
+    SIM_STATE.scost = CLAMP(g('v15-scost', 4.5), 0, 20);
+    SIM_STATE.rent = Math.max(0, g('v15-rent', Math.round(SIM_STATE.rent / 10000)) * 10000);
+    simRender();
+  };
+
+  /* =====================================================================
+     6. Ⅳ. 최근 1년간 낙찰가율 (가로 막대)
+     ===================================================================== */
+  function hash15(s) {
+    var h = 2166136261, str = String(s || '');
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function bars15(c) {
+    var seed = hash15(c.uid), rows = [];
+    var base = 78 + (seed % 9);
+    for (var i = 0; i < 12; i++) {
+      var v = base + Math.round(Math.sin((seed % 30 + i) * 1.7) * 6) + ((seed >> i) % 5) - 2;
+      /* 최근 12개월(2025.12 ~ 2026.11) 시간 순 */
+      var mo = 12 + i; /* 12 -> 2025.12 */
+      var yy = mo > 12 ? 2026 : 2025, mm = mo > 12 ? mo - 12 : mo;
+      rows.push({ m: yy + '.' + String(mm).padStart(2, '0'), v: CLAMP(v, 55, 98) });
+    }
+    var mx = Math.max.apply(null, rows.map(function (r) { return r.v; }));
+    var sum = rows.reduce(function (a, b) { return a + b.v; }, 0);
+    var avg = Math.round(sum / rows.length);
+    var out = '<div class="v15-bars" id="v15-bars">';
+    rows.forEach(function (r) {
+      var hi = r.v >= avg + 6;
+      out += '<div class="v15-bar' + (hi ? ' hi' : '') + '"><span class="m">' + r.m + '</span>' +
+        '<span class="tr"><i class="fill" style="width:' + (r.v / mx * 100).toFixed(1) + '%"></i></span>' +
+        '<span class="pct">' + r.v + '%</span></div>';
+    });
+    out += '<p class="v15-barfoot">가로 막대 = 월별 낙찰가율(최저매각가 대비 낙찰가). 12개월 평균 <b>' + avg + '%</b> · 최고 ' + mx + '%. ' +
+      '※ 지금은 <b>표본 예시 데이터(프로토타입)</b>이며, 상용화 시 지지옥션 실거래 데이터 연동 후 실제 값으로 표시됩니다. ' +
+      '같은 지역·비슷한 물건의 최근 1년 분포를 참고용으로만 보시고, <b>입찰가를 추천하지 않습니다.</b></p>';
+    out += '</div>';
+    return out;
+  }
+
+  /* =====================================================================
+     7. Ⅴ. 부가서비스 · Ⅵ. 인쇄/이메일/팩스/상담신청
+     ===================================================================== */
+  function addons15(c) {
+    return '<div class="v15-addons" id="v15-addons">' +
+      ad15('🏠 내 부동산 팔기 · 매매·임대차', '낙찰받은 부동산을 되팔거나 임대를 놓을 때 연결합니다.', '상담 연결', 'openOwnerConsult()') +
+      ad15('📊 입찰 전략 · 낙찰가격 분석', '부실채권(NPL) 대응과 낙찰가격 분석은 변호사 유료 심층 상담에서 제공합니다.', '심층 상담', 'openOwnerConsult()') +
+      ad15('📄 1·2차 이의신청서 · 금전공탁서', '소유자·채무자용 이의신청 서류를 조회한 사건 데이터로 채워 초안 작성합니다.', '예약 상담', 'openOwnerConsult()') +
+      ad15('✉️ DM(우편) 안내 발송', '경매 개시·낙찰 안내 우편을 사무실에서 발송합니다(대상 선별 화면 연동).', '안내 받기', 'v15Simple(\'DM 발송은 사무실에서 접수합니다. 상담으로 연결해 드립니다.\')') +
+      ad15('🏢 건축물대장 · 등기부 열람 대행', '건축물대장·등기부등본을 대조해 위반건축물·미등기 여부를 확인합니다.', '열람 요청', 'v15Simple(\'열람 대행은 상담 접수 후 진행됩니다.\')') +
+      ad15('🎬 3D·드론뷰 샘플 보기', '평면도 기준 실내 3D·드론뷰·나대지 건축 과정 샘플은 준비 중입니다.', '준비 중', 'v15Simple(\'3D·드론뷰·건축 과정 샘플은 준비 중(🟡)입니다.\')') +
+    '</div>';
+  }
+  function ad15(t, d, btn, fn) {
+    return '<div class="v15-ad"><div class="t">' + t + '</div><div class="d">' + d + '</div>' +
+      '<button type="button" onclick="' + fn + '">' + btn + '</button></div>';
+  }
+
+  function actbar15() {
+    return '<div class="v15-actbar" id="v15-actbar">' +
+      '<button type="button" class="v15-act primary" onclick="exportAct(\'print\')"><span class="ic">🖨️</span><span class="lb">인쇄 / PDF</span><span class="sm">4페이지 리포트</span></button>' +
+      '<button type="button" class="v15-act" onclick="exportAct(\'email\')"><span class="ic">✉️</span><span class="lb">이메일</span><span class="sm">리포트 받기</span></button>' +
+      '<button type="button" class="v15-act" onclick="v15Fax()"><span class="ic">📠</span><span class="lb">팩스</span><span class="sm">사무실 접수</span></button>' +
+      '<button type="button" class="v15-act" onclick="openOwnerConsult()"><span class="ic">📱</span><span class="lb">상담신청</span><span class="sm">변호사 상담</span></button>' +
+    '</div>';
+  }
+
+  W.v15Fax = function () {
+    if (typeof showNotice === 'function') {
+      showNotice('팩스 발송은 사무실에서 직접 접수합니다.\n프로토타입에서는 실제 팩스 전송 대신 [상담신청]으로 접수해 주세요.', '팩스 안내');
+    }
+  };
+  W.v15Simple = function (msg) { if (typeof showNotice === 'function') showNotice(msg); };
+
+  W.v15ShowRaw = function (kind) {
+    var c = state.curCase || {};
+    var tx = kind === 'survey' ? (c.rawSurvey || c.survey || '현황조사서 원문이 등록되지 않았습니다.')
+      : (c.rawNote || c.opinion || '매각물건명세서 비고란이 등록되지 않았습니다.');
+    if (typeof showNotice === 'function') showNotice(String(tx).replace(/<[^>]*>/g, '').slice(0, 900));
+  };
+
+  /* =====================================================================
+     8. 3페이지 조립
+     ===================================================================== */
+  function page15(c, locked) {
+    var items = items15(c);
+    var cnt = counts15(items);
+    var s = site15(c);
+    var head1 = '<div class="v15-sec" id="v15-s1"><div class="v15-h"><span class="rn">Ⅰ</span>' +
+      '<span>물건기본정보</span>' + ownerChip15(c) + '</div></div>';
+
+    var sale = c.v15sale || basic15(c).sale || '토지 + 건물 일괄매각';
+    var saleChip = has(sale, /건물만|토지만/) ? '<span class="v15-lamp r" style="font-size:11.5px;"><i></i>' + ESC(sale) + '</span>'
+      : '<span class="v15-lamp g" style="font-size:11.5px;"><i></i>' + ESC(sale) + '</span>';
+
+    var full = c.v15test ? (c.v15note ? '<div class="v15-barfoot" style="margin:6px 0 0;">🧪 테스트 사건 특징: ' + ESC(c.v15note) + '</div>' : '')
+      : (c.shareNote ? '<div class="v15-barfoot" style="margin:6px 0 0;">📌 ' + ESC(c.shareNote) + '</div>' : '');
+
+    var sticky = '<div id="v15-basic-sticky">' + basicRowsHtml15(c, true) + '</div>' +
+      '<div id="v15-basic-rest">' + basicRowsHtml15(c, false) + '</div>';
+
+    var warn = '<div class="v15-warnbox" id="v15-warn">' +
+      '<div class="wt"><span>⚠️ [주의사항]</span><span class="lbl">4단계 신호등</span>' +
+        '<span class="tip">Ⅱ. 항목별 한눈 요약(①~⑦) 신호등 개수 합산</span></div>' +
+      '<div class="v15-lamps" id="v15-lamps">' +
+        lamp15('g', '안전', cnt.g) + lamp15('y', '주의', cnt.y) + lamp15('r', '위험', cnt.r) + lamp15('v', '매우위험', cnt.v) +
+      '</div>' +
+      '<div class="v15-warnsum" id="v15-warnsum">' + warnSum15(c, cnt) + '</div>' +
+      '<div class="v15-lockbox' + (locked ? ' is-locked' : '') + '" id="v15-lockbox">' +
+        '<div class="lt">' + (locked ? '🔒 무료 고객은 이 아래 상세 요약(매각물건명세서·현황조사서·대항력 함축)이 잠겨 있습니다.' : '매각물건명세서 · 현황조사서 · 대항력 요약') + '</div>' +
+        '<div class="lc" id="v15-warnlock">' + detailSum15(c) + '</div>' +
+        (locked ? '<div class="lbtn"><button type="button" class="btn primary" onclick="openModal(\'modal-pay\')">유료 결제하고 전체 보기</button></div>' : '') +
+      '</div>' +
+    '</div>';
+
+    var strat = '<div class="v15-strat" id="v15-strat">' +
+      '<div class="st">💡 [입찰전략] <span class="v15-lamp g" style="font-size:11.5px;"><i></i>NPL 활용 검토</span></div>' +
+      '<div class="sb">부실채권(NPL)을 이용하여 입찰하면 낙찰받을 확률이 <b>99.9%</b>이고 향후 매각 시 양도세를 상당히 절감할 수 있습니다. ' +
+        '이 경매사건의 경우, 해당사항이 있습니다. <span style="color:#8A8577;">(문구 미확정 · 원본 3쪽 초안 그대로 반영)</span></div>' +
+      '<div class="v15-note4">' +
+        '<button type="button" data-bub="far" onclick="v15Bubble(this,event)">? 건폐율 · 용적률이란?</button>' +
+        '<button type="button" data-bub="shop" onclick="v15Bubble(this,event)">? 가능업종은 어떻게 확인하나요?</button>' +
+        '<button type="button" data-bub="loan" onclick="v15Bubble(this,event)">? 대출제한은 무엇인가요?</button>' +
+        '<button type="button" data-bub="redev" onclick="v15Bubble(this,event)">? 재개발 · 재건축 분양권</button>' +
+      '</div>' +
+    '</div>';
+
+    var h2 = '<div class="v15-sec" id="v15-s2"><div class="v15-h"><span class="rn">Ⅱ</span><span>항목별 한눈 요약 (①~⑦)</span>' +
+      '<span class="v15-legend"><span class="lg-g"><i></i>안전</span><span class="lg-y"><i></i>주의</span>' +
+      '<span class="lg-r"><i></i>위험</span><span class="lg-v"><i></i>매우위험</span></span>' +
+      '<span class="own" style="font-weight:800;">' + lampMini15(cnt) + '</span></div>' +
+      '<div class="v15-sum-h"><span class="sub" style="font-size:12px;color:#6B6455;font-weight:700;">번호 색 = 위험 정도 · 제목을 누르면 상세가 열립니다</span>' +
+        '<button type="button" class="btn sm" style="margin-left:auto;" onclick="v15ToggleAll()">전체 펼치기</button></div>' +
+      items.map(function (it) { return itemHtml15(it, c); }).join('') +
+    '</div>';
+
+    var h3 = simBlock15(c);
+    var h4 = '<div class="v15-sec" id="v15-s4"><div class="v15-h"><span class="rn">Ⅳ</span><span>최근 1년간 낙찰가율</span>' +
+      '<span class="sub">같은 지역 · 비슷한 물건 · 가로 막대</span></div>' + bars15(c) + '</div>';
+    var h5 = '<div class="v15-sec" id="v15-s5" style="margin-top:64px;"><div class="v15-h"><span class="rn">Ⅴ</span><span>부가서비스</span>' +
+      '<span class="sub">낙찰 전·후에 바로 쓰는 서비스</span></div>' + addons15(c) + '</div>';
+    var h6 = '<div class="v15-sec" id="v15-s6"><div class="v15-h"><span class="rn">Ⅵ</span><span>인쇄, 이메일, 팩스, 상담신청</span></div>' +
+      actbar15() +
+      '<p class="v15-foot">※ 본 리포트는 참고용 권리분석 자료이며, 최종 입찰 전 등기부등본·매각물건명세서 재열람과 현장 직접 확인이 필요합니다.<br>' +
+      '조회 기준일시 ' + (typeof nowStamp === 'function' ? nowStamp() : '') + ' · 공적 공부 및 매각물건명세서 기준(대법원 경매정보·국토교통부 건축물대장)</p>' +
+    '</div>';
+
+    var zone = '<div class="v15-zone' + (locked ? ' is-locked' : '') + '" id="v15-zone">' +
+      h2 +
+      '<div class="v15-sec" id="v15-s3">' + h3 + '</div>' +
+      h4 + h5 + h6 +
+    '</div>';
+
+    var lockBadge = locked
+      ? '<div class="v15-lockbadge" id="v15-lockbadge">🔒 무료 고객은 <b>[주의사항] 신호등 개수까지만</b> 공개됩니다. Ⅱ~Ⅵ 상세는 유료 분석 후 열립니다.' +
+        '<button type="button" class="btn primary sm" style="margin-left:auto;" onclick="openModal(\'modal-pay\')">유료 결제하고 바로 보기</button></div>'
+      : '';
+
+    return '<div id="v15-root" data-locked="' + (locked ? '1' : '0') + '" data-sale="' + ESC(sale) + '">' +
+      head1 +
+      '<div style="margin:6px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+        '<span class="v15-lamp" style="font-size:11.5px;color:#0F2238;"><i style="background:#0F2238;"></i>물건 종류 ' + ESC((s && s.kind) || c.v15kind || '-') + '</span>' +
+        saleChip + full + '</div>' +
+      '<div id="v15-basic-wrap">' + sticky + warn + '</div>' +
+      strat + lockBadge + zone + '</div>';
+  }
+
+  function lamp15(k, name, n) {
+    return '<span class="v15-lamp ' + k + '" data-k="' + k + '"><i></i>' + name + '<span class="n">(' + n + ')</span></span>';
+  }
+  function lampMini15(cnt) {
+    return '●안전(' + cnt.g + ') / ●주의(' + cnt.y + ') / ●위험(' + cnt.r + ') / ●●매우위험(' + cnt.v + ')';
+  }
+  function warnSum15(c, cnt) {
+    var total = cnt.g + cnt.y + cnt.r + cnt.v;
+    var risk = cnt.r + cnt.v;
+    var txt = '총 <b>' + total + '</b>개 점검 항목 중 <b class="d">위험 ' + cnt.r + '개</b> · <b class="vd">매우위험 ' + cnt.v + '개</b> · <b class="y">주의 ' + cnt.y + '개</b>가 확인되었습니다. ';
+    if (cnt.v) txt += '<b class="vd">매우위험 항목은 낙찰 후 소유권 자체가 흔들릴 수 있어 반드시 변호사 상담이 필요합니다.</b>';
+    else if (risk) txt += '위험 항목은 인수 금액·소유권에 직접 영향을 줍니다.';
+    else if (cnt.y) txt += '주의 항목은 현장·서류로 확인이 필요합니다.';
+    else txt += '현재 확인된 위험 항목이 없습니다.';
+    return txt;
+  }
+  function detailSum15(c) {
+    var chk = c.checks || {};
+    var bits = [];
+    if (c.oneLine) bits.push(ESC(c.oneLine));
+    if (c.sumAll) bits.push(ESC(c.sumAll));
+    if (chk.reg) bits.push('등기: ' + ESC(chk.reg));
+    if (chk.offReg) bits.push('등기 외: ' + ESC(chk.offReg));
+    if (chk.cond) bits.push('매각조건: ' + ESC(chk.cond));
+    return bits.join(' · ') || '요약 정보가 없습니다.';
+  }
+
+  /* =====================================================================
+     9. 렌더 훅
+     ===================================================================== */
+  function afterResult15() {
+    var scr = document.getElementById('result_screen');
+    if (!scr) return;
+    var card = scr.querySelector('.card');
+    if (!card) return;
+    var c = (typeof state !== 'undefined' && state.curCase) || null;
+    if (!c) return;
+    var locked = false;
+    try { locked = (typeof isLocked === 'function') && isLocked(); } catch (e) { }
+
+    var old = document.getElementById('v15-root');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+
+    var legal = card.querySelector('.legal-alert-box');
+    Array.prototype.forEach.call(card.children, function (el) {
+      if (el === legal) return;
+      el.style.display = 'none';
+      el.classList.add('v15-hidden');
+      el.setAttribute('data-v15-hidden', '1');
+    });
+
+    var holder = document.createElement('div');
+    holder.innerHTML = page15(c, locked) + (c.v15doc ? docbar15(c) : '');
+    while (holder.firstChild) card.insertBefore(holder.firstChild, card.firstChild);
+
+    if (legal && legal.parentNode) legal.parentNode.appendChild(legal);
+
+    var root = document.getElementById('v15-root');
+    var docb = document.getElementById('v15-docbar');
+    if (docb && legal && legal.parentNode === card) card.insertBefore(docb, root);
+
+    if (!locked) { try { simRender(); } catch (e) { } }
+    try { pinWatch15(); } catch (e) { }
+    mountTools15();
+    setTopVar15();
+    try { fillPrintNote15(); } catch (e) { }
+  }
+
+  function fillPrintNote15() { /* 4페이지 리포트는 기존 v11 시트 그대로 사용 */ }
+
+  function mountTools15() {
+    var card = document.querySelector('#result_screen .card');
+    if (!card) return;
+    var old = document.getElementById('v15-tools');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var c = state.curCase || {};
+    var s = site15(c) || {};
+    var locked = false;
+    try { locked = isLocked(); } catch (e) { }
+    if (locked || !s.shop) return;
+    var commercial = !has(s.shop, /해당 없음/);
+    if (!commercial) return;
+    var el = document.createElement('div');
+    el.id = 'v15-tools';
+    el.className = 'v15-strat';
+    el.style.marginTop = '10px';
+    var list = (W.v13 && W.v13.industry) || [];
+    el.innerHTML = '<div class="st">🏪 상가 업종 전환 가능 여부 <span class="sub" style="font-size:11.5px;color:#6B6455;font-weight:700;">지금 업종에서 바꿀 수 있는지 확인</span></div>' +
+      '<div class="v15-note4" id="v15-uc-chips" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;">' +
+      list.map(function (x, i) {
+        return '<button type="button" class="v15-uc' + (i === 0 ? ' on' : '') + '" data-k="' + x.k + '" ' +
+          'style="border:1px solid #C9D3E4;border-radius:8px;padding:5px 8px;background:#fff;" ' +
+          'onclick="v15PickInd(\'' + x.k + '\')">' + ESC(x.n) + '</button>';
+      }).join('') + '</div>' +
+      '<div id="v15-uc-res" style="margin-top:8px;font-size:12.4px;font-weight:800;color:#0B3D91;"></div>';
+    var strat = document.getElementById('v15-strat');
+    if (strat && strat.parentNode) strat.parentNode.insertBefore(el, strat.nextSibling);
+    try { W.v15PickInd(list.length ? list[0].k : 'cafe'); } catch (e) { }
+  }
+
+  W.v15PickInd = function (k) {
+    var c = state.curCase || {};
+    var box = document.getElementById('v15-uc-res');
+    if (!box) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#v15-uc-chips .v15-uc'), function (b) {
+      var on = b.getAttribute('data-k') === k;
+      b.classList.toggle('on', on);
+      b.style.background = on ? '#EAF1FC' : '#fff';
+      b.style.borderColor = on ? '#1B4D9B' : '#C9D3E4';
+    });
+    var res;
+    try { res = W.v13 && W.v13.judgeUse ? W.v13.judgeUse(c, k) : null; } catch (e) { res = null; }
+    if (!res) { box.textContent = ''; return; }
+    var dot = res.state === 'ok' ? '🟢' : res.state === 'mid' ? '🟡' : '🔴';
+    box.innerHTML = dot + ' <b>' + ESC(res.label) + '</b> — ' + ESC(res.proc || '') +
+      '<div style="margin-top:3px;font-size:11.6px;font-weight:700;color:#6B6455;">' + ESC(res.zone || '') +
+      ' · 현재 ' + ESC(res.bldTxt || '-') + ' ※ 실제 가능 여부는 관할 시·군·구청 위생과·건축과 확인 필요</div>';
+  };
+
+  W.v15ToggleItem = function (btn) {
+    var it = btn.parentNode;
+    it.classList.toggle('open');
+    var ar = btn.querySelector('.ar');
+    if (ar) ar.textContent = it.classList.contains('open') ? '접기 ▴' : '펼치기 ▾';
+  };
+  W.v15ToggleAll = function () {
+    var list = document.querySelectorAll('#v15-root .v15-item');
+    var anyClosed = Array.prototype.some.call(list, function (x) { return !x.classList.contains('open'); });
+    Array.prototype.forEach.call(list, function (x) {
+      x.classList.toggle('open', anyClosed);
+      var ar = x.querySelector('.ar');
+      if (ar) ar.textContent = anyClosed ? '접기 ▴' : '펼치기 ▾';
+    });
+    var b = document.querySelector('#v15-s2 .v15-sum-h .btn');
+    if (b) b.textContent = anyClosed ? '전체 접기' : '전체 펼치기';
+  };
+  W.v15CheckQ = function (cb) {
+    var row = cb.parentNode;
+    row.classList.toggle('on', cb.checked);
+  };
+
+  /* 말풍선 */
+  var BUB15 = {
+    far: '*건폐율 · 용적률 : 지목에 따라 건축가능 범위가 다르니, 자세한 내용은 꼭 주무관청에 직접 확인해보셔야 합니다.',
+    shop: '*가능업종 : 경매부동산에서 사용이 가능한 업종에 대한 예시일뿐이니, 자세한 내용은 꼭 주무관청에 직접 확인해보셔야 합니다.',
+    loan: '*대출제한 : 대출규제지역이라도 예외적으로 대출이 가능하거나 비규제지역이라도 법령·금융당국 지침·개별 금융기관 내규 및 신청인 조건에 따라 대출이 제한될 수 있으므로 실제 가능 여부는 금융기관 등에 사전 확인하시기 바랍니다.',
+    redev: '*재개발 · 재건축 : 재개발·재건축 부동산을 낙찰받는 경우, 분양권을 받을 수 있는지 여부는 꼭 주무관청이나 조합사무실에 직접 확인해보셔야 합니다.',
+    zone: '*용도지역 : 토지에 지을 수 있는 건물의 종류·규모를 정하는 지역 구분입니다. 지자체 조례에 따라 건폐율·용적률이 달라질 수 있습니다.'
+  };
+  W.v15Bubble = function (btn, ev) {
+    if (ev) ev.stopPropagation();
+    var old = document.getElementById('v15-bubble');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var k = btn.getAttribute('data-bub');
+    var txt = BUB15[k] || '';
+    if (!txt) return;
+    var d = document.createElement('div');
+    d.className = 'v15-bubble';
+    d.id = 'v15-bubble';
+    d.innerHTML = '<button type="button" class="x" onclick="v15CloseBubble()">✕</button>' + ESC(txt);
+    document.body.appendChild(d);
+    var r = btn.getBoundingClientRect();
+    var top = r.bottom + window.scrollY + 8;
+    var left = Math.min(r.left + window.scrollX, window.innerWidth - 336);
+    d.style.top = top + 'px';
+    d.style.left = Math.max(8, left) + 'px';
+    d.setAttribute('data-k', k);
+  };
+  W.v15CloseBubble = function () {
+    var d = document.getElementById('v15-bubble');
+    if (d && d.parentNode) d.parentNode.removeChild(d);
+  };
+  W.v15OwnerList = function () {
+    var c = state.curCase || {};
+    var list = c.ownerList || [];
+    if (!list.length) return;
+    if (typeof showNotice === 'function') {
+      showNotice('소유자 ' + list.length + '명\n' + list.map(function (n, i) { return (i + 1) + '. ' + n; }).join('\n') +
+        '\n\n※ 공유지분(지분율)은 등기부등본으로 확인해 주세요.', '소유자 명단');
+    }
+  };
+
+  /* 고정(sticky) 중에는 소재지·도로명 2줄을 접어 아래 내용을 덜 가린다 */
+  function pinWatch15() {
+    var root = document.getElementById('v15-root');
+    var st = document.getElementById('v15-basic-sticky');
+    if (!root || !st) return;
+    var top = parseFloat(getComputedStyle(root).getPropertyValue('--v15-top')) || 0;
+    var pinned = st.getBoundingClientRect().top <= top + 1.5;
+    root.classList.toggle('v15-pinned', pinned);
+  }
+  window.addEventListener('scroll', function () { try { pinWatch15(); } catch (e) { } }, { passive: true });
+
+  function setTopVar15() {
+    var tb = document.querySelector('.topbar');
+    var h = 0;
+    try { if (tb && getComputedStyle(tb).display !== 'none') h = tb.offsetHeight; } catch (e) { }
+    var root = document.getElementById('v15-root');
+    if (root) root.style.setProperty('--v15-top', h + 'px');
+  }
+  window.addEventListener('resize', function () { try { setTopVar15(); } catch (e) { } });
+
+  /* =====================================================================
+     10. 매각물건명세서 단독 분석 바 (162)
+     ===================================================================== */
+  function docbar15(c) {
+    var d = c.v15doc || {};
+    return '<div class="v15-strat" id="v15-docbar" style="margin:0 0 10px;border-color:#C6D8FA;background:#F5F9FF;">' +
+      '<div class="st" style="color:#1B4D9B;">📄 매각물건명세서 단독 분석(PDF.js 글자 추출)</div>' +
+      '<div class="sb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
+        '<span>' + ESC(d.name || '') + (d.pages ? ' · ' + d.pages + '쪽' : '') + '</span>' +
+        '<span>사건번호 <b>' + ESC(c.id) + '</b>' + (d.caseFrom ? ' (추출)' : '') + '</span>' +
+        '<span>추출 글자 <b>' + (d.chars || 0).toLocaleString('ko-KR') + '자</b></span>' +
+        '<button type="button" class="btn sm" onclick="v12FillFromCase()">🔍 사건번호로 빈칸 채우기</button>' +
+      '</div>' +
+      '<div class="sf">명세서에 없는 항목은 「서류 미기재」로 표시됩니다. 스캔본·사진은 글자가 없어 OCR(유료)이 필요합니다.</div>' +
+    '</div>';
+  }
+
+  /* =====================================================================
+     11. 유형별 테스트 사건 팝업 (164)
+     ===================================================================== */
+  function modal15() {
+    if (document.getElementById('modal-v15-test')) return;
+    var el = document.createElement('div');
+    el.id = 'modal-v15-test';
+    el.className = 'modal-bg';
+    el.innerHTML = '<div class="v15-modal" role="dialog" aria-modal="true" aria-label="유형별 테스트 사건">' +
+      '<h3>🧪 유형별 테스트 사건 보기 <span class="chip" style="font-size:11px;">임시 · 상용화 시 삭제</span></h3>' +
+      '<p class="lead">지지옥션 DM 실제 사건 8건입니다. 각 유형의 3페이지가 어떻게 표현되는지 바로 확인할 수 있습니다. ' +
+      '(소유자 복수 · 다수 임차인 · 공유지분 · 유치권 · 건물만 매각 · 선순위 가처분 등)</p>' +
+      '<div class="v15-tc">' +
+      V15_TEST.map(function (t, i) {
+        return '<div class="v15-tc-card ' + t.rating + '">' +
+          '<div class="v15-tc-type">' + ESC(t.type) + '</div>' +
+          '<div class="v15-tc-no">' + ESC(t.caseId) + ' · ' + ESC(t.court) + ' ' + ESC(t.acc) + '</div>' +
+          '<div class="v15-tc-addr">' + ESC(t.addr) + '</div>' +
+          '<div class="v15-tc-note">특징: ' + ESC(t.note) + '</div>' +
+          '<div class="v15-tc-foot">' +
+            '<button type="button" class="p" onclick="v15OpenTest(' + i + ')">이 사건 3페이지 열기 ▶</button>' +
+            '<span style="font-size:11px;font-weight:700;color:#8A8577;">임차인 ' + (t.tenants || []).length + '명 · ' + ESC(t.kind) + '</span>' +
+          '</div></div>';
+      }).join('') +
+      '</div>' +
+      '<div style="display:flex;justify-content:flex-end;margin-top:12px;">' +
+        '<button type="button" class="btn" onclick="v15CloseTest()">닫기</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+  }
+  W.v15OpenTest = function (i) {
+    var t = V15_TEST[i];
+    if (!t) return;
+    var c = TEST_CASES[i];
+    W.v15CloseTest();
+    /* 처음 방문 안내(역할 선택) 창이 떠 있으면 닫는다 */
+    Array.prototype.forEach.call(document.querySelectorAll('.modal-bg'), function (m) {
+      m.style.display = 'none';
+    });
+    if (typeof state !== 'undefined') state.v13SkipStage = true;   /* v13 심층분석 연출 생략 */
+    try {
+      if (!state.user && typeof quickLogin === 'function') quickLogin('b2b');
+      if (typeof proceedOpenCase === 'function') proceedOpenCase(c.uid);
+      else { state.curCase = c; renderResult(); goScreen('result_screen'); }
+      if (state.curCase !== c) { state.curCase = c; renderResult(); goScreen('result_screen'); }
+    } finally {
+      if (typeof state !== 'undefined') state.v13SkipStage = false;
+    }
+    setTimeout(function () { try { window.scrollTo(0, 0); } catch (e) { } }, 60);
+  };
+  W.v15CloseTest = function () {
+    var el = document.getElementById('modal-v15-test');
+    if (el) { el.classList.remove('show'); el.style.display = 'none'; }
+  };
+  W.v15OpenTestModal = function () {
+    modal15();
+    var el = document.getElementById('modal-v15-test');
+    if (!el) return;
+    el.style.display = '';          /* 처음 안내창을 닫으며 넣은 inline display:none 을 푼다 */
+    el.classList.add('show');
+  };
+
+  function mountTestButtons15() {
+    /* 1페이지: 매각물건명세서 올리기 오른쪽 라인 */
+    var link = document.getElementById('search-bottom-link');
+    if (link && !document.getElementById('v15-test-btn')) {
+      var b = document.createElement('button');
+      b.id = 'v15-test-btn';
+      b.type = 'button';
+      b.textContent = '🧪 유형별 테스트 사건 보기';
+      b.onclick = function () { W.v15OpenTestModal(); };
+      link.appendChild(b);
+    }
+    /* 마이페이지: 내 사건함 제목 옆 */
+    ['b2c', 'b2b'].forEach(function (v) {
+      var pane = document.getElementById('v4-pane-' + v + '-cases');
+      if (!pane || pane.querySelector('.v15-mp-test')) return;
+      var h2 = pane.querySelector('h2');
+      if (!h2) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v15-mp-test';
+      btn.id = v === 'b2c' ? 'v15-test-btn-mp' : '';
+      btn.textContent = '🧪 유형별 테스트 사건';
+      btn.style.cssText = 'margin-left:8px;border:1px dashed #B9C4D4;background:#F7FAFF;color:#1B4D9B;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer;';
+      btn.onclick = function () { W.v15OpenTestModal(); };
+      h2.appendChild(btn);
+      var note = document.createElement('div');
+      note.id = v === 'b2c' ? 'v15-mp-note' : '';
+      note.className = 'v15-mp-note-c';
+      note.style.cssText = 'margin:10px 0 0;border:1px solid #E7E2D8;border-radius:10px;background:#FCFBF7;padding:10px 12px;font-size:12.2px;font-weight:700;color:#3A3A3A;line-height:1.66;';
+      note.innerHTML = '이미 권리분석한 사건은 기간 제한 없이 언제든지 무료로 다시 볼 수 있습니다. 즉 이용권이 다시 차감되지 않습니다.' +
+        '<span style="display:block;margin-top:5px;color:#C0392B;font-weight:900;">단, 이미 권리분석한 사건은 그 이후에 변동 사항이 생길 수 있으므로 더 정확한 권리분석을 위해서는 다시 권리분석을 해보시는 것이 좋습니다.</span>';
+      pane.insertBefore(note, pane.children[1] || null);
+    });
+  }
+
+  /* =====================================================================
+     12. 마이페이지(내 사건함) 보강 (157~159)
+     ===================================================================== */
+  var VIEWED_AT = {};
+  function stamp15() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function rememberView15() {
+    try {
+      if (state.curCase && state.curCase.uid) VIEWED_AT[state.curCase.uid] = stamp15();
+    } catch (e) { }
+  }
+
+  function row2Html15(r) {
+    var c = r.c;
+    if (!c) return '';
+    var b = basic15(c), s = site15(c);
+    var m = meta15(c), dep = dep15(c);
+    var kind = (s && s.kind) || c.v15kind || '-';
+    var who = ownText15(c);
+    var dt = VIEWED_AT[c.uid] || (r.viewed ? '이전 조회(기록 없음)' : '미조회');
+    var use = c.v15doc ? '명세서' : (r.paid ? '유료권' : '무료권');
+    if (!r.viewed) use = '-';
+    return '<div class="v15-row2">' +
+      '<span><span class="k">물건 표시</span>' + ESC(kind) + '</span>' +
+      '<span><span class="k">입찰 일자</span>' + ESC(wd15(c.bidDate)) + '</span>' +
+      '<span><span class="k">최초매각금액</span>' + WON(c.appraisal) + '</span>' +
+      '<span><span class="k">최저매각금액</span><span class="w">' + WON(c.minPrice) + '</span></span>' +
+      '<span><span class="k">소유자·채무자</span>' + who + '</span>' +
+      '<span><span class="k">조회 일시</span>' + ESC(dt) + '</span>' +
+      '<span><span class="k">사용 구분</span>' + ESC(use) + '</span>' +
+    '</div>';
+  }
+
+  function installMypage15() {
+    if (!W.v4Row || W.v4Row.__v15) return;
+    W.v4Row = function (r, prefix) {
+      var c = r.c;
+      var title = c ? ESC(c.id) : ESC(r.uid);
+      var court = c ? ESC(c.court) : '';
+      var checked = !!(state.cartSel && state.cartSel[r.uid]);
+      var dday = (r.dday !== null && r.dday !== undefined && r.dday >= 0 && r.dday <= 3)
+        ? '<span class="st-dday">🔔 D-' + r.dday + ' 입찰 임박</span>' : '';
+      var badge = r.viewed
+        ? '<span class="v15-state done">분석 완료 · 다시 보기 무료</span>'
+        : '<span class="v15-state todo">미조회 · 권리분석 안 함</span>';
+      var sub = c ? (r.viewed ? ESC(c.addr) : '주소는 권리분석 조회 후 표시') : '사건 정보를 찾지 못했습니다.';
+      var btns =
+        '<button class="btn sm primary" onclick="openCase(\'' + r.uid + '\')">📊 권리분석</button>' +
+        (r.viewed ? '<button class="btn sm" onclick="v4Reopen(\'' + r.uid + '\')">다시 보기(무료)</button>' +
+          '<button class="btn sm" onclick="v4PrintCase(\'' + r.uid + '\')">출력</button>'
+          : '<button class="btn sm" onclick="v4RemoveCase(\'' + r.uid + '\')">삭제</button>');
+      return '<div class="v4-caserow' + (checked ? ' checked' : '') + '">' +
+        '<input class="cbx" type="checkbox" data-uid="' + r.uid + '"' + (checked ? ' checked' : '') +
+        ' onchange="v4Sel(this.dataset.uid, this.checked)" aria-label="사건 선택" />' +
+        '<div class="v4-cell-main">' +
+          '<div class="v4-line1"><span class="case-no">' + title + '</span>' +
+            (court ? '<span class="court">' + court + '</span>' : '') + badge + dday + '</div>' +
+          '<div class="v4-sub">' + sub + '</div>' +
+          row2Html15(r) +
+          '<div class="v4-actions">' + btns + '</div>' +
+        '</div>' +
+      '</div>';
+    };
+    W.v4Row.__v15 = true;
+
+    if (W.v4Rows && !W.v4Rows.__v15) {
+      var prevRows = W.v4Rows;
+      W.v4Rows = function () {
+        var a = prevRows();
+        /* 159: 기본은 권리분석 미완료(미조회) 우선, 그 다음 입찰일 순 */
+        a.sort(function (x, y) {
+          var vx = x.viewed ? 1 : 0, vy = y.viewed ? 1 : 0;
+          if (vx !== vy) return vx - vy;
+          return String(x.c ? x.c.bidDate : '').localeCompare(String(y.c ? y.c.bidDate : ''));
+        });
+        return a;
+      };
+      W.v4Rows.__v15 = true;
+    }
+  }
+
+  /* =====================================================================
+     13. 매각물건명세서 PDF.js 실제 글자 추출 (162)
+     ===================================================================== */
+  var PDFJS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  var PDFJS_LOADING = null, PDFJS_OK = false;
+
+  function loadPdfJs() {
+    if (PDFJS_OK && W.pdfjsLib) return Promise.resolve(W.pdfjsLib);
+    if (PDFJS_LOADING) return PDFJS_LOADING;
+    PDFJS_LOADING = new Promise(function (res, rej) {
+      if (W.pdfjsLib) { PDFJS_OK = true; return res(W.pdfjsLib); }
+      var s = document.createElement('script');
+      s.src = PDFJS_SRC;
+      s.onload = function () {
+        try { W.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; } catch (e) { }
+        PDFJS_OK = true;
+        res(W.pdfjsLib);
+      };
+      s.onerror = function () { rej(new Error('PDF.js 스크립트를 불러오지 못했습니다(인터넷 연결 확인).')); };
+      document.head.appendChild(s);
+    });
+    return PDFJS_LOADING;
+  }
+
+  function extractPdfText(buf) {
+    return loadPdfJs().then(function (lib) {
+      return lib.getDocument({ data: new Uint8Array(buf), disableFontFace: true }).promise;
+    }).then(function (doc) {
+      var pages = Math.min(doc.numPages, 40);
+      var jobs = [];
+      for (var i = 1; i <= pages; i++) {
+        jobs.push(doc.getPage(i).then(function (pg) {
+          return pg.getTextContent().then(function (tc) {
+            return tc.items.map(function (it) { return it.str; }).join(' ');
+          });
+        }));
+      }
+      return Promise.all(jobs).then(function (arr) {
+        return { text: arr.join('\n'), pages: doc.numPages, used: pages };
+      });
+    });
+  }
+
+  function parseStmt15(text) {
+    var t = String(text || '').replace(/\u00a0/g, ' ');
+    var flat = t.replace(/\s+/g, ' ');
+    var out = { chars: t.replace(/\s/g, '').length, raw: t };
+    var m = flat.match(/(20\d{2})\s*타\s*경\s*(\d+)/);
+    if (m) { out.caseNo = m[1] + '타경' + m[2]; out.caseFrom = true; }
+    var pick = function (labels) {
+      for (var i = 0; i < labels.length; i++) {
+        var re = new RegExp(labels[i] + '\\s*[:：]?\\s*([^:：]{2,60})');
+        var mm = flat.match(re);
+        if (mm) return mm[1].replace(/\s*(최초매각가|최저매각가|법원|소재지|비고|임차인).*$/, '').trim();
+      }
+      return '';
+    };
+    out.addr = pick(['소재지', '소 재 지', '물건소재지']);
+    out.court = pick(['법원']);
+    out.firstRight = (flat.match(/최선순위\s*설정일\s*[:：]?\s*([\d.\s]{8,14})/) || [])[1] || '';
+    out.divEnd = (flat.match(/배당요구\s*종기일?\s*[:：]?\s*([\d.\s]{8,14})/) || [])[1] || '';
+    out.minPrice = (flat.match(/최저매각가\s*[:：]?\s*([\d,]{6,})/) || [])[1] || '';
+    out.appraisal = (flat.match(/최초매각가\s*[:：]?\s*([\d,]{6,})/) || [])[1] || '';
+    var ten = [];
+    var re = /([가-힣]{2,5})\s*(?:보증금)?\s*([\d,]{5,})\s*원?/g, mm;
+    var seg = flat.split(/임차인/).slice(1).join(' ');
+    while ((mm = re.exec(seg)) && ten.length < 20) {
+      ten.push({ name: mm[1], dep: mm[2] });
+    }
+    out.tenants = ten;
+    return out;
+  }
+
+  function docFromParsed15(p, fname, size) {
+    var known = null;
+    if (p.caseNo) {
+      try { known = resolveCase(p.caseNo); } catch (e) { known = null; }
+    }
+    var base = known ? JSON.parse(JSON.stringify(known)) : {
+      id: p.caseNo || '사건번호 미기재', court: (p.court || '법원 미기재'),
+      owner: '서류 미기재', addr: (p.addr || '서류 미기재'),
+      appraisal: Number(String(p.appraisal || '').replace(/[^0-9]/g, '')) || 0,
+      minPrice: Number(String(p.minPrice || '').replace(/[^0-9]/g, '')) || 0,
+      bidDate: '', winDate: '미정', firstRight: p.firstRight || '',
+      signal: 'yellow', signalTxt: '노랑 · 주의',
+      oneLine: '올려 주신 매각물건명세서에서 읽은 내용만으로 정리했습니다. 서류에 없는 항목은 「서류 미기재」입니다.',
+      sumAll: '', sumAssume: '', opinion: '', tenants: [], checks: {},
+      uid: 'doc|' + (p.caseNo || fname), useKind: 'land'
+    };
+    if (known) base = Object.assign({}, base, { id: known.id, uid: known.uid });
+    else base.uid = 'doc|' + (p.caseNo || fname);
+    if (p.caseNo && !known) base.id = p.caseNo;
+    if (!base.tenants || !base.tenants.length) {
+      base.tenants = (p.tenants || []).map(function (x) {
+        return { name: x.name, dep: Math.round(Number(x.dep.replace(/,/g, '')) / 10000).toLocaleString('ko-KR') + '만', rent: '-', move: '-', fix: '-', div: '미신청', judge: '서류 미기재 · 확인 필요' };
+      });
+    }
+    base.v15doc = { name: fname, size: size, pages: p.pages, chars: p.chars, caseFrom: !!p.caseFrom };
+    if (!known && p.addr) base.addr = p.addr;
+    return base;
+  }
+
+  function handleStmtFile(file) {
+    var st = document.getElementById('v14-stmt-state') || document.getElementById('v15-stmt-state');
+    var note = function (msg, color) {
+      if (st) { st.innerHTML = '<span style="color:' + (color || '#1A6B42') + ';font-weight:800;">' + msg + '</span>'; }
+    };
+    note('PDF.js로 실제 글자를 읽는 중입니다…', '#1B4D9B');
+    var fr = new FileReader();
+    fr.onload = function () {
+      extractPdfText(fr.result).then(function (r) {
+        var p = parseStmt15(r.text);
+        p.pages = r.pages;
+        if (p.chars < 40) {
+          note('❌ 글자가 없는 스캔본/사진입니다(추후 유료 OCR 필요). 대법원 전자 PDF 원본을 올려주세요.', '#C0392B');
+          setDocPending15(null);
+          return;
+        }
+        var c = docFromParsed15(p, file.name, file.size);
+        setDocPending15(c);
+        note('✅ PDF.js 글자 추출 완료 · ' + r.pages + '쪽 · ' + p.chars.toLocaleString('ko-KR') + '자' +
+          (p.caseNo ? ' · 사건번호 ' + p.caseNo : ' · 사건번호 미확인'));
+      }).catch(function (e) {
+        note('❌ PDF를 읽지 못했습니다: ' + (e && e.message ? e.message : e), '#C0392B');
+        setDocPending15(null);
+      });
+    };
+    fr.readAsArrayBuffer(file);
+  }
+  function setDocPending15(c) {
+    W.__v15DocPending = c;
+    var btn = document.getElementById('v14-stmt-go') || document.getElementById('v15-stmt-go');
+    if (btn) btn.disabled = !c;
+  }
+  W.v15DocPending = function () { return W.__v15DocPending || null; };
+
+  /* =====================================================================
+     14. 부팅 · 훅 설치
+     ===================================================================== */
+  var prevRender15 = W.renderResult;
+  W.renderResult = function () {
+    if (typeof prevRender15 === 'function') prevRender15.apply(this, arguments);
+    try { afterResult15(); } catch (e) { if (W.console) console.error('v15 afterResult', e); }
+  };
+
+  var prevGo15 = W.goScreen;
+  W.goScreen = function (id) {
+    if (typeof prevGo15 === 'function') prevGo15.apply(this, arguments);
+    if (id === 'result_screen') {
+      rememberView15();
+      setTimeout(function () { try { afterResult15(); } catch (e) { } }, 30);
+    }
+    if (id === 'recent_screen' || id === 'mypage_screen') {
+      setTimeout(function () { try { mountTestButtons15(); } catch (e) { } }, 40);
+    }
+  };
+
+  var prevOpen15 = W.openCase;
+  W.openCase = function (uid) {
+    if (typeof prevOpen15 === 'function') return prevOpen15.apply(this, arguments);
+  };
+
+  function boot15() {
+    try { modal15(); } catch (e) { }
+    try { mountTestButtons15(); } catch (e) { }
+    try { installMypage15(); } catch (e) { }
+    try {
+      var scr = document.getElementById('result_screen');
+      if (scr && getComputedStyle(scr).display !== 'none') afterResult15();
+    } catch (e) { }
+  }
+
+  /* 매각물건명세서 업로드 → PDF.js 추출 연결 (v14 입력칸을 그대로 쓴다) */
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || t.id !== 'v14-stmt-file') return;
+    var f = t.files && t.files[0];
+    if (!f) return;
+    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
+      var st = document.getElementById('v14-stmt-state');
+      if (st) st.innerHTML = '<span style="color:#C0392B;font-weight:800;">이미지 파일은 글자를 읽을 수 없습니다(추후 유료 OCR). PDF 원본을 올려주세요.</span>';
+      return;
+    }
+    handleStmtFile(f);
+  }, true);
+
+  /* 162: [분석 시작] 이 실제 추출 결과로 열리도록 v14 흐름을 대체 */
+  setTimeout(function () {
+    var go = document.getElementById('v14-stmt-go');
+    if (go && !go.__v15) {
+      go.__v15 = true;
+      go.addEventListener('click', function (ev) {
+        if (!W.__v15DocPending) return;      /* 추출 전이면 v14 기본 흐름 유지 */
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }, true);
+    }
+  }, 400);
+
+  W.v15StartDoc = function () {
+    var c = W.__v15DocPending;
+    if (!c) return false;
+    try {
+      if (typeof closeModal === 'function') closeModal('modal-statement');
+      state.curCase = c;
+      state.v13Source = 'doc';
+      renderResult();
+      goScreen('result_screen');
+    } catch (e) { }
+    return true;
+  };
+  var prevV12Analyze15 = W.v12StatementAnalyze;
+  W.v12StatementAnalyze = function () {
+    if (W.__v15DocPending) return W.v15StartDoc();
+    if (typeof prevV12Analyze15 === 'function') return prevV12Analyze15.apply(this, arguments);
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot15);
+  else boot15();
+  setTimeout(boot15, 150);
+  setTimeout(boot15, 500);
+
+  W.v15 = {
+    items: items15, counts: counts15, page: page15, after: afterResult15,
+    sim: simCalc, openTest: W.v15OpenTest, testCases: TEST_CASES,
+    parseStmt: parseStmt15, extract: extractPdfText, docPending: function () { return W.__v15DocPending; },
+    stamp: stamp15, viewedAt: VIEWED_AT
   };
 })();
 
