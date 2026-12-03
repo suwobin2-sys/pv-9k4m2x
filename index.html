@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v17 (2026-12-03)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v18 (2026-12-04)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -4947,6 +4947,92 @@ body.hide-qa .v10-mark { outline: none !important; }
   :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot td { background: transparent; }
   :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot { background: #FCFBF6; }
   :is(#v16-root, #v17-tenmodal) .v16-tenscroll { overflow-x: visible; }
+}
+
+
+/* =====================================================================
+   v18 (2026-12-04) — 175번 ① 체납 관리비 · 174번 ③ 9문항 O·X·– 색 · ③ 신호등 연동
+   ===================================================================== */
+.v18-ver {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 24px; padding: 0 9px; margin-right: 2px;
+  border-radius: 999px; background: #0F2238; color: #fff;
+  font-size: 12px; font-weight: 900; letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ③ 머리말 — O · X · – 개수와 범례 */
+#v16-root .v18-q3top {
+  display: flex; align-items: baseline; gap: 8px 12px; flex-wrap: wrap;
+  margin: 2px 0 5px; padding: 0 0 6px; border-bottom: 1px solid #EDE8DC;
+}
+#v16-root .v18-q3cnt { font-size: 12.8px; font-weight: 900; color: #3A3830; font-variant-numeric: tabular-nums; }
+#v16-root .v18-q3cnt .sep { margin: 0 6px; color: #C3BCAC; font-weight: 700; }
+#v16-root .v18-q3cnt b.o { color: #dc2626; }
+#v16-root .v18-q3cnt b.x { color: #15803d; }
+#v16-root .v18-q3cnt b.n { color: #1e293b; }
+#v16-root .v18-q3leg { margin-left: auto; font-size: 11.4px; font-weight: 700; color: #8A8577; }
+
+/* ③ 9문항 — 번호 · 문항 · 콤보박스 */
+#v16-root .v18-q3 { list-style: none; margin: 0; padding: 0; }
+#v16-root .v18-q3 > li {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) 46px; column-gap: 5px;
+  padding: 8px 0; border-top: 1px dotted #EFEBE1;
+  font-size: 14.2px; line-height: 1.72; color: #1e293b;
+}
+#v16-root .v18-q3 > li:first-child { border-top: 0; padding-top: 2px; }
+#v16-root .v18-q3 .no { font-weight: 800; }
+#v16-root .v18-q3 .qt { font-weight: 600; min-width: 0; }
+#v16-root .v18-q3 > li.st-o, #v16-root .v18-q3 > li.st-o .no, #v16-root .v18-q3 > li.st-o .qt,
+#v16-root .v18-q3 > li.st-o .v18-opt, #v16-root .v18-q3 > li.st-o .v18-ot,
+#v16-root .v18-q3 > li.st-o .v18-pre { color: #dc2626; }
+#v16-root .v18-q3 > li.st-x, #v16-root .v18-q3 > li.st-x .no, #v16-root .v18-q3 > li.st-x .qt,
+#v16-root .v18-q3 > li.st-x .v18-opt, #v16-root .v18-q3 > li.st-x .v18-ot,
+#v16-root .v18-q3 > li.st-x .v18-pre { color: #15803d; }
+#v16-root .v18-q3 > li.st-na, #v16-root .v18-q3 > li.st-na .no, #v16-root .v18-q3 > li.st-na .qt,
+#v16-root .v18-q3 > li.st-na .v18-opt, #v16-root .v18-q3 > li.st-na .v18-ot,
+#v16-root .v18-q3 > li.st-na .v18-pre { color: #1e293b; }
+
+#v16-root .v18-q3sub { grid-column: 2 / 4; margin: 1px 0 0; }
+#v16-root .v18-oline { margin: 1px 0 0; }
+#v16-root .v18-opt {
+  display: inline-block; margin: 0 0 0 4px; vertical-align: baseline;
+  font-size: 13.4px; font-weight: 600; line-height: 1.72; white-space: nowrap; cursor: pointer;
+}
+#v16-root .v18-opt + .v18-opt { margin-left: 9px; }
+#v16-root .v18-opt input {
+  width: 13px; height: 13px; margin: 0 3px 0 0; vertical-align: -2px;
+  accent-color: currentColor;
+}
+#v16-root .v18-pre { font-weight: 600; }
+#v16-root .v18-ot { font-weight: 700; }
+
+#v16-root .v18-q3sel {
+  grid-column: 3; justify-self: end; align-self: start; margin: 3px 0 0;
+  width: 46px; height: 24px; padding: 0 0 0 9px;
+  border: 1.4px solid #B4AE9F; border-radius: 4px; background: #fff;
+  font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1.6;
+  text-align: center; cursor: pointer;
+}
+#v16-root .v18-q3sel.st-o { color: #dc2626; border-color: #dc2626; }
+#v16-root .v18-q3sel.st-x { color: #15803d; border-color: #15803d; }
+#v16-root .v18-q3sel.st-na { color: #1e293b; border-color: #9A948A; font-size: 15px; }
+
+/* ③ 제목·우측 신호등 — 위험은 빨강, 안전은 녹색 (주의는 기존 황토) */
+#v16-root #v16-item-q3.r .v16-tt, #v16-root #v16-item-q3.r .v16-cn,
+#v16-root #v16-item-q3.v .v16-tt, #v16-root #v16-item-q3.v .v16-cn { color: #dc2626; }
+#v16-root #v16-item-q3.r .v16-gv,
+#v16-root #v16-item-q3.v .v16-gv { color: #dc2626; border-color: #dc2626; }
+#v16-root #v16-item-q3.g .v16-tt, #v16-root #v16-item-q3.g .v16-cn { color: #15803d; }
+#v16-root #v16-item-q3.g .v16-gv { color: #15803d; border-color: #15803d; }
+#v16-root #v16-item-q3.r .v16-foot,
+#v16-root #v16-item-q3.v .v16-foot { border-left-color: #dc2626; }
+
+@media (max-width: 430px) {
+  #v16-root .v18-q3 > li { grid-template-columns: 20px minmax(0, 1fr) 40px; column-gap: 4px; font-size: 13.4px; }
+  #v16-root .v18-q3sel { width: 40px; padding-left: 6px; font-size: 12.4px; }
+  #v16-root .v18-q3leg { display: none; }
+  #v16-root .v18-opt { font-size: 12.6px; white-space: normal; }
 }
 
 </style>
@@ -20084,10 +20170,21 @@ function removeBatchCase(uid, ev) {
     } catch (e) { return false; }
   }
 
+  /* v18 175번 — ① 1) 체납 관리비(공용부분) 신설 · 기존 1)~7) 은 2)~8) 로 한 칸씩 이동 */
+  function q1Fee(c, off, cond) {
+    var t = String(off || '') + ' · ' + String(cond || '') + ' · ' +
+      String(c.rawNote || '') + ' · ' + String(c.opinion || '');
+    if (/(체납\s*관리비|관리비)\s*(없음|특이사항\s*없음)/.test(t)) return 'g';
+    if (/체납\s*관리비[^.]{0,24}(낙찰자\s*부담|부담임|있음|체납)/.test(t)) return 'r';
+    if (/체납\s*관리비|관리비/.test(t)) return 'y';
+    return 'g';
+  }
+
   function q1Set(c) {
-    var chk = c.checks || {}, off = String(chk.offReg || '');
+    var chk = c.checks || {}, off = String(chk.offReg || ''), cond = String(chk.cond || '');
     var extra = c.extraItems || [], excl = c.exclItems || [];
     return [
+      { q: '체납 관리비(공용부분)가 있는지', g: q1Fee(c, off, cond), o: ['체납관리비'] },
       { q: '경매부동산에 유치권이 있는지', g: riskOn(off, '유치권') ? 'r' : 'g', o: ['유치권'] },
       { q: '경매부동산에 산소나 묘지가 있는지', g: riskOn(off, '(분묘|산소)') ? 'r' : 'g', o: ['분묘기지권'] },
       { q: '경매부동산의 주변도로를 제한없이 사용이 가능한지', g: has(off, /맹지|경계측량|도로/) ? 'y' : 'g', o: ['맹지', '주변도로 유무'] },
@@ -20098,22 +20195,252 @@ function removeBatchCase(uid, ev) {
     ];
   }
 
-  function q3Set() {
-    return [
-      {
-        q: '낙찰 후라도 등기부에 남는 위험한 권리가 있나요?',
-        o4: ['선순위가등기', '선순위전세권', '철거가처분', '구분지상권', '예고등기', '토지별도등기', '전소유자 가압류']
-      },
-      { q: '건물과 토지 모두 낙찰받나요?', o: ['예', '아니요'], o2: ['건물', '토지', '대지권'] },
-      { q: '낙찰받은 건물이 철거될 위험 등이 있나요?', o: ['예', '아니요'] },
-      { q: '부동산 전체가 아닌 일부 지분만 낙찰받나요?', o: ['공유지분'] },
-      { q: '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 되나요?', o: ['예', '아니요'] },
-      { q: '농지취득자격증명원 필요한가요?', o: ['예', '아니요'] },
-      { q: '경매부동산 모텔인데, 영업권 승계가 되나요?', o: ['예', '아니요'] },
-      { q: '경매부동산은 학교, 국유재산, 문화유산 등인데 낙찰받을 수 있나요?', o: ['예', '아니요'] },
-      { q: '경매부동산은 아파트형 공장인데, 실제 입주가 가능한가요?', o: ['예', '아니요'] }
-    ];
+  /* =====================================================================
+     v18 (2026-12-04) 174번 — Ⅱ. ③ 낙찰자가 떠안아야 하는 임차보증금이 아닌 다른 위험
+       · 최신 PDF(1쪽) 9문항 구성 그대로
+       · 메모1(2026-12-03 22:49) : O = 해당 있음 → 빨강 / X = 해당 없음 → 녹색 /
+         – = 서류로 판단 불가 → 검정 가로줄 + 검정 글씨
+       · ③ 제목·우측 신호등 : 빨강 문항이 하나라도 있으면 위험 · 위험 없이 – 만 있으면 주의 ·
+         전부 X 면 안전
+     ===================================================================== */
+  var Q3_LAB = { o: 'O', x: 'X', na: '–' };
+  var Q3_TIP = { o: '해당 있음 — 위험', x: '해당 없음 — 안전', na: '서류로 판단 불가' };
+  var Q3_OPTS = {
+    r1a: ['가등기', '가처분', '전세권', '지상권', '환매등기'],
+    r1b: ['예고등기', '철거가처분', '구분지상권', '토지별도등기', '전소유자 가압류'],
+    r2: ['건물', '토지', '대지권'],
+    yn: ['예', '아니요'],
+    r4: ['전체', '공유지분'],
+    r9: ['행정재산(국공립학교, 관공서 청사, 도로, 공원)',
+      '사립학교 재산 사립학교 교지(토지), 교사(학교 건물)',
+      '복지·의료법인 요양원, 보육원, 병원 등 법인 기본재산',
+      '집합건물 공용부분(복도, 계단, 옥상, 관리실, 경비실 등)',
+      '불법전용 농지(불법 건축물이 들어선 전·답·과수원)']
+  };
+
+  function anyRisk(t, words) {
+    var s = String(t || '');
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      try {
+        if (!new RegExp(w).test(s)) continue;
+        if (new RegExp(w + '[^\n]{0,28}?없음').test(s)) continue;
+        return true;
+      } catch (e) { }
+    }
+    return false;
   }
+
+  function q3Flags(c) {
+    c = c || {};
+    var chk = c.checks || {};
+    var reg = String(chk.reg || ''), off = String(chk.offReg || ''), cond = String(chk.cond || '');
+    var all = [reg, off, cond, String(c.violation || ''), String(c.rawNote || '')].join(' · ');
+    var kind = String(c.v15kind || c.kind || '') + ' ' + String(c.addr || '');
+    var jimok = '';
+    try { jimok = String((met(c) || {}).jimok || ''); } catch (e) { }
+    var typeKnown = !!String(c.v15kind || c.kind || '').trim() || (!!jimok && jimok !== '미확인' && jimok !== '-');
+    return {
+      reg: reg, off: off, cond: cond, all: all, sn: String(c.shareNote || ''),
+      typeKnown: typeKnown,
+      farm: /(^|[\s·,\/])(전|답|과수원)([\s·,\/]|$)/.test(jimok) || /농지|과수원/.test(kind),
+      motel: /모텔|여관|숙박|호텔/.test(kind + ' ' + all),
+      fact: /아파트형\s*공장|공장/.test(kind + ' ' + all),
+      excl: c.exclItems || [],
+      ov: (c.__v18q3 || {})
+    };
+  }
+
+  function q3Items(c) {
+    c = c || {};
+    var f = q3Flags(c);
+
+    /* 1) 낙찰 후라도 등기부등본에 남는 위험한 권리 */
+    var s1 = 'na';
+    if (anyRisk(f.reg + ' · ' + f.cond, ['가처분', '가등기', '전세권', '지상권', '환매등기',
+      '예고등기', '철거가처분', '구분지상권', '토지별도등기', '가압류'])) s1 = 'o';
+    else if (/미소멸[^.]{0,16}없음|권리 없음/.test(f.reg) && !/확인 필요|미확인/.test(f.reg)) s1 = 'x';
+
+    /* 2) 건물과 토지 모두 낙찰 */
+    var saleT = String(c.v15sale || '') + ' ' + String((bas(c) || {}).sale || '') + ' ' + f.cond;
+    var s2;
+    if (/건물만|토지만|매각\s*제외|토지\s*사용권|지상권\s*협의/.test(saleT)) s2 = 'o';
+    else if (/일괄매각|토지\s*\+\s*건물|대지권/.test(saleT)) s2 = 'x';
+    else s2 = f.typeKnown ? 'x' : 'na';
+
+    /* 3) 건물 철거 위험 */
+    var s3 = (f.excl.length || /위반건축물|무단\s*증축|불법\s*증축|철거\s*(명령|요구)/.test(f.all)) ? 'o' : 'x';
+
+    /* 4) 전체 / 공유지분 */
+    var sh = f.sn + ' ' + f.cond + ' ' + f.off;
+    var s4;
+    if (/지분[^.]{0,12}여부\s*확인|여부\s*확인\s*필요[^.]{0,8}지분|지분[^.]{0,12}확인\s*필요/.test(sh)) s4 = 'na';
+    else if (/공유지분|지분[^.]{0,10}매각/.test(sh)) s4 = 'o';
+    else s4 = 'x';
+
+    /* 5) 농지 자격 — 입찰자 본인 자격이라 서류로는 판단 불가 */
+    var s5 = f.farm ? 'na' : (f.typeKnown ? 'x' : 'na');
+
+    /* 6) 농지취득자격증명 */
+    var s6;
+    if (/농취증[^.]{0,12}필요|농지취득자격증명[^.]{0,14}필요/.test(f.all)) s6 = 'o';
+    else if (/농취증|농지취득자격증명/.test(f.all)) s6 = 'x';
+    else s6 = f.farm ? 'na' : (f.typeKnown ? 'x' : 'na');
+
+    /* 7) 모텔 영업권 승계 */
+    var s7;
+    if (f.motel) {
+      if (/영업권[^.]{0,16}(승계\s*불가|없음)|승계\s*(안\s*됨|불가)/.test(f.all)) s7 = 'o';
+      else if (/영업권[^.]{0,14}승계|승계\s*가능/.test(f.all)) s7 = 'x';
+      else s7 = 'na';
+    } else s7 = f.typeKnown ? 'x' : 'na';
+
+    /* 8) 아파트형 공장 입주 */
+    var s8;
+    if (f.fact) {
+      if (/입주[^.]{0,16}(불가|제한)|입주\s*안\s*됨/.test(f.all)) s8 = 'o';
+      else if (/입주[^.]{0,12}가능/.test(f.all)) s8 = 'x';
+      else s8 = 'na';
+    } else s8 = f.typeKnown ? 'x' : 'na';
+
+    /* 9) 낙찰을 받을 수 없는 부동산 */
+    var noOwn = f.excl.some(function (x) {
+      x = x || {};
+      return /취득\s*불가/.test(String(x.own || '') + String(x.sale || ''));
+    });
+    var s9 = (noOwn || /행정재산|사립학교|복지·의료법인|법인\s*기본재산|불법전용|공용부분[^.]{0,14}(낙찰|취득)/.test(f.all))
+      ? 'o' : (f.typeKnown ? 'x' : 'na');
+
+    var list = [
+      {
+        q: '낙찰 후라도 등기부등본에 남는 위험한 권리가 있나요?', st: s1,
+        lv: (/가처분/.test(f.reg + ' ' + f.cond) ? 'v' : 'r'), info: '등기부등본',
+        sub: [{ pre: '선순위(', opts: Q3_OPTS.r1a, post: true }, { opts: Q3_OPTS.r1b }]
+      },
+      { q: '건물과 토지 모두 낙찰받나요?', st: s2, inline: Q3_OPTS.r2, info: '매각 대상' },
+      { q: '낙찰받은 건물이 철거될 위험 등이 없나요?', st: s3, inline: Q3_OPTS.yn, info: '매각물건명세서 비고' },
+      { q: '부동산의 일부 지분이 아닌 전체를 낙찰받나요?', st: s4, inline: Q3_OPTS.r4, info: '등기부등본' },
+      { q: '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 되나요?', st: s5, inline: Q3_OPTS.yn, info: '입찰자 본인 자격' },
+      { q: '농지취득자격증명원 필요한가요?', st: s6, inline: Q3_OPTS.yn, info: '매각조건' },
+      { q: '경매부동산 모텔인데, 영업권 승계가 되나요?', st: s7, inline: Q3_OPTS.yn, info: '해당 없음' },
+      { q: '경매부동산은 아파트형 공장인데, 실제 입주가 가능한가요?', st: s8, inline: Q3_OPTS.yn, info: '해당 없음' },
+      {
+        q: '낙찰을 받을 수 없는 부동산이 있나요?', st: s9, inline: Q3_OPTS.yn, info: '공부 · 매각조건',
+        sub: Q3_OPTS.r9.map(function (t) { return { opts: [t] }; })
+      }
+    ];
+    list.forEach(function (x, i) {
+      var k = String(i + 1);
+      if (f.ov[k] === 'o' || f.ov[k] === 'x' || f.ov[k] === 'na') x.st = f.ov[k];
+    });
+    return list;
+  }
+
+  /* 위험(빨강) 하나라도 → 위험(가처분이면 매우위험) · 위험 없이 – 만 → 주의 · 전부 X → 안전 */
+  function q3Grade(list) {
+    var r = '', na = false;
+    (list || []).forEach(function (x) {
+      if (x.st === 'o') { if (x.lv === 'v') r = 'v'; else if (!r) r = 'r'; }
+      if (x.st === 'na') na = true;
+    });
+    if (r) return r;
+    return na ? 'y' : 'g';
+  }
+
+  function q3Tally(list) {
+    var n = { o: 0, x: 0, na: 0 };
+    (list || []).forEach(function (x) { if (n[x.st] != null) n[x.st]++; });
+    return n;
+  }
+  function q3CountHtml(n) {
+    return '<b class="o">O ' + n.o + '</b><span class="sep">·</span>' +
+      '<b class="x">X ' + n.x + '</b><span class="sep">·</span><b class="n">– ' + n.na + '</b>';
+  }
+  function q3Chips(opts) {
+    return (opts || []).map(function (t) {
+      return '<label class="v18-opt"><input type="checkbox" />' + ESC(t) + '</label>';
+    }).join('');
+  }
+  function q3Combo(st, n) {
+    var opts = ['o', 'x', 'na'].map(function (v) {
+      return '<option value="' + v + '"' + (v === st ? ' selected' : '') + '>' + Q3_LAB[v] + '</option>';
+    }).join('');
+    return '<select class="v18-q3sel st-' + st + '" data-n="' + n + '" title="' + Q3_TIP[st] +
+      '" aria-label="' + n + '번 문항 판정" onchange="v18Q3(this)">' + opts + '</select>';
+  }
+
+  function bodyQ3(c) {
+    var list = q3Items(c || {});
+    var out = '<div class="v18-q3top"><span class="v18-q3cnt">' + q3CountHtml(q3Tally(list)) + '</span>' +
+      '<span class="v18-q3leg">O 해당 있음(위험) · X 해당 없음(안전) · – 서류로 판단 불가</span></div>';
+    out += '<ol class="v18-q3">';
+    list.forEach(function (x, i) {
+      out += '<li class="st-' + x.st + '" data-n="' + (i + 1) + '">' +
+        '<span class="no">' + (i + 1) + ')</span>' +
+        '<span class="qt">' + ESC(x.q) +
+        (x.inline ? ' <span class="v18-ot">(</span>' + q3Chips(x.inline) + '<span class="v18-ot">)</span>' : '') +
+        '</span>' + q3Combo(x.st, i + 1);
+      if (x.sub) {
+        out += '<div class="v18-q3sub">' + x.sub.map(function (s) {
+          return '<div class="v18-oline">' + (s.pre ? '<span class="v18-pre">' + ESC(s.pre) + '</span>' : '') +
+            q3Chips(s.opts) + (s.post ? '<span class="v18-ot">)</span>' : '') + '</div>';
+        }).join('') + '</div>';
+      }
+      out += '</li>';
+    });
+    out += '</ol>';
+    return out;
+  }
+
+  /* 콤보박스를 손으로 바꾸면 그 자리에서 ③ 제목·배지·Ⅱ 신호등 개수를 다시 맞춘다 */
+  function q3LampsInner() {
+    var n = { g: 0, y: 0, r: 0, v: 0 };
+    Array.prototype.forEach.call(document.querySelectorAll('#v16-zone .v16-item'), function (it) {
+      var k = it.getAttribute('data-g');
+      if (k != null && n[k] != null) n[k]++;
+    });
+    return lampsHtml(n).replace(/^<span[^>]*>/, '').replace(/<\/span>\s*$/, '');
+  }
+  W.v18Q3 = function (sel) {
+    if (!sel || !sel.closest) return;
+    var li = sel.closest('li'), ol = sel.closest('.v18-q3');
+    if (!li || !ol) return;
+    var st = /^(o|x|na)$/.test(sel.value) ? sel.value : 'na';
+    li.className = 'st-' + st;
+    sel.className = 'v18-q3sel st-' + st;
+    sel.title = Q3_TIP[st];
+    var c = curCase16();
+    if (c) {
+      c.__v18q3 = c.__v18q3 || {};
+      c.__v18q3[li.getAttribute('data-n')] = st;
+    }
+    var list = q3Items(c || {});
+    var cntEl = ol.parentNode ? ol.parentNode.querySelector('.v18-q3cnt') : null;
+    if (cntEl) cntEl.innerHTML = q3CountHtml(q3Tally(list));
+    var g = q3Grade(list);
+    var item = document.getElementById('v16-item-q3');
+    if (item) {
+      item.classList.remove('g', 'y', 'r', 'v');
+      item.classList.add(g);
+      item.setAttribute('data-g', g);
+      var gv = item.querySelector('.v16-gv');
+      if (gv) gv.textContent = LABEL[g];
+      var body = item.querySelector('.v16-body');
+      var foot = item.querySelector('.v16-foot');
+      if (!foot && body && (g === 'r' || g === 'v')) {
+        foot = document.createElement('div');
+        foot.className = 'v16-foot';
+        foot.textContent = '⚠️ 위험 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.';
+        body.appendChild(foot);
+      }
+      if (foot) foot.style.display = (g === 'r' || g === 'v') ? '' : 'none';
+    }
+    var html = q3LampsInner();
+    Array.prototype.forEach.call(document.querySelectorAll('#v16-root .v16-lamps'), function (sp) {
+      sp.innerHTML = html;
+    });
+  };
+
 
   function items16(c) {
     var chk = c.checks || {};
@@ -20125,10 +20452,8 @@ function removeBatchCase(uid, ev) {
     var g1 = worst(q1.map(function (x) { return x.g; }));
     var T = tenInfo(c);
     var g2 = T.g;
-    var g3 = 'g';
-    if (has(reg, /가처분/)) g3 = 'v';
-    else if (has(reg, /가등기|전세권|가압류|예고등기|철거|구분지상권/)) g3 = 'r';
-    else if (has(cond + off, /지분|건물만|토지만|별도등기|농취증|농지|위반건축물|경계측량|침범|유치권/)) g3 = 'y';
+    /* v18 174번 — ③ 등급은 9문항의 O/X/– 판정을 그대로 합산한다 */
+    var g3 = q3Grade(q3Items(c));
     var g4 = dae.length ? 'r'
       : ((has(c.occ, /불명|미상/) || ten.some(function (t) { return has(t.judge, /확인 필요/); })) ? 'y' : 'g');
     var g5 = has(cond + off, /미등기|별도등기|대지권 미등기/) ? 'y' : 'g';
@@ -20325,7 +20650,6 @@ function removeBatchCase(uid, ev) {
       return '<label class="v16-opt"><input type="checkbox" />' + ESC(o) + '</label>';
     }).join(''); }
 
-  var Q3 = null;
   function bodyQ1(c) {
     var q1 = q1Set(c);
     var out = '<p class="v16-lead">☞ 경매부동산 현장실사를 직접 확인해보셔야 할 사항입니다.</p>';
@@ -20334,21 +20658,6 @@ function removeBatchCase(uid, ev) {
       out += '<li><span class="no">' + (i + 1) + ')</span><span class="qt">' + ESC(x.q) +
         (x.o && x.o.length ? ' <span class="v16-opt-t">(</span>' + optHtml(x.o) + '<span class="v16-opt-t">)</span>' : '') +
         '</span></li>';
-    });
-    out += '</ol>';
-    return out;
-  }
-  function bodyQ3() {
-    if (!Q3) Q3 = q3Set();
-    var out = '<ol class="v16-q3">';
-    Q3.forEach(function (x, i) {
-      out += '<li><span class="no">' + (i + 1) + ')</span><span class="qt">' + ESC(x.q);
-      if (x.o4) out += '<div class="v16-oblock">' + optHtml(x.o4) + '</div>';
-      if (x.o) {
-        out += ' <span class="v16-opt-t">(</span>' + optHtml(x.o) + '<span class="v16-opt-t">)</span>';
-        if (x.o2) out += ' <span class="v16-opt-t">(</span>' + optHtml(x.o2) + '<span class="v16-opt-t">)</span>';
-      }
-      out += '</span></li>';
     });
     out += '</ol>';
     return out;
@@ -20602,7 +20911,7 @@ function removeBatchCase(uid, ev) {
   function body16(it, c) {
     var out = '';
     if (it.key === 'q1') out = bodyQ1(c);
-    else if (it.key === 'q3') out = bodyQ3();
+    else if (it.key === 'q3') out = bodyQ3(c);
     else if (it.key === 'ten') out = bodyTen(c);
     else if (it.key === 'occ') out = bodyOcc(c);
     else if (it.key === 'unreg') out = bodyUnreg(c);
@@ -20739,7 +21048,7 @@ function removeBatchCase(uid, ev) {
     try { fitAddr16(); } catch (e) { }
     try { pinWatch16(); } catch (e) { }
     try { patchAuthUI(); } catch (e) { }
-    try { version17(); } catch (e) { }
+    try { version18(); } catch (e) { }
     try { fitTenNow(document.getElementById('v16-root')); } catch (e) { }
     setTimeout(sweep16, 220);
   }
@@ -21004,7 +21313,7 @@ function removeBatchCase(uid, ev) {
 
   function boot16() {
     try { patchAuthUI(); } catch (e) { }
-    try { version17(); } catch (e) { }
+    try { version18(); } catch (e) { }
     try {
       if (document.getElementById('v16-root')) { setTop16(); fitAddr16(); pinWatch16(); fitTenNow(document.getElementById('v16-root')); }
     } catch (e) { }
@@ -21014,15 +21323,15 @@ function removeBatchCase(uid, ev) {
   setTimeout(boot16, 160);
   setTimeout(boot16, 520);
 
-  /* ---------- 화면 버전 v17 표시 (170번) ---------- */
-  function version17() {
+  /* ---------- 화면 버전 v18 표시 (2026-12-04) ---------- */
+  function version18() {
     var tb = document.querySelector('.topbar .top-right');
-    if (tb && !document.getElementById('v17-ver')) {
+    if (tb && !document.getElementById('v18-ver')) {
       var s = document.createElement('span');
-      s.id = 'v17-ver';
-      s.className = 'v17-ver';
-      s.textContent = 'v17';
-      s.title = '현재 화면 버전 v17 (2026-12-03)';
+      s.id = 'v18-ver';
+      s.className = 'v18-ver';
+      s.textContent = 'v18';
+      s.title = '현재 화면 버전 v18 (2026-12-04)';
       tb.insertBefore(s, tb.firstChild);
     }
   }
@@ -21032,6 +21341,11 @@ function removeBatchCase(uid, ev) {
     items: items16, counts: count16, after: after16, page: page16,
     ten: tenInfo, tenUnit: wonOf, tenTable: tenTableHtml, bubbleText: BUB,
     version: 'v17'
+  };
+
+  W.v18 = {
+    items: items16, counts: count16, after: after16, page: page16,
+    q3: q3Items, q3Grade: q3Grade, q3Tally: q3Tally, version: 'v18'
   };
 
   W.v16 = {
