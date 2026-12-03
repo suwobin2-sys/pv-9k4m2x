@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v15 (2026-12-02)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v17 (2026-12-03)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -4775,6 +4775,180 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v15-act.primary { background: var(--v16-navy); border-color: var(--v16-navy); }
 #v16-root .v15-act.primary .lb, #v16-root .v15-act.primary .sm { color: #FFFFFF; }
 #v16-root .v15-act.primary:hover { background: #16314F; }
+
+/* =====================================================================
+   v17 CSS (2026-12-03) — v16 CSS 뒤에 덧붙이는 차이분만 담는다.
+     170번  ① 신호등 4색 분리(위험 보라 #7c3aed · 매우위험 빨강 #dc2626)
+            ② 건폐율·용적률 세로줄
+            ③ Ⅱ 아코디언 문항 글씨를 항목 신호등 색과 맞춤
+            ④ 화면 버전 v17 표시
+     168번  ⑤ Ⅱ ② 임차보증금 상세표 · 전체 보기 팝업
+   ===================================================================== */
+
+/* ---------- ① 신호등 4단계 색 — 위험(보라) / 매우위험(빨강)을 갈라 놓는다 ---------- */
+#v16-root {
+  --v16-danger: #7c3aed;
+  --v16-vdanger: #dc2626;
+}
+#v16-root .v16-lamps .lp.r { color: #7c3aed; }
+#v16-root .v16-lamps .lp.v { color: #dc2626; }
+#v16-root .v16-lamps .lp.r i { background: #7c3aed; }
+#v16-root .v16-lamps .lp.v i { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
+#v16-root .v16-warnsum b.d { color: #7c3aed; }
+#v16-root .v16-warnsum b.vd { color: #dc2626; }
+
+/* ---------- ② 건폐율 · 용적률 : 라벨 '건폐율' 하나 + 값 칸에서 60% · 용적률 · 200% ---------- */
+#v16-root .v16-bf {
+  display: inline-grid;
+  grid-template-columns: minmax(52px, auto) 52px auto;
+  column-gap: 12px;
+  align-items: baseline;
+}
+#v16-root .v16-bf .k { font-size: 12.8px; font-weight: 700; color: #6F6858; }
+#v16-root .v16-bf .val { font-weight: 800; }
+#v16-root .v16-bf .val.w1 { text-align: left; }
+#v16-root .v16-bf .val.w2 { text-align: left; }
+
+/* ---------- ③ Ⅱ 아코디언 — 문항·안내 문장을 항목 신호등 색으로 ---------- */
+#v16-root .v16-item.g .v16-body { --v17-sig: #1A6B42; }
+#v16-root .v16-item.y .v16-body { --v17-sig: #A87800; }
+#v16-root .v16-item.r .v16-body { --v17-sig: #7c3aed; }
+#v16-root .v16-item.v .v16-body { --v17-sig: #dc2626; }
+#v16-root .v16-lead,
+#v16-root .v16-empty,
+#v16-root .v16-q1 > li,
+#v16-root .v16-q3 > li,
+#v16-root .v16-q1 .no,
+#v16-root .v16-q3 .no,
+#v16-root .v16-opt,
+#v16-root .v16-opt-t { color: var(--v17-sig, #2C2B26); }
+#v16-root .v16-lead .big { color: var(--v17-sig, #0F2238); font-size: 16.5px; font-weight: 900; }
+#v16-root .v16-note,
+#v16-root .v16-tennote { color: #7A7468; }
+
+/* ---------- ④ 화면 버전 v17 ---------- */
+.v17-ver {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 24px; padding: 0 9px; margin-right: 2px;
+  border-radius: 999px; background: #0F2238; color: #fff;
+  font-size: 12px; font-weight: 900; letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- ⑤ ② 임차보증금 ① : 임차인 없음 — 아코디언 없이 한 줄만 ---------- */
+#v16-root .v16-item.v16-flat .v16-item-h { cursor: default; }
+#v16-root .v16-item.v16-flat .v16-body { display: block; padding-bottom: 10px; }
+#v16-root .v16-item.v16-flat .v16-item-h:hover { background: none; }
+#v16-root .v16-tenone { margin: 2px 0 0; }
+
+/* ---------- ⑤ ② 임차보증금 상세표 (본문 · 전체 보기 팝업 공통 양식) ---------- */
+#v16-root .v16-tenwrap { margin: 10px 0 0; }
+#v16-root .v16-tenttl {
+  margin: 2px 0 8px; font-size: 13.8px; font-weight: 900; color: #2C2B26; letter-spacing: -0.01em;
+}
+:is(#v16-root, #v17-tenmodal) .v16-tenmeta {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2px 18px; padding: 0 0 7px; margin: 0 0 9px;
+  border-bottom: 1px solid #DCD7CB;
+  font-size: 12.7px; color: #3A3830;
+}
+:is(#v16-root, #v17-tenmodal) .v16-tenmeta b { font-weight: 900; color: #0F2238; }
+:is(#v16-root, #v17-tenmodal) .v16-tencap {
+  display: flex; align-items: baseline; gap: 8px;
+  margin: 0 0 6px; font-size: 12.5px; color: #3A3830;
+}
+:is(#v16-root, #v17-tenmodal) .v16-tencap .unit { margin-left: auto; font-weight: 900; color: #6F6858; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-tencap .v16-q { width: 15px; height: 15px; font-size: 10px; line-height: 13px; }
+
+:is(#v16-root, #v17-tenmodal) .v16-tenscroll { overflow-x: auto; }
+:is(#v16-root, #v17-tenmodal) .v16-ten {
+  width: 100%; border-collapse: collapse; font-size: 12.7px;
+  font-variant-numeric: tabular-nums;
+}
+:is(#v16-root, #v17-tenmodal) .v16-ten th,
+:is(#v16-root, #v17-tenmodal) .v16-ten td { border: 1px solid #E1DAC9; padding: 5px 7px; }
+:is(#v16-root, #v17-tenmodal) .v16-ten th {
+  background: #FAF0D8; font-size: 12.2px; font-weight: 900; color: #2C2B26;
+  text-align: center; white-space: nowrap;
+}
+:is(#v16-root, #v17-tenmodal) .v16-ten th.who,
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who { text-align: center; }
+:is(#v16-root, #v17-tenmodal) .v16-ten th.num,
+:is(#v16-root, #v17-tenmodal) .v16-ten td.num { text-align: right; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-ten th.dt,
+:is(#v16-root, #v17-tenmodal) .v16-ten td.dt { text-align: center; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td { color: #2C2B26; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .nm { font-weight: 800; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .rm { display: block; margin-top: 1px; font-size: 10.8px; font-weight: 700; color: #8A8577; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.dt.early { color: #D22B1E; font-weight: 900; }
+:is(#v16-root, #v17-tenmodal) .v16-ten tr.etc td { background: #FCFBF6; color: #4A4840; }
+:is(#v16-root, #v17-tenmodal) .v16-ten tr.tot td { background: #FCFBF6; font-weight: 900; }
+:is(#v16-root, #v17-tenmodal) .v16-ten .sm { margin-left: 3px; font-size: 10.6px; font-weight: 700; color: #8A8577; }
+:is(#v16-root, #v17-tenmodal) .v16-tennote {
+  margin: 6px 0 0; font-size: 11.6px; line-height: 1.6; color: #C4271D; font-weight: 700;
+}
+#v16-root .v16-tenbtn { margin: 9px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+
+#v16-root .v16-lead.own { font-weight: 800; }
+#v16-root .v16-lead.take { color: #1B6B45; font-weight: 800; }
+#v16-root .v16-lead.strong { font-weight: 800; }
+
+/* ---------- ⑤ 전체 임차인 보기 팝업 ---------- */
+#v17-tenmodal { z-index: 78; }
+:is(#v16-root, #v17-tenmodal) .v16-q {
+  flex: 0 0 auto; width: 16px; height: 16px; margin-left: 5px; padding: 0;
+  border: 1px solid #B9B2A2; border-radius: 50%; background: #fff;
+  color: #7A7364; font-family: inherit; font-size: 11px; font-weight: 900; line-height: 14px;
+  cursor: pointer; text-align: center;
+}
+#v17-tenmodal .v17-tenmodal-in { max-width: 860px; }
+#v17-tenmodal .v17-tenmodal-hd { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 4px; }
+#v17-tenmodal .v17-tenmodal-hd h2 { margin: 0; font-size: 17px; }
+#v17-tenmodal .v17-x {
+  margin-left: auto; width: 26px; height: 26px; padding: 0; flex: 0 0 auto;
+  border: 1px solid #D9D2C2; border-radius: 50%; background: #fff;
+  color: #6F6858; font-size: 12px; font-weight: 900; cursor: pointer; line-height: 1;
+}
+#v17-tenmodal .v17-tenmodal-lead { margin: 0 0 10px; font-size: 12.4px; color: #6F6858; }
+#v17-tenmodal .v17-tenmodal-foot { margin: 14px 0 0; display: flex; justify-content: flex-end; }
+#v17-tenmodal .v16-ten { font-size: 12.4px; }
+
+/* ---------- 스마트폰 ---------- */
+@media (max-width: 640px) {
+  #v16-root .v16-bf { grid-template-columns: minmax(46px, auto) 44px auto; column-gap: 6px; }
+  :is(#v16-root, #v17-tenmodal) .v16-tenmeta { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+  :is(#v16-root, #v17-tenmodal) .v16-tencap { flex-wrap: wrap; }
+  #v17-tenmodal .v17-tenmodal-in { max-width: 100%; }
+  /* 스마트폰: 6열 표를 점유자 1명씩 쌓은 카드로 편다(가로 잘림 0) */
+  :is(#v16-root, #v17-tenmodal) .v16-ten { display: block; width: 100%; min-width: 0; font-size: 12.8px; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten thead { display: none; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tbody { display: block; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr {
+    display: block; margin: 0 0 8px; padding: 6px 2px;
+    border: 1px solid #E1DAC9; border-radius: 8px; background: #fff;
+  }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td {
+    display: flex; align-items: baseline; gap: 8px;
+    border: 0; padding: 3px 9px; text-align: right;
+  }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td::before {
+    content: attr(data-l); flex: 0 0 auto;
+    font-size: 11.6px; font-weight: 800; color: #6F6858;
+  }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td.num,
+  :is(#v16-root, #v17-tenmodal) .v16-ten td.dt { justify-content: space-between; text-align: right; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td.who {
+    justify-content: center; padding: 2px 9px 6px;
+    border-bottom: 1px dashed #EDE7DA; margin: 0 0 3px;
+  }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td.who::before { content: none; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td.who .nm { font-size: 13.6px; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.etc td,
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot td { background: transparent; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot { background: #FCFBF6; }
+  :is(#v16-root, #v17-tenmodal) .v16-tenscroll { overflow-x: visible; }
+}
+
 </style>
 </head>
 <body>
@@ -19814,7 +19988,14 @@ function removeBatchCase(uid, ev) {
 
 <script>
 /* =====================================================================
-   v16 patch (2026-12-03) — 권리분석 사이트 통합본 v16
+   v17 patch (2026-12-03) — 권리분석 사이트 통합본 v17
+   v16 파일은 그대로 두고 이 스크립트만 덧붙여 v17 을 만든다.
+     170번 Ⅰ 1:1 불일치 5건 (건폐율·용적률 겹침 · 신호등 4색 · 입찰전략 회색 안내 ·
+           Ⅱ 문항 색 · Ⅲ. 예상수익 분석 띄어쓰기) + 화면 버전 v17 표시
+     168번 Ⅱ ② 임차보증금 6가지 경우의 수 · 상세 아코디언 · 전체 보기 팝업
+   ===================================================================== */
+/* =====================================================================
+   v16 patch 원본 설명 (2026-12-03) — 이 파일은 v17 이 그대로 계승했다
    3페이지를 새하얀 도화지에 다시 그린다 (v15 3페이지 DOM/CSS 재사용 0).
      · Ⅰ. 물건기본 정보 — 상단 7줄 sticky + 아래 3줄 스크롤 · ? 말풍선 4개
      · [주의사항] 4단계 신호등(Ⅱ ①~⑦ 실제 배지 자동 합산) · 무료 고객 요약 블러
@@ -19866,6 +20047,14 @@ function removeBatchCase(uid, ev) {
      1. ? 말풍선 문구 — attachments/2026-12-03/말풍선만.pdf 문구 그대로
      ===================================================================== */
   var BUB = {
+    small: {
+      t: '소액보증금',
+      b: '*소액보증금과 소액보증금 중 일부는 최우선소액임차인 내용으로, DM 메일머지에서 제공하는 내용과 같습니다. <b class="rd">지역별·연도별 기준에 따라 금액이 다르므로 꼭 확인해 보셔야 합니다.</b>'
+    },
+    move: {
+      t: '전입신고일 색 표시',
+      b: '전입신고일이 최선순위설정일보다 1일이라도 빠른 경우 전입신고일을 <b class="rd">빨간 글씨</b>로, 선순위설정일과 같거나 늦은 경우 <b>검정색</b>으로 표시합니다.'
+    },
     far: {
       t: '건폐율 · 용적률',
       b: '*건폐율 · 용적률 : 지목에 따라 건축가능 범위가 다르나, <b class="rd">자세한 내용은 꼭 주무관청에 직접 확인해보셔야 합니다.</b>'
@@ -19934,7 +20123,8 @@ function removeBatchCase(uid, ev) {
     var assume = Number(c.assumeAmt || 0);
     var q1 = q1Set(c);
     var g1 = worst(q1.map(function (x) { return x.g; }));
-    var g2 = assume <= 0 ? 'g' : (assume >= 300000000 ? 'v' : (assume >= 100000000 ? 'r' : 'y'));
+    var T = tenInfo(c);
+    var g2 = T.g;
     var g3 = 'g';
     if (has(reg, /가처분/)) g3 = 'v';
     else if (has(reg, /가등기|전세권|가압류|예고등기|철거|구분지상권/)) g3 = 'r';
@@ -19947,7 +20137,7 @@ function removeBatchCase(uid, ev) {
 
     return [
       { no: '①', key: 'q1', title: '입찰 전 꼭 확인해보아야 할 사항', g: g1 },
-      { no: '②', key: 'ten', title: '낙찰자가 떠안아야 하는 임차보증금이 있나요?', g: g2 },
+      { no: '②', key: 'ten', title: '낙찰자가 떠안아야 하는 임차보증금이 있나요?', g: g2, flat: (T.caseNo === 1) },
       { no: '③', key: 'q3', title: '낙찰자가 떠안아야 하는 임차보증금이 아닌 다른 위험', g: g3 },
       { no: '④', key: 'occ', title: '현재 누가 살고있나요?', g: g4 },
       { no: '⑤', key: 'unreg', title: '낙찰물건 중 아직 등기가 안 된 물건이 있나요?', g: g5 },
@@ -20030,9 +20220,11 @@ function removeBatchCase(uid, ev) {
 
   function restRows(c) {
     var s = sit(c);
+    /* v17(170): 라벨은 '건폐율' 하나만 두고, 값 칸에서 60% → 용적률 → 200% 로 세로줄을 맞춘다.
+       (v16 은 라벨 '건폐율 · 용적률' 아래 값에서 '건폐율'을 또 찍어 단어가 중복되었다) */
     var bf = (s.bcr || s.far)
-      ? '<span class="v16-bf"><span class="k">건폐율</span><span class="val">' + ESC(s.bcr || '-') + '</span>' +
-        '<span class="k">용적률</span><span class="val">' + ESC(s.far || '-') + '</span></span>'
+      ? '<span class="v16-bf"><span class="val w1">' + ESC(s.bcr || '-') + '</span>' +
+        '<span class="k">용적률</span><span class="val w2">' + ESC(s.far || '-') + '</span></span>'
       : '미확인';
     var loan = (s.loan && s.loan.length)
       ? '<span class="warn-t">⚠️ ' + ESC(s.loan.join(' · ')) + '</span>'
@@ -20043,7 +20235,7 @@ function removeBatchCase(uid, ev) {
     if (c.violation) etc.push('위반건축물');
     var h = '';
     h += cellK('용도지역') + cellV(ESC(s.zone || '미확인')) +
-      cellK('건폐율 · 용적률', '', qBtn('far', '건폐율·용적률 설명')) + cellV(bf);
+      cellK('건폐율', '', qBtn('far', '건폐율·용적률 설명')) + cellV(bf);
     h += cellK('가능업종', '', qBtn('shop', '가능업종 설명')) + cellV(ESC(s.shop || '미확인')) +
       cellK('대출제한', '', qBtn('loan', '대출제한 설명')) + cellV(loan);
     h += cellK('재개발.재건축', '', qBtn('redev', '재개발·재건축 설명')) + cellV('미확인') +
@@ -20112,8 +20304,6 @@ function removeBatchCase(uid, ev) {
     return '<div class="v16-strat" id="v16-strat" data-km="' + ESC(hit.kind) + '">' +
       '<div class="st">💡 [입찰전략]</div>' +
       '<div class="sb">전략적으로 입찰하면, 낙찰받을 확률이 매우 높고 향후 매각시 양도세를 상당히 절감할 수 있습니다.</div>' +
-      '<div class="sf">※ 최저매각가격이 ' + (hit.kind === '강제경매' ? '청구금액' : '최선순위 설정금액') +
-      '의 70% 이하인 사건에만 표시되는 참고 안내입니다. 실제 낙찰 여부·양도세는 입찰 결과와 세법에 따라 달라지므로 변호사 상담으로 확인하세요.</div>' +
       '</div>';
   }
 
@@ -20163,28 +20353,197 @@ function removeBatchCase(uid, ev) {
     out += '</ol>';
     return out;
   }
+  /* =====================================================================
+     4-1. ② 임차보증금 — 금액·날짜 해석 · 6가지 경우의 수 (168번)
+     ===================================================================== */
+  function pd(s) {
+    var t = String(s == null ? '' : s).trim();
+    var m = t.match(/(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    return { y: y, m: mo, d: d, n: y * 10000 + mo * 100 + d };
+  }
+  /* 2026-03-15 · 2026.03.15 · 2026. 3. 15 → '2026. 03. 15' */
+  function pdot(s) {
+    var d = pd(s);
+    if (!d) return String(s || '').trim() || '서류 미기재';
+    return d.y + '. ' + ('0' + d.m).slice(-2) + '. ' + ('0' + d.d).slice(-2);
+  }
+  /* '7,000만' · '1억 2,000만' · '3억' · '1,300,000' → 원 단위 숫자. 미상·거부·'-' 는 null, 무상은 0 */
+  function wonOf(s) {
+    var t = String(s == null ? '' : s).trim();
+    if (!t || t === '-') return null;
+    if (/무상/.test(t)) return 0;
+    if (/미상|불명|거부|미\s*확인|확인\s*필요/.test(t)) return null;
+    var eok = t.match(/([\d,]+(?:\.\d+)?)\s*억/);
+    var man = t.match(/([\d,]+(?:\.\d+)?)\s*만/);
+    var v = 0, hit = false;
+    if (eok) { v += parseFloat(eok[1].replace(/,/g, '')) * 100000000; hit = true; }
+    if (man) { v += parseFloat(man[1].replace(/,/g, '')) * 10000; hit = true; }
+    if (hit) return Math.round(v);
+    var raw = t.replace(/[^\d]/g, '');
+    if (raw) {
+      var n = Number(raw);
+      if (!isNaN(n) && n > 0) return Math.round(n);
+    }
+    return null;
+  }
+  function money(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function rawDep(t) { var s = String((t && t.dep) || '').trim(); return s || '미상'; }
+  function rawRent(t) { var s = String((t && t.rent) || '').trim(); return s || '-'; }
+  function isDae(t) {
+    var j = String((t && (t.judge || t.resist)) || '');
+    if (/대항력\s*없음|대항력없음/.test(j)) return false;
+    return /대항력\s*있음|대항력있음/.test(j);
+  }
+  function depUnknown(t) { return wonOf(t && t.dep) === null; }
+  function moveUnknown(t) { return !pd(t && t.move); }
+  function judgeOpen(t) { return /확인\s*필요|거부|불명|진술|미확인/.test(String((t && t.judge) || '')); }
+  function fullDiv(t) { return !!pd(t && t.fix) && !!pd(t && t.div); }
+
+  function tenSort(list) {
+    return list.slice().sort(function (a, b) {
+      var da = isDae(a) ? 0 : 1, db = isDae(b) ? 0 : 1;
+      if (da !== db) return da - db;
+      var va = wonOf(a.dep), vb = wonOf(b.dep);
+      va = (va == null ? -1 : va); vb = (vb == null ? -1 : vb);
+      return vb - va;
+    });
+  }
+  function sumOf(list) {
+    var s = 0, unk = 0, rent = 0, rentUnk = 0;
+    (list || []).forEach(function (t) {
+      var v = wonOf(t.dep);
+      if (v == null) unk++; else s += v;
+      var r = wonOf(t.rent);
+      if (r == null) rentUnk++; else rent += r;
+    });
+    return { dep: s, depUnk: unk, rent: rent, rentUnk: rentUnk };
+  }
+
+  /* 6가지 경우의 수 — ① 없음(g) ② 전원 대항력 없음(g) ③ 대항력만(v) ④ 혼재(v)
+                        ⑤ 보증금 미상·진술거부·전입자 미확인(v) ⑥ 대항력+확정일자+배당요구 전액 배당 예상(r) */
+  function tenInfo(c) {
+    var all = (c.tenants || []).filter(function (t) { return !!t; });
+    var dae = all.filter(isDae);
+    var no = all.filter(function (t) { return !isDae(t); });
+    var unk = all.filter(function (t) { return depUnknown(t) || moveUnknown(t) || judgeOpen(t); });
+    var k, g;
+    if (!all.length) { k = 1; g = 'g'; }
+    else if (!dae.length && !unk.length) { k = 2; g = 'g'; }
+    else if (unk.length) { k = 5; g = 'v'; }
+    else if (!no.length) { k = dae.every(fullDiv) ? 6 : 3; g = (k === 6 ? 'r' : 'v'); }
+    else { k = 4; g = 'v'; }
+    return {
+      all: all, dae: dae, no: no, unk: unk, caseNo: k, g: g, sorted: tenSort(all),
+      sumAll: sumOf(all), sumDae: sumOf(dae), sumNo: sumOf(no)
+    };
+  }
+
+  /* ---------- 아코디언 상세표 ---------- */
+  function wcell(n) { return '<span class="won" data-won="' + n + '">' + Number(n).toLocaleString('ko-KR') + '</span>'; }
+  function amountCell(v, raw) {
+    if (/무상/.test(String(raw || ''))) return ESC(raw);   /* 매각물건명세서 표기 그대로 */
+    return v == null ? ESC(raw) : wcell(v);
+  }
+  function tenMetaHtml(c) {
+    var start = c.startDate || c.openDate || (c.v15doc && c.v15doc.startDate) || '';
+    var first = c.firstRight || (c.v15doc && c.v15doc.firstRight) || '';
+    var end = c.endDate || (c.v15doc && c.v15doc.divEnd) || '';
+    return '<div class="v16-tenmeta">' +
+      '<span><b>*경매개시일</b> : ' + ESC(start ? pdot(start) : '서류 미기재') + '</span>' +
+      '<span><b>*최선순위설정일</b> : ' + ESC(first ? pdot(first) : '서류 미기재') + '</span>' +
+      '<span><b>*배당요구종기일</b> : ' + ESC(end ? pdot(end) : '서류 미기재') + '</span>' +
+      '</div>';
+  }
+  function tenCapHtml(c) {
+    var sm = (c.smallDep != null && c.smallDep !== '') ? (typeof c.smallDep === 'number' ? money(c.smallDep) : String(c.smallDep)) : '미확인';
+    var sp = (c.smallDepPart != null && c.smallDepPart !== '') ? (typeof c.smallDepPart === 'number' ? money(c.smallDepPart) : String(c.smallDepPart)) : '미확인';
+    return '<div class="v16-tencap"><span class="cap">*소액보증금 : ' + sm + ' ' + qBtn('small', '소액보증금 안내') +
+      ' / *소액보증금 중 일부 : ' + sp + ' ' + qBtn('small', '소액보증금 안내') + '</span>' +
+      '<span class="unit">(원)</span></div>';
+  }
+  function tenWho(t) {
+    var nm = String((t && t.name) || '').trim(), rm = String((t && t.room) || '').trim();
+    if (!rm) {
+      var m = nm.match(/[\(\[]\s*([^\)\]]*호[^\)\]]*)[\)\]]/);
+      if (m) { rm = m[1].trim(); nm = nm.replace(m[0], '').trim(); }
+    }
+    return '<td class="who"><span class="nm">' + ESC(nm || '미상') + '</span>' +
+      (rm ? '<span class="rm">' + ESC(rm) + '</span>' : '') + '</td>';
+  }
+  function tenTableHtml(c, info, all) {
+    var fr = pd(c.firstRight || (c.v15doc && c.v15doc.firstRight));
+    var rows = all ? info.sorted : info.sorted.slice(0, 3);
+    var h = '<table class="v16-ten"><thead><tr>' +
+      '<th class="who">점유자</th><th class="num">보증금</th><th class="num">월세</th>' +
+      '<th class="dt">전입신고일 ' + qBtn('move', '전입신고일 색 표시 기준') + '</th>' +
+      '<th class="dt">확정일자</th><th class="dt">배당요구일</th></tr></thead><tbody>';
+    rows.forEach(function (t) {
+      var mv = pd(t.move), early = !!(mv && fr && mv.n < fr.n);
+      h += '<tr>' + tenWho(t) +
+        '<td class="num" data-l="보증금">' + amountCell(wonOf(t.dep), rawDep(t)) + '</td>' +
+        '<td class="num" data-l="월세">' + amountCell(wonOf(t.rent), rawRent(t)) + '</td>' +
+        '<td class="dt' + (early ? ' early' : '') + '" data-l="전입신고일">' + ESC(String(t.move || '').trim() || '미상') + '</td>' +
+        '<td class="dt" data-l="확정일자">' + ESC(String(t.fix || '').trim() || '-') + '</td>' +
+        '<td class="dt" data-l="배당요구일">' + ESC(String(t.div || '').trim() || '-') + '</td></tr>';
+    });
+    if (!all && info.all.length > 3) {
+      var rest = info.all.length - rows.length;
+      h += '<tr class="etc">' + '<td class="who">기 타</td><td class="num" data-l="보증금">' + rest + '명</td>' +
+        '<td class="num" data-l="월세">-</td><td class="dt" data-l="전입신고일">-</td>' +
+        '<td class="dt" data-l="확정일자">-</td><td class="dt" data-l="배당요구일">-</td></tr>';
+    }
+    var S = info.sumAll;
+    if (all || info.all.length > 3) {
+      h += '<tr class="tot"><td class="who">총 ' + info.all.length + '명</td>' +
+        '<td class="num" data-l="보증금">' + wcell(S.dep) + (S.depUnk ? '<span class="sm">(미상 ' + S.depUnk + '명 제외)</span>' : '') + '</td>' +
+        '<td class="num" data-l="월세">' + (S.rent ? wcell(S.rent) : '-') + '</td>' +
+        '<td class="dt" data-l="전입신고일">-</td><td class="dt" data-l="확정일자">-</td><td class="dt" data-l="배당요구일">-</td></tr>';
+    }
+    h += '</tbody></table>';
+    return '<div class="v16-tenscroll">' + h + '</div>';
+  }
+  function tenNoteHtml(info) {
+    return '<p class="v16-tennote">주) 전입신고일자가 없는 경우라도, 외국인등록(체류지변경신고일자)일자 또는 사업자등록신청 일자를 꼭 확인해보셔야 합니다.</p>' +
+      (info.sumAll.depUnk ? '<p class="v16-tennote">※ 보증금이 미상인 임차인 ' + info.sumAll.depUnk + '명은 보증금 합계에서 제외했습니다.</p>' : '');
+  }
+  function tenDetailHtml(c, info) {
+    return '<div class="v16-tenwrap">' +
+      '<div class="v16-tenttl">점유자(임차인) 현황</div>' +
+      tenMetaHtml(c) + tenCapHtml(c) + tenTableHtml(c, info, false) + tenNoteHtml(info) +
+      (info.all.length > 3
+        ? '<div class="v16-tenbtn"><button type="button" class="btn sm" onclick="v17TenAll()">전체 임차인 보기 (' + info.all.length + '명)</button></div>'
+        : '') +
+      '</div>';
+  }
+
   function bodyTen(c) {
-    var ten = c.tenants || [], assume = Number(c.assumeAmt || 0);
-    var dae = ten.filter(function (t) { return has(t.judge, /대항력\s*있음/); });
+    var info = tenInfo(c);
     var out = '';
-    if (!assume) {
-      out += '<p class="v16-lead">조사된 임차인 ' + ten.length + '명 중 <b>낙찰자가 떠안아야 하는 임차보증금은 없습니다</b>(예상 인수 0원).</p>';
-    } else {
-      out += '<p class="v16-lead">낙찰자가 떠안아야 하는 임차보증금은 <span class="big">' + WON(assume) + '</span>입니다.</p>';
+    if (info.caseNo === 1) {
+      return '<p class="v16-lead v16-tenone"><b class="big">0원</b>입니다. 임차인 자체가 없습니다.</p>';
     }
-    if (dae.length) {
-      var named = dae.some(function (t) { return String(t.name || '').trim() !== ''; });
-      out += '<table class="v16-tb"><thead><tr><th>' + (named ? '임차인' : '순번') + '</th><th>임차보증금</th><th>전입일</th><th>배당요구</th><th>판정</th></tr></thead><tbody>';
-      dae.forEach(function (t, i) {
-        var nm = named ? maskName(t.name) : String(i + 1);
-        out += '<tr><td>' + ESC(nm) + '</td><td class="num">' + ESC(t.dep || '-') + '</td>' +
-          '<td>' + ESC(t.move || '-') + '</td><td>' + ESC(t.div || '-') + '</td>' +
-          '<td>' + ESC(String(t.judge || '').split('(')[0]) + '</td></tr>';
-      });
-      out += '</tbody></table>';
+    if (info.caseNo === 2) {
+      out += '<p class="v16-lead"><b class="big">0원</b>입니다.</p>' +
+        '<p class="v16-lead">임차인의 총 임차보증금은 <b>' + money(info.sumAll.dep) + '</b>(임차인 ' + info.all.length +
+        '명)이나, 낙찰자가 떠안아야 하는 임차보증금은 전혀 없습니다.</p>';
+    } else if (info.caseNo === 3) {
+      out += '<p class="v16-lead">낙찰자가 떠안아야하는, 총 임차보증금은 <b>' + money(info.sumAll.dep) +
+        '</b>(임차인 ' + info.all.length + '명)입니다.</p>';
+    } else if (info.caseNo === 4) {
+      out += '<p class="v16-lead own">- 낙찰자가 떠안아야하는, 총 임차보증금은 <b>' + money(info.sumDae.dep) +
+        '</b> (임차인 ' + info.dae.length + '명)입니다.</p>' +
+        '<p class="v16-lead take">- 낙찰자가 떠안지않는, 총 임차보증금은 <b>' + money(info.sumNo.dep) +
+        '</b> (임차인 ' + info.no.length + '명)입니다.</p>';
+    } else if (info.caseNo === 5) {
+      out += '<p class="v16-lead strong">충분히 있을 수 있습니다. 경매부동산에는 임차인 등이 있는 것으로 보이나 ' +
+        '법원에서도 정확히 파악이 안 된 상태이니 현장방문, 전입세대열람 등을 통하여 꼭 확인을 해보셔야 합니다.</p>';
+    } else if (info.caseNo === 6) {
+      out += '<p class="v16-lead">대항력 있는 임차인이지만 확정일자와 배당요구가 있어, 경매 배당에서 임차보증금 전액을 ' +
+        '배당받을 것으로 예상됩니다. 실제 배당 결과에 따라 낙찰자가 떠안는 금액이 달라질 수 있습니다.</p>';
     }
-    out += '<p class="v16-note">※ 전입일·확정일자와 최선순위 설정일(' + ESC(c.firstRight || '확인 필요') + ')을 대조한 결과입니다. ' +
-      '배당에서 받지 못한 보증금만 낙찰자가 인수합니다.</p>';
+    out += tenDetailHtml(c, info);
     return out;
   }
   function bodyOcc(c) {
@@ -20256,12 +20615,13 @@ function removeBatchCase(uid, ev) {
   }
 
   function itemHtml16(it, c) {
-    return '<div class="v16-item ' + it.g + '" id="v16-item-' + it.key + '" data-g="' + it.g + '" data-no="' + it.no + '">' +
-      '<button type="button" class="v16-item-h" aria-expanded="false" onclick="v16Toggle(\'' + it.key + '\')">' +
+    var flat = !!it.flat;
+    return '<div class="v16-item ' + it.g + (flat ? ' v16-flat' : '') + '" id="v16-item-' + it.key + '" data-g="' + it.g + '" data-no="' + it.no + '">' +
+      '<button type="button" class="v16-item-h" aria-expanded="' + (flat ? 'true' : 'false') + '" onclick="v16Toggle(\'' + it.key + '\')">' +
         '<span class="v16-cn">' + it.no + '</span>' +
         '<span class="v16-tt">' + ESC(it.title) + '</span>' +
         '<span class="v16-gv">' + LABEL[it.g] + '</span>' +
-        '<span class="v16-chev">▼</span>' +
+        '<span class="v16-chev">' + (flat ? '' : '▼') + '</span>' +
       '</button>' +
       '<div class="v16-body">' + body16(it, c) + '</div>' +
       '</div>';
@@ -20318,7 +20678,7 @@ function removeBatchCase(uid, ev) {
 
     /* Ⅲ. 예상 수익 분석 — 제목은 검정 계기판 박스 바깥(흰 바탕)에 Ⅰ·Ⅱ·Ⅳ와 같은 모양으로 둔다 */
     var s3 = '<div class="v16-sec" id="v16-s3">' +
-      secH('Ⅲ', '예상 수익 분석', '슬라이더를 움직이면 계기판 3개가 함께 움직입니다') +
+      secH('Ⅲ', '예상수익 분석', '슬라이더를 움직이면 계기판 3개가 함께 움직입니다') +
       simBlock16(c) + '</div>';
     var s4 = '<div class="v16-sec" id="v16-s4">' + secH('Ⅳ', '최근 1년간 낙찰가율', '같은 지역 · 비슷한 물건 · 가로 막대') +
       (VC('bars', c) || '') + '</div>';
@@ -20379,6 +20739,8 @@ function removeBatchCase(uid, ev) {
     try { fitAddr16(); } catch (e) { }
     try { pinWatch16(); } catch (e) { }
     try { patchAuthUI(); } catch (e) { }
+    try { version17(); } catch (e) { }
+    try { fitTenNow(document.getElementById('v16-root')); } catch (e) { }
     setTimeout(sweep16, 220);
   }
 
@@ -20431,19 +20793,81 @@ function removeBatchCase(uid, ev) {
   }
 
   /* =====================================================================
+     7-1. 임차보증금 표 — 단위 맞춤(원 → 천원) · 전체 보기 팝업
+     ===================================================================== */
+  function setTenUnit(scope, unit) {
+    if (!scope) return;
+    var cap = scope.querySelector('.v16-tencap .unit');
+    if (cap) cap.textContent = '(' + (unit === 'chun' ? '천원' : '원') + ')';
+    Array.prototype.forEach.call(scope.querySelectorAll('.v16-ten .won'), function (el) {
+      var n = Number(el.getAttribute('data-won'));
+      el.textContent = (unit === 'chun' ? Math.round(n / 1000) : n).toLocaleString('ko-KR');
+    });
+    scope.setAttribute('data-ten-unit', unit);
+  }
+  function fitTenNow(scope) {
+    if (!scope) return 'none';
+    var tb = scope.querySelector('.v16-ten');
+    if (!tb) return 'none';
+    setTenUnit(scope, 'won');
+    if (window.innerWidth <= 640) return 'won';   /* 스마트폰은 가로 스크롤로 본다 */
+    var box = tb.parentElement || tb;
+    var over = tb.scrollWidth > Math.max(tb.clientWidth, box.clientWidth) + 1;
+    if (!over) {
+      Array.prototype.forEach.call(tb.querySelectorAll('td,th'), function (cell) {
+        if (!over && cell.scrollWidth > cell.clientWidth + 1) over = true;
+      });
+    }
+    if (over) setTenUnit(scope, 'chun');
+    return over ? 'chun' : 'won';
+  }
+  W.v17FitTen = function (scope) { return fitTenNow(scope || document); };
+
+  W.v17TenAll = function () {
+    var c = curCase16();
+    if (!c) return;
+    var info = tenInfo(c);
+    var el = document.getElementById('v17-tenmodal');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'modal-bg';
+      el.id = 'v17-tenmodal';
+      el.innerHTML = '<div class="modal v17-tenmodal-in" role="dialog" aria-modal="true" aria-labelledby="v17-tenmodal-t"></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', function (ev) { if (ev.target === el) closeTenAll(); });
+    }
+    var box = el.querySelector('.v17-tenmodal-in');
+    box.innerHTML = '<div class="v17-tenmodal-hd"><h2 id="v17-tenmodal-t">점유자(임차인) 현황 — 전체 ' + info.all.length + '명</h2>' +
+      '<button type="button" class="v17-x" aria-label="닫기" onclick="v17TenAllClose()">✕</button></div>' +
+      '<p class="v17-tenmodal-lead">대항력 있는 임차인부터 보증금 내림차순입니다.</p>' +
+      tenMetaHtml(c) + tenCapHtml(c) + tenTableHtml(c, info, true) + tenNoteHtml(info) +
+      '<div class="v17-tenmodal-foot"><button type="button" class="btn" onclick="v17TenAllClose()">닫기</button></div>';
+    el.style.display = 'flex';
+    fitTenNow(box);
+  };
+  function closeTenAll() {
+    var el = document.getElementById('v17-tenmodal');
+    if (el) el.style.display = 'none';
+  }
+  W.v17TenAllClose = closeTenAll;
+
+  /* =====================================================================
      8. 조작 — 아코디언 · 말풍선
      ===================================================================== */
   W.v16Toggle = function (key) {
     if (lockedNow()) { try { openModal('modal-pay'); } catch (e) { } return; }
     var it = document.getElementById('v16-item-' + key);
     if (!it) return;
+    if (it.classList.contains('v16-flat')) return;
     var open = it.classList.toggle('open');
     var h = it.querySelector('.v16-item-h');
     var ch = it.querySelector('.v16-chev');
     if (h) h.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (ch) ch.textContent = open ? '▲' : '▼';
+    if (open) { try { fitTenNow(it); } catch (e) { } }
     return open;
   };
+  W.v17Toggle = W.v16Toggle;
   W.v16ToggleAll = function () {
     if (lockedNow()) { try { openModal('modal-pay'); } catch (e) { } return; }
     var items = document.querySelectorAll('#v16-zone .v16-item');
@@ -20580,14 +21004,35 @@ function removeBatchCase(uid, ev) {
 
   function boot16() {
     try { patchAuthUI(); } catch (e) { }
+    try { version17(); } catch (e) { }
     try {
-      if (document.getElementById('v16-root')) { setTop16(); fitAddr16(); pinWatch16(); }
+      if (document.getElementById('v16-root')) { setTop16(); fitAddr16(); pinWatch16(); fitTenNow(document.getElementById('v16-root')); }
     } catch (e) { }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot16);
   else boot16();
   setTimeout(boot16, 160);
   setTimeout(boot16, 520);
+
+  /* ---------- 화면 버전 v17 표시 (170번) ---------- */
+  function version17() {
+    var tb = document.querySelector('.topbar .top-right');
+    if (tb && !document.getElementById('v17-ver')) {
+      var s = document.createElement('span');
+      s.id = 'v17-ver';
+      s.className = 'v17-ver';
+      s.textContent = 'v17';
+      s.title = '현재 화면 버전 v17 (2026-12-03)';
+      tb.insertBefore(s, tb.firstChild);
+    }
+  }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { try { closeTenAll(); } catch (e) { } } });
+
+  W.v17 = {
+    items: items16, counts: count16, after: after16, page: page16,
+    ten: tenInfo, tenUnit: wonOf, tenTable: tenTableHtml, bubbleText: BUB,
+    version: 'v17'
+  };
 
   W.v16 = {
     items: items16, counts: count16, after: after16, strat: stratHit,
