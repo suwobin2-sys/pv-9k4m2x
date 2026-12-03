@@ -20812,7 +20812,7 @@ function removeBatchCase(uid, ev) {
     setTenUnit(scope, 'won');
     if (window.innerWidth <= 640) return 'won';   /* 스마트폰은 가로 스크롤로 본다 */
     var box = tb.parentElement || tb;
-    var over = tb.scrollWidth > Math.max(tb.clientWidth, box.clientWidth) + 1;
+    var over = box.scrollWidth > box.clientWidth + 1 || tb.scrollWidth > box.clientWidth + 1;
     if (!over) {
       Array.prototype.forEach.call(tb.querySelectorAll('td,th'), function (cell) {
         if (!over && cell.scrollWidth > cell.clientWidth + 1) over = true;
