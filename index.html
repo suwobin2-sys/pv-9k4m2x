@@ -20172,10 +20172,10 @@ function removeBatchCase(uid, ev) {
 
   /* v18 175번 — ① 1) 체납 관리비(공용부분) 신설 · 기존 1)~7) 은 2)~8) 로 한 칸씩 이동 */
   function q1Fee(c, off, cond) {
-    var t = String(off || '') + ' · ' + String(cond || '') + ' · ' +
-      String(c.rawNote || '') + ' · ' + String(c.opinion || '');
-    if (/(체납\s*관리비|관리비)\s*(없음|특이사항\s*없음)/.test(t)) return 'g';
-    if (/체납\s*관리비[^.]{0,24}(낙찰자\s*부담|부담임|있음|체납)/.test(t)) return 'r';
+    var t = [String(off || ''), String(cond || ''), String(c.rawNote || ''),
+      String(c.opinion || ''), String((c.checks || {}).excl || '')].join(' · ');
+    if (/체납\s*관리비[^.\n]{0,12}(낙찰자\s*부담|부담임|부담)|관리비[^.\n]{0,12}낙찰자\s*부담/.test(t)) return 'r';
+    if (/체납\s*관리비\s*(없음|특이사항\s*없음)|관리비\s*특이사항\s*없음/.test(t)) return 'g';
     if (/체납\s*관리비|관리비/.test(t)) return 'y';
     return 'g';
   }
@@ -20218,15 +20218,19 @@ function removeBatchCase(uid, ev) {
       '불법전용 농지(불법 건축물이 들어선 전·답·과수원)']
   };
 
+  /* 한 마디(' · '·마침표·줄바꿈으로 끊김) 안에서 그 권리 뒤에 '없음'이 오면 위험 아님.
+     다른 항목의 '없음'(예: 농취증 해당없음)이 새어 들어와 위험을 지우지 않게 한다. */
   function anyRisk(t, words) {
     var s = String(t || '');
     for (var i = 0; i < words.length; i++) {
-      var w = words[i];
-      try {
-        if (!new RegExp(w).test(s)) continue;
-        if (new RegExp(w + '[^\n]{0,28}?없음').test(s)) continue;
-        return true;
-      } catch (e) { }
+      var w = words[i], re, m;
+      try { re = new RegExp(w, 'g'); } catch (e) { continue; }
+      while ((m = re.exec(s)) !== null) {
+        var tail = s.slice(m.index + m[0].length);
+        var stop = tail.search(/\s·\s|\.|\n/);
+        var clause = stop >= 0 ? tail.slice(0, stop) : tail;
+        if (!/없음/.test(clause)) return true;
+      }
     }
     return false;
   }
@@ -20264,7 +20268,7 @@ function removeBatchCase(uid, ev) {
     /* 2) 건물과 토지 모두 낙찰 */
     var saleT = String(c.v15sale || '') + ' ' + String((bas(c) || {}).sale || '') + ' ' + f.cond;
     var s2;
-    if (/건물만|토지만|매각\s*제외|토지\s*사용권|지상권\s*협의/.test(saleT)) s2 = 'o';
+    if (/건물만|토지만|토지\s*제외|건물\s*제외|토지\s*사용권|지상권\s*협의/.test(saleT)) s2 = 'o';
     else if (/일괄매각|토지\s*\+\s*건물|대지권/.test(saleT)) s2 = 'x';
     else s2 = f.typeKnown ? 'x' : 'na';
 
@@ -20278,14 +20282,14 @@ function removeBatchCase(uid, ev) {
     else if (/공유지분|지분[^.]{0,10}매각/.test(sh)) s4 = 'o';
     else s4 = 'x';
 
-    /* 5) 농지 자격 — 입찰자 본인 자격이라 서류로는 판단 불가 */
-    var s5 = f.farm ? 'na' : (f.typeKnown ? 'x' : 'na');
-
     /* 6) 농지취득자격증명 */
     var s6;
     if (/농취증[^.]{0,12}필요|농지취득자격증명[^.]{0,14}필요/.test(f.all)) s6 = 'o';
     else if (/농취증|농지취득자격증명/.test(f.all)) s6 = 'x';
     else s6 = f.farm ? 'na' : (f.typeKnown ? 'x' : 'na');
+
+    /* 5) 농지 자격 — 입찰자 본인 자격이라 서류로는 판단 불가 (농지이거나 농취증이 필요하면 –) */
+    var s5 = (f.farm || s6 === 'o') ? 'na' : (f.typeKnown ? 'x' : 'na');
 
     /* 7) 모텔 영업권 승계 */
     var s7;
@@ -20308,7 +20312,7 @@ function removeBatchCase(uid, ev) {
       x = x || {};
       return /취득\s*불가/.test(String(x.own || '') + String(x.sale || ''));
     });
-    var s9 = (noOwn || /행정재산|사립학교|복지·의료법인|법인\s*기본재산|불법전용|공용부분[^.]{0,14}(낙찰|취득)/.test(f.all))
+    var s9 = (noOwn || /행정재산|사립학교|복지·의료법인|법인\s*기본재산|불법전용/.test(f.all))
       ? 'o' : (f.typeKnown ? 'x' : 'na');
 
     var list = [
