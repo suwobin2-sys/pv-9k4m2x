@@ -3944,905 +3944,21 @@ body.hide-qa .v10-mark { outline: none !important; }
 
 
 /* ===== v15 CSS ===== */
-/* =====================================================================
-   v15 CSS (2026-12-02 밤) — 3페이지 Ⅰ~Ⅵ 전면 개편 (165 · 155~161 · 153 · 164)
-   모든 클래스는 v15- 접두어로만 쓴다(기존 v14 화면 스타일과 충돌 방지).
+/* ===== v15 patch CSS (v16에서 3페이지 #v15-root 규칙 183개 제거) =====
+   3페이지 스타일은 v16 CSS(#v16-root)로 옮겼다. 다른 화면 규칙은 그대로 둔다.
    ===================================================================== */
 
-#v15-root {
-  --v15-navy: #0F2238;
-  --v15-ink: #1A1A1A;
-  --v15-mut: #6B6455;
-  --v15-line: #E7E2D8;
-  --v15-paper: #FBFAF7;
-  --v15-safe: #1A6B42;
-  --v15-warn: #C08A00;
-  --v15-danger: #C0392B;
-  --v15-vdanger: #8E1B12;
-  display: block;
-  text-align: left;
-  color: var(--v15-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- 공통 대단락 제목 ---------- */
-#v15-root .v15-sec {
-  margin: 26px 0 0;
-}
-#v15-root .v15-h {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 0 0 9px;
-  padding: 0 0 7px;
-  border-bottom: 2px solid var(--v15-navy);
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: -0.3px;
-  color: var(--v15-navy);
-  line-height: 1.25;
-}
-#v15-root .v15-h .rn {
-  display: inline-block;
-  min-width: 26px;
-  font-size: 20px;
-  font-weight: 900;
-  color: var(--v15-navy);
-}
-#v15-root .v15-h .sub {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--v15-mut);
-  letter-spacing: 0;
-}
-#v15-root .v15-h .own {
-  margin-left: auto;
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--v15-ink);
-  background: #F3F0E8;
-  border: 1px solid var(--v15-line);
-  border-radius: 999px;
-  padding: 2px 11px;
-  white-space: nowrap;
-}
-#v15-root .v15-h .own b { color: #0B3D91; }
-
-/* ---------- Ⅰ. 물건기본정보 표 ---------- */
-#v15-root .v15-basic {
-  display: grid;
-  grid-template-columns: 108px minmax(0, 1.18fr) 118px minmax(0, 1fr);
-  column-gap: 0;
-  row-gap: 0;
-  border: 1px solid var(--v15-line);
-  border-radius: 10px;
-  background: #FFFFFF;
-  overflow: hidden;
-}
-#v15-root .v15-basic .k {
-  padding: 7px 10px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #4B5563;
-  background: var(--v15-paper);
-  border-bottom: 1px solid var(--v15-line);
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-}
-#v15-root .v15-basic .v {
-  padding: 7px 12px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--v15-ink);
-  border-bottom: 1px solid var(--v15-line);
-  border-left: 1px solid #F2EEE5;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-#v15-root .v15-basic .v .tag {
-  font-size: 11px;
-  font-weight: 800;
-  color: #7A7365;
-}
-#v15-root .v15-basic .v b { font-weight: 900; }
-#v15-root .v15-basic .v .fa { color: #1B4D9B; font-weight: 900; }
-#v15-root .v15-basic .v .fm { color: var(--v15-danger); font-weight: 900; }
-#v15-root .v15-basic .v .sm { font-size: 10.4px; font-weight: 800; color: #8A8577; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#v15-root .v15-basic .v .fa, #v15-root .v15-basic .v .fm { flex: 0 0 auto; }
-#v15-root .v15-basic .v.v-pr { font-size: 13px; }
-#v15-root .v15-basic .v.v-pr .fa, #v15-root .v15-basic .v.v-pr .fm { font-size: 13px; }
-#v15-root .v15-basic .wide {
-  grid-column: 2 / -1;
-}
-#v15-root .v15-basic .k.wide-k { grid-column: 1 / 2; }
-#v15-root .v15-basic .v15-q {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  border: 1.4px solid #A9A296;
-  background: #FFF;
-  color: #6B6455;
-  font-size: 10.5px;
-  font-weight: 900;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-}
-#v15-root .v15-basic .v15-q:hover { border-color: var(--v15-navy); color: var(--v15-navy); }
-
-/* 8줄만 스크롤 고정 */
-#v15-root #v15-basic-sticky {
-  position: sticky;
-  top: var(--v15-top, 0px);
-  z-index: 9;
-  background: #FFFFFF;
-  border: 1px solid var(--v15-line);
-  border-radius: 10px 10px 0 0;
-  box-shadow: 0 6px 14px rgba(15, 34, 56, 0.07);
-  overflow: hidden;
-}
-#v15-root #v15-basic-sticky .v15-basic {
-  border: 0;
-  border-radius: 0;
-  overflow: visible;
-}
-#v15-root #v15-basic-rest .v15-basic {
-  border-top: 0;
-  border-radius: 0 0 10px 10px;
-  margin-top: 0;
-}
-#v15-root #v15-basic-rest .v15-basic .k,
-#v15-root #v15-basic-rest .v15-basic .v { border-bottom: 0; }
-#v15-root #v15-basic-rest .v15-basic .k { border-bottom: 1px solid var(--v15-line); }
-#v15-root #v15-basic-rest .v15-basic .v { border-bottom: 1px solid var(--v15-line); }
-#v15-root #v15-basic-rest .v15-basic > *:nth-last-child(-n+4) { border-bottom: 0 !important; }
-#v15-root #v15-basic-rest {
-  margin: 0 0 4px;
-  border: 0;
-}
-
-/* 말풍선(?) 팝업 */
-#v15-root .v15-bubble {
-  position: absolute;
-  z-index: 40;
-  max-width: 320px;
-  padding: 11px 13px;
-  border-radius: 10px;
-  border: 1px solid #C9C2B4;
-  background: #FFFDF7;
-  box-shadow: 0 10px 26px rgba(15, 34, 56, 0.18);
-  font-size: 12.2px;
-  font-weight: 700;
-  line-height: 1.62;
-  color: #2A2A2A;
-  text-align: left;
-}
-#v15-root .v15-bubble b { color: #0B3D91; }
-#v15-root .v15-bubble .x {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  border: 0;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 900;
-  color: #8A8577;
-  cursor: pointer;
-}
-
-/* ---------- [주의사항] 4단계 신호등 ---------- */
-#v15-root #v15-warn { scroll-margin-top: 372px; }
-#v15-root .v15-warnbox {
-  margin: 14px 0 0;
-  border: 1.6px solid #D9D2C2;
-  border-radius: 12px;
-  background: #FFFDF8;
-  padding: 12px 14px 13px;
-}
-#v15-root .v15-warnbox .wt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 15px;
-  font-weight: 900;
-  color: var(--v15-navy);
-}
-#v15-root .v15-warnbox .wt .lbl { font-size: 12px; font-weight: 800; color: #6B6455; }
-#v15-root .v15-warnbox .wt .tip {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #8A8577;
-}
-#v15-root .v15-lamps {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin: 9px 0 0;
-}
-#v15-root .v15-lamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 900;
-  color: #4B5563;
-  white-space: nowrap;
-}
-#v15-root .v15-lamp i {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  display: inline-block;
-  background: #D8D4CB;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
-}
-#v15-root .v15-lamp.g i { background: var(--v15-safe); }
-#v15-root .v15-lamp.y i { background: var(--v15-warn); }
-#v15-root .v15-lamp.r i { background: var(--v15-danger); }
-#v15-root .v15-lamp.v i { background: var(--v15-vdanger); box-shadow: 0 0 0 3px rgba(142, 27, 18, 0.16); }
-#v15-root .v15-lamp.n i { background: #F1EEE7; box-shadow: inset 0 0 0 1px #D8D4CB; }
-#v15-root .v15-lamp .n {
-  font-size: 12.5px;
-  font-weight: 900;
-  color: #1A1A1A;
-}
-#v15-root .v15-warnsum {
-  margin-top: 9px;
-  padding-top: 9px;
-  border-top: 1px dashed #D9D2C2;
-  font-size: 12.8px;
-  font-weight: 700;
-  color: #4B5563;
-  line-height: 1.66;
-}
-#v15-root .v15-warnsum b.vd { color: var(--v15-vdanger); }
-#v15-root .v15-warnsum b.d { color: var(--v15-danger); }
-#v15-root .v15-warnsum b.y { color: #8A5A00; }
-
-/* 무료 고객 잠금 */
-#v15-root .v15-lockbox {
-  position: relative;
-  margin: 16px 0 0;
-  border: 1.4px dashed #C9C2B4;
-  border-radius: 12px;
-  background: #FCFBF7;
-  padding: 14px 15px;
-}
-#v15-root .v15-lockbox .lt {
-  font-size: 13px;
-  font-weight: 900;
-  color: #8A2B22;
-  margin-bottom: 6px;
-}
-#v15-root .v15-lockbox .lc {
-  font-size: 13px;
-  font-weight: 700;
-  color: #3A3A3A;
-  line-height: 1.75;
-}
-#v15-root .v15-lockbox.is-locked .lc {
-  filter: blur(4.2px);
-  user-select: none;
-}
-#v15-root .v15-lockbox .lbtn {
-  margin-top: 9px;
-}
-#v15-root .v15-zone.is-locked {
-  position: relative;
-  filter: blur(5.2px);
-  pointer-events: none;
-  user-select: none;
-}
-#v15-root .v15-zone.is-locked * { pointer-events: none !important; }
-#v15-root .v15-lockbadge {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 8px 0 -6px;
-  padding: 11px 14px;
-  border: 1.6px solid #E0B7B1;
-  border-radius: 11px;
-  background: #FDF3F1;
-  font-size: 13px;
-  font-weight: 800;
-  color: #8A2B22;
-}
-
-/* ---------- [입찰전략] · [말풍선] ---------- */
-#v15-root .v15-strat {
-  margin: 16px 0 0;
-  border: 1px solid #CBD9F2;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #F4F8FF 0%, #FFFFFF 100%);
-  padding: 12px 14px;
-}
-#v15-root .v15-strat .st {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 900;
-  color: #0B3D91;
-}
-#v15-root .v15-strat .sb {
-  margin-top: 7px;
-  font-size: 12.8px;
-  font-weight: 700;
-  color: #2A2A2A;
-  line-height: 1.72;
-}
-#v15-root .v15-strat .sb b { color: #0B3D91; }
-#v15-root .v15-strat .sf {
-  margin-top: 7px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #7A7365;
-  line-height: 1.6;
-}
-#v15-root .v15-note4 {
-  margin: 8px 0 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px 14px;
-}
-#v15-root .v15-note4 button {
-  text-align: left;
-  border: 0;
-  background: transparent;
-  padding: 2px 0;
-  font-size: 12.2px;
-  font-weight: 800;
-  color: #1B4D9B;
-  cursor: pointer;
-}
-#v15-root .v15-note4 button:hover { text-decoration: underline; }
-
-/* ---------- Ⅱ. 항목별 한눈 요약 ---------- */
-#v15-root .v15-sum-h {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 0 0 8px;
-}
-#v15-root .v15-legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  flex-wrap: wrap;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #6B6455;
-}
-#v15-root .v15-legend span { display: inline-flex; align-items: center; gap: 4px; }
-#v15-root .v15-legend i {
-  width: 10px; height: 10px; border-radius: 50%; display: inline-block;
-}
-#v15-root .v15-legend .lg-g i { background: var(--v15-safe); }
-#v15-root .v15-legend .lg-y i { background: var(--v15-warn); }
-#v15-root .v15-legend .lg-r i { background: var(--v15-danger); }
-#v15-root .v15-legend .lg-v i { background: var(--v15-vdanger); }
-
-#v15-root .v15-item {
-  border: 1px solid var(--v15-line);
-  border-left: 5px solid #C9C2B4;
-  border-radius: 10px;
-  background: #FFFFFF;
-  margin: 0 0 7px;
-  overflow: hidden;
-}
-#v15-root .v15-item:last-child { margin-bottom: 0; }
-#v15-root .v15-item.g { border-left-color: var(--v15-safe); }
-#v15-root .v15-item.y { border-left-color: var(--v15-warn); }
-#v15-root .v15-item.r { border-left-color: var(--v15-danger); }
-#v15-root .v15-item.v { border-left-color: var(--v15-vdanger); }
-
-#v15-root .v15-item-h {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-}
-#v15-root .v15-item-h:hover { background: #FAF8F2; }
-#v15-root .v15-item-h .cn {
-  flex: 0 0 auto;
-  width: 26px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  line-height: 1;
-  font-weight: 900;
-  color: #8A8577;
-  background: transparent;
-}
-#v15-root .v15-item.g .cn { color: var(--v15-safe); }
-#v15-root .v15-item.y .cn { color: var(--v15-warn); }
-#v15-root .v15-item.r .cn { color: var(--v15-danger); }
-#v15-root .v15-item.v .cn { color: var(--v15-vdanger); }
-/* 155: 번호 색 = 제목 색 연동 */
-#v15-root .v15-item-t {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 900;
-  color: #111111;
-  letter-spacing: -0.2px;
-}
-#v15-root .v15-item.g .v15-item-t { color: var(--v15-safe); }
-#v15-root .v15-item.y .v15-item-t { color: var(--v15-warn); }
-#v15-root .v15-item.r .v15-item-t { color: var(--v15-danger); }
-#v15-root .v15-item.v .v15-item-t { color: var(--v15-vdanger); }
-#v15-root .v15-item-h .ar {
-  flex: 0 0 auto;
-  font-size: 12px;
-  font-weight: 800;
-  color: #7A7365;
-}
-#v15-root .v15-item-h .gv {
-  flex: 0 0 auto;
-  font-size: 12px;
-  font-weight: 900;
-  padding: 1px 8px;
-  border-radius: 999px;
-  border: 1px solid #DCD6C9;
-  background: #FAF8F2;
-  color: #4B5563;
-  white-space: nowrap;
-}
-#v15-root .v15-item.g .gv { color: #14603B; border-color: #BFDCCB; background: #F1F8F3; }
-#v15-root .v15-item.y .gv { color: #8A5A00; border-color: #EBD9A9; background: #FDF8EA; }
-#v15-root .v15-item.r .gv { color: #A92727; border-color: #EFC5C5; background: #FDF2F2; }
-#v15-root .v15-item.v .gv { color: #FFFFFF; border-color: var(--v15-vdanger); background: var(--v15-vdanger); }
-
-#v15-root .v15-item-b {
-  display: none;
-  padding: 2px 12px 12px 46px;
-  border-top: 1px dashed var(--v15-line);
-}
-#v15-root .v15-item.open .v15-item-b { display: block; }
-#v15-root .v15-item-b .lead {
-  font-size: 12.6px;
-  font-weight: 700;
-  color: #4B5563;
-  line-height: 1.7;
-  margin: 8px 0 0;
-}
-#v15-root .v15-item-b .foot {
-  margin-top: 9px;
-  font-size: 11.8px;
-  font-weight: 800;
-  color: #8A5A00;
-}
-
-/* ①·③ 문항 */
-#v15-root .v15-qs { margin: 8px 0 0; }
-#v15-root .v15-q-row {
-  display: grid;
-  grid-template-columns: 17px minmax(0, 1fr) auto;
-  column-gap: 8px;
-  row-gap: 2px;
-  align-items: start;
-  padding: 6px 0;
-  border-bottom: 1px solid #F2EEE5;
-}
-#v15-root .v15-q-row:last-child { border-bottom: 0; }
-#v15-root .v15-q-row input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
-  margin: 2px 0 0;
-  accent-color: #0B3D91;
-  cursor: pointer;
-}
-#v15-root .v15-q-row .qt {
-  min-width: 0;
-  font-size: 12.8px;
-  font-weight: 700;
-  color: #1A1A1A;
-  line-height: 1.55;
-}
-#v15-root .v15-q-row .qt .n {
-  font-weight: 900;
-  color: #4B5563;
-  margin-right: 4px;
-}
-#v15-root .v15-q-row.on .qt { color: #0B3D91; font-weight: 800; }
-#v15-root .v15-q-row .qh {
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #7A7365;
-  white-space: nowrap;
-  text-align: right;
-}
-#v15-root .v15-q-row .qb {
-  grid-column: 2 / -1;
-  display: none;
-  font-size: 12px;
-  font-weight: 700;
-  color: #0B3D91;
-  line-height: 1.6;
-  padding: 2px 0 2px 0;
-}
-#v15-root .v15-q-row.on .qb { display: block; }
-
-/* 임차인 표 등 */
-#v15-root .v15-mini {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 8px;
-  font-size: 12.2px;
-}
-#v15-root .v15-mini th, #v15-root .v15-mini td {
-  padding: 5px 7px;
-  border-bottom: 1px solid #EFEAE0;
-  text-align: left;
-  font-weight: 700;
-}
-#v15-root .v15-mini th { color: #6B6455; font-size: 11.5px; font-weight: 800; background: #FAF8F2; }
-#v15-root .v15-mini td.r { color: #A92727; font-weight: 900; }
-#v15-root .v15-mini tr:last-child td { border-bottom: 0; }
-
-/* ---------- Ⅲ. 예상수익 분석 (계기판) ---------- */
-#v15-root .v15-sim {
-  margin: 16px 0 0;
-  border-radius: 16px;
-  background: radial-gradient(120% 130% at 50% 0%, #23272B 0%, #121417 45%, #08090A 100%);
-  border: 1px solid #2A2E33;
-  padding: 16px 18px 18px;
-  color: #FFFFFF;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-#v15-root .v15-sim-h {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 19px;
-  font-weight: 900;
-  color: #FFFFFF;
-  letter-spacing: -0.3px;
-}
-#v15-root .v15-sim-h .sub { font-size: 12px; font-weight: 700; color: #A9B2BC; letter-spacing: 0; }
-#v15-root .v15-sim-h .rt {
-  margin-left: auto;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #8BE3A6;
-  border: 1px solid rgba(139, 227, 166, 0.35);
-  border-radius: 999px;
-  padding: 2px 9px;
-}
-#v15-root .v15-gauges {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 12px 0 4px;
-}
-#v15-root .v15-gwrap {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 0 0;
-}
-#v15-root .v15-gauge {
-  width: 100%;
-  max-width: 210px;
-  height: auto;
-  overflow: visible;
-}
-#v15-root .v15-gauge .bezel { fill: #0A0B0C; stroke: #3A4047; stroke-width: 2; }
-#v15-root .v15-gauge .face { fill: #050607; stroke: #23282D; stroke-width: 1; }
-#v15-root .v15-gauge .tk { stroke: #EAF6FF; stroke-width: 1.6; stroke-linecap: round; }
-#v15-root .v15-gauge .tk.major { stroke-width: 2.6; stroke: #FFFFFF; }
-#v15-root .v15-gauge .tk.red { stroke: #FF5A4E; }
-#v15-root .v15-gauge .tx {
-  fill: #FFFFFF;
-  font-size: 10.5px;
-  font-weight: 900;
-  text-anchor: middle;
-  dominant-baseline: middle;
-  font-family: "Noto Sans KR", system-ui, sans-serif;
-}
-#v15-root .v15-gauge .tx.unit { font-size: 9px; fill: #C9D3DD; }
-#v15-root .v15-gauge .ndl {
-  stroke: #FF3B30;
-  stroke-width: 3;
-  stroke-linecap: round;
-  transform-origin: 100px 100px;
-  transition: transform 620ms cubic-bezier(.2, .9, .18, 1.02);
-  filter: drop-shadow(0 0 4px rgba(255, 59, 48, 0.55));
-}
-#v15-root .v15-gauge .hub { fill: #FF3B30; stroke: #6B0F09; stroke-width: 1.2; }
-#v15-root .v15-gauge .hub2 { fill: #1A1C1F; stroke: #4A5158; stroke-width: 1; }
-#v15-root .v15-idle { animation: v15Idle 2.4s ease-in-out infinite; transform-origin: 100px 100px; }
-#v15-root .v15-glabel {
-  font-size: 12.2px;
-  font-weight: 900;
-  color: #E6EDF5;
-  text-align: center;
-  line-height: 1.4;
-}
-#v15-root .v15-glabel small {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #8E9AA6;
-}
 @keyframes v15Idle {
   0%, 100% { transform: rotate(-0.9deg); }
   32% { transform: rotate(0.8deg); }
   62% { transform: rotate(-0.5deg); }
 }
+
 @keyframes v15CarIdle {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-1.1px); }
 }
-#v15-root .v15-car {
-  animation: v15CarIdle 1.9s ease-in-out infinite;
-  display: inline-block;
-}
-#v15-root .v15-sliderrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 8px 0 0;
-  flex-wrap: wrap;
-}
-#v15-root .v15-sliderrow .lab {
-  font-size: 12px;
-  font-weight: 800;
-  color: #C9D3DD;
-  white-space: nowrap;
-}
-#v15-root .v15-range {
-  -webkit-appearance: none;
-  appearance: none;
-  flex: 1 1 260px;
-  min-width: 180px;
-  height: 26px;
-  background: transparent;
-  cursor: pointer;
-}
-#v15-root .v15-range::-webkit-slider-runnable-track {
-  height: 7px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #2B7A4B 0%, #C08A00 55%, #C0392B 100%);
-  border: 1px solid #33383D;
-}
-#v15-root .v15-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 24px;
-  height: 24px;
-  margin-top: -9.5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #B9BEC4 45%, #6C7278 100%);
-  border: 2px solid #F4F7FA;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-}
-#v15-root .v15-price {
-  font-size: 22px;
-  font-weight: 900;
-  color: #FFFFFF;
-  letter-spacing: -0.5px;
-  white-space: nowrap;
-}
-#v15-root .v15-ratio { font-size: 12px; font-weight: 800; color: #C9D3DD; }
-#v15-root .v15-ratio b { color: #FFFFFF; }
-#v15-root .v15-inputs {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  margin: 12px 0 0;
-}
-#v15-root .v15-inp {
-  border: 1px solid #33393F;
-  border-radius: 9px;
-  background: #14171A;
-  padding: 7px 8px 6px;
-}
-#v15-root .v15-inp label {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #9AA6B2;
-  margin-bottom: 3px;
-  white-space: nowrap;
-}
-#v15-root .v15-inp input {
-  width: 100%;
-  border: 0;
-  border-bottom: 1px solid #3E454C;
-  background: transparent;
-  color: #FFFFFF;
-  font-size: 14px;
-  font-weight: 900;
-  padding: 1px 0 2px;
-  font-family: inherit;
-  outline: none;
-}
-#v15-root .v15-inp input:focus { border-bottom-color: #8BC4FF; }
-#v15-root .v15-figs {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin: 11px 0 0;
-  font-size: 12.4px;
-  font-weight: 700;
-  color: #AEB9C4;
-}
-#v15-root .v15-figs b { color: #FFFFFF; font-weight: 900; }
-#v15-root .v15-simnote {
-  margin: 9px 0 0;
-  font-size: 11.6px;
-  font-weight: 700;
-  color: #FF9A8B;
-  line-height: 1.62;
-}
-#v15-root .v15-simnote2 {
-  margin: 4px 0 0;
-  font-size: 11.4px;
-  font-weight: 700;
-  color: #8E9AA6;
-  line-height: 1.6;
-}
 
-/* ---------- Ⅳ. 최근 1년간 낙찰가율 (가로 막대) ---------- */
-#v15-root .v15-bars {
-  margin: 10px 0 0;
-  border: 1px solid var(--v15-line);
-  border-radius: 11px;
-  background: #FFFFFF;
-  padding: 11px 14px 12px;
-}
-#v15-root .v15-bar {
-  display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) 52px;
-  align-items: center;
-  gap: 9px;
-  padding: 3px 0;
-}
-#v15-root .v15-bar .m {
-  font-size: 11.8px;
-  font-weight: 800;
-  color: #6B6455;
-  white-space: nowrap;
-}
-#v15-root .v15-bar .tr {
-  position: relative;
-  height: 15px;
-  border-radius: 4px;
-  background: #F3F0E8;
-  overflow: hidden;
-}
-#v15-root .v15-bar .fill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #9FB6D4 0%, #2F6FB5 100%);
-}
-#v15-root .v15-bar.hi .fill { background: linear-gradient(90deg, #F0A99F 0%, #C0392B 100%); }
-#v15-root .v15-bar .pct {
-  font-size: 12.2px;
-  font-weight: 900;
-  color: var(--v15-navy);
-  text-align: right;
-  white-space: nowrap;
-}
-#v15-root .v15-bar.hi .pct { color: var(--v15-danger); }
-#v15-root .v15-barfoot {
-  margin: 8px 0 0;
-  font-size: 11.6px;
-  font-weight: 700;
-  color: #8A8577;
-  line-height: 1.6;
-}
-
-/* ---------- Ⅴ. 부가서비스 ---------- */
-#v15-root .v15-addons {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  margin: 12px 0 0;
-}
-#v15-root .v15-ad {
-  border: 1px solid var(--v15-line);
-  border-radius: 11px;
-  background: #FFFFFF;
-  padding: 11px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-#v15-root .v15-ad .t {
-  font-size: 13.2px;
-  font-weight: 900;
-  color: var(--v15-navy);
-}
-#v15-root .v15-ad .d {
-  font-size: 11.8px;
-  font-weight: 700;
-  color: #5F6B7A;
-  line-height: 1.55;
-  flex: 1 1 auto;
-}
-#v15-root .v15-ad button {
-  align-self: flex-start;
-  border: 1px solid #C9D3E4;
-  background: #F7FAFF;
-  color: #1B4D9B;
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 11.8px;
-  font-weight: 800;
-  cursor: pointer;
-  font-family: inherit;
-}
-#v15-root .v15-ad button:hover { background: #EAF1FC; }
-#v15-root .v15-ad .soon {
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #8A8577;
-}
-
-/* ---------- Ⅵ. 인쇄·이메일·팩스·상담신청 ---------- */
-#v15-root .v15-actbar {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9px;
-  margin: 12px 0 0;
-}
-#v15-root .v15-act {
-  border: 1.4px solid var(--v15-navy);
-  border-radius: 11px;
-  background: #FFFFFF;
-  padding: 12px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  cursor: pointer;
-  font-family: inherit;
-}
-#v15-root .v15-act:hover { background: #F4F7FC; }
-#v15-root .v15-act .ic { font-size: 18px; }
-#v15-root .v15-act .lb { font-size: 13px; font-weight: 900; color: var(--v15-navy); }
-#v15-root .v15-act .sm { font-size: 10.8px; font-weight: 700; color: #7A7365; }
-#v15-root .v15-act.primary { background: var(--v15-navy); border-color: var(--v15-navy); }
-#v15-root .v15-act.primary .lb, #v15-root .v15-act.primary .sm { color: #FFFFFF; }
-#v15-root .v15-act.primary:hover { background: #16314F; }
-
-#v15-root .v15-foot {
-  margin: 13px 0 0;
-  border-top: 1px solid var(--v15-line);
-  padding-top: 9px;
-  font-size: 11.4px;
-  font-weight: 700;
-  color: #8A8577;
-  line-height: 1.66;
-}
 
 /* ---------- 1페이지 · 마이페이지 테스트 팝업 ---------- */
 #v15-test-btn {
@@ -4856,7 +3972,9 @@ body.hide-qa .v10-mark { outline: none !important; }
   cursor: pointer;
   font-family: inherit;
 }
+
 #v15-test-btn:hover { background: #EDF3FD; }
+
 #modal-v15-test {
   position: fixed;
   inset: 0;
@@ -4867,7 +3985,9 @@ body.hide-qa .v10-mark { outline: none !important; }
   padding: 22px;
   background: rgba(15, 34, 56, 0.46);
 }
+
 #modal-v15-test.show { display: flex; }
+
 #modal-v15-test .v15-modal {
   background: #FFFFFF;
   border-radius: 14px;
@@ -4878,12 +3998,14 @@ body.hide-qa .v10-mark { outline: none !important; }
   text-align: left;
   box-shadow: 0 24px 60px rgba(15, 34, 56, 0.3);
 }
+
 #modal-v15-test h3 {
   margin: 0 0 4px;
   font-size: 18px;
   font-weight: 900;
   color: #0F2238;
 }
+
 #modal-v15-test .lead {
   font-size: 12.2px;
   font-weight: 700;
@@ -4891,11 +4013,13 @@ body.hide-qa .v10-mark { outline: none !important; }
   line-height: 1.6;
   margin: 0 0 12px;
 }
+
 #modal-v15-test .v15-tc {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+
 #modal-v15-test .v15-tc-card {
   border: 1px solid #E7E2D8;
   border-left: 5px solid #C9C2B4;
@@ -4906,38 +4030,48 @@ body.hide-qa .v10-mark { outline: none !important; }
   flex-direction: column;
   gap: 4px;
 }
+
 #modal-v15-test .v15-tc-card.g { border-left-color: #1A6B42; }
+
 #modal-v15-test .v15-tc-card.y { border-left-color: #C08A00; }
+
 #modal-v15-test .v15-tc-card.r { border-left-color: #C0392B; }
+
 #modal-v15-test .v15-tc-card.v { border-left-color: #8E1B12; }
+
 #modal-v15-test .v15-tc-type {
   font-size: 11.5px;
   font-weight: 900;
   color: #0B3D91;
 }
+
 #modal-v15-test .v15-tc-no {
   font-size: 13.5px;
   font-weight: 900;
   color: #0F2238;
 }
+
 #modal-v15-test .v15-tc-addr {
   font-size: 11.8px;
   font-weight: 700;
   color: #5F6B7A;
   line-height: 1.5;
 }
+
 #modal-v15-test .v15-tc-note {
   font-size: 11.6px;
   font-weight: 700;
   color: #8A2B22;
   line-height: 1.55;
 }
+
 #modal-v15-test .v15-tc-foot {
   display: flex;
   gap: 6px;
   align-items: center;
   margin-top: 2px;
 }
+
 #modal-v15-test .v15-tc-foot button {
   border: 1px solid #0F2238;
   background: #FFFFFF;
@@ -4949,7 +4083,9 @@ body.hide-qa .v10-mark { outline: none !important; }
   cursor: pointer;
   font-family: inherit;
 }
+
 #modal-v15-test .v15-tc-foot button.p { background: #0F2238; color: #FFFFFF; }
+
 
 /* ---------- 마이페이지 보강 (157~159) ---------- */
 #v15-mp-note {
@@ -4963,12 +4099,14 @@ body.hide-qa .v10-mark { outline: none !important; }
   color: #3A3A3A;
   line-height: 1.66;
 }
+
 #v15-mp-note .red {
   display: block;
   margin-top: 5px;
   color: #C0392B;
   font-weight: 900;
 }
+
 #v4-list-b2c .v15-row2 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4978,8 +4116,11 @@ body.hide-qa .v10-mark { outline: none !important; }
   font-weight: 700;
   color: #3A3A3A;
 }
+
 #v4-list-b2c .v15-row2 .k { display: inline-block; min-width: 62px; color: #7A7365; font-weight: 800; margin-right: 4px; }
+
 #v4-list-b2c .v15-row2 .w { color: #A92727; font-weight: 900; }
+
 #v4-list-b2c .v15-state {
   font-size: 11.5px;
   font-weight: 900;
@@ -4987,37 +4128,653 @@ body.hide-qa .v10-mark { outline: none !important; }
   padding: 1px 8px;
   white-space: nowrap;
 }
-#v4-list-b2c .v15-state.todo { color: #FFFFFF; background: #C0392B; }
-#v4-list-b2c .v15-state.done { color: #FFFFFF; background: #6B7280; }
-#v4-list-b2c .v15-state.cart { color: #8A5A00; background: #FDF3D6; }
-#v4-list-b2c .v15-blink { animation: v15Blink 1.15s steps(2, start) infinite; }
-@keyframes v15Blink { 0% { opacity: 1; } 100% { opacity: 0.25; } }
 
-/* ---------- 좁은 화면 ---------- */
-@media (max-width: 860px) {
-  #v15-root .v15-basic { grid-template-columns: 92px minmax(0, 1fr); }
-  #v15-root .v15-basic .wide { grid-column: 2 / -1; }
-  #v15-root .v15-basic .k.wide-k { grid-column: 1 / 2; }
-  #v15-root #v15-basic-sticky { position: static; box-shadow: none; }
-  #v15-root .v15-gauges { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-  #v15-root .v15-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #v15-root .v15-addons { grid-template-columns: 1fr; }
-  #v15-root .v15-actbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #v15-root .v15-note4 { grid-template-columns: 1fr; }
-  #modal-v15-test .v15-tc { grid-template-columns: 1fr; }
-  #v4-list-b2c .v15-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #v15-root .v15-h .own { margin-left: 0; }
-}
+#v4-list-b2c .v15-state.todo { color: #FFFFFF; background: #C0392B; }
+
+#v4-list-b2c .v15-state.done { color: #FFFFFF; background: #6B7280; }
+
+#v4-list-b2c .v15-state.cart { color: #8A5A00; background: #FDF3D6; }
+
+#v4-list-b2c .v15-blink { animation: v15Blink 1.15s steps(2, start) infinite; }
+
+@keyframes v15Blink { 0% { opacity: 1; } 100% { opacity: 0.25; } }
+@media (max-width: 860px){#modal-v15-test .v15-tc{ grid-template-columns: 1fr; }#v4-list-b2c .v15-row2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+
 
 
 /* v14 잔여 블록은 CSS !important 로도 확실히 감춘다 (display:contents 규칙 대응) */
 #result_screen .card > .v15-hidden { display: none !important; }
+</style>
+<style id="v16-style">
+/* =====================================================================
+   v16 CSS (2026-12-03) — 3페이지 새하얀 도화지 (Ⅰ · Ⅱ 새 제작)
+   · v16- 접두어만 사용한다. v15 3페이지 클래스와 겹치지 않는다.
+   · Ⅲ~Ⅵ 부품(계기판·가로막대·부가서비스·하단 버튼)만 v15 클래스를
+     그대로 쓰고, 그 CSS는 #v16-root 아래로 다시 스코프해 이 파일에 담는다.
+   ===================================================================== */
 
+#v16-root {
+  --v16-navy: #0F2238;
+  --v16-ink: #16150F;
+  --v16-mut: #6B6455;
+  --v16-line: #E4E0D6;
+  --v16-safe: #1A6B42;
+  --v16-warn: #C08A00;
+  --v16-danger: #C0392B;
+  --v16-vdanger: #8E1B12;
+  /* v15 부품 CSS가 참조하는 변수 이름 그대로 둔다 */
+  --v15-navy: #0F2238;
+  --v15-ink: #1A1A1A;
+  --v15-mut: #6B6455;
+  --v15-line: #E7E2D8;
+  --v15-paper: #FBFAF7;
+  --v15-safe: #1A6B42;
+  --v15-warn: #C08A00;
+  --v15-danger: #C0392B;
+  --v15-vdanger: #8E1B12;
+  display: block;
+  text-align: left;
+  color: var(--v16-ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+#v16-root * { box-sizing: border-box; }
+#v16-root .v16-hidden { display: none !important; }
 
-/* 고정 중 압축 표시 — 소재지·도로명 2줄은 접어 아래를 덜 가린다 */
-#v15-root.v15-pinned #v15-basic-sticky .v15-basic .k.wide-k,
-#v15-root.v15-pinned #v15-basic-sticky .v15-basic .v.wide { display: none !important; }
+/* ---------- 대단락 제목 ---------- */
+#v16-root .v16-sec { margin: 40px 0 0; }
+#v16-root .v16-sec.v16-first { margin-top: 0; }
+#v16-root .v16-sh {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 12px; padding: 0;
+  font-family: var(--serif); font-size: 21.5px; font-weight: 700;
+  color: #14140F; letter-spacing: -0.01em; line-height: 1.32;
+}
+#v16-root .v16-sh .sub {
+  font-family: inherit; font-size: 12.5px; font-weight: 700; color: #8A8577; letter-spacing: 0;
+}
+/* Ⅲ 제목을 검정 계기판 박스 밖으로 옮겼다 — 박스 위 여백은 제목 아래 여백(12px)에 맡긴다 */
+#v16-root #v16-s3 .v15-sim { margin-top: 0; }
+/* 박스 안에는 오른쪽 배지만 남는다(제목을 걷어낸 자리) */
+#v16-root #v16-s3 .v15-sim-h { margin: 0 0 2px; }
 
+/* ---------- Ⅰ. 물건기본 정보 (상단 7줄 고정) ---------- */
+#v16-root .v16-pin {
+  position: sticky; top: var(--v16-top, 58px); z-index: 15;
+  background: #fff; padding: 2px 0 0; margin: 0;
+  transition: box-shadow 0.15s ease;
+}
+#v16-root .v16-pin.is-pin { padding-bottom: 7px; box-shadow: 0 10px 16px -12px rgba(15, 34, 56, 0.55); }
+
+#v16-root .v16-tbl {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 108px minmax(0, 1.04fr);
+  align-items: stretch;
+  border-top: 1px solid var(--v16-line);
+}
+#v16-root .v16-tbl.v16-rest { border-top: 0; }
+#v16-root .v16-k {
+  display: flex; align-items: center; min-width: 0;
+  font-size: 13.4px; font-weight: 700; color: #6F6858;
+  padding: 6px 8px 6px 2px; border-bottom: 1px solid var(--v16-line);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#v16-root .v16-v {
+  display: flex; align-items: center; min-width: 0;
+  font-size: 14.6px; color: #16150F; line-height: 1.45;
+  padding: 6px 10px 6px 4px; border-bottom: 1px solid var(--v16-line);
+  white-space: nowrap;
+}
+/* 줄 높이를 한 값으로 고정해 가로줄 간격이 0.1px도 어긋나지 않게 한다 */
+#v16-root .v16-tbl > .v16-k,
+#v16-root .v16-tbl > .v16-v { height: 36.4px; }
+#v16-root .v16-v.v16-wide { grid-column: 2 / -1; overflow: visible; }
+#v16-root .v16-v b { font-weight: 800; }
+#v16-root .v16-v .road { color: #6F6858; font-weight: 600; }
+#v16-root .v16-v .sm { font-size: 12.4px; font-weight: 700; color: #6F6858; margin-left: 2px; }
+#v16-root .v16-v .fa { color: #16150F; font-weight: 600; }
+#v16-root .v16-v .fm { color: #16150F; font-weight: 700; }
+#v16-root .v16-v .warn-t { color: #B3271C; font-weight: 900; }
+
+#v16-root .v16-hdr {
+  grid-column: 1 / -1;
+  display: flex; align-items: baseline; gap: 9px; flex-wrap: nowrap;
+  white-space: nowrap; overflow: hidden;
+  font-size: 16.2px; font-weight: 700; color: #14140F;
+  padding: 3px 2px 9px; margin: 0;
+  border-bottom: 2px solid #14140F;
+}
+#v16-root .v16-hdr .no { font-weight: 900; letter-spacing: -0.01em; }
+#v16-root .v16-hdr .ct { color: #2C2B25; }
+#v16-root .v16-hdr .kd { color: #0F2238; font-weight: 800; }
+#v16-root .v16-hdr .ow { color: #4A4840; }
+#v16-root .v16-hdr .ow b { color: #14140F; font-weight: 800; }
+
+/* 건폐율 · 용적률 세로줄 맞춤 */
+#v16-root .v16-bf {
+  display: inline-grid; grid-template-columns: 48px 54px 48px auto;
+  align-items: baseline; column-gap: 2px;
+}
+#v16-root .v16-bf .k { font-size: 12.8px; font-weight: 700; color: #6F6858; }
+#v16-root .v16-bf .val { font-weight: 800; }
+
+/* ? 아이콘 · 말풍선 */
+#v16-root .v16-q {
+  flex: 0 0 auto; width: 16px; height: 16px; margin-left: 5px; padding: 0;
+  border: 1px solid #B9B2A2; border-radius: 50%; background: #fff;
+  color: #7A7364; font-family: inherit; font-size: 11px; font-weight: 900; line-height: 14px;
+  cursor: pointer; text-align: center;
+}
+#v16-root .v16-q:hover, #v16-root .v16-q:focus-visible { border-color: #0F2238; color: #0F2238; background: #F2F6FB; }
+#v16-bub {
+  position: fixed; z-index: 80; width: min(430px, calc(100vw - 32px));
+  background: #fff; border: 1px solid #C9C2B0; border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(15, 34, 56, 0.22);
+  padding: 12px 14px; font-size: 12.8px; line-height: 1.72; color: #2A2A26;
+  text-align: left; white-space: normal; word-break: keep-all;
+}
+#v16-bub .v16-bub-t { display: block; font-size: 12.4px; font-weight: 900; color: #0F2238; margin-bottom: 4px; }
+#v16-bub .rd { color: #D22B1E; font-weight: 800; }
+#v16-bub .x {
+  position: absolute; top: 6px; right: 7px; width: 20px; height: 20px; padding: 0;
+  border: 0; background: none; color: #8A8577; font-size: 13px; cursor: pointer; line-height: 1;
+}
+
+/* ---------- [주의사항] ---------- */
+#v16-root .v16-warn {
+  margin: 24px 0 0; padding: 12px 15px 13px;
+  border: 1px solid #E4E0D6; border-radius: 9px; background: #FFFDF8;
+}
+#v16-root .v16-warn .wt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; font-weight: 900; color: #0F2238; }
+#v16-root .v16-warn .wt .lbl { font-size: 11.8px; font-weight: 700; color: #8A8577; }
+#v16-root .v16-warnsum {
+  margin-top: 11px; padding-top: 11px; border-top: 1px dashed #D9D2C2;
+  font-size: 13px; line-height: 1.72; color: #43413A;
+}
+#v16-root .v16-warnsum b.d { color: var(--v16-danger); }
+#v16-root .v16-warnsum b.vd { color: var(--v16-vdanger); }
+#v16-root .v16-warnsum b.y { color: #8A5A00; }
+#v16-root .v16-warnsum.v16-blur { filter: blur(5.5px); user-select: none; -webkit-user-select: none; }
+#v16-root .v16-warn .v16-lockhint {
+  margin-top: 9px; font-size: 12.4px; font-weight: 800; color: #8A2B22;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+
+/* 신호등 문자열 ●안전(N)/●주의(N)/●위험(N)/●매우위험(N) */
+#v16-root .v16-lamps {
+  display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  font-size: 14.6px; font-weight: 900; color: #1A1A1A; letter-spacing: -0.01em;
+}
+#v16-root .v16-lamps .sep { color: #B4AE9F; font-weight: 700; margin: 0 1px; }
+#v16-root .v16-lamps .lp { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+#v16-root .v16-lamps .lp i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+#v16-root .v16-lamps .lp.g { color: var(--v16-safe); }
+#v16-root .v16-lamps .lp.y { color: #A87800; }
+#v16-root .v16-lamps .lp.r { color: var(--v16-danger); }
+#v16-root .v16-lamps .lp.v { color: var(--v16-vdanger); }
+#v16-root .v16-lamps .lp.g i { background: var(--v16-safe); }
+#v16-root .v16-lamps .lp.y i { background: var(--v16-warn); }
+#v16-root .v16-lamps .lp.r i { background: var(--v16-danger); }
+#v16-root .v16-lamps .lp.v i { background: var(--v16-vdanger); box-shadow: 0 0 0 3px rgba(142, 27, 18, 0.14); }
+
+/* ---------- [입찰전략] ---------- */
+#v16-root .v16-strat {
+  margin: 14px 0 0; padding: 12px 15px 13px;
+  border: 1px solid #C8D8F2; border-radius: 9px; background: #F6FAFF;
+}
+#v16-root .v16-strat .st { font-size: 15px; font-weight: 900; color: #1B4D9B; }
+#v16-root .v16-strat .sb { margin-top: 5px; font-size: 14.2px; font-weight: 800; color: #1B4D9B; line-height: 1.72; }
+#v16-root .v16-strat .sf { margin-top: 7px; font-size: 11.8px; font-weight: 600; color: #6F7350; line-height: 1.62; }
+
+/* ---------- Ⅱ. 항목별 한눈 요약 ---------- */
+#v16-root .v16-sumbar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 2px; padding: 0 0 9px; border-bottom: 2px solid #14140F;
+}
+#v16-root .v16-item { border-bottom: 1px solid #ECE8DE; }
+#v16-root .v16-item-h {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 11px 4px; background: none; border: 0; cursor: pointer;
+  font-family: inherit; text-align: left;
+}
+#v16-root .v16-item-h:hover { background: #FCFBF6; }
+#v16-root .v16-cn { flex: 0 0 auto; width: 24px; font-size: 17.5px; font-weight: 900; line-height: 1.2; }
+#v16-root .v16-tt { font-size: 16.4px; font-weight: 800; color: #1A1A18; letter-spacing: -0.015em; }
+#v16-root .v16-gv {
+  margin-left: auto; flex: 0 0 auto;
+  border: 1.4px solid #B4AE9F; border-radius: 4px; background: #fff;
+  padding: 0 7px 1px; font-size: 11.6px; font-weight: 900; line-height: 1.72; white-space: nowrap;
+}
+#v16-root .v16-chev { flex: 0 0 auto; width: 15px; font-size: 10.5px; color: #8A8577; text-align: center; }
+#v16-root .v16-body { display: none; padding: 1px 6px 16px 33px; }
+#v16-root .v16-item.open .v16-body { display: block; }
+#v16-root .v16-item.g .v16-cn, #v16-root .v16-item.g .v16-tt { color: var(--v16-safe); }
+#v16-root .v16-item.y .v16-cn, #v16-root .v16-item.y .v16-tt { color: #A87800; }
+#v16-root .v16-item.r .v16-cn, #v16-root .v16-item.r .v16-tt { color: var(--v16-danger); }
+#v16-root .v16-item.v .v16-cn, #v16-root .v16-item.v .v16-tt { color: var(--v16-vdanger); }
+#v16-root .v16-item.g .v16-gv { color: var(--v16-safe); border-color: var(--v16-safe); }
+#v16-root .v16-item.y .v16-gv { color: #A87800; border-color: #C08A00; }
+#v16-root .v16-item.r .v16-gv { color: var(--v16-danger); border-color: var(--v16-danger); }
+#v16-root .v16-item.v .v16-gv { color: var(--v16-vdanger); border-color: var(--v16-vdanger); }
+
+#v16-root .v16-lead { margin: 6px 0 4px; font-size: 14.4px; line-height: 1.78; color: #2C2B26; }
+#v16-root .v16-lead .big { font-size: 16px; font-weight: 900; color: var(--v16-navy); }
+
+/* ① 7문항 */
+#v16-root .v16-q1 { list-style: none; margin: 7px 0 0; padding: 0; }
+#v16-root .v16-q1 > li {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0 4px;
+  padding: 4px 0; font-size: 14.2px; line-height: 1.72; color: #26251F;
+}
+#v16-root .v16-q1 .no { font-weight: 800; color: #3B3A33; }
+#v16-root .v16-opt {
+  display: inline-block; margin: 0 0 0 4px;
+  vertical-align: baseline; line-height: 1.72;
+  font-size: 13.4px; font-weight: 600; color: #4A4840; cursor: pointer; white-space: nowrap;
+}
+#v16-root .v16-k .v16-q { flex: 0 0 auto; }
+#v16-root .v16-opt + .v16-opt { margin-left: 9px; }
+#v16-root .v16-oblock .v16-opt { margin: 0; }
+#v16-root .v16-opt input { width: 13px; height: 13px; margin: 0 3px 0 0; vertical-align: -2px; accent-color: #0F2238; }
+#v16-root .v16-opt-t { color: #6F6858; }
+
+/* ③ 9문항 */
+#v16-root .v16-q3 { list-style: none; margin: 7px 0 0; padding: 0; }
+#v16-root .v16-q3 > li {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0 4px;
+  padding: 7px 0; font-size: 14.2px; line-height: 1.72; color: #26251F;
+  border-top: 1px dotted #EFEBE1;
+}
+#v16-root .v16-q3 > li:first-child { border-top: 0; padding-top: 2px; }
+#v16-root .v16-q3 .no { font-weight: 800; color: #3B3A33; }
+#v16-root .v16-oblock {
+  display: grid; grid-template-columns: repeat(4, 146px); gap: 1px 8px;
+  margin: 4px 0 3px;
+}
+#v16-root .v16-oline { margin: 2px 0 0; }
+
+/* 작은 표 */
+#v16-root .v16-tb { width: 100%; border-collapse: collapse; margin: 8px 0 0; font-size: 12.8px; }
+#v16-root .v16-tb th {
+  text-align: left; font-size: 11.8px; font-weight: 800; color: #6F6858;
+  padding: 5px 6px; border-bottom: 1px solid #DCD7CB; white-space: nowrap;
+}
+#v16-root .v16-tb td { padding: 5px 6px; border-bottom: 1px solid #EFEBE1; color: #2C2B26; }
+#v16-root .v16-tb td.num { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+#v16-root .v16-tb tr:last-child td { border-bottom: 0; }
+#v16-root .v16-empty { margin: 6px 0 0; font-size: 13.6px; line-height: 1.72; color: #2C2B26; }
+#v16-root .v16-note { margin: 7px 0 0; font-size: 11.8px; line-height: 1.62; color: #7A7468; }
+#v16-root .v16-foot {
+  margin: 13px 0 0; padding: 9px 12px; background: #FFF6F4;
+  border-left: 3px solid var(--v16-danger); border-radius: 0 6px 6px 0;
+  font-size: 12.9px; font-weight: 800; color: #8A2B22; line-height: 1.65;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+
+/* 잠금(무료 고객) */
+#v16-root .v16-zone.v16-locked { filter: blur(5px); user-select: none; -webkit-user-select: none; }
+#v16-root .v16-lockbadge {
+  margin: 16px 0 0; padding: 11px 14px; border: 1.4px solid #E4C9C6; border-radius: 9px;
+  background: #FFF6F5; font-size: 12.8px; font-weight: 800; color: #8A2B22;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+
+/* Ⅵ 하단 */
+#v16-root .v16-foot-note {
+  margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--v16-line);
+  font-size: 11.8px; line-height: 1.7; color: #7A7468;
+}
+
+/* ---------- 스마트폰 (390) ---------- */
+@media (max-width: 640px) {
+  /* 스마트폰: 표를 2열(항목·값)로 펴고, 상단 고정은 풀어 세로 공간을 살린다 */
+  #v16-root .v16-pin { position: static; }
+  #v16-root .v16-tbl { grid-template-columns: 88px minmax(0, 1fr); }
+  #v16-root .v16-k { font-size: 12.2px; padding: 6px 6px 6px 0; height: auto; }
+  #v16-root .v16-v { font-size: 13.2px; white-space: normal; padding: 6px 4px 6px 2px; height: auto; display: block; }
+  #v16-root .v16-hdr { font-size: 13.6px; flex-wrap: wrap; white-space: normal; gap: 4px 7px; }
+  #v16-root .v16-oblock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #v16-root .v16-bf { justify-self: start; }
+  #v16-root .v16-bf { grid-template-columns: 34px auto; column-gap: 4px; }
+  #v16-root .v16-bf .k { font-size: 11.4px; }
+  #v16-root .v16-body { padding-left: 12px; }
+  #v16-root .v16-sh { font-size: 18.5px; }
+  #v16-root .v16-tt { font-size: 14.6px; }
+  #v16-root .v16-item-h { flex-wrap: wrap; padding: 10px 2px; }
+  #v16-root .v16-q1 > li, #v16-root .v16-q3 > li { font-size: 13.2px; }
+}
+
+#result_screen .card > .v16-hidden { display: none !important; }
+#login_screen #v16-auth-tabs { display: flex; justify-content: flex-end; }
+#login_screen #v16-auth-tabs .tab { flex: 0 0 auto; min-width: 104px; }
+#login_screen .v16-auth-back { display: flex; justify-content: flex-start; margin: 0 0 14px; }
+
+/* ---------- Ⅲ~Ⅵ 부품(v15) CSS를 #v16-root 로 다시 스코프 ---------- */
+@keyframes v15Idle {
+  0%, 100% { transform: rotate(-0.9deg); }
+  32% { transform: rotate(0.8deg); }
+  62% { transform: rotate(-0.5deg); }
+}
+@keyframes v15CarIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.1px); }
+}
+#v16-root .v15-sim {
+  margin: 16px 0 0;
+  border-radius: 16px;
+  background: radial-gradient(120% 130% at 50% 0%, #23272B 0%, #121417 45%, #08090A 100%);
+  border: 1px solid #2A2E33;
+  padding: 16px 18px 18px;
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+#v16-root .v15-sim-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 19px;
+  font-weight: 900;
+  color: #FFFFFF;
+  letter-spacing: -0.3px;
+}
+#v16-root .v15-sim-h .sub { font-size: 12px; font-weight: 700; color: #A9B2BC; letter-spacing: 0; }
+#v16-root .v15-sim-h .rt {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #8BE3A6;
+  border: 1px solid rgba(139, 227, 166, 0.35);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+#v16-root .v15-gauges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+#v16-root .v15-gwrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0 0;
+}
+#v16-root .v15-gauge {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  overflow: visible;
+}
+#v16-root .v15-gauge .bezel { fill: #0A0B0C; stroke: #3A4047; stroke-width: 2; }
+#v16-root .v15-gauge .face { fill: #050607; stroke: #23282D; stroke-width: 1; }
+#v16-root .v15-gauge .tk { stroke: #EAF6FF; stroke-width: 1.6; stroke-linecap: round; }
+#v16-root .v15-gauge .tk.major { stroke-width: 2.6; stroke: #FFFFFF; }
+#v16-root .v15-gauge .tk.red { stroke: #FF5A4E; }
+#v16-root .v15-gauge .tx {
+  fill: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-family: "Noto Sans KR", system-ui, sans-serif;
+}
+#v16-root .v15-gauge .tx.unit { font-size: 9px; fill: #C9D3DD; }
+#v16-root .v15-gauge .ndl {
+  stroke: #FF3B30;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-origin: 100px 100px;
+  transition: transform 620ms cubic-bezier(.2, .9, .18, 1.02);
+  filter: drop-shadow(0 0 4px rgba(255, 59, 48, 0.55));
+}
+#v16-root .v15-gauge .hub { fill: #FF3B30; stroke: #6B0F09; stroke-width: 1.2; }
+#v16-root .v15-gauge .hub2 { fill: #1A1C1F; stroke: #4A5158; stroke-width: 1; }
+#v16-root .v15-idle { animation: v15Idle 2.4s ease-in-out infinite; transform-origin: 100px 100px; }
+#v16-root .v15-glabel {
+  font-size: 12.2px;
+  font-weight: 900;
+  color: #E6EDF5;
+  text-align: center;
+  line-height: 1.4;
+}
+#v16-root .v15-glabel small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #8E9AA6;
+}
+#v16-root .v15-car {
+  animation: v15CarIdle 1.9s ease-in-out infinite;
+  display: inline-block;
+}
+#v16-root .v15-sliderrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 0;
+  flex-wrap: wrap;
+}
+#v16-root .v15-sliderrow .lab {
+  font-size: 12px;
+  font-weight: 800;
+  color: #C9D3DD;
+  white-space: nowrap;
+}
+#v16-root .v15-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 260px;
+  min-width: 180px;
+  height: 26px;
+  background: transparent;
+  cursor: pointer;
+}
+#v16-root .v15-range::-webkit-slider-runnable-track {
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2B7A4B 0%, #C08A00 55%, #C0392B 100%);
+  border: 1px solid #33383D;
+}
+#v16-root .v15-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #B9BEC4 45%, #6C7278 100%);
+  border: 2px solid #F4F7FA;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+#v16-root .v15-price {
+  font-size: 22px;
+  font-weight: 900;
+  color: #FFFFFF;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+#v16-root .v15-ratio { font-size: 12px; font-weight: 800; color: #C9D3DD; }
+#v16-root .v15-ratio b { color: #FFFFFF; }
+#v16-root .v15-inputs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+}
+#v16-root .v15-inp {
+  border: 1px solid #33393F;
+  border-radius: 9px;
+  background: #14171A;
+  padding: 7px 8px 6px;
+}
+#v16-root .v15-inp label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #9AA6B2;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+#v16-root .v15-inp input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #3E454C;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 1px 0 2px;
+  font-family: inherit;
+  outline: none;
+}
+#v16-root .v15-inp input:focus { border-bottom-color: #8BC4FF; }
+#v16-root .v15-figs {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 11px 0 0;
+  font-size: 12.4px;
+  font-weight: 700;
+  color: #AEB9C4;
+}
+#v16-root .v15-figs b { color: #FFFFFF; font-weight: 900; }
+#v16-root .v15-simnote {
+  margin: 9px 0 0;
+  font-size: 11.6px;
+  font-weight: 700;
+  color: #FF9A8B;
+  line-height: 1.62;
+}
+#v16-root .v15-simnote2 {
+  margin: 4px 0 0;
+  font-size: 11.4px;
+  font-weight: 700;
+  color: #8E9AA6;
+  line-height: 1.6;
+}
+#v16-root .v15-bars {
+  margin: 10px 0 0;
+  border: 1px solid var(--v16-line);
+  border-radius: 11px;
+  background: #FFFFFF;
+  padding: 11px 14px 12px;
+}
+#v16-root .v15-bar {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 0;
+}
+#v16-root .v15-bar .m {
+  font-size: 11.8px;
+  font-weight: 800;
+  color: #6B6455;
+  white-space: nowrap;
+}
+#v16-root .v15-bar .tr {
+  position: relative;
+  height: 15px;
+  border-radius: 4px;
+  background: #F3F0E8;
+  overflow: hidden;
+}
+#v16-root .v15-bar .fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #9FB6D4 0%, #2F6FB5 100%);
+}
+#v16-root .v15-bar.hi .fill { background: linear-gradient(90deg, #F0A99F 0%, #C0392B 100%); }
+#v16-root .v15-bar .pct {
+  font-size: 12.2px;
+  font-weight: 900;
+  color: var(--v16-navy);
+  text-align: right;
+  white-space: nowrap;
+}
+#v16-root .v15-bar.hi .pct { color: var(--v16-danger); }
+#v16-root .v15-barfoot {
+  margin: 8px 0 0;
+  font-size: 11.6px;
+  font-weight: 700;
+  color: #8A8577;
+  line-height: 1.6;
+}
+#v16-root .v15-addons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 0;
+}
+#v16-root .v15-ad {
+  border: 1px solid var(--v16-line);
+  border-radius: 11px;
+  background: #FFFFFF;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#v16-root .v15-ad .t {
+  font-size: 13.2px;
+  font-weight: 900;
+  color: var(--v16-navy);
+}
+#v16-root .v15-ad .d {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: #5F6B7A;
+  line-height: 1.55;
+  flex: 1 1 auto;
+}
+#v16-root .v15-ad button {
+  align-self: flex-start;
+  border: 1px solid #C9D3E4;
+  background: #F7FAFF;
+  color: #1B4D9B;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11.8px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+#v16-root .v15-ad button:hover { background: #EAF1FC; }
+#v16-root .v15-ad .soon {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #8A8577;
+}
+#v16-root .v15-actbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 0;
+}
+#v16-root .v15-act {
+  border: 1.4px solid var(--v16-navy);
+  border-radius: 11px;
+  background: #FFFFFF;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  font-family: inherit;
+}
+#v16-root .v15-act:hover { background: #F4F7FC; }
+#v16-root .v15-act .ic { font-size: 18px; }
+#v16-root .v15-act .lb { font-size: 13px; font-weight: 900; color: var(--v16-navy); }
+#v16-root .v15-act .sm { font-size: 10.8px; font-weight: 700; color: #7A7365; }
+#v16-root .v15-act.primary { background: var(--v16-navy); border-color: var(--v16-navy); }
+#v16-root .v15-act.primary .lb, #v16-root .v15-act.primary .sm { color: #FFFFFF; }
+#v16-root .v15-act.primary:hover { background: #16314F; }
 </style>
 </head>
 <body>
@@ -5062,9 +4819,11 @@ body.hide-qa .v10-mark { outline: none !important; }
     <p class="sub" style="text-align:center; margin-bottom:20px;">일반 고객 기준 10초 간편 가입</p>
 
 
-    <div class="tabs">
-      <button class="tab active" id="t-login" onclick="switchAuth('login')">로그인</button>
+    <div class="tabs" id="v16-auth-tabs">
       <button class="tab" id="t-signup" onclick="switchAuth('signup')">회원가입</button>
+    </div>
+    <div class="v16-auth-back" id="v16-auth-back" style="display:none;">
+      <button type="button" class="btn sm" onclick="switchAuth('login')">← 로그인으로 돌아가기</button>
     </div>
 
     <!-- 로그인 -->
@@ -19961,18 +19720,15 @@ function removeBatchCase(uid, ev) {
   /* =====================================================================
      14. 부팅 · 훅 설치
      ===================================================================== */
+  /* v16: v15 3페이지 렌더는 이 파일에서 실행하지 않는다 — v16 새 도화지가 대체한다 */
   var prevRender15 = W.renderResult;
-  W.renderResult = function () {
-    if (typeof prevRender15 === 'function') prevRender15.apply(this, arguments);
-    try { afterResult15(); } catch (e) { if (W.console) console.error('v15 afterResult', e); }
-  };
 
   var prevGo15 = W.goScreen;
   W.goScreen = function (id) {
     if (typeof prevGo15 === 'function') prevGo15.apply(this, arguments);
     if (id === 'result_screen') {
       rememberView15();
-      setTimeout(function () { try { afterResult15(); } catch (e) { } }, 30);
+      /* v16: v15 3페이지 렌더 호출 없음 */
     }
     if (id === 'recent_screen' || id === 'mypage_screen') {
       setTimeout(function () { try { mountTestButtons15(); } catch (e) { } }, 40);
@@ -19988,10 +19744,7 @@ function removeBatchCase(uid, ev) {
     try { modal15(); } catch (e) { }
     try { mountTestButtons15(); } catch (e) { }
     try { installMypage15(); } catch (e) { }
-    try {
-      var scr = document.getElementById('result_screen');
-      if (scr && getComputedStyle(scr).display !== 'none') afterResult15();
-    } catch (e) { }
+
   }
 
   /* 매각물건명세서 업로드 → PDF.js 추출 연결 (v14 입력칸을 그대로 쓴다) */
@@ -20045,10 +19798,800 @@ function removeBatchCase(uid, ev) {
   setTimeout(boot15, 500);
 
   W.v15 = {
-    items: items15, counts: counts15, page: page15, after: afterResult15,
+    items: items15, counts: counts15, page: page15, after: function () { },
     sim: simCalc, openTest: W.v15OpenTest, testCases: TEST_CASES,
     parseStmt: parseStmt15, extract: extractPdfText, docPending: function () { return W.__v15DocPending; },
-    stamp: stamp15, viewedAt: VIEWED_AT
+    stamp: stamp15, viewedAt: VIEWED_AT,
+    /* v16 이 Ⅰ~Ⅵ 을 조립할 때 쓰는 부품·보강 정보 */
+    site: site15, meta: meta15, basic: basic15, dep: dep15, wd: wd15,
+    nextBid: nextBid15, nextMin: nextMin15, pct: pct15,
+    simBlock: simBlock15, simRender: simRender, bars: bars15,
+    addons: addons15, actbar: actbar15, docbar: docbar15
+  };
+})();
+
+</script>
+
+<script>
+/* =====================================================================
+   v16 patch (2026-12-03) — 권리분석 사이트 통합본 v16
+   3페이지를 새하얀 도화지에 다시 그린다 (v15 3페이지 DOM/CSS 재사용 0).
+     · Ⅰ. 물건기본 정보 — 상단 7줄 sticky + 아래 3줄 스크롤 · ? 말풍선 4개
+     · [주의사항] 4단계 신호등(Ⅱ ①~⑦ 실제 배지 자동 합산) · 무료 고객 요약 블러
+     · [입찰전략] 조건 충족 때만 표시(빨간 조건 메모는 고객 화면에 내보내지 않음)
+     · Ⅱ. ①~⑦ 전부 아코디언 (처음엔 제목 + 신호등 배지만)
+     · Ⅲ~Ⅵ 은 v15 부품을 그대로 이어 쓴다(계기판·가로막대·부가서비스·하단 버튼)
+       — Ⅲ 제목(Ⅲ. 예상 수익 분석)만 검정 계기판 박스 안에서 빼서 Ⅰ·Ⅱ·Ⅳ처럼 흰 바탕(.v16-sh)에 둔다
+   기존 v15 파일은 덮어쓰지 않는다. 이 스크립트는 v16 파일 안에서만 돈다.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var W = window;
+  var ESC = function (s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+  var WON = function (n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; };
+  var has = function (s, re) { return re.test(String(s || '')); };
+  var RANK = { g: 0, y: 1, r: 2, v: 3 };
+  var LABEL = { g: '안전', y: '주의', r: '위험', v: '매우위험' };
+  function worst(a) {
+    var w = 'g';
+    (a || []).forEach(function (x) { if (RANK[x] > RANK[w]) w = x; });
+    return w;
+  }
+  function strip(h) { return String(h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+  /* v15 가 공개한 부품·데이터 함수 (Ⅲ~Ⅵ 부품과 사건 보강 정보) */
+  function VF(n) { return (W.v15 && typeof W.v15[n] === 'function') ? W.v15[n] : null; }
+  function VC(n) {
+    var f = VF(n);
+    if (!f) return null;
+    var a = Array.prototype.slice.call(arguments, 1);
+    try { return f.apply(null, a); } catch (e) { return null; }
+  }
+  function sit(c) { return VC('site', c) || {}; }
+  function met(c) { return VC('meta', c) || { acc: '-', no: '', jimok: '미확인' }; }
+  function bas(c) { return VC('basic', c) || { jibun: c.addr, road: '', sale: '토지 + 건물 일괄매각' }; }
+  function dep(c) { return VC('dep', c) || { amt: Math.round(Number(c.minPrice || 0) * 0.1), pct: '10%' }; }
+  function wd(iso) { var r = VC('wd', iso); return r || String(iso || '-'); }
+  function nextBid(c) { return VC('nextBid', c) || ''; }
+  function nextMin(c) { return VC('nextMin', c) || Math.round(Number(c.minPrice || 0) * 0.7); }
+  function pctOf(c) { var r = VC('pct', c); return (r == null) ? Math.round((Number(c.minPrice || 0) / Number(c.appraisal || 1)) * 100) : r; }
+
+  function lockedNow() { try { return !!isLocked(); } catch (e) { return false; } }
+  function curCase16() { try { return (typeof state !== 'undefined' && state.curCase) || null; } catch (e) { return null; } }
+
+  /* =====================================================================
+     1. ? 말풍선 문구 — attachments/2026-12-03/말풍선만.pdf 문구 그대로
+     ===================================================================== */
+  var BUB = {
+    far: {
+      t: '건폐율 · 용적률',
+      b: '*건폐율 · 용적률 : 지목에 따라 건축가능 범위가 다르나, <b class="rd">자세한 내용은 꼭 주무관청에 직접 확인해보셔야 합니다.</b>'
+    },
+    shop: {
+      t: '가능업종',
+      b: '*가능업종 : 경매부동산에서 사용이 가능한 업종에 대한 예시일뿐이며, <b class="rd">자세한 내용은 꼭 주무관청에 직접 확인해보셔야 합니다.</b>'
+    },
+    loan: {
+      t: '대출제한',
+      b: '*대출제한 : 대출규제지역이라도 예외적으로 대출이 가능하거나 비규제지역이라도 법령·금융당국 지침·개별 금융기관 내규 및 신청인 조건에 따라 대출이 제한될 수 있으므로 실제 가능 여부는 금융기관 등에 사전 확인하시기 바랍니다.'
+    },
+    redev: {
+      t: '재개발.재건축',
+      b: '*재개발.재건축 : 재개발·재건축 부동산을 낙찰받는 경우, <b class="rd">분양권을 받을 수 있는지 여부는, 꼭 주무관청이나 조합사무실에 직접 확인해보셔야 합니다.</b>'
+    }
+  };
+
+  /* =====================================================================
+     2. 신호등 계산 (Ⅱ ①~⑦ 배지 = Ⅰ 주의사항 합산의 유일한 출처)
+     ===================================================================== */
+  function riskOn(txt, w) {
+    var t = String(txt || '');
+    try {
+      if (!new RegExp(w).test(t)) return false;
+      return !new RegExp(w + '[^\\n]{0,26}?없음').test(t);
+    } catch (e) { return false; }
+  }
+
+  function q1Set(c) {
+    var chk = c.checks || {}, off = String(chk.offReg || '');
+    var extra = c.extraItems || [], excl = c.exclItems || [];
+    return [
+      { q: '경매부동산에 유치권이 있는지', g: riskOn(off, '유치권') ? 'r' : 'g', o: ['유치권'] },
+      { q: '경매부동산에 산소나 묘지가 있는지', g: riskOn(off, '(분묘|산소)') ? 'r' : 'g', o: ['분묘기지권'] },
+      { q: '경매부동산의 주변도로를 제한없이 사용이 가능한지', g: has(off, /맹지|경계측량|도로/) ? 'y' : 'g', o: ['맹지', '주변도로 유무'] },
+      { q: '경매부동산에 폐기물, 쓰레기 등이 있는지', g: has(off, /폐기물|쓰레기/) ? 'y' : 'g' },
+      { q: '경매부동산 토지가 오염되었는지', g: has(off, /오염/) ? 'y' : 'g' },
+      { q: '경매부동산 건물에 누전이나 누수 등 수리할 곳이 있는지', g: has(off, /누수|누전|수리할/) ? 'y' : 'g' },
+      { q: '낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있는지', g: (extra.length || excl.length) ? 'y' : 'g' }
+    ];
+  }
+
+  function q3Set() {
+    return [
+      {
+        q: '낙찰 후라도 등기부에 남는 위험한 권리가 있나요?',
+        o4: ['선순위가등기', '선순위전세권', '철거가처분', '구분지상권', '예고등기', '토지별도등기', '전소유자 가압류']
+      },
+      { q: '건물과 토지 모두 낙찰받나요?', o: ['예', '아니요'], o2: ['건물', '토지', '대지권'] },
+      { q: '낙찰받은 건물이 철거될 위험 등이 있나요?', o: ['예', '아니요'] },
+      { q: '부동산 전체가 아닌 일부 지분만 낙찰받나요?', o: ['공유지분'] },
+      { q: '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 되나요?', o: ['예', '아니요'] },
+      { q: '농지취득자격증명원 필요한가요?', o: ['예', '아니요'] },
+      { q: '경매부동산 모텔인데, 영업권 승계가 되나요?', o: ['예', '아니요'] },
+      { q: '경매부동산은 학교, 국유재산, 문화유산 등인데 낙찰받을 수 있나요?', o: ['예', '아니요'] },
+      { q: '경매부동산은 아파트형 공장인데, 실제 입주가 가능한가요?', o: ['예', '아니요'] }
+    ];
+  }
+
+  function items16(c) {
+    var chk = c.checks || {};
+    var off = String(chk.offReg || ''), reg = String(chk.reg || ''), cond = String(chk.cond || '');
+    var ten = c.tenants || [], excl = c.exclItems || [];
+    var dae = ten.filter(function (t) { return has(t.judge, /대항력\s*있음/); });
+    var assume = Number(c.assumeAmt || 0);
+    var q1 = q1Set(c);
+    var g1 = worst(q1.map(function (x) { return x.g; }));
+    var g2 = assume <= 0 ? 'g' : (assume >= 300000000 ? 'v' : (assume >= 100000000 ? 'r' : 'y'));
+    var g3 = 'g';
+    if (has(reg, /가처분/)) g3 = 'v';
+    else if (has(reg, /가등기|전세권|가압류|예고등기|철거|구분지상권/)) g3 = 'r';
+    else if (has(cond + off, /지분|건물만|토지만|별도등기|농취증|농지|위반건축물|경계측량|침범|유치권/)) g3 = 'y';
+    var g4 = dae.length ? 'r'
+      : ((has(c.occ, /불명|미상/) || ten.some(function (t) { return has(t.judge, /확인 필요/); })) ? 'y' : 'g');
+    var g5 = has(cond + off, /미등기|별도등기|대지권 미등기/) ? 'y' : 'g';
+    var g6 = excl.length ? 'v' : 'g';
+    var g7 = has(cond + off + String(c.violation || ''), /위반건축물|무단\s*증축|불법\s*증축/) ? 'r' : 'g';
+
+    return [
+      { no: '①', key: 'q1', title: '입찰 전 꼭 확인해보아야 할 사항', g: g1 },
+      { no: '②', key: 'ten', title: '낙찰자가 떠안아야 하는 임차보증금이 있나요?', g: g2 },
+      { no: '③', key: 'q3', title: '낙찰자가 떠안아야 하는 임차보증금이 아닌 다른 위험', g: g3 },
+      { no: '④', key: 'occ', title: '현재 누가 살고있나요?', g: g4 },
+      { no: '⑤', key: 'unreg', title: '낙찰물건 중 아직 등기가 안 된 물건이 있나요?', g: g5 },
+      { no: '⑥', key: 'noown', title: '낙찰을 받아도 낙찰자 소유가 안 되는 물건이 있나요?', g: g6 },
+      { no: '⑦', key: 'viol', title: '불법증축 등 위반건축물이 있나요?', g: g7 }
+    ];
+  }
+  function count16(items) {
+    var n = { g: 0, y: 0, r: 0, v: 0 };
+    (items || []).forEach(function (it) { n[it.g] = (n[it.g] || 0) + 1; });
+    return n;
+  }
+  function lampsHtml(n) {
+    return '<span class="v16-lamps">' +
+      '<span class="lp g">●안전(' + n.g + ')</span><span class="sep">/</span>' +
+      '<span class="lp y">●주의(' + n.y + ')</span><span class="sep">/</span>' +
+      '<span class="lp r">●위험(' + n.r + ')</span><span class="sep">/</span>' +
+      '<span class="lp v">●매우위험(' + n.v + ')</span>' +
+      '</span>';
+  }
+
+  /* =====================================================================
+     3. Ⅰ. 물건기본 정보
+     ===================================================================== */
+  function ownerTxt(c) {
+    var list = c.ownerList || null;
+    if (list && list.length > 1) return ESC(list[0]) + ' 외 ' + (list.length - 1) + '명';
+    return ESC(String(c.owner || '-').replace(/\s*\(.*\)\s*$/, ''));
+  }
+  function qBtn(k, label) {
+    return '<button type="button" class="v16-q" data-bub="' + k + '" aria-label="' + ESC(label || '설명 보기') + '" ' +
+      'onclick="v16Bubble(this,event)">?</button>';
+  }
+  function cellK(t, cls, extra) { return '<div class="v16-k ' + (cls || '') + '">' + t + (extra || '') + '</div>'; }
+  function cellV(html, cls, title) {
+    return '<div class="v16-v ' + (cls || '') + '"' + (title ? ' title="' + ESC(title) + '"' : '') + '>' + html + '</div>';
+  }
+  function fullRow(k, html, cls, title, kcls) {
+    return cellK(k, kcls) + cellV(html, 'v16-wide ' + (cls || ''), title);
+  }
+
+  function hdrRow(c) {
+    var m = met(c), s = sit(c);
+    var kind = (s && s.kind) || c.v15kind || '-';
+    return '<div class="v16-hdr"><b class="no">' + ESC(c.id) + ESC(m.no || '') + '</b>' +
+      '<span class="ct">' + ESC(c.court) + ' 경매 ' + ESC(m.acc || '-') + '</span>' +
+      '<span class="kd">' + ESC(kind) + '</span>' +
+      '<span class="ow">소유자 <b>' + ownerTxt(c) + '</b></span></div>';
+  }
+
+  function pinRows(c) {
+    var s = sit(c), m = met(c), b = bas(c), d = dep(c);
+    var h = hdrRow(c);
+    var jibun = b.jibun || c.addr;
+    var addr = ESC(jibun) + (b.lotExtra ? ' 외 ' + b.lotExtra + '필지' : '') +
+      (b.road ? '&nbsp;<span class="road">(' + ESC(b.road) + ')</span>' : '');
+    h += fullRow('소재지', addr, '', strip(addr));
+    h += cellK('건물면적') + cellV(ESC(s.build || '미확인')) +
+      cellK('토지면적') + cellV(ESC(s.land || '미확인') + ' / ' + ESC(m.jimok || '미확인'));
+    h += cellK('최초매각가') + cellV('<span class="fa">' + WON(c.appraisal) + '</span>') +
+      cellK('최저매각가') + cellV('<span class="fm">' + WON(c.minPrice) + '</span>' +
+        '<span class="sm">(' + (s.fail || 0) + '회 유찰 / ' + pctOf(c) + '%)</span>');
+    h += cellK('입찰일') + cellV(wd(c.bidDate)) +
+      cellK('입찰보증금') + cellV(WON(d.amt) + '<span class="sm">(최저매각가의 ' + ESC(d.pct || '10%') + ')</span>');
+    h += cellK('다음입찰일') + cellV(wd(nextBid(c))) +
+      cellK('다음최저매각가') + cellV(WON(nextMin(c)) +
+        '<span class="sm">(최초대비 ' + Math.round((Number(nextMin(c)) / Number(c.appraisal || 1)) * 100) + '%)</span>');
+    var dec = '';
+    try {
+      var p = String(c.bidDate || '').split('-');
+      if (p.length === 3) {
+        var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + 7);
+        dec = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+      }
+    } catch (e) { dec = ''; }
+    h += cellK('낙찰일') + cellV(ESC(c.winDate || '미정')) +
+      cellK('매각결정기일') + cellV(dec ? wd(dec) : '-');
+    return h;
+  }
+
+  function restRows(c) {
+    var s = sit(c);
+    var bf = (s.bcr || s.far)
+      ? '<span class="v16-bf"><span class="k">건폐율</span><span class="val">' + ESC(s.bcr || '-') + '</span>' +
+        '<span class="k">용적률</span><span class="val">' + ESC(s.far || '-') + '</span></span>'
+      : '미확인';
+    var loan = (s.loan && s.loan.length)
+      ? '<span class="warn-t">⚠️ ' + ESC(s.loan.join(' · ')) + '</span>'
+      : '확인된 사유 없음';
+    var etc = [];
+    if (s.buildable) etc.push('건축 ' + s.buildable);
+    if (has(c.checks && c.checks.cond, /농취증|농지취득자격/)) etc.push('농취증 필요');
+    if (c.violation) etc.push('위반건축물');
+    var h = '';
+    h += cellK('용도지역') + cellV(ESC(s.zone || '미확인')) +
+      cellK('건폐율 · 용적률', '', qBtn('far', '건폐율·용적률 설명')) + cellV(bf);
+    h += cellK('가능업종', '', qBtn('shop', '가능업종 설명')) + cellV(ESC(s.shop || '미확인')) +
+      cellK('대출제한', '', qBtn('loan', '대출제한 설명')) + cellV(loan);
+    h += cellK('재개발.재건축', '', qBtn('redev', '재개발·재건축 설명')) + cellV('미확인') +
+      cellK('기타') + cellV(ESC(etc.length ? etc.join(' · ') : '특이사항 없음'));
+    return h;
+  }
+
+  /* =====================================================================
+     4. [주의사항] · [입찰전략]
+     ===================================================================== */
+  function warnSum16(c, n) {
+    var total = n.g + n.y + n.r + n.v;
+    var txt = '총 <b>' + total + '</b>개 항목 중 <b class="d">위험 ' + n.r + '개</b> · <b class="vd">매우위험 ' + n.v + '개</b> · <b class="y">주의 ' + n.y + '개</b>가 확인되었습니다. ';
+    if (n.v) txt += '<b class="vd">매우위험 항목은 낙찰 후 소유권·인수 금액이 크게 흔들릴 수 있어 반드시 변호사 상담이 필요합니다.</b>';
+    else if (n.r) txt += '위험 항목은 인수 금액·소유권에 직접 영향을 줍니다.';
+    else if (n.y) txt += '주의 항목은 현장·서류로 확인이 필요합니다.';
+    else txt += '현재 확인된 위험 항목이 없습니다.';
+    return txt;
+  }
+  function detailSum16(c) {
+    var chk = c.checks || {}, bits = [];
+    if (c.oneLine) bits.push(strip(c.oneLine));
+    if (c.sumAll) bits.push(strip(c.sumAll));
+    if (chk.reg) bits.push('등기: ' + strip(chk.reg));
+    if (chk.offReg) bits.push('등기 외: ' + strip(chk.offReg));
+    if (chk.cond) bits.push('매각조건: ' + strip(chk.cond));
+    return bits.join(' · ') || '요약 정보가 없습니다.';
+  }
+
+  function warnBlock(c, n, locked) {
+    return '<div class="v16-warn" id="v16-warn">' +
+      '<div class="wt">⚠️ [주의사항] ' + lampsHtml(n) + '</div>' +
+      '<div class="v16-warnsum' + (locked ? ' v16-blur' : '') + '" id="v16-warnsum">' + ESC(detailSum16(c)) + '</div>' +
+      (locked
+        ? '<div class="v16-lockhint">🔒 위 요약은 유료 고객에게만 선명하게 보입니다. ' +
+          '<button type="button" class="btn sm primary" onclick="openModal(\'modal-pay\')">유료 결제하고 전체 보기</button></div>'
+        : '') +
+      '</div>';
+  }
+
+  /* 최저매각가격 <= (선순위 설정 금액 or 청구금액) × 0.7 이면 표시 */
+  function stratHit(c) {
+    var kind = String(c.kmType || '').trim();
+    var base = null;
+    if (/임의/.test(kind)) base = Number(c.firstRightAmt || 0) || null;
+    else if (/강제/.test(kind)) base = Number(c.claimAmt || 0) || null;
+    if (!base) {
+      /* 매각물건명세서에서 읽은 값(c.v16stmt = {kmType, amount})이 있으면 그것을 쓴다 */
+      var s = c.v16stmt || c.v15doc || null;
+      if (s) {
+        var k2 = String(s.kmType || '');
+        var a2 = Number(s.amount || 0);
+        if (/임의/.test(k2) && a2) { kind = k2; base = a2; }
+        else if (/강제/.test(k2) && a2) { kind = k2; base = a2; }
+      }
+    }
+    if (!base) return null;
+    var limit = base * 0.7;
+    if (Number(c.minPrice || 0) > limit) return null;
+    return { kind: kind, base: base, limit: Math.round(limit), min: Number(c.minPrice || 0) };
+  }
+
+  function stratBlock(c) {
+    var hit = stratHit(c);
+    if (!hit) return '';
+    return '<div class="v16-strat" id="v16-strat" data-km="' + ESC(hit.kind) + '">' +
+      '<div class="st">💡 [입찰전략]</div>' +
+      '<div class="sb">전략적으로 입찰하면, 낙찰받을 확률이 매우 높고 향후 매각시 양도세를 상당히 절감할 수 있습니다.</div>' +
+      '<div class="sf">※ 최저매각가격이 ' + (hit.kind === '강제경매' ? '청구금액' : '최선순위 설정금액') +
+      '의 70% 이하인 사건에만 표시되는 참고 안내입니다. 실제 낙찰 여부·양도세는 입찰 결과와 세법에 따라 달라지므로 변호사 상담으로 확인하세요.</div>' +
+      '</div>';
+  }
+
+  /* =====================================================================
+     5. Ⅱ. 항목별 한눈 요약 (①~⑦ 아코디언)
+     ===================================================================== */
+  function maskName(n) {
+    var s = String(n == null ? '' : n).trim();
+    if (!s) return '-';
+    if (/[○●*]/.test(s)) return s;
+    if (/^(주식회사|\(주\)|유한회사)/.test(s)) return s;
+    if (/^[가-힣]{3}$/.test(s)) return s.charAt(0) + '○○';
+    if (/^[가-힣]{2}$/.test(s)) return s.charAt(0) + '○';
+    return s;
+  }
+
+  function optHtml(list)
+  { return (list || []).map(function (o) {
+      return '<label class="v16-opt"><input type="checkbox" />' + ESC(o) + '</label>';
+    }).join(''); }
+
+  var Q3 = null;
+  function bodyQ1(c) {
+    var q1 = q1Set(c);
+    var out = '<p class="v16-lead">☞ 경매부동산 현장실사를 직접 확인해보셔야 할 사항입니다.</p>';
+    out += '<ol class="v16-q1">';
+    q1.forEach(function (x, i) {
+      out += '<li><span class="no">' + (i + 1) + ')</span><span class="qt">' + ESC(x.q) +
+        (x.o && x.o.length ? ' <span class="v16-opt-t">(</span>' + optHtml(x.o) + '<span class="v16-opt-t">)</span>' : '') +
+        '</span></li>';
+    });
+    out += '</ol>';
+    return out;
+  }
+  function bodyQ3() {
+    if (!Q3) Q3 = q3Set();
+    var out = '<ol class="v16-q3">';
+    Q3.forEach(function (x, i) {
+      out += '<li><span class="no">' + (i + 1) + ')</span><span class="qt">' + ESC(x.q);
+      if (x.o4) out += '<div class="v16-oblock">' + optHtml(x.o4) + '</div>';
+      if (x.o) {
+        out += ' <span class="v16-opt-t">(</span>' + optHtml(x.o) + '<span class="v16-opt-t">)</span>';
+        if (x.o2) out += ' <span class="v16-opt-t">(</span>' + optHtml(x.o2) + '<span class="v16-opt-t">)</span>';
+      }
+      out += '</span></li>';
+    });
+    out += '</ol>';
+    return out;
+  }
+  function bodyTen(c) {
+    var ten = c.tenants || [], assume = Number(c.assumeAmt || 0);
+    var dae = ten.filter(function (t) { return has(t.judge, /대항력\s*있음/); });
+    var out = '';
+    if (!assume) {
+      out += '<p class="v16-lead">조사된 임차인 ' + ten.length + '명 중 <b>낙찰자가 떠안아야 하는 임차보증금은 없습니다</b>(예상 인수 0원).</p>';
+    } else {
+      out += '<p class="v16-lead">낙찰자가 떠안아야 하는 임차보증금은 <span class="big">' + WON(assume) + '</span>입니다.</p>';
+    }
+    if (dae.length) {
+      var named = dae.some(function (t) { return String(t.name || '').trim() !== ''; });
+      out += '<table class="v16-tb"><thead><tr><th>' + (named ? '임차인' : '순번') + '</th><th>임차보증금</th><th>전입일</th><th>배당요구</th><th>판정</th></tr></thead><tbody>';
+      dae.forEach(function (t, i) {
+        var nm = named ? maskName(t.name) : String(i + 1);
+        out += '<tr><td>' + ESC(nm) + '</td><td class="num">' + ESC(t.dep || '-') + '</td>' +
+          '<td>' + ESC(t.move || '-') + '</td><td>' + ESC(t.div || '-') + '</td>' +
+          '<td>' + ESC(String(t.judge || '').split('(')[0]) + '</td></tr>';
+      });
+      out += '</tbody></table>';
+    }
+    out += '<p class="v16-note">※ 전입일·확정일자와 최선순위 설정일(' + ESC(c.firstRight || '확인 필요') + ')을 대조한 결과입니다. ' +
+      '배당에서 받지 못한 보증금만 낙찰자가 인수합니다.</p>';
+    return out;
+  }
+  function bodyOcc(c) {
+    var ten = c.tenants || [];
+    var occ = c.occ || '';
+    var label = { '소유자거주': '소유자가 직접 거주', '공실추정': '공실로 추정 (현장 확인 필요)',
+      '점유불명': '점유자 확인 불명 (폐문 등)', '임차인 점유': '임차인이 점유' }[occ] || (occ || '점유 관계 확인 필요');
+    var out = '<p class="v16-lead">현재 점유: <b>' + ESC(label) + '</b></p>';
+    if (ten.length) {
+      out += '<p class="v16-lead">확인된 점유자·임차인 ' + ten.length + '명 — ' +
+        ESC(ten.slice(0, 4).map(function (t) { return maskName(t.name); }).join(', ')) + (ten.length > 4 ? ' 외' : '') + '</p>';
+    } else {
+      out += '<p class="v16-lead">전입세대·임차인 내역이 확인되지 않았습니다(소유자 점유 또는 공실).</p>';
+    }
+    out += '<p class="v16-note">※ 명도 비용과 기간은 점유 형태에 따라 달라집니다. 현장 확인과 인도명령 가능성 검토가 필요합니다.</p>';
+    return out;
+  }
+  function bodyUnreg(c) {
+    var cond = String((c.checks && c.checks.cond) || ''), off = String((c.checks && c.checks.offReg) || '');
+    var hit = has(cond + off, /미등기|별도등기|대지권 미등기/);
+    var out = hit
+      ? '<p class="v16-lead">매각물건명세서·등기부에서 <b>미등기 또는 별도등기</b> 사항이 확인됩니다. 낙찰 후 소유권 범위가 달라질 수 있습니다.</p>'
+      : '<p class="v16-lead">등기부·매각물건명세서상 <b>아직 등기가 안 된 물건은 확인되지 않았습니다.</b></p>';
+    out += '<p class="v16-note">※ 건물만 매각·대지권 미등기·토지 별도등기는 등기부등본으로 최종 확인이 필요합니다.</p>';
+    return out;
+  }
+  function bodyNoown(c) {
+    var X = c.exclItems || [];
+    if (!X.length) return '<p class="v16-lead">낙찰을 받아도 소유권이 넘어가지 않는 물건(<b>매각 제외</b> 물건)은 확인되지 않았습니다.</p>';
+    var out = '<p class="v16-lead">아래 물건은 매각에서 제외되어 <b>낙찰자 소유가 되지 않습니다.</b></p>';
+    out += '<table class="v16-tb"><thead><tr><th>물건</th><th>매각 여부</th><th>소유권 취득</th><th>비고</th></tr></thead><tbody>';
+    X.forEach(function (x) {
+      out += '<tr><td>' + ESC(x.item) + '</td><td>' + ESC(x.status || '매각 제외') + '</td>' +
+        '<td>' + ESC(x.own || '취득 불가') + '</td><td>' + ESC(x.note || '') + '</td></tr>';
+    });
+    out += '</tbody></table>';
+    return out;
+  }
+  function bodyViol(c) {
+    var chk = c.checks || {};
+    var cond = String(chk.cond || ''), off = String(chk.offReg || '');
+    var src = cond + ' ' + off;
+    if (c.violation) {
+      return '<p class="v16-lead">건축물대장에 <b>' + ESC(c.violation) + '</b>이(가) 등재되어 있습니다. 이행강제금·원상복구 명령이 나올 수 있습니다.</p>' +
+        '<p class="v16-note">※ 위반건축물은 대출·보험·매각에 제한이 생길 수 있어 관할 구청 건축과 확인이 필요합니다.</p>';
+    }
+    if (has(src, /위반건축물|무단\s*증축|불법\s*증축/)) {
+      return '<p class="v16-lead">매각물건명세서·건축물대장에 <b>위반건축물(무단 증축) 등재</b> 사실이 확인됩니다. ' +
+        '관할 구청 건축과에서 원상복구·이행강제금 여부를 확인해 주세요.</p>' +
+        '<p class="v16-note">※ 현장 실사에서 건축물대장에 없는 증축 부분이 보이면 즉시 알려 주세요.</p>';
+    }
+    return '<p class="v16-lead">건축물대장·매각물건명세서상 <b>불법증축 등 위반건축물로 확인된 사항이 없습니다.</b></p>' +
+      '<p class="v16-note">※ 건축물대장 열람으로 최종 확인이 필요하며, 현장 실사에서 건축물대장에 없는 증축 부분이 보이면 즉시 알려 주세요.</p>';
+  }
+
+  function body16(it, c) {
+    var out = '';
+    if (it.key === 'q1') out = bodyQ1(c);
+    else if (it.key === 'q3') out = bodyQ3();
+    else if (it.key === 'ten') out = bodyTen(c);
+    else if (it.key === 'occ') out = bodyOcc(c);
+    else if (it.key === 'unreg') out = bodyUnreg(c);
+    else if (it.key === 'noown') out = bodyNoown(c);
+    else if (it.key === 'viol') out = bodyViol(c);
+    if (it.g === 'r' || it.g === 'v') {
+      out += '<div class="v16-foot">⚠️ 위험 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.</div>';
+    }
+    return out;
+  }
+
+  function itemHtml16(it, c) {
+    return '<div class="v16-item ' + it.g + '" id="v16-item-' + it.key + '" data-g="' + it.g + '" data-no="' + it.no + '">' +
+      '<button type="button" class="v16-item-h" aria-expanded="false" onclick="v16Toggle(\'' + it.key + '\')">' +
+        '<span class="v16-cn">' + it.no + '</span>' +
+        '<span class="v16-tt">' + ESC(it.title) + '</span>' +
+        '<span class="v16-gv">' + LABEL[it.g] + '</span>' +
+        '<span class="v16-chev">▼</span>' +
+      '</button>' +
+      '<div class="v16-body">' + body16(it, c) + '</div>' +
+      '</div>';
+  }
+
+  /* =====================================================================
+     6. 대단락 조립
+     ===================================================================== */
+  function secH(rn, title, sub) {
+    return '<div class="v16-sh"><span class="rn">' + rn + '.</span><span>' + ESC(title) + '</span>' +
+      (sub ? '<span class="sub">' + ESC(sub) + '</span>' : '') + '</div>';
+  }
+
+  function docbar16(c) {
+    var d = c.v15doc;
+    if (!d) return '';
+    return '<div class="v16-strat" id="v16-docbar" style="margin:0 0 10px;">' +
+      '<div class="st">📄 매각물건명세서 단독 분석 (PDF 글자 추출)</div>' +
+      '<div class="sb">' + ESC(d.name || '') + (d.pages ? ' · ' + d.pages + '쪽' : '') +
+      ' · 사건번호 <b>' + ESC(c.id) + '</b> · 추출 글자 <b>' + (d.chars || 0).toLocaleString('ko-KR') + '자</b></div>' +
+      '<div class="sf">최선순위 설정일 <b>' + ESC(d.firstRight || '서류 미기재') + '</b> · 배당요구종기일 <b>' +
+      ESC(d.divEnd || '서류 미기재') + '</b> · 임차인 <b>' + (d.tenCount || 0) + '명</b> — 명세서에 없는 항목은 「서류 미기재」로 표시됩니다.</div>' +
+      '</div>';
+  }
+
+  /* v15 simBlock 은 검정 박스 안에 Ⅲ 제목(🏎️ + Ⅲ. 예상 수익 분석 + 보조 설명)을 들고 있다.
+     제목은 Ⅰ·Ⅱ·Ⅳ 처럼 박스 바깥 흰 바탕(.v16-sh)으로 옮겼으므로, 박스 안 제목만 걷어내고
+     오른쪽 배지(시뮬레이션 · 추천가 아님)는 그대로 남긴다. */
+  var SIM_HEAD_RE = /(<div class="v15-sim-h">)[\s\S]*?(<span class="rt">)/;
+  function simBlock16(c) {
+    var h = VC('simBlock', c);
+    if (!h) return '';
+    return h.replace(SIM_HEAD_RE, '$1$2');
+  }
+
+  function page16(c, locked) {
+    var items = items16(c);
+    var n = count16(items);
+
+    /* 상단 7줄 고정(sticky)은 #v16-root 를 기준으로 잡아 Ⅵ까지 계속 붙어 있게 한다 */
+    var s1 = '<div class="v16-sec v16-first" id="v16-s1">' + secH('Ⅰ', '물건기본 정보') + '</div>' +
+      '<div class="v16-pin" id="v16-pin"><div class="v16-tbl" id="v16-tbl-pin">' + pinRows(c) + '</div></div>' +
+      '<div class="v16-tbl v16-rest" id="v16-tbl-rest">' + restRows(c) + '</div>';
+
+    var mid = warnBlock(c, n, locked) + stratBlock(c);
+
+    var s2 = '<div class="v16-sec" id="v16-s2">' +
+      '<div class="v16-sumbar"><span class="v16-sh" style="margin:0;font-size:21.5px;"><span class="rn">Ⅱ.</span>' +
+        '<span>항목별 한눈 요약</span></span>' + lampsHtml(n) +
+        '<span style="margin-left:auto;"><button type="button" class="btn sm" onclick="v16ToggleAll()">전체 펼치기</button></span>' +
+      '</div>' +
+      items.map(function (it) { return itemHtml16(it, c); }).join('') +
+      '</div>';
+
+    /* Ⅲ. 예상 수익 분석 — 제목은 검정 계기판 박스 바깥(흰 바탕)에 Ⅰ·Ⅱ·Ⅳ와 같은 모양으로 둔다 */
+    var s3 = '<div class="v16-sec" id="v16-s3">' +
+      secH('Ⅲ', '예상 수익 분석', '슬라이더를 움직이면 계기판 3개가 함께 움직입니다') +
+      simBlock16(c) + '</div>';
+    var s4 = '<div class="v16-sec" id="v16-s4">' + secH('Ⅳ', '최근 1년간 낙찰가율', '같은 지역 · 비슷한 물건 · 가로 막대') +
+      (VC('bars', c) || '') + '</div>';
+    var s5 = '<div class="v16-sec" id="v16-s5">' + secH('Ⅴ', '부가서비스', '낙찰 전·후에 바로 쓰는 서비스') +
+      (VC('addons', c) || '') + '</div>';
+    var s6 = '<div class="v16-sec" id="v16-s6">' + secH('Ⅵ', '인쇄, 이메일, 팩스, 상담신청') +
+      (VC('actbar') || '') +
+      '<p class="v16-foot-note">※ 본 리포트는 참고용 권리분석 자료이며, 최종 입찰 전 등기부등본·매각물건명세서 재열람과 현장 직접 확인이 필요합니다.<br>' +
+      '조회 기준일시 ' + ESC(VC('stamp') || '') + ' · 공적 공부 및 매각물건명세서 기준(대법원 경매정보·국토교통부 건축물대장)</p>' +
+      '</div>';
+
+    var lockBadge = locked
+      ? '<div class="v16-lockbadge">🔒 무료 고객은 <b>[주의사항] 신호등 개수까지만</b> 공개됩니다. Ⅱ~Ⅵ 상세는 유료 분석 후 열립니다.' +
+        '<button type="button" class="btn primary sm" style="margin-left:auto;" onclick="openModal(\'modal-pay\')">유료 결제하고 바로 보기</button></div>'
+      : '';
+
+    return '<div id="v16-root" data-locked="' + (locked ? '1' : '0') + '">' +
+      docbar16(c) + s1 + mid + lockBadge +
+      '<div class="v16-zone' + (locked ? ' v16-locked' : '') + '" id="v16-zone">' + s2 + s3 + s4 + s5 + s6 + '</div>' +
+      '</div>';
+  }
+
+  /* =====================================================================
+     7. 렌더 훅 — v15 3페이지를 지우고 v16 새 도화지를 끼운다
+     ===================================================================== */
+  function after16() {
+    var scr = document.getElementById('result_screen');
+    if (!scr) return;
+    var card = scr.querySelector('.card');
+    if (!card) return;
+    var c = curCase16();
+    if (!c) return;
+    var locked = lockedNow();
+
+    var legal = card.querySelector('.legal-alert-box');
+
+    var old = document.getElementById('v16-root');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var old15 = document.getElementById('v15-root');
+    if (old15 && old15.parentNode) old15.parentNode.removeChild(old15);
+
+    Array.prototype.forEach.call(card.children, function (el) {
+      if (el === legal) return;
+      el.style.setProperty('display', 'none', 'important');
+      el.classList.add('v16-hidden');
+      el.setAttribute('aria-hidden', 'true');
+    });
+
+    var holder = document.createElement('div');
+    holder.innerHTML = page16(c, locked);
+    while (holder.firstChild) card.insertBefore(holder.firstChild, card.firstChild);
+    if (legal && legal.parentNode) legal.parentNode.appendChild(legal);
+
+    try { W.__v16Hover = false; W.__v16Bub = null; } catch (e) { }
+    try { bindHover16(); } catch (e) { }
+    if (!locked) { try { VC('simRender'); } catch (e) { } }
+    try { setTop16(); } catch (e) { }
+    try { fitAddr16(); } catch (e) { }
+    try { pinWatch16(); } catch (e) { }
+    try { patchAuthUI(); } catch (e) { }
+    setTimeout(sweep16, 220);
+  }
+
+  /* 앞선 버전(3~15)이 늦게 붙이는 3페이지 잔재를 한 번 더 숨긴다 */
+  function sweep16() {
+    var scr = document.getElementById('result_screen');
+    if (!scr) return;
+    var card = scr.querySelector('.card');
+    if (!card) return;
+    var legal = card.querySelector('.legal-alert-box');
+    var root = document.getElementById('v16-root');
+    Array.prototype.forEach.call(card.children, function (el) {
+      if (el === legal || el === root) return;
+      el.style.setProperty('display', 'none', 'important');
+      el.classList.add('v16-hidden');
+    });
+  }
+
+  function setTop16() {
+    var tb = document.querySelector('.topbar');
+    var h = 0;
+    try { if (tb && getComputedStyle(tb).display !== 'none') h = tb.offsetHeight; } catch (e) { }
+    var root = document.getElementById('v16-root');
+    if (root) root.style.setProperty('--v16-top', h + 'px');
+  }
+  function pinWatch16() {
+    var pin = document.getElementById('v16-pin');
+    if (!pin) return;
+    var root = document.getElementById('v16-root');
+    var top = parseFloat(getComputedStyle(root).getPropertyValue('--v16-top')) || 0;
+    pin.classList.toggle('is-pin', pin.getBoundingClientRect().top <= top + 1.5);
+  }
+  window.addEventListener('scroll', function () { try { pinWatch16(); } catch (e) { } }, { passive: true });
+  window.addEventListener('resize', function () { try { setTop16(); fitAddr16(); } catch (e) { } });
+
+  /* 소재지 1줄 보장 — 넘치면 글자만 조금 줄인다(줄바꿈·잘림 0) */
+  function fitAddr16() {
+    var v = document.querySelector('#v16-tbl-pin .v16-wide');
+    if (!v) return;
+    v.style.fontSize = '';
+    if (window.innerWidth <= 640) return;
+    var base = parseFloat(getComputedStyle(v).fontSize) || 14.6;
+    var size = base;
+    for (var i = 0; i < 12; i++) {
+      if (v.scrollWidth <= v.clientWidth + 1) break;
+      size -= 0.3;
+      if (size < 11.4) break;
+      v.style.fontSize = size.toFixed(2) + 'px';
+    }
+  }
+
+  /* =====================================================================
+     8. 조작 — 아코디언 · 말풍선
+     ===================================================================== */
+  W.v16Toggle = function (key) {
+    if (lockedNow()) { try { openModal('modal-pay'); } catch (e) { } return; }
+    var it = document.getElementById('v16-item-' + key);
+    if (!it) return;
+    var open = it.classList.toggle('open');
+    var h = it.querySelector('.v16-item-h');
+    var ch = it.querySelector('.v16-chev');
+    if (h) h.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (ch) ch.textContent = open ? '▲' : '▼';
+    return open;
+  };
+  W.v16ToggleAll = function () {
+    if (lockedNow()) { try { openModal('modal-pay'); } catch (e) { } return; }
+    var items = document.querySelectorAll('#v16-zone .v16-item');
+    var anyClosed = Array.prototype.some.call(items, function (it) { return !it.classList.contains('open'); });
+    Array.prototype.forEach.call(items, function (it) {
+      it.classList.toggle('open', anyClosed);
+      var h = it.querySelector('.v16-item-h');
+      var ch = it.querySelector('.v16-chev');
+      if (h) h.setAttribute('aria-expanded', anyClosed ? 'true' : 'false');
+      if (ch) ch.textContent = anyClosed ? '▲' : '▼';
+    });
+    var btn = document.querySelector('#v16-s2 .btn');
+    if (btn) btn.textContent = anyClosed ? '전체 접기' : '전체 펼치기';
+  };
+
+  function closeBub() {
+    var b = document.getElementById('v16-bub');
+    if (b && b.parentNode) b.parentNode.removeChild(b);
+    W.__v16Bub = null;
+  }
+  W.v16CloseBubble = closeBub;
+
+  W.v16Bubble = function (btn, ev) {
+    if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+    var k = btn.getAttribute('data-bub');
+    var same = (W.__v16Bub === k);
+    closeBub();
+    if (same) return;
+    var d = BUB[k];
+    if (!d) return;
+    var el = document.createElement('div');
+    el.id = 'v16-bub';
+    el.addEventListener('mouseleave', function () {
+      clearTimeout(W.__v16HoverT);
+      W.__v16HoverT = setTimeout(function () {
+        var bb = document.getElementById('v16-bub');
+        if (bb && (bb.matches(':hover'))) return;
+        closeBub(); W.__v16Hover = false;
+      }, 240);
+    });
+    el.setAttribute('data-k', k);
+    el.setAttribute('role', 'dialog');
+    el.innerHTML = '<button type="button" class="x" aria-label="닫기" onclick="v16CloseBubble()">✕</button>' +
+      '<span class="v16-bub-t">' + ESC(d.t) + '</span>' + d.b;
+    document.body.appendChild(el);
+    var r = btn.getBoundingClientRect();
+    var w = el.offsetWidth, h = el.offsetHeight;
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var left = Math.max(10, Math.min(r.left - 6, vw - w - 10));
+    var top = r.bottom + 8;
+    if (top + h > vh - 8) top = Math.max(8, r.top - h - 8);
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
+    W.__v16Bub = k;
+  };
+  /* PC: 마우스를 올려도 말풍선이 뜬다(클릭은 그대로 동작) */
+  function bindHover16() {
+    var qs = document.querySelectorAll('#v16-root .v16-q');
+    Array.prototype.forEach.call(qs, function (b) {
+      if (b.__v16hover) return;
+      b.__v16hover = true;
+      b.addEventListener('mouseenter', function () {
+        if (W.__v16Bub) return;
+        W.v16Bubble(b, null);
+        W.__v16Hover = true;
+      });
+      b.addEventListener('mouseleave', function () {
+        if (!W.__v16Hover) return;
+        clearTimeout(W.__v16HoverT);
+        W.__v16HoverT = setTimeout(function () {
+          var bb = document.getElementById('v16-bub');
+          if (bb && bb.matches(':hover')) return;
+          closeBub(); W.__v16Hover = false;
+        }, 260);
+      });
+    });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var b = document.getElementById('v16-bub');
+    if (!b) return;
+    if (b.contains(ev.target)) return;
+    if (ev.target.closest && ev.target.closest('.v16-q')) return;
+    closeBub();
+  }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeBub(); });
+
+  /* =====================================================================
+     9. 2페이지 로그인 · 회원가입 정비 (166)
+     ===================================================================== */
+  W.v16SwitchAuth = function (m) {
+    var tLogin = document.getElementById('t-login');
+    var tSignup = document.getElementById('t-signup');
+    var al = document.getElementById('auth-login');
+    var as = document.getElementById('auth-signup');
+    var back = document.getElementById('v16-auth-back');
+    if (tLogin) tLogin.classList.toggle('active', m === 'login');
+    if (tSignup) tSignup.classList.toggle('active', m === 'signup');
+    if (al) al.style.display = m === 'login' ? 'block' : 'none';
+    if (as) as.style.display = m === 'signup' ? 'block' : 'none';
+    if (back) back.style.display = m === 'signup' ? 'flex' : 'none';
+    var tabs = document.getElementById('v16-auth-tabs');
+    if (tabs) tabs.style.display = m === 'signup' ? 'none' : 'flex';
+  };
+  function patchAuthUI() {
+    var old = window.switchAuth;
+    if (old && !old.__v16) {
+      window.switchAuth = function (m) { W.v16SwitchAuth(m); };
+      window.switchAuth.__v16 = true;
+    }
+    var as = document.getElementById('auth-signup');
+    var al = document.getElementById('auth-login');
+    if (as && al) {
+      var mode = (as.style.display === 'block') ? 'signup' : 'login';
+      W.v16SwitchAuth(mode);
+    }
+  }
+
+  /* =====================================================================
+     10. 훅 설치 · 부팅
+     ===================================================================== */
+  var prevRender16 = W.renderResult;
+  W.renderResult = function () {
+    if (typeof prevRender16 === 'function') prevRender16.apply(this, arguments);
+    try { after16(); } catch (e) { if (W.console) console.error('v16 render', e); }
+  };
+
+  var prevGo16 = W.goScreen;
+  W.goScreen = function (id) {
+    if (typeof prevGo16 === 'function') prevGo16.apply(this, arguments);
+    if (id === 'result_screen') setTimeout(function () { try { after16(); } catch (e) { } }, 60);
+    if (id === 'login_screen') setTimeout(function () { try { patchAuthUI(); } catch (e) { } }, 20);
+  };
+
+  function boot16() {
+    try { patchAuthUI(); } catch (e) { }
+    try {
+      if (document.getElementById('v16-root')) { setTop16(); fitAddr16(); pinWatch16(); }
+    } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot16);
+  else boot16();
+  setTimeout(boot16, 160);
+  setTimeout(boot16, 520);
+
+  W.v16 = {
+    items: items16, counts: count16, after: after16, strat: stratHit,
+    bubbleText: BUB, page: page16
   };
 })();
 
