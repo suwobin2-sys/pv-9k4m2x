@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v25 (2026-12-05)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v26 (2026-12-05)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -5498,6 +5498,158 @@ body.v22-memo-open { overflow: hidden; }
   .v22-memo-btn { font-size: 14.5px; }
 }
 </style>
+<style>
+/* =========================================================================
+   v26 CSS (2026-12-05) — 메모장 개선 197 · 198 · 199번
+   197 : 창·입력칸 확대 · 헤더/버튼 한 줄 인라인 · 뒷배경 가림막 제거 · 드래그 이동 · [↗ 새 창으로]
+   198 : ① 공통 메모장 = 아주 옅은 노랑(#FFFDF0/#FDE68A)
+         ② 이 페이지 메모장 = 옅은 회색(#F8FAFC/#CBD5E1)
+   199 : 메모장 z-index 최상위(100000) · 팝업 위 [📝 메모장] 버튼 · 페이지명 '팝업: …' 분리
+   ※ #modal-v22-survey(현황조사서)도 .v22-memo-bg 를 쓰므로 선택자는 #v22-memo-bg 로만 한정한다.
+   ========================================================================= */
+
+/* ---------- 197① 창 확대 + 뒷배경 가림막 제거(본문을 그대로 보면서 메모) ---------- */
+#v22-memo-bg {
+  z-index: 100000;                 /* 199: 사이트 내 모든 모달(최대 9000)·패널(70)보다 위 */
+  background: transparent;
+  pointer-events: none;            /* 뒤의 웹사이트를 그대로 누를 수 있다 */
+  padding: 0;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+#v22-memo-bg.on { display: block; }
+#v22-memo-bg[hidden] { display: none !important; }
+#v22-memo-bg > .v22-memo {
+  pointer-events: auto;
+  position: fixed; right: 20px; top: 20px; left: auto;
+  width: min(1260px, calc(100vw - 40px));
+  height: min(880px, calc(100vh - 40px));
+  max-width: none; max-height: none;
+  border-radius: 12px;
+}
+body.v22-memo-open { overflow: visible !important; }
+
+/* ---------- 197② 상단: 제목 + 안내문 한 줄 / 오른쪽 상태·새 창·닫기 ---------- */
+#v22-memo-bg .v22-memo-head {
+  align-items: center; gap: 10px;
+  padding: 8px 14px 7px;
+  cursor: move; cursor: grab;
+  -webkit-user-select: none; user-select: none;
+  touch-action: none;
+}
+#v22-memo-bg .v22-memo-head.dragging { cursor: grabbing; }
+#v22-memo-bg .v22-memo-ttl {
+  flex-direction: row; align-items: baseline; gap: 8px;
+  flex: 1 1 auto; min-width: 0;
+}
+#v22-memo-bg .v22-memo-ttl b { font-size: 17.5px; white-space: nowrap; }
+.v22-memo-grip { color: #9AA3AF; font-size: 15px; line-height: 1; letter-spacing: -1px; }
+#v22-memo-bg .v22-memo-ttl .v22-memo-guide {
+  font-size: 11.8px; color: #6B6455; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+#v22-memo-bg .v22-memo-hr { gap: 8px; }
+#v22-memo-bg .v22-memo-x { height: 28px; width: 28px; font-size: 13px; }
+.v22-memo-popwin {
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid #C9BE9F; background: #FFFFFF; border-radius: 8px;
+  padding: 5px 10px; font-size: 12px; font-weight: 800; color: #0F2238;
+  cursor: pointer; white-space: nowrap; line-height: 1.2;
+}
+.v22-memo-popwin:hover { border-color: #0F2238; background: #FBF9F4; }
+.v22-memo-popwin:focus-visible { outline: 2px solid #0F2238; outline-offset: 2px; }
+
+/* ---------- 197③ 본문: 목록 칸·입력칸에 세로 공간 몰아주기 ---------- */
+#v22-memo-bg .v22-memo-grid {
+  flex: 1 1 auto; min-height: 0;
+  padding: 9px 14px 2px; gap: 14px;
+  align-items: stretch; overflow: hidden;
+}
+#v22-memo-bg .v22-pane {
+  min-height: 0; padding: 8px 10px 9px;
+  border: 1px solid transparent; border-radius: 10px;
+}
+/* ---------- 198 색 구분 ---------- */
+#v22-memo-bg .v22-pane.p-common { background: #FFFDF0; border-color: #FDE68A; }
+#v22-memo-bg .v22-pane.p-page   { background: #F8FAFC; border-color: #CBD5E1; }
+#v22-memo-bg .p-common .v22-pane-h b { color: #8A5A00; }
+#v22-memo-bg .p-page   .v22-pane-h b { color: #334155; }
+#v22-memo-bg .v22-pane-h { margin-bottom: 5px; }
+#v22-memo-bg .v22-list {
+  flex: 1 1 auto; min-height: 90px; max-height: none;
+  background: #FFFFFF; border: 1px solid #E8E3D6;
+}
+#v22-memo-bg .p-common .v22-list { background: #FFFEF8; border-color: #FBE9A8; }
+#v22-memo-bg .p-page   .v22-list { background: #FCFDFF; border-color: #D7DEE8; }
+
+/* 라벨 + [음성입력] + [저장] 을 한 줄로 (하단 줄 제거) */
+#v22-memo-bg .v22-row {
+  display: flex; align-items: center; gap: 6px;
+  margin: 7px 0 4px; flex-wrap: wrap;
+}
+#v22-memo-bg .v22-row .v22-lbl {
+  display: inline-block; margin: 0;
+  font-size: 11.8px; font-weight: 700; color: #5F6B7A;
+}
+#v22-memo-bg .v22-row .v22-voice {
+  margin-left: auto; min-height: 27px; padding: 3px 9px;
+  font-size: 11.8px; border-radius: 7px;
+}
+#v22-memo-bg .v22-row .v22-save {
+  margin-left: 0; min-height: 27px; padding: 3px 14px;
+  font-size: 12.3px; border-radius: 7px;
+}
+#v22-memo-bg .v22-ta {
+  height: 190px; min-height: 190px;         /* 3줄 → 8줄 이상 */
+  font-size: 13.5px; line-height: 1.6;
+}
+#v22-memo-bg .p-common .v22-ta { background: #FFFDF0; border-color: #FDE68A; }
+#v22-memo-bg .p-page   .v22-ta { background: #F8FAFC; border-color: #CBD5E1; }
+#v22-memo-bg .v22-ta:focus { box-shadow: 0 0 0 2px rgba(15,34,56,0.12); }
+#v22-memo-bg .v22-hint { min-height: 0; margin-top: 4px; }
+#v22-memo-bg .v22-memo-foot { padding: 6px 14px 8px; font-size: 11px; }
+
+/* ---------- 199 팝업 위에 뜨는 작은 [📝 메모장] 버튼 ---------- */
+#v26-pop-memo-btn {
+  position: fixed; left: 0; top: 0;
+  z-index: 99999;                  /* 팝업(9000)보다 위, 메모장(100000)보다 아래 */
+  display: none;
+  appearance: none; -webkit-appearance: none;
+  align-items: center; gap: 4px;
+  padding: 4px 10px; min-height: 26px;
+  border: 1px solid #FDE68A; border-radius: 8px;
+  background: #FFFDF0; color: #7A4A00;
+  font-size: 12px; font-weight: 800; line-height: 1.2;
+  white-space: nowrap; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(15,34,56,0.20);
+}
+#v26-pop-memo-btn.on { display: inline-flex; }
+#v26-pop-memo-btn:hover { background: #FEF3C7; border-color: #E9C46A; }
+#v26-pop-memo-btn:focus-visible { outline: 2px solid #0F2238; outline-offset: 2px; }
+
+/* ---------- 화면이 낮을 때(노트북 768 등): 입력칸만 줄이고 목록 칸을 지킨다 ---------- */
+@media (min-width: 861px) and (max-height: 780px) {
+  #v22-memo-bg .v22-ta { height: 132px; min-height: 132px; }
+  #v22-memo-bg .v22-list { min-height: 60px; }
+}
+
+/* ---------- 모바일 ---------- */
+@media (max-width: 860px) {
+  #v22-memo-bg > .v22-memo {
+    right: 6px; top: 6px;
+    width: calc(100vw - 12px);
+    height: calc(100vh - 12px);
+  }
+  #v22-memo-bg .v22-memo-head { padding: 7px 11px 6px; gap: 6px; }
+  #v22-memo-bg .v22-memo-ttl { flex-wrap: nowrap; }
+  #v22-memo-bg .v22-memo-ttl .v22-memo-guide { display: none; }
+  #v22-memo-bg .v22-memo-grid { grid-template-columns: 1fr; gap: 9px; padding: 8px 10px 2px; overflow: auto; }
+  #v22-memo-bg .v22-list { min-height: 58px; }
+  #v22-memo-bg .v22-ta { height: 104px; min-height: 104px; }
+  #v22-memo-bg .v22-memo-foot { padding: 5px 10px 7px; }
+  #v22-memo-bg .v22-memo-foot span { display: none; }
+}
+</style>
 </head>
 <body>
 
@@ -5575,7 +5727,7 @@ body.v22-memo-open { overflow: hidden; }
           <button type="button" class="v19-p-btn" id="v20-tl-admin" onclick="v20TestLogin('admin')">조상길 (관리자)</button>
         </div>
 
-        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v25 (2026-12-05)</b></div>
+        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v26 (2026-12-05)</b></div>
       </div>
     </div>
     <button class="btn sm primary v19-login" id="btn-top-login" onclick="v8TopLogin()">[로그인]</button>
@@ -24864,48 +25016,50 @@ bindQA();
 "></iframe>
 </section>
 
-<!-- ================= v22 194번 [📝 메모장] 2중 메모장 (공통 + 이 페이지) ================= -->
+<!-- ================= v26 194·197·198번 [📝 메모장] 2중 메모장 (공통 + 이 페이지) ================= -->
 <div class="v22-memo-bg" id="v22-memo-bg" hidden>
-  <div class="v22-memo" role="dialog" aria-modal="true" aria-labelledby="v22-memo-title">
-    <div class="v22-memo-head">
+  <div class="v22-memo" role="dialog" aria-modal="false" aria-labelledby="v22-memo-title">
+    <div class="v22-memo-head" id="v26-memo-head" title="이곳을 잡고 끌면 창을 옮길 수 있습니다 (뒷배경은 가리지 않습니다)">
       <div class="v22-memo-ttl">
+        <span class="v22-memo-grip" aria-hidden="true">⠿</span>
         <b id="v22-memo-title">📝 메모장</b>
-        <span>① 공통 메모장은 모든 페이지에, ② 이 페이지 메모장은 지금 보고 있는 페이지에만 보입니다.</span>
+        <span class="v22-memo-guide">① 공통은 모든 페이지에 · ② 이 페이지는 지금 화면(팝업이면 그 팝업)에만 저장됩니다</span>
       </div>
       <div class="v22-memo-hr">
         <span class="v22-memo-state" id="v22-memo-state">불러오는 중…</span>
+        <button type="button" class="v22-memo-popwin" id="v26-memo-popwin" onclick="v26MemoPopWindow()" title="별도 팝업 창으로 분리 — 웹사이트를 가리지 않고 메모할 수 있습니다">↗ 새 창으로</button>
         <button type="button" class="v22-memo-x" onclick="v22MemoClose()" aria-label="메모장 닫기">✕</button>
       </div>
     </div>
 
     <div class="v22-memo-grid">
-      <section class="v22-pane">
+      <section class="v22-pane p-common">
         <div class="v22-pane-h"><b>① 공통 메모장</b><span>페이지=공통 · 어느 페이지에서 적어도 전 페이지에 같이 보입니다</span></div>
         <div class="v22-list" id="v22-list-common" aria-live="polite"><div class="v22-empty">불러오는 중…</div></div>
-        <label class="v22-lbl" for="v22-ta-common">공통으로 남길 메모</label>
-        <textarea class="v22-ta" id="v22-ta-common" rows="3" placeholder="예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요"></textarea>
-        <div class="v22-btns">
+        <div class="v22-row">
+          <label class="v22-lbl" for="v22-ta-common">공통으로 남길 메모</label>
           <button type="button" class="v22-voice" id="v22-voice-common" onclick="v22Voice('common')" aria-pressed="false">🎙️ 음성입력</button>
           <button type="button" class="v22-save" id="v22-save-common" onclick="v22MemoSave('common')">저장</button>
         </div>
+        <textarea class="v22-ta" id="v22-ta-common" rows="8" placeholder="예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요"></textarea>
         <div class="v22-hint" id="v22-hint-common"></div>
       </section>
 
-      <section class="v22-pane">
+      <section class="v22-pane p-page">
         <div class="v22-pane-h"><b>② 이 페이지 메모장</b><span id="v22-page-name">현재 페이지: 1페이지</span></div>
         <div class="v22-list" id="v22-list-page" aria-live="polite"><div class="v22-empty">불러오는 중…</div></div>
-        <label class="v22-lbl" for="v22-ta-page">이 페이지만 고칠 내용</label>
-        <textarea class="v22-ta" id="v22-ta-page" rows="3" placeholder="예) ④ 요약을 두 줄로 줄이고 원문 보기 버튼을 문구 오른쪽에 붙여 주세요"></textarea>
-        <div class="v22-btns">
+        <div class="v22-row">
+          <label class="v22-lbl" for="v22-ta-page">이 페이지만 고칠 내용</label>
           <button type="button" class="v22-voice" id="v22-voice-page" onclick="v22Voice('page')" aria-pressed="false">🎙️ 음성입력</button>
           <button type="button" class="v22-save" id="v22-save-page" onclick="v22MemoSave('page')">저장</button>
         </div>
+        <textarea class="v22-ta" id="v22-ta-page" rows="8" placeholder="예) ④ 요약을 두 줄로 줄이고 원문 보기 버튼을 문구 오른쪽에 붙여 주세요"></textarea>
         <div class="v22-hint" id="v22-hint-page"></div>
       </section>
     </div>
 
     <div class="v22-memo-foot">
-      <span>[저장]을 누르면 구글 시트에 바로 기록되고, 창을 열어 둔 동안 20초마다 최신 목록을 다시 불러옵니다.</span>
+      <span>[저장]을 누르면 구글 시트에 바로 기록됩니다 · 열어 둔 동안 20초마다 최신 목록을 다시 불러옵니다 · 상단을 끌면 창이 움직이고 [↗ 새 창으로]로 따로 띄울 수 있습니다</span>
       <button type="button" class="v22-refresh" onclick="v22MemoLoad()">↻ 새로고침</button>
     </div>
   </div>
@@ -24978,7 +25132,74 @@ bindQA();
     try { if (typeof state !== 'undefined' && state && state.curStep) return state.curStep; } catch (e) { }
     return 'search_screen';
   }
-  function pageName() { return PAGE_OF[visibleScreen()] || '1페이지'; }
+  /* ---------- v26 199번: 열려 있는 팝업(모달) 감지 → 페이지 이름 분리 ----------
+     팝업이 떠 있으면 ② 이 페이지 메모장의 page 값을 '팝업: {팝업 제목}' 으로 기록한다.
+     (본 화면 메모와 섞이지 않게 하려는 것. 시트에는 그대로 이 문자열로 저장된다) */
+  var V26_POP_NAME = {
+    'modal-search-results': '검색 결과',
+    'modal-invite': '내 초대 현황',
+    'modal-b2b-signup': 'B2B 회원가입',
+    'modal-notice': '안내',
+    'modal-paste-single': '사건번호 붙여넣기',
+    'modal-batch-cases': '사건 일괄 등록',
+    'modal-terms': '이용약관',
+    'modal-terms-opt': '선택 약관',
+    'modal-purpose': '이용 목적',
+    'modal-owner-consult': '소유자 상담',
+    'modal-pay': '결제',
+    'modal-bldg-ledger': '건축물대장 보기',
+    'modal-phone': '피클 전화하기',
+    'modal-use-info': '이용 안내',
+    'modal-svc': '부가서비스',
+    'modal-b2b-register': 'B2B 등록',
+    'modal-role-select': '이용 목적 선택',
+    'modal-again': '다시 분석',
+    'modal-dm-shortcut': 'DM 바로가기',
+    'modal-v15-test': '유형별 테스트 사건',
+    'v17-tenmodal': '임차인 전체 보기',
+    'modal-v22-survey': '현황조사서 원문'
+  };
+  var V26_SKIP_POP = { 'v22-memo-bg': 1, 'v13-analyzing': 1 };
+
+  function v26PopTitle(el) {
+    var t = V26_POP_NAME[el.id] || '';
+    if (!t) {
+      var h = el.querySelector('h2, h3, .v22-memo-ttl b, [id$="modal-t"], [id$="-t"]');
+      t = h ? String(h.textContent || '') : '';
+      t = t.replace(/^[^0-9A-Za-z가-힣]+/, '').split(' — ')[0].split(' - ')[0].trim();
+    }
+    return t || '팝업';
+  }
+
+  function v26OpenPopup() {
+    var best = null, bestZ = -1;
+    var list = document.querySelectorAll('.modal-bg, #modal-v22-survey');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (!el.id || V26_SKIP_POP[el.id]) continue;
+      var d = null;
+      try { d = getComputedStyle(el); } catch (e) { continue; }
+      if (!d || d.display === 'none' || d.visibility === 'hidden') continue;
+      if (parseFloat(d.opacity || '1') === 0) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 120 || r.height < 60) continue;
+      var z = parseInt(d.zIndex, 10);
+      if (isNaN(z)) z = 0;
+      if (z >= bestZ) { bestZ = z; best = el; }
+    }
+    return best ? { id: best.id, title: v26PopTitle(best), el: best } : null;
+  }
+
+  function pageName() {
+    var pop = v26OpenPopup();
+    if (pop) return '팝업: ' + pop.title;
+    return PAGE_OF[visibleScreen()] || '1페이지';
+  }
+
+  window.v26Memo = window.v26Memo || {};
+  window.v26Memo.pageName = pageName;
+  window.v26Memo.render = render;
+  window.v26Memo.openPopup = v26OpenPopup;
 
   /* 시트의 page 값을 「공통 / 1페이지 … / 등기부등본 보기」 로 맞춘다 */
   function pageKey(p) {
@@ -25491,6 +25712,394 @@ bindQA();
   window.addEventListener('resize', function () { setTimeout(fitFrame, 80); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindFrame);
   else bindFrame();
+})();
+</script>
+<script>
+/* ==========================================================================
+   v26 (2026-12-05) — 메모장 개선 197 · 198 · 199번 (동작 부분)
+   197 : 헤더 드래그 이동 · [↗ 새 창으로](window.open 별도 창, 같은 시트로 GET/POST·20초 새로고침)
+   199 : 팝업 위 [📝 메모장] 버튼 · 페이지명 '팝업: …' 동기화 · 메모장 항상 최상위
+   ※ 저장(POST)·불러오기(GET) 주소와 방식은 v22 메모장과 완전히 같다.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
+
+  function byId(id) { return document.getElementById(id); }
+  function bgEl() { return byId('v22-memo-bg'); }
+  function panelEl() {
+    var bg = bgEl();
+    return bg ? bg.querySelector('.v22-memo') : null;
+  }
+  function isOpen() {
+    var bg = bgEl();
+    return !!(bg && bg.classList.contains('on'));
+  }
+
+  /* ======================================================================
+     A. 197 — 헤더를 잡고 끌어 화면 어디로든 이동 (터치 포함 · pointer 이벤트)
+     ====================================================================== */
+  function clampPanel() {
+    var p = panelEl();
+    if (!p || !p.style.left) return;
+    var w = p.offsetWidth, h = p.offsetHeight;
+    var x = parseFloat(p.style.left) || 0;
+    var y = parseFloat(p.style.top) || 0;
+    var nx = Math.min(Math.max(x, 80 - w), window.innerWidth - 80);
+    var ny = Math.min(Math.max(y, 2), window.innerHeight - 44);
+    p.style.left = Math.round(nx) + 'px';
+    p.style.top = Math.round(ny) + 'px';
+    p.style.right = 'auto';
+  }
+
+  var DRAG = null;
+  function bindDrag() {
+    var head = byId('v26-memo-head');
+    if (!head || head.dataset.v26drag === '1') return;
+    head.dataset.v26drag = '1';
+
+    head.addEventListener('pointerdown', function (e) {
+      if (e.button != null && e.button !== 0) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('button, a, input, textarea, select, label')) return;
+      var p = panelEl();
+      if (!p) return;
+      var r = p.getBoundingClientRect();
+      p.style.left = Math.round(r.left) + 'px';
+      p.style.top = Math.round(r.top) + 'px';
+      p.style.right = 'auto';
+      DRAG = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
+      head.classList.add('dragging');
+      try { head.setPointerCapture(e.pointerId); } catch (err) { }
+      e.preventDefault();
+    });
+
+    head.addEventListener('pointermove', function (e) {
+      if (!DRAG || e.pointerId !== DRAG.id) return;
+      var p = panelEl();
+      if (!p) return;
+      var w = p.offsetWidth;
+      var x = e.clientX - DRAG.dx;
+      var y = e.clientY - DRAG.dy;
+      x = Math.min(Math.max(x, 80 - w), window.innerWidth - 80);
+      y = Math.min(Math.max(y, 2), window.innerHeight - 44);
+      p.style.left = Math.round(x) + 'px';
+      p.style.top = Math.round(y) + 'px';
+      p.style.right = 'auto';
+      e.preventDefault();
+    });
+
+    function end(e) {
+      if (!DRAG) return;
+      DRAG = null;
+      head.classList.remove('dragging');
+    }
+    head.addEventListener('pointerup', end);
+    head.addEventListener('pointercancel', end);
+    head.addEventListener('lostpointercapture', end);
+  }
+
+  /* ======================================================================
+     B. 199 — 팝업(모달)이 떠 있으면 그 상단에 작은 [📝 메모장] 버튼
+     ====================================================================== */
+  function dialogBox(el) {
+    if (!el) return null;
+    var inner = el.querySelector('.modal, .v15-modal, .v17-tenmodal-in, .v22-sv');
+    return inner || el;
+  }
+
+  function popBtn() {
+    var b = byId('v26-pop-memo-btn');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'v26-pop-memo-btn';
+      b.textContent = '📝 메모장';
+      b.title = '이 팝업에 대한 메모 — ② 이 페이지 메모장에 "팝업: (팝업 이름)" 으로 따로 저장됩니다';
+      b.addEventListener('click', function () {
+        window.v22MemoOpen();
+      });
+      document.body.appendChild(b);
+    }
+    return b;
+  }
+
+  function syncPopBtn() {
+    var b = popBtn();
+    var pop = (window.v26Memo && window.v26Memo.openPopup) ? window.v26Memo.openPopup() : null;
+    if (!pop) {
+      b.classList.remove('on');
+      b.dataset.popId = '';
+      return;
+    }
+    var box = dialogBox(pop.el);
+    if (!box) { b.classList.remove('on'); return; }
+    var r = box.getBoundingClientRect();
+    b.classList.add('on');
+    b.dataset.popId = pop.id;
+    b.dataset.popTitle = pop.title;
+
+    var bw = b.offsetWidth || 96, bh = b.offsetHeight || 26;
+    var x = r.right - bw - 12;
+    var y = r.top + 9;
+
+    /* 팝업의 ✕(닫기) 버튼과 겹치면 왼쪽으로 비켜 놓는다 */
+    var closes = box.querySelectorAll('button[aria-label*="닫기"], .v17-x, .v22-memo-x, button[onclick*="lose"], button[onclick*="Close"]');
+    for (var i = 0; i < closes.length; i++) {
+      var cr = closes[i].getBoundingClientRect();
+      if (cr.width < 4 || cr.height < 4) continue;
+      var overlapY = !(y + bh <= cr.top - 2 || y >= cr.bottom + 2);
+      var overlapX = !(x + bw <= cr.left - 2 || x >= cr.right + 2);
+      if (overlapY && overlapX) { x = cr.left - bw - 10; }
+    }
+    x = Math.max(r.left + 6, Math.min(x, window.innerWidth - bw - 6));
+    y = Math.max(2, Math.min(y, window.innerHeight - bh - 2));
+    b.style.left = Math.round(x) + 'px';
+    b.style.top = Math.round(y) + 'px';
+  }
+
+  /* ======================================================================
+     C. 197 — [↗ 새 창으로] : window.open 별도 창에 같은 2중 메모장을 띄운다
+     ====================================================================== */
+  var WIN_CSS = [
+    '*{box-sizing:border-box}',
+    'html,body{margin:0;height:100%;background:#F4F3EE;color:#18222F;',
+    'font-family:"Malgun Gothic","맑은 고딕",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}',
+    '#top{display:flex;align-items:center;gap:10px;padding:8px 14px;height:48px;background:#FFF;',
+    'border-bottom:2px solid #0F2238;position:sticky;top:0;z-index:5}',
+    '#top b{font-size:17px;white-space:nowrap}',
+    '#top .guide{font-size:11.8px;color:#6B6455;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '#top .state{margin-left:auto;font-size:11.5px;color:#5F6B7A;white-space:nowrap}',
+    '#top button{appearance:none;border:1px solid #C9BE9F;background:#FFF;border-radius:8px;',
+    'padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;color:#18222F}',
+    '#top button:hover{border-color:#0F2238;background:#FBF9F4}',
+    '.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 14px 14px;height:calc(100vh - 48px)}',
+    '.pane{display:flex;flex-direction:column;min-height:0;border-radius:10px;padding:9px 11px 10px;border:1px solid transparent}',
+    '.p-common{background:#FFFDF0;border-color:#FDE68A}',
+    '.p-page{background:#F8FAFC;border-color:#CBD5E1}',
+    '.ph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}',
+    '.ph b{font-size:15px}',
+    '.p-common .ph b{color:#8A5A00}',
+    '.p-page .ph b{color:#334155}',
+    '.ph span{font-size:11.5px;color:#5F6B7A}',
+    '.list{flex:1 1 auto;min-height:80px;overflow:auto;border-radius:8px;padding:7px 10px;border:1px solid #E8E3D6;background:#FFF}',
+    '.p-common .list{background:#FFFEF8;border-color:#FBE9A8}',
+    '.p-page .list{background:#FCFDFF;border-color:#D7DEE8}',
+    '.item{padding:5px 0;border-bottom:1px dashed #E3DCCD}',
+    '.item:last-child{border-bottom:0}',
+    '.item .t{display:block;font-size:10.5px;color:#7A8494}',
+    '.item .m{font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}',
+    '.empty{font-size:12.5px;color:#8A94A3;padding:20px 2px;text-align:center}',
+    '.row{display:flex;align-items:center;gap:7px;margin:8px 0 4px;flex-wrap:wrap}',
+    '.row label{font-size:11.8px;font-weight:700;color:#5F6B7A}',
+    '.row .v{margin-left:auto}',
+    '.row button{appearance:none;border:1px solid #DCD5C7;background:#FFF;border-radius:7px;',
+    'min-height:28px;padding:3px 11px;font-size:12px;font-weight:700;cursor:pointer;color:#18222F}',
+    '.row button:hover{border-color:#0F2238}',
+    '.row .v.on{background:#B91C1C;border-color:#B91C1C;color:#FFF}',
+    '.row .s{background:#0F2238;border-color:#0F2238;color:#FFF;padding:3px 16px}',
+    'textarea{width:100%;height:190px;min-height:190px;padding:8px 10px;border-radius:8px;',
+    'font-family:inherit;font-size:13.5px;line-height:1.6;color:#18222F;resize:vertical}',
+    '.p-common textarea{background:#FFFDF0;border:1px solid #FDE68A}',
+    '.p-page textarea{background:#F8FAFC;border:1px solid #CBD5E1}',
+    'textarea:focus{outline:none;box-shadow:0 0 0 2px rgba(15,34,56,0.14)}',
+    '.hint{min-height:14px;margin-top:4px;font-size:11.5px;color:#9E6B00}',
+    '#foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px 10px;',
+    'font-size:11px;color:#5F6B7A}',
+    '@media (max-width:860px){.grid{grid-template-columns:1fr;overflow:auto}textarea{height:110px;min-height:110px}}'
+  ].join('\n');
+
+  var WIN_BODY = [
+    '<div id="top">',
+    '<b>📝 메모장</b>',
+    '<span class="guide">① 공통은 모든 페이지에 · ② 이 페이지는 “<i id="pg"></i>”에만</span>',
+    '<span class="state" id="st">불러오는 중…</span>',
+    '<button type="button" id="rf">↻ 새로고침</button>',
+    '</div>',
+    '<div class="grid">',
+    '<section class="pane p-common">',
+    '<div class="ph"><b>① 공통 메모장</b><span>페이지=공통 · 어느 페이지에서 적어도 전 페이지에 같이 보입니다</span></div>',
+    '<div class="list" id="l-common"></div>',
+    '<div class="row"><label for="t-common">공통으로 남길 메모</label>',
+    '<button type="button" class="v" id="v-common">🎙️ 음성입력</button>',
+    '<button type="button" class="s" id="s-common">저장</button></div>',
+    '<textarea id="t-common" rows="8" placeholder="예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요"></textarea>',
+    '<div class="hint" id="h-common"></div>',
+    '</section>',
+    '<section class="pane p-page">',
+    '<div class="ph"><b>② 이 페이지 메모장</b><span id="pn"></span></div>',
+    '<div class="list" id="l-page"></div>',
+    '<div class="row"><label for="t-page">이 페이지만 고칠 내용</label>',
+    '<button type="button" class="v" id="v-page">🎙️ 음성입력</button>',
+    '<button type="button" class="s" id="s-page">저장</button></div>',
+    '<textarea id="t-page" rows="8" placeholder="예) ④ 요약을 두 줄로 줄이고 원문 보기 버튼을 문구 오른쪽에 붙여 주세요"></textarea>',
+    '<div class="hint" id="h-page"></div>',
+    '</section>',
+    '</div>',
+    '<div id="foot"><span>[저장]을 누르면 구글 시트에 바로 기록됩니다 · 20초마다 최신 목록을 다시 불러옵니다</span></div>'
+  ].join('');
+
+  var WIN_JS = [
+    '(function(){',
+    'var U=__U__, PAGE=__PG__;',
+    'var items=[],busy=false,err="",timer=null;',
+    'function $(id){return document.getElementById(id);}',
+    'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}',
+    'function two(n){return ("0"+n).slice(-2);}',
+    'function pageKey(p){var s=String(p==null?"":p).replace(/\\s+/g,"");if(!s||/^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s))return "공통";s=s.replace(/페이지$/,"");if(/^[1-5]$/.test(s))return s+"페이지";return String(p==null?"":p).trim();}',
+    'function norm(it){if(it==null)return null;if(typeof it==="string")return {page:"공통",memo:it,time:""};',
+    'if(Object.prototype.toString.call(it)==="[object Array]")return {page:String(it[0]||""),memo:String(it[1]||""),time:String(it[2]||"")};',
+    'var page=it.page!=null?it.page:(it["페이지"]!=null?it["페이지"]:"");',
+    'var memo=it.memo!=null?it.memo:(it["메모"]!=null?it["메모"]:(it.content!=null?it.content:(it.text!=null?it.text:(it["내용"]!=null?it["내용"]:""))));',
+    'var time=it.time!=null?it.time:(it["시간"]!=null?it["시간"]:(it.date!=null?it.date:(it.at!=null?it.at:(it.timestamp!=null?it.timestamp:""))));',
+    'return {page:String(page),memo:String(memo),time:String(time)};}',
+    'function timeText(t){var s=String(t||"").trim();if(!s)return "";var d=new Date(s);if(!isNaN(d.getTime()))return two(d.getMonth()+1)+"-"+two(d.getDate())+" "+two(d.getHours())+":"+two(d.getMinutes());return s.length>20?s.slice(0,20):s;}',
+    'function draw(w,list){var box=$(w==="common"?"l-common":"l-page");if(!box)return;',
+    'if(!list.length){box.innerHTML=\'<div class="empty">\'+(err?"아직 불러오지 못했습니다. [↻ 새로고침]을 눌러 주세요.":"저장된 메모가 없습니다.")+"</div>";return;}',
+    'box.innerHTML=list.slice().reverse().map(function(x){var t=timeText(x.time);',
+    'return \'<div class="item">\'+(t?\'<span class="t">\'+esc(t)+"</span>":"")+\'<div class="m">\'+esc(x.memo)+"</div></div>";}).join("");}',
+    'function render(){var common=[],mine=[];(items||[]).forEach(function(x){var k=pageKey(x.page);if(k==="공통")common.push(x);else if(k===PAGE)mine.push(x);});',
+    'draw("common",common);draw("page",mine);var pn=$("pn");if(pn)pn.textContent="현재 페이지: "+PAGE+" · 페이지="+PAGE;}',
+    'function setState(t){var el=$("st");if(el)el.textContent=t;}',
+    'function load(){return fetch(U,{method:"GET",cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();})',
+    '.then(function(t){var j=null;try{j=JSON.parse(t);}catch(e){throw new Error("시트 응답을 읽지 못했습니다");}',
+    'if(!j||j.ok===false)throw new Error("시트 응답 오류");',
+    'var arr=j.items||j.list||j.rows||[];items=(arr||[]).map(norm).filter(function(x){return x&&x.memo;});err="";',
+    'var d=new Date();setState("불러옴 "+two(d.getHours())+":"+two(d.getMinutes())+" · "+items.length+"건");render();return items;})',
+    '.catch(function(e){err=(e&&e.message)?e.message:"연결 실패";setState("시트 연결 실패 — "+err);render();throw e;});}',
+    'function post(payload){var body=JSON.stringify(payload);',
+    'return fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,redirect:"follow"})',
+    '.then(function(r){return r.text().then(function(t){return {status:r.status,text:t};});})',
+    '.then(function(o){var j=null;try{j=JSON.parse(o.text);}catch(e){}if(j&&j.ok===false)throw new Error("시트가 저장을 거부했습니다");return j||{ok:true};})',
+    '.catch(function(){return fetch(U,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body})',
+    '.then(function(){return {ok:null,fallback:true};});});}',
+    'function hint(w,t){var el=$(w==="common"?"h-common":"h-page");if(el)el.textContent=t||"";}',
+    'function save(w){if(busy)return;var page=(w==="common")?"공통":PAGE;var ta=$(w==="common"?"t-common":"t-page");',
+    'var memo=(ta&&ta.value?ta.value:"").trim();if(!memo){hint(w,"적은 내용이 없습니다. 한 줄이라도 적어 주세요.");if(ta)ta.focus();return;}',
+    'busy=true;var btn=$(w==="common"?"s-common":"s-page");if(btn){btn.disabled=true;btn.textContent="저장 중…";}hint(w,"저장 중…");',
+    'post({page:page,memo:memo}).then(function(){if(ta)ta.value="";stopVoice();hint(w,"저장 요청을 보냈습니다. 목록을 다시 불러오는 중…");',
+    'return load().then(function(list){var found=(list||[]).some(function(x){return String(x.memo).trim()===memo&&pageKey(x.page)===pageKey(page);});',
+    'if(found)hint(w,"저장했습니다. ("+page+")");else hint(w,"⚠️ 저장 요청은 보냈지만 목록에서 확인되지 않았습니다. 잠시 뒤 [↻ 새로고침]을 눌러 확인해 주세요.");})',
+    '.catch(function(){items.push({page:page,memo:memo,time:new Date().toISOString()});render();hint(w,"저장 요청을 보냈습니다. (시트 목록은 아직 확인하지 못했습니다 — [↻ 새로고침])");});})',
+    '.catch(function(e){hint(w,"저장하지 못했습니다 — "+((e&&e.message)||"연결 오류")+" · 잠시 뒤 다시 눌러 주세요.");})',
+    '.then(function(){busy=false;if(btn){btn.disabled=false;btn.textContent="저장";}});}',
+    'var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;var rec=null,which=null,base="";',
+    'function vBtn(w,on){var b=$(w==="common"?"v-common":"v-page");if(!b)return;b.classList.toggle("on",!!on);b.textContent=on?"⏹ 음성입력 중지":"🎙️ 음성입력";}',
+    'function stopVoice(){if(rec){try{rec.stop();}catch(e){}}if(which)vBtn(which,false);rec=null;which=null;base="";}',
+    'function voice(w){if(!SR){hint(w,"이 브라우저는 음성인식을 지원하지 않습니다. 크롬에서 열면 마이크로 말해 적을 수 있습니다.");return;}',
+    'if(which===w){stopVoice();hint(w,"음성입력을 멈췄습니다.");return;}stopVoice();',
+    'var ta=$(w==="common"?"t-common":"t-page");var r=new SR();r.lang="ko-KR";r.continuous=true;r.interimResults=true;rec=r;which=w;',
+    'base=(ta&&ta.value?ta.value:"");if(base&&!/\\s$/.test(base))base+=" ";',
+    'r.onstart=function(){vBtn(w,true);hint(w,"듣고 있습니다. 말씀하세요. (다시 누르면 멈춥니다)");};',
+    'r.onresult=function(ev){var fin="",itm="";for(var i=ev.resultIndex;i<ev.results.length;i++){var x=ev.results[i];if(x.isFinal)fin+=x[0].transcript;else itm+=x[0].transcript;}',
+    'if(fin)base+=fin;if(ta){ta.value=base+itm;ta.scrollTop=ta.scrollHeight;}};',
+    'r.onerror=function(ev){var m={"not-allowed":"마이크 권한이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꿔 주세요.",',
+    '"no-speech":"말소리가 들리지 않았습니다. 마이크 가까이에서 다시 말해 주세요.","audio-capture":"마이크를 찾지 못했습니다."}[ev.error]||("음성인식 오류: "+ev.error);hint(w,m);};',
+    'r.onend=function(){if(which===w){vBtn(w,false);rec=null;which=null;}};',
+    'try{r.start();}catch(e){hint(w,"음성인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.");}}',
+    'document.getElementById("v-common").addEventListener("click",function(){voice("common");});',
+    'document.getElementById("v-page").addEventListener("click",function(){voice("page");});',
+    'document.getElementById("s-common").addEventListener("click",function(){save("common");});',
+    'document.getElementById("s-page").addEventListener("click",function(){save("page");});',
+    'document.getElementById("rf").addEventListener("click",function(){load().catch(function(){});});',
+    'document.getElementById("pg").textContent=PAGE;',
+    'document.title="📝 메모장 — "+PAGE;',
+    'load().catch(function(){});timer=setInterval(function(){load().catch(function(){});},20000);',
+    'window.addEventListener("beforeunload",function(){if(timer)clearInterval(timer);});',
+    '})();'
+  ].join('\n');
+
+  function buildMemoWinDoc(page) {
+    var pgJson = JSON.stringify(String(page || '1페이지'));
+    var js = WIN_JS.split('__U__').join(JSON.stringify(MEMO_URL)).split('__PG__').join(pgJson);
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
+      '<title>📝 메모장 — ' + String(page || '').replace(/[<>&]/g, '') + '</title>' +
+      '<style>' + WIN_CSS + '</style></head><body>' + WIN_BODY +
+      '<script>' + js + '<\/script></body></html>';
+  }
+
+  var memoWin = null;
+
+  window.v26MemoPopWindow = function () {
+    var page = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '1페이지';
+    var html = buildMemoWinDoc(page);
+    var w = 1180, h = 880;
+    var left = Math.max(0, Math.round((screen.width - w) / 2));
+    var top = Math.max(0, Math.round((screen.height - h) / 2));
+    var feat = 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top +
+      ',menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes';
+
+    /* 같은 출처(same-origin)를 유지하는 blob: 문서로 연다 — 새 창에서도 시트 GET/POST 가
+       본 화면과 똑같이 동작한다. (about:blank + document.write 는 요청이 멈추는 경우가 있다) */
+    var blobUrl = '';
+    try { blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' })); } catch (e) { blobUrl = ''; }
+
+    var win = null;
+    try { win = window.open(blobUrl || '', 'pickle_memo_win', feat); } catch (e) { win = null; }
+    if (!win) {
+      if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (e) { } }
+      var hp = byId('v22-hint-page');
+      if (hp) hp.textContent = '⚠️ 새 창이 차단되었습니다. 주소창 오른쪽의 팝업 차단 아이콘에서 이 사이트를 허용해 주세요.';
+      return;
+    }
+    memoWin = win;
+    if (!blobUrl) {
+      try {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+      } catch (e) { }
+    }
+    try { win.focus(); } catch (e) { }
+    if (blobUrl) {
+      setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (e) { } }, 60000);
+    }
+  };
+
+  /* ======================================================================
+     D. 열기/닫기 연결 + 페이지 이름 동기화
+     ====================================================================== */
+  var baseOpen = window.v22MemoOpen;
+  window.v22MemoOpen = function () {
+    if (typeof baseOpen === 'function') baseOpen.apply(this, arguments);
+    bindDrag();
+    if (panelEl() && panelEl().style.left) clampPanel();
+    syncPopBtn();
+    syncPageName(true);
+    startTick();
+  };
+
+  var shownName = '';
+  function syncPageName(force) {
+    if (!isOpen()) return;
+    var nm = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '';
+    if (!nm) return;
+    if (force || nm !== shownName) {
+      shownName = nm;
+      try { window.v26Memo.render(); } catch (e) { }
+    }
+  }
+
+  var tick = null;
+  function startTick() {
+    if (tick) return;
+    tick = setInterval(function () {
+      if (!isOpen()) { syncPopBtn(); return; }
+      syncPopBtn();
+      syncPageName(false);
+    }, 400);
+  }
+
+  window.addEventListener('resize', function () { syncPopBtn(); if (isOpen()) clampPanel(); });
+  window.addEventListener('scroll', function () { syncPopBtn(); }, true);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { popBtn(); startTick(); });
+  } else {
+    popBtn();
+    startTick();
+  }
 })();
 </script>
 </body>
