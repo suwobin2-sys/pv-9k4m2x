@@ -294,7 +294,7 @@ h1{font-size:25px; font-weight:700; color:var(--navy); letter-spacing:-0.02em; l
   font-size:15px; font-weight:700; background:var(--navy); color:#fff; font-variant-numeric:tabular-nums;
 }
 .dc-badge.now{background:var(--amber);}
-.dc-badge.xf{background:#fff; border:2px dashed #C9A96E; color:var(--amber-2); font-size:17px; font-weight:700;}
+.dc-badge.xfer{background:#fff; border:2px dashed #C9A96E; color:var(--amber-2); font-size:17px; font-weight:700;}
 .dc-head h3{font-size:19px; font-weight:700; color:var(--navy); letter-spacing:-0.015em;}
 .dc-chip{
   font-size:11.5px; font-weight:700; border-radius:999px; padding:2px 10px; letter-spacing:0.01em;
@@ -905,7 +905,7 @@ body.memo-open{overflow:hidden;}
     var d = DATA[k];
     if (!d) return '';
     var chipCls = d.chip[0], chipTxt = d.chip[1];
-    var badgeCls = d.state === 'now' ? ' now' : (d.state === 'xfer' ? ' xf' : '');
+    var badgeCls = d.state === 'now' ? ' now' : (d.state === 'xfer' ? ' xfer' : '');
     var ddayHtml = d.dday
       ? '<span class="dd">' + (window.__DDAY === 0 ? 'D-DAY' : 'D-' + window.__DDAY + '일') + '</span>'
       : '';
