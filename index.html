@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v26 (2026-12-05)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v27 (2026-12-05)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -5649,6 +5649,120 @@ body.v22-memo-open { overflow: visible !important; }
   #v22-memo-bg .v22-memo-foot { padding: 5px 10px 7px; }
   #v22-memo-bg .v22-memo-foot span { display: none; }
 }
+</style><style>
+/* =========================================================================
+   v27 CSS (2026-12-05) — 메모장 195(사진 첨부) · 203(분홍/회색 확연한 색 구분)
+   203 : ① 공통 = 분홍 바탕(#FFE4E6 / 입력칸·목록 #FFF1F2 / 테두리 #FB7185·#FDA4AF)
+              제목 글씨 진한 빨강(#BE123C)
+         ② 이 페이지 = 회색 바탕(#F8FAFC / 입력칸 #F1F5F9 / 테두리 #CBD5E1)
+              제목 글씨 검정(#111827)
+   195 : [📷 사진] 버튼 · 첨부 썸네일 + [✕ 취소] · 목록 카드 사진 미리보기 · 라이트박스
+   ※ v26 CSS 뒤에 붙여 같은 선택자를 덮어쓴다(198번 노랑은 이 블록에서 분홍으로 교체).
+   ========================================================================= */
+
+/* ---------- 203 ① 공통 메모장 = 분홍 (영역 #FFE4E6 · 입력칸·목록 #FFF1F2 · 카드 #FFE4E6) ---------- */
+#v22-memo-bg .v22-pane.p-common { background: #FFE4E6; border: 1px solid #FB7185; }
+#v22-memo-bg .p-common .v22-pane-h b { color: #BE123C; }
+#v22-memo-bg .p-common .v22-pane-h span { color: #9F1239; }
+#v22-memo-bg .p-common .v22-list { background: #FFF1F2; border-color: #FDA4AF; }
+#v22-memo-bg .p-common .v22-item { background: #FFE4E6; border-bottom: 1px dashed #FB7185; border-radius: 7px; padding: 5px 8px; margin: 3px 0; }
+#v22-memo-bg .p-common .v22-ta { background: #FFF1F2; border-color: #FB7185; }
+#v22-memo-bg .p-common .v22-lbl { color: #9F1239; }
+#v22-memo-bg .p-common .v22-photo { background: #FFF1F2; border-color: #FB7185; color: #9F1239; }
+#v22-memo-bg .p-common .v22-thumb { background: #FFF1F2; border-color: #FB7185; }
+
+/* ---------- 203 ② 이 페이지 메모장 = 회색 · 검정 ---------- */
+#v22-memo-bg .v22-pane.p-page { background: #F8FAFC; border: 1px solid #CBD5E1; }
+#v22-memo-bg .p-page .v22-pane-h b { color: #111827; }
+#v22-memo-bg .p-page .v22-pane-h span { color: #475569; }
+#v22-memo-bg .p-page .v22-list { background: #F1F5F9; border-color: #CBD5E1; }
+#v22-memo-bg .p-page .v22-item { background: #FFFFFF; border-bottom: 1px dashed #E2E8F0; border-radius: 7px; padding: 5px 8px; margin: 3px 0; }
+#v22-memo-bg .p-page .v22-ta { background: #F1F5F9; border-color: #CBD5E1; }
+#v22-memo-bg .p-page .v22-lbl { color: #334155; }
+#v22-memo-bg .p-page .v22-photo { background: #F8FAFC; border-color: #CBD5E1; color: #334155; }
+#v22-memo-bg .p-page .v22-thumb { background: #F8FAFC; border-color: #CBD5E1; }
+#v22-memo-bg .v22-list { border: 1px solid #E8E3D6; }
+
+/* ---------- 195 [📷 사진] 버튼 (라벨 옆 한 줄) ---------- */
+#v22-memo-bg .v22-row .v22-photo {
+  appearance: none; -webkit-appearance: none;
+  min-height: 27px; padding: 3px 9px; border-radius: 7px;
+  border: 1px solid #C9BE9F; background: #FFFFFF; color: #0F2238;
+  font-size: 11.8px; font-weight: 800; line-height: 1.2;
+  white-space: nowrap; cursor: pointer;
+}
+#v22-memo-bg .v22-row .v22-photo:hover { border-color: #0F2238; }
+#v22-memo-bg .v22-row .v22-photo:focus-visible { outline: 2px solid #0F2238; outline-offset: 2px; }
+
+/* ---------- 195 첨부 사진 미리보기 (입력칸 위) ---------- */
+#v22-memo-bg .v22-thumb {
+  display: flex; align-items: center; gap: 8px;
+  margin: 6px 0 3px; padding: 5px 7px;
+  border: 1px dashed #FDA4AF; border-radius: 8px; background: #FFFFFF;
+  max-width: 100%;
+}
+#v22-memo-bg .v22-thumb[hidden] { display: none !important; }
+#v22-memo-bg .v22-thumb-img {
+  display: block; height: 54px; width: auto; max-width: 190px;
+  object-fit: cover; border-radius: 5px; border: 1px solid #E5E7EB; background: #FFF;
+}
+#v22-memo-bg .v22-thumb-meta {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  font-size: 11px; color: #5F6B7A;
+}
+#v22-memo-bg .v22-thumb-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#v22-memo-bg .v22-thumb-x {
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid #FDA4AF; background: #FFFFFF; color: #BE123C;
+  border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 800;
+  white-space: nowrap; cursor: pointer;
+}
+#v22-memo-bg .v22-thumb-x:hover { background: #FFF1F2; }
+
+/* ---------- 195 목록 카드 안 사진 미리보기 (누르면 크게) ---------- */
+#v22-memo-bg .v22-pic-btn {
+  appearance: none; -webkit-appearance: none;
+  display: block; margin-top: 4px; padding: 0; line-height: 0;
+  border: 1px solid #E5E7EB; border-radius: 6px; background: #FFFFFF;
+  cursor: zoom-in; overflow: hidden;
+}
+#v22-memo-bg .p-common .v22-pic-btn { border-color: #FDA4AF; }
+#v22-memo-bg .v22-pic { display: block; height: 54px; width: auto; max-width: 190px; object-fit: cover; background: #FFF; }
+#v22-memo-bg .v22-item .v22-pic-note { display: block; font-size: 10.5px; color: #7A8494; margin-top: 2px; }
+
+/* ---------- 195 크게 보기(라이트박스) ---------- */
+#v27-lb {
+  position: fixed; inset: 0; z-index: 100001;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: rgba(15, 34, 56, 0.80);
+}
+#v27-lb[hidden] { display: none !important; }
+#v27-lb .v27-lb-box {
+  display: flex; flex-direction: column; gap: 6px;
+  max-width: min(1400px, 96vw); max-height: 94vh;
+  padding: 8px; border-radius: 10px; background: #0B1520;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+#v27-lb img {
+  display: block; max-width: 100%; max-height: calc(94vh - 56px);
+  object-fit: contain; border-radius: 6px; background: #FFFFFF;
+}
+#v27-lb .v27-lb-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  color: #E5E7EB; font-size: 12px;
+}
+#v27-lb .v27-lb-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#v27-lb .v27-lb-bar button {
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid #94A3B8; background: #111827; color: #FFFFFF;
+  border-radius: 7px; padding: 5px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width: 860px) {
+  #v22-memo-bg .v22-thumb-img, #v22-memo-bg .v22-pic { height: 44px; }
+  #v22-memo-bg .v22-thumb-meta { font-size: 10.5px; }
+}
 </style>
 </head>
 <body>
@@ -5727,7 +5841,7 @@ body.v22-memo-open { overflow: visible !important; }
           <button type="button" class="v19-p-btn" id="v20-tl-admin" onclick="v20TestLogin('admin')">조상길 (관리자)</button>
         </div>
 
-        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v26 (2026-12-05)</b></div>
+        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v27 (2026-12-05)</b></div>
       </div>
     </div>
     <button class="btn sm primary v19-login" id="btn-top-login" onclick="v8TopLogin()">[로그인]</button>
@@ -22791,7 +22905,7 @@ function removeBatchCase(uid, ev) {
   function version19() {
     /* v19: 버전은 우측 상단 '작업중' 패널 안에만 표시한다 (v18 뱃지 제거) */
     var v = document.getElementById('v19-ver');
-    if (v) { v.textContent = 'v26 (2026-12-05)'; v.title = '현재 화면 버전 v26 (2026-12-05)'; }
+    if (v) { v.textContent = 'v27 (2026-12-05)'; v.title = '현재 화면 버전 v27 (2026-12-05)'; }
   }
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { try { closeTenAll(); } catch (e) { } } });
 
@@ -25016,14 +25130,14 @@ bindQA();
 "></iframe>
 </section>
 
-<!-- ================= v26 194·197·198번 [📝 메모장] 2중 메모장 (공통 + 이 페이지) ================= -->
+<!-- ================= v27 194·195·197·198·199·203번 [📝 메모장] 2중 메모장 (공통 + 이 페이지 · 사진 첨부) ================= -->
 <div class="v22-memo-bg" id="v22-memo-bg" hidden>
   <div class="v22-memo" role="dialog" aria-modal="false" aria-labelledby="v22-memo-title">
     <div class="v22-memo-head" id="v26-memo-head" title="이곳을 잡고 끌면 창을 옮길 수 있습니다 (뒷배경은 가리지 않습니다)">
       <div class="v22-memo-ttl">
         <span class="v22-memo-grip" aria-hidden="true">⠿</span>
         <b id="v22-memo-title">📝 메모장</b>
-        <span class="v22-memo-guide">① 공통은 모든 페이지에 · ② 이 페이지는 지금 화면(팝업이면 그 팝업)에만 저장됩니다</span>
+        <span class="v22-memo-guide">① 공통은 모든 페이지에 · ② 이 페이지는 지금 화면(팝업이면 그 팝업)에만 저장됩니다 · 사진은 Ctrl+V 또는 [📷 사진]</span>
       </div>
       <div class="v22-memo-hr">
         <span class="v22-memo-state" id="v22-memo-state">불러오는 중…</span>
@@ -25038,10 +25152,16 @@ bindQA();
         <div class="v22-list" id="v22-list-common" aria-live="polite"><div class="v22-empty">불러오는 중…</div></div>
         <div class="v22-row">
           <label class="v22-lbl" for="v22-ta-common">공통으로 남길 메모</label>
+          <button type="button" class="v22-photo" id="v22-photo-common" onclick="v22PhotoPick('common')" title="화면 캡처를 Ctrl+V로 붙여넣거나, 이 버튼으로 사진 파일을 고릅니다">📷 사진</button>
           <button type="button" class="v22-voice" id="v22-voice-common" onclick="v22Voice('common')" aria-pressed="false">🎙️ 음성입력</button>
           <button type="button" class="v22-save" id="v22-save-common" onclick="v22MemoSave('common')">저장</button>
         </div>
-        <textarea class="v22-ta" id="v22-ta-common" rows="8" placeholder="예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요"></textarea>
+        <div class="v22-thumb" id="v22-thumb-common" hidden>
+          <img class="v22-thumb-img" id="v22-thumb-img-common" alt="첨부한 사진 미리보기">
+          <div class="v22-thumb-meta"><span id="v22-thumb-txt-common"></span>
+            <button type="button" class="v22-thumb-x" onclick="v22PhotoClear('common')" aria-label="첨부한 사진 취소">✕ 취소</button></div>
+        </div>
+        <textarea class="v22-ta" id="v22-ta-common" rows="8" placeholder="예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요 (화면 캡처는 Ctrl+V)"></textarea>
         <div class="v22-hint" id="v22-hint-common"></div>
       </section>
 
@@ -25050,20 +25170,37 @@ bindQA();
         <div class="v22-list" id="v22-list-page" aria-live="polite"><div class="v22-empty">불러오는 중…</div></div>
         <div class="v22-row">
           <label class="v22-lbl" for="v22-ta-page">이 페이지만 고칠 내용</label>
+          <button type="button" class="v22-photo" id="v22-photo-page" onclick="v22PhotoPick('page')" title="화면 캡처를 Ctrl+V로 붙여넣거나, 이 버튼으로 사진 파일을 고릅니다">📷 사진</button>
           <button type="button" class="v22-voice" id="v22-voice-page" onclick="v22Voice('page')" aria-pressed="false">🎙️ 음성입력</button>
           <button type="button" class="v22-save" id="v22-save-page" onclick="v22MemoSave('page')">저장</button>
         </div>
-        <textarea class="v22-ta" id="v22-ta-page" rows="8" placeholder="예) ④ 요약을 두 줄로 줄이고 원문 보기 버튼을 문구 오른쪽에 붙여 주세요"></textarea>
+        <div class="v22-thumb" id="v22-thumb-page" hidden>
+          <img class="v22-thumb-img" id="v22-thumb-img-page" alt="첨부한 사진 미리보기">
+          <div class="v22-thumb-meta"><span id="v22-thumb-txt-page"></span>
+            <button type="button" class="v22-thumb-x" onclick="v22PhotoClear('page')" aria-label="첨부한 사진 취소">✕ 취소</button></div>
+        </div>
+        <textarea class="v22-ta" id="v22-ta-page" rows="8" placeholder="예) ④ 요약을 두 줄로 줄이고 원문 보기 버튼을 문구 오른쪽에 붙여 주세요 (화면 캡처는 Ctrl+V)"></textarea>
         <div class="v22-hint" id="v22-hint-page"></div>
       </section>
     </div>
 
     <div class="v22-memo-foot">
-      <span>[저장]을 누르면 구글 시트에 바로 기록됩니다 · 열어 둔 동안 20초마다 최신 목록을 다시 불러옵니다 · 상단을 끌면 창이 움직이고 [↗ 새 창으로]로 따로 띄울 수 있습니다</span>
+      <span>[저장]을 누르면 구글 시트에 바로 기록됩니다 (사진은 구글 드라이브에 저장되고 목록에 미리보기가 뜹니다) · 열어 둔 동안 20초마다 최신 목록을 다시 불러옵니다 · 상단을 끌면 창이 움직이고 [↗ 새 창으로]로 따로 띄울 수 있습니다</span>
       <button type="button" class="v22-refresh" onclick="v22MemoLoad()">↻ 새로고침</button>
     </div>
   </div>
 </div>
+
+<!-- ================= v27 195번 첨부 사진 크게 보기(라이트박스) ================= -->
+<div class="v27-lb" id="v27-lb" hidden>
+  <div class="v27-lb-box">
+    <img id="v27-lb-img" alt="첨부한 사진 크게 보기">
+    <div class="v27-lb-bar"><span id="v27-lb-name"></span>
+      <button type="button" onclick="v22LightboxClose()">✕ 닫기</button></div>
+  </div>
+</div>
+<input type="file" id="v22-file-common" accept="image/*" hidden>
+<input type="file" id="v22-file-page" accept="image/*" hidden>
 
 <!-- ================= v22 178번 ④ 현황조사서 원문 보기 ================= -->
 <div class="v22-memo-bg" id="modal-v22-survey" hidden>
@@ -25112,7 +25249,8 @@ bindQA();
   };
   var ORDER = ['owner_sample_screen', 'registry_sample_screen', 'search_screen', 'login_screen', 'result_screen', 'addon_screen',
     'tenants_screen', 'extrabldg_screen', 'excl_screen', 'print_screen', 'mypage_screen'];
-  var S = { items: [], busy: false, err: '', timer: null, last: '', rec: null, which: null, base: '' };
+  var S = { items: [], busy: false, err: '', timer: null, last: '', rec: null, which: null, base: '',
+            img: { common: null, page: null } };   /* v27 195: 입력칸별 첨부 사진 */
 
   function byId(id) { return document.getElementById(id); }
   function esc(s) {
@@ -25216,9 +25354,9 @@ bindQA();
 
   function norm(it) {
     if (it == null) return null;
-    if (typeof it === 'string') return { page: '공통', memo: it, time: '' };
+    if (typeof it === 'string') return { page: '공통', memo: it, time: '', image: '' };
     if (Object.prototype.toString.call(it) === '[object Array]') {
-      return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || '') };
+      return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || ''), image: String(it[3] || '') };
     }
     var page = it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : '');
     var memo = it.memo != null ? it.memo
@@ -25227,7 +25365,10 @@ bindQA();
     var time = it.time != null ? it.time
       : (it['시간'] != null ? it['시간']
         : (it.date != null ? it.date : (it.at != null ? it.at : (it.timestamp != null ? it.timestamp : ''))));
-    return { page: String(page), memo: String(memo), time: String(time) };
+    var image = it.image != null ? it.image
+      : (it['이미지'] != null ? it['이미지']
+        : (it.imageUrl != null ? it.imageUrl : (it['사진'] != null ? it['사진'] : '')));   /* v27 195 */
+    return { page: String(page), memo: String(memo), time: String(time), image: String(image) };
   }
 
   function timeText(t) {
@@ -25252,9 +25393,15 @@ bindQA();
     }
     box.innerHTML = list.slice().reverse().map(function (x) {
       var t = timeText(x.time);
+      var u = String(x.image == null ? '' : x.image).trim();     /* v27 195: 사진이 있으면 카드 안에 미리보기 */
+      var pic = u ? ('<button type="button" class="v22-pic-btn" data-img="' + esc(u) +
+        '" data-name="' + esc(String(x.memo || '첨부 사진').slice(0, 40)) +
+        '" onclick="v22Lightbox(this)" title="눌러서 크게 보기"><img class="v22-pic" src="' + esc(u) +
+        '" alt="첨부 사진 미리보기" loading="lazy" onerror="v22PicFallback(this)"></button>' +
+        '<span class="v22-pic-note">📷 눌러서 크게 보기</span>') : '';
       return '<div class="v22-item">' +
         (t ? '<span class="t">' + esc(t) + '</span>' : '') +
-        '<div class="m">' + esc(x.memo) + '</div></div>';
+        '<div class="m">' + esc(x.memo) + '</div>' + pic + '</div>';
     }).join('');
   }
 
@@ -25333,28 +25480,37 @@ bindQA();
     var page = (w === 'common') ? '공통' : pageName();
     var ta = taEl(w);
     var memo = (ta && ta.value ? ta.value : '').trim();
-    if (!memo) {
-      setHint(w, '적은 내용이 없습니다. 한 줄이라도 적어 주세요.');
+    var im = S.img[imgKey(w)];                       /* v27 195: 첨부 사진 */
+    if (!memo && !im) {
+      setHint(w, '적은 내용이 없습니다. 한 줄이라도 적거나 [📷 사진]으로 사진을 붙여 주세요.');
       if (ta) ta.focus();
       return;
     }
+    if (!memo && im) memo = '📷 사진';                /* 사진만 보낼 때도 시트 메모 칸이 비지 않게 */
     S.busy = true;
     var btn = byId(w === 'common' ? 'v22-save-common' : 'v22-save-page');
     if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
-    setHint(w, '저장 중…');
-    post({ page: page, memo: memo }).then(function () {
+    setHint(w, im ? '사진을 함께 보내는 중…' : '저장 중…');
+    var payload = { page: page, memo: memo };
+    if (im) {
+      payload.imageBase64 = String(im.dataUrl).split(',')[1] || '';
+      payload.imageMime = im.mime || 'image/png';
+      payload.imageName = im.name || '사진';
+    }
+    post(payload).then(function () {
       if (ta) ta.value = '';
+      if (im) clearImage(imgKey(w), true);
       stopVoice();
-      setHint(w, '저장 요청을 보냈습니다. 목록을 다시 불러오는 중…');
+      setHint(w, (im ? '사진과 함께 저장 요청을 보냈습니다. ' : '저장 요청을 보냈습니다. ') + '목록을 다시 불러오는 중…');
       return load().then(function (list) {
         /* 저장이 정말 시트에 들어갔는지 목록에서 확인한다(폴백 no-cors 는 응답을 읽을 수 없으므로) */
         var found = (list || []).some(function (x) {
           return String(x.memo).trim() === memo && pageKey(x.page) === pageKey(page);
         });
-        if (found) setHint(w, '저장했습니다. (' + page + ')');
+        if (found) setHint(w, '저장했습니다. (' + page + (im ? ' · 사진 1장' : '') + ')');
         else setHint(w, '⚠️ 저장 요청은 보냈지만 목록에서 확인되지 않았습니다. 잠시 뒤 [↻ 새로고침]을 눌러 확인해 주세요.');
       }).catch(function () {
-        S.items.push({ page: page, memo: memo, time: new Date().toISOString() });
+        S.items.push({ page: page, memo: memo, time: new Date().toISOString(), image: '' });
         render();
         setHint(w, '저장 요청을 보냈습니다. (시트 목록은 아직 확인하지 못했습니다 — [↻ 새로고침])');
       });
@@ -25519,6 +25675,199 @@ bindQA();
     startVoice(w, seed);
     setVoiceBtn(w, true);     /* onstart 전에 다시 누르면 바로 멈추도록 */
   }
+
+  /* ---------- v27 195번: 메모장 사진 첨부 ----------
+     · 입력칸에 Ctrl+V 로 클립보드 사진을 붙이거나 라벨 옆 [📷 사진] 으로 파일을 고른다
+     · 큰 사진은 캔버스로 최대 가로 1400px / 2.5MB 이하 JPEG 로 줄여 Apps Script 용량 제한을 피한다
+     · 붙이면 입력칸 위에 작은 미리보기 + [✕ 취소], [저장] 때 { page, memo, imageBase64, imageMime, imageName } 로 함께 보낸다
+     · 목록 카드의 사진은 눌러서 큰 이미지(라이트박스)로 본다 */
+  var IMG_MAX_W = 1400, IMG_MAX_H = 1400;
+  var IMG_KEEP_BYTES = 700 * 1024;      /* 이보다 작고 1400px 이하면 원본 그대로(글자 캡처가 흐려지지 않게) */
+  var IMG_MAX_BYTES = 2500 * 1024;      /* 압축 후 목표(Apps Script 로 보낼 수 있는 크기) */
+
+  function imgKey(w) { return w === 'common' ? 'common' : 'page'; }
+  function kbText(n) {
+    n = Number(n) || 0;
+    if (n >= 1024 * 1024) return (Math.round(n / 1024 / 102.4) / 10) + 'MB';
+    return Math.max(1, Math.round(n / 1024)) + 'KB';
+  }
+  function thumbUrl(u) {
+    var s = String(u || '');
+    var m = s.match(/[?&]id=([A-Za-z0-9_-]+)/) || s.match(/\/d\/([A-Za-z0-9_-]+)/);
+    return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600' : '';
+  }
+
+  /* 파일 → data URL (필요하면 캔버스로 축소·압축) */
+  function readImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error('사진을 읽지 못했습니다')); };
+      fr.onload = function () {
+        var raw = String(fr.result || '');
+        var img = new Image();
+        img.onerror = function () { reject(new Error('사진 형식을 읽지 못했습니다')); };
+        img.onload = function () {
+          var w0 = img.naturalWidth || img.width || 0;
+          var h0 = img.naturalHeight || img.height || 0;
+          var mime0 = file.type || 'image/png';
+          if (!w0 || !h0) { reject(new Error('사진 크기를 읽지 못했습니다')); return; }
+          var keep = (w0 <= IMG_MAX_W && h0 <= IMG_MAX_H && file.size <= IMG_KEEP_BYTES &&
+            (mime0 === 'image/png' || mime0 === 'image/jpeg'));
+          if (keep) {
+            resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, bytes: file.size, resized: false });
+            return;
+          }
+          var scale = Math.min(1, IMG_MAX_W / w0, IMG_MAX_H / h0);
+          var tries = 0;
+          (function encode() {
+            var cw = Math.max(1, Math.round(w0 * scale));
+            var ch = Math.max(1, Math.round(h0 * scale));
+            var cv = document.createElement('canvas');
+            cv.width = cw; cv.height = ch;
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, cw, ch);          /* 투명 PNG → JPEG 로 바꿀 때 검게 나오지 않게 */
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var data = '';
+            try { data = cv.toDataURL('image/jpeg', 0.85); } catch (err) { data = ''; }
+            if (!data) {                          /* 캔버스를 못 쓰면 원본 그대로(용량 경고는 아래에서) */
+              resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, bytes: file.size, resized: false });
+              return;
+            }
+            var bytes = Math.round((data.split(',')[1] || '').length * 3 / 4);
+            if (bytes > IMG_MAX_BYTES && tries < 4 && scale > 0.25) {
+              tries++; scale *= 0.75; encode(); return;
+            }
+            resolve({ dataUrl: data, mime: 'image/jpeg', w: cw, h: ch, bytes: bytes, resized: true });
+          })();
+        };
+        img.src = raw;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function showThumb(k) {
+    var box = byId('v22-thumb-' + k);
+    var im = byId('v22-thumb-img-' + k);
+    var tx = byId('v22-thumb-txt-' + k);
+    var o = S.img[k];
+    if (!box) return;
+    if (!o) { box.hidden = true; if (im) im.removeAttribute('src'); if (tx) tx.textContent = ''; return; }
+    if (im) im.src = o.dataUrl;
+    if (tx) tx.textContent = '📷 ' + (o.name || '사진') + ' · ' + o.w + '×' + o.h + ' · ' + kbText(o.bytes) + (o.resized ? ' (자동 압축)' : '');
+    box.hidden = false;
+  }
+
+  function clearImage(k, quiet) {
+    S.img[k] = null;
+    showThumb(k);
+    if (!quiet) setHint(k, '첨부한 사진을 취소했습니다.');
+  }
+
+  function attachImage(w, file, name) {
+    var k = imgKey(w);
+    if (!file || !/^image\//.test(file.type || '')) {
+      setHint(w, '사진 파일만 붙일 수 있습니다 (화면 캡처·PNG·JPG 등).');
+      return;
+    }
+    setHint(w, '사진을 준비하는 중…');
+    readImageFile(file).then(function (o) {
+      o.name = String(name || file.name || '사진').slice(0, 120);
+      S.img[k] = o;
+      showThumb(k);
+      setHint(w, '📷 사진 1장이 첨부되었습니다 (' + o.w + '×' + o.h + ' · ' + kbText(o.bytes) +
+        (o.resized ? ' · 자동 압축' : '') + ') — [저장]을 누르면 메모와 함께 저장됩니다.');
+    }).catch(function (e) {
+      setHint(w, '사진을 붙이지 못했습니다 — ' + ((e && e.message) || '읽기 오류'));
+    });
+  }
+
+  var IMG_BOUND = false;
+  function bindImageEvents() {
+    if (IMG_BOUND) return;
+    IMG_BOUND = true;
+    ['common', 'page'].forEach(function (w) {
+      var ta = taEl(w);
+      if (ta) {
+        ta.addEventListener('paste', function (e) {
+          var dt = e.clipboardData;
+          if (!dt) return;
+          var f = null, i;
+          if (dt.items && dt.items.length) {
+            for (i = 0; i < dt.items.length; i++) {
+              var it = dt.items[i];
+              if (it.kind === 'file' && /^image\//.test(it.type || '')) { f = it.getAsFile(); if (f) break; }
+            }
+          }
+          if (!f && dt.files && dt.files.length) {
+            for (i = 0; i < dt.files.length; i++) {
+              if (/^image\//.test(dt.files[i].type || '')) { f = dt.files[i]; break; }
+            }
+          }
+          if (!f) return;                 /* 글자만 붙여넣을 때는 브라우저 기본 동작 그대로 */
+          e.preventDefault();
+          attachImage(w, f, '붙여넣은 화면 캡처');
+        });
+      }
+      var fi = byId('v22-file-' + w);
+      if (fi) {
+        fi.addEventListener('change', function () {
+          var f = fi.files && fi.files[0];
+          if (f) attachImage(w, f, f.name || '사진');
+          fi.value = '';
+        });
+      }
+    });
+
+    var lb = byId('v27-lb');
+    if (lb) {
+      lb.addEventListener('click', function (e) {
+        if (e.target === lb || (e.target && e.target.id === 'v27-lb-img')) window.v22LightboxClose();
+      });
+    }
+    /* 라이트박스가 떠 있을 때 ESC 는 라이트박스만 닫는다(메모장은 그대로) */
+    document.addEventListener('keydown', function (e) {
+      var b = byId('v27-lb');
+      if (e.key === 'Escape' && b && !b.hidden) {
+        window.v22LightboxClose();
+        e.stopPropagation();
+      }
+    }, true);
+  }
+
+  window.v22PhotoPick = function (w) {
+    var fi = byId('v22-file-' + imgKey(w));
+    if (fi) fi.click();
+  };
+  window.v22PhotoClear = function (w) { clearImage(imgKey(w)); };
+  window.v22PicFallback = function (im) {
+    if (!im || im.getAttribute('data-v27fb') === '1') return;
+    im.setAttribute('data-v27fb', '1');
+    var u = im.getAttribute('src') || '';
+    var alt = thumbUrl(u);
+    if (alt && alt !== u) im.src = alt;
+  };
+  window.v22Lightbox = function (btn) {
+    var url = '', nm = '';
+    if (btn && btn.getAttribute) { url = btn.getAttribute('data-img') || ''; nm = btn.getAttribute('data-name') || ''; }
+    var lb = byId('v27-lb');
+    var im = byId('v27-lb-img');
+    var ne = byId('v27-lb-name');
+    if (!lb || !im || !url) return;
+    im.setAttribute('data-v27fb', '');
+    im.onerror = function () { window.v22PicFallback(im); };
+    im.src = url;
+    if (ne) ne.textContent = '📷 ' + (nm || '첨부 사진');
+    lb.hidden = false;
+  };
+  window.v22LightboxClose = function () {
+    var lb = byId('v27-lb');
+    var im = byId('v27-lb-img');
+    if (lb) lb.hidden = true;
+    if (im) { im.onerror = null; im.removeAttribute('src'); }
+  };
+  bindImageEvents();
 
   /* ---------- 창 열기 / 닫기 ---------- */
   function openMemo() {
@@ -25958,17 +26307,18 @@ bindQA();
     '#top button:hover{border-color:#0F2238;background:#FBF9F4}',
     '.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 14px 14px;height:calc(100vh - 48px)}',
     '.pane{display:flex;flex-direction:column;min-height:0;border-radius:10px;padding:9px 11px 10px;border:1px solid transparent}',
-    '.p-common{background:#FFFDF0;border-color:#FDE68A}',
+    '.p-common{background:#FFE4E6;border:1px solid #FB7185}',
     '.p-page{background:#F8FAFC;border-color:#CBD5E1}',
     '.ph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}',
     '.ph b{font-size:15px}',
-    '.p-common .ph b{color:#8A5A00}',
-    '.p-page .ph b{color:#334155}',
+    '.p-common .ph b{color:#BE123C}',
+    '.p-page .ph b{color:#111827}',
     '.ph span{font-size:11.5px;color:#5F6B7A}',
     '.list{flex:1 1 auto;min-height:80px;overflow:auto;border-radius:8px;padding:7px 10px;border:1px solid #E8E3D6;background:#FFF}',
-    '.p-common .list{background:#FFFEF8;border-color:#FBE9A8}',
-    '.p-page .list{background:#FCFDFF;border-color:#D7DEE8}',
-    '.item{padding:5px 0;border-bottom:1px dashed #E3DCCD}',
+    '.p-common .list{background:#FFF1F2;border-color:#FDA4AF}',
+    '.p-page .list{background:#F1F5F9;border-color:#CBD5E1}',
+    '.p-common .item{background:#FFE4E6;border-bottom:1px dashed #FB7185;border-radius:7px;padding:5px 8px;margin:3px 0}',
+    '.p-page .item{background:#FFFFFF;border-bottom:1px dashed #E2E8F0;border-radius:7px;padding:5px 8px;margin:3px 0}',
     '.item:last-child{border-bottom:0}',
     '.item .t{display:block;font-size:10.5px;color:#7A8494}',
     '.item .m{font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}',
@@ -25983,12 +26333,34 @@ bindQA();
     '.row .s{background:#0F2238;border-color:#0F2238;color:#FFF;padding:3px 16px}',
     'textarea{width:100%;height:190px;min-height:190px;padding:8px 10px;border-radius:8px;',
     'font-family:inherit;font-size:13.5px;line-height:1.6;color:#18222F;resize:vertical}',
-    '.p-common textarea{background:#FFFDF0;border:1px solid #FDE68A}',
-    '.p-page textarea{background:#F8FAFC;border:1px solid #CBD5E1}',
+    '.p-common textarea{background:#FFF1F2;border:1px solid #FB7185}',
+    '.p-page textarea{background:#F1F5F9;border:1px solid #CBD5E1}',
     'textarea:focus{outline:none;box-shadow:0 0 0 2px rgba(15,34,56,0.14)}',
     '.hint{min-height:14px;margin-top:4px;font-size:11.5px;color:#9E6B00}',
     '#foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px 10px;',
     'font-size:11px;color:#5F6B7A}',
+    '.pho{appearance:none;border:1px solid #C9BE9F;background:#FFF;border-radius:7px;min-height:28px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;color:#18222F;white-space:nowrap}',
+    '.pho:hover{border-color:#0F2238}',
+    '.p-common .pho{background:#FFF1F2;border-color:#FB7185;color:#9F1239}',
+    '.p-page .pho{background:#F8FAFC;border-color:#CBD5E1;color:#334155}',
+    '.thumb{display:flex;align-items:center;gap:8px;margin:6px 0 3px;padding:5px 7px;border:1px dashed #FDA4AF;border-radius:8px;background:#FFF}',
+    '.thumb[hidden]{display:none!important}',
+    '.p-page .thumb{border-color:#CBD5E1;background:#F8FAFC}',
+    '.thumb img{display:block;height:52px;width:auto;max-width:180px;object-fit:cover;border-radius:5px;border:1px solid #E5E7EB}',
+    '.thumb .tm{display:flex;align-items:center;gap:8px;min-width:0;font-size:11px;color:#5F6B7A}',
+    '.thumb .tm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.thumb .tx{appearance:none;border:1px solid #FDA4AF;background:#FFF;color:#BE123C;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}',
+    '.picb{appearance:none;display:block;margin-top:4px;padding:0;line-height:0;border:1px solid #E5E7EB;border-radius:6px;background:#FFF;cursor:zoom-in;overflow:hidden}',
+    '.p-common .picb{border-color:#FDA4AF}',
+    '.pic{display:block;height:52px;width:auto;max-width:180px;object-fit:cover}',
+    '.picn{display:block;font-size:10.5px;color:#7A8494;margin-top:2px}',
+    '.lb{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,34,56,.8)}',
+    '.lb[hidden]{display:none!important}',
+    '.lbx{display:flex;flex-direction:column;gap:6px;max-width:min(1400px,96vw);max-height:94vh;padding:8px;border-radius:10px;background:#0B1520}',
+    '.lbx img{display:block;max-width:100%;max-height:calc(94vh - 56px);object-fit:contain;border-radius:6px;background:#FFF}',
+    '.lbb{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#E5E7EB;font-size:12px}',
+    '.lbb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.lbb button{appearance:none;border:1px solid #94A3B8;background:#111827;color:#FFF;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer}',
     '@media (max-width:860px){.grid{grid-template-columns:1fr;overflow:auto}textarea{height:110px;min-height:110px}}'
   ].join('\n');
 
@@ -26004,23 +26376,36 @@ bindQA();
     '<div class="ph"><b>① 공통 메모장</b><span>페이지=공통 · 어느 페이지에서 적어도 전 페이지에 같이 보입니다</span></div>',
     '<div class="list" id="l-common"></div>',
     '<div class="row"><label for="t-common">공통으로 남길 메모</label>',
+    '<button type="button" class="pho" id="ph-common" title="화면 캡처를 Ctrl+V로 붙여넣거나 이 버튼으로 사진 파일을 고릅니다">📷 사진</button>',
     '<button type="button" class="v" id="v-common">🎙️ 음성입력</button>',
     '<button type="button" class="s" id="s-common">저장</button></div>',
-    '<textarea id="t-common" rows="8" placeholder="예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요"></textarea>',
+    '<div class="thumb" id="th-common" hidden><img id="thi-common" alt="첨부한 사진 미리보기">',
+    '<div class="tm"><span id="tht-common"></span><button type="button" class="tx" id="thx-common">✕ 취소</button></div></div>',
+    '<textarea id="t-common" rows="8" placeholder="예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요 (화면 캡처는 Ctrl+V)"></textarea>',
     '<div class="hint" id="h-common"></div>',
     '</section>',
     '<section class="pane p-page">',
     '<div class="ph"><b>② 이 페이지 메모장</b><span id="pn"></span></div>',
     '<div class="list" id="l-page"></div>',
     '<div class="row"><label for="t-page">이 페이지만 고칠 내용</label>',
+    '<button type="button" class="pho" id="ph-page" title="화면 캡처를 Ctrl+V로 붙여넣거나 이 버튼으로 사진 파일을 고릅니다">📷 사진</button>',
     '<button type="button" class="v" id="v-page">🎙️ 음성입력</button>',
     '<button type="button" class="s" id="s-page">저장</button></div>',
-    '<textarea id="t-page" rows="8" placeholder="예) ④ 요약을 두 줄로 줄이고 원문 보기 버튼을 문구 오른쪽에 붙여 주세요"></textarea>',
+    '<div class="thumb" id="th-page" hidden><img id="thi-page" alt="첨부한 사진 미리보기">',
+    '<div class="tm"><span id="tht-page"></span><button type="button" class="tx" id="thx-page">✕ 취소</button></div></div>',
+    '<textarea id="t-page" rows="8" placeholder="예) ④ 요약을 두 줄로 줄이고 원문 보기 버튼을 문구 오른쪽에 붙여 주세요 (화면 캡처는 Ctrl+V)"></textarea>',
     '<div class="hint" id="h-page"></div>',
     '</section>',
     '</div>',
-    '<div id="foot"><span>[저장]을 누르면 구글 시트에 바로 기록됩니다 · 20초마다 최신 목록을 다시 불러옵니다</span></div>'
+    '<div id="foot"><span>[저장]을 누르면 구글 시트에 바로 기록됩니다 (사진은 드라이브에 저장 · 목록에 미리보기) · 20초마다 최신 목록을 다시 불러옵니다</span></div>',
+    '<input type="file" id="f-common" accept="image/*" hidden>',
+    '<input type="file" id="f-page" accept="image/*" hidden>',
+    '<div class="lb" id="lb" hidden><div class="lbx"><img id="lbi" alt="첨부한 사진 크게 보기">',
+    '<div class="lbb"><span id="lbn"></span><button type="button" id="lbx-btn">✕ 닫기</button></div></div></div>'
   ].join('');
+
+  /* v27 195: 새 창 메모장에도 사진 첨부 — 원래 스크립트 맨 끝(같은 스코프)에 붙인다 */
+  var WIN_EXTRA = "/* ===== v27 195번 (새 창): 사진 첨부 · 미리보기 · 목록 사진 · 라이트박스 =====\n   본 화면(#v22-memo-bg)과 같은 규칙 — Ctrl+V / [📷 사진] / 최대 가로 1400px JPEG 압축 /\n   [저장] 때 imageBase64·imageMime·imageName 동봉 / 목록 카드 사진은 눌러서 크게 본다. */\nvar IMGW = { common: null, page: null };\nvar IMG_MAX_W = 1400, IMG_MAX_H = 1400, IMG_KEEP = 700 * 1024, IMG_MAXB = 2500 * 1024;\n\nfunction kOf(w) { return w === 'common' ? 'common' : 'page'; }\nfunction kbT(n) {\n  n = Number(n) || 0;\n  if (n >= 1024 * 1024) return (Math.round(n / 1024 / 102.4) / 10) + 'MB';\n  return Math.max(1, Math.round(n / 1024)) + 'KB';\n}\nfunction thumbUrl(u) {\n  var s = String(u || '');\n  var m = s.match(/[?&]id=([A-Za-z0-9_-]+)/) || s.match(/\\/d\\/([A-Za-z0-9_-]+)/);\n  return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600' : '';\n}\nfunction picFallback(im) {\n  if (!im || im.getAttribute('data-fb') === '1') return;\n  im.setAttribute('data-fb', '1');\n  var u = im.getAttribute('src') || '', a = thumbUrl(u);\n  if (a && a !== u) im.src = a;\n}\nfunction readImg(file) {\n  return new Promise(function (resolve, reject) {\n    var fr = new FileReader();\n    fr.onerror = function () { reject(new Error('사진을 읽지 못했습니다')); };\n    fr.onload = function () {\n      var raw = String(fr.result || ''), g = new Image();\n      g.onerror = function () { reject(new Error('사진 형식을 읽지 못했습니다')); };\n      g.onload = function () {\n        var w0 = g.naturalWidth || g.width || 0, h0 = g.naturalHeight || g.height || 0;\n        var mime0 = file.type || 'image/png';\n        if (!w0 || !h0) { reject(new Error('사진 크기를 읽지 못했습니다')); return; }\n        if (w0 <= IMG_MAX_W && h0 <= IMG_MAX_H && file.size <= IMG_KEEP && (mime0 === 'image/png' || mime0 === 'image/jpeg')) {\n          resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, bytes: file.size, resized: false });\n          return;\n        }\n        var scale = Math.min(1, IMG_MAX_W / w0, IMG_MAX_H / h0), tries = 0;\n        (function enc() {\n          var cw = Math.max(1, Math.round(w0 * scale)), ch = Math.max(1, Math.round(h0 * scale));\n          var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;\n          var x = cv.getContext('2d');\n          x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, cw, ch);\n          x.drawImage(g, 0, 0, cw, ch);\n          var data = '';\n          try { data = cv.toDataURL('image/jpeg', 0.85); } catch (e) { data = ''; }\n          if (!data) { resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, bytes: file.size, resized: false }); return; }\n          var bytes = Math.round((data.split(',')[1] || '').length * 3 / 4);\n          if (bytes > IMG_MAXB && tries < 4 && scale > 0.25) { tries++; scale *= 0.75; enc(); return; }\n          resolve({ dataUrl: data, mime: 'image/jpeg', w: cw, h: ch, bytes: bytes, resized: true });\n        })();\n      };\n      g.src = raw;\n    };\n    fr.readAsDataURL(file);\n  });\n}\nfunction showTh(k) {\n  var box = $('th-' + k), im = $('thi-' + k), tx = $('tht-' + k), o = IMGW[k];\n  if (!box) return;\n  if (!o) { box.hidden = true; if (im) im.removeAttribute('src'); if (tx) tx.textContent = ''; return; }\n  if (im) im.src = o.dataUrl;\n  if (tx) tx.textContent = '📷 ' + (o.name || '사진') + ' · ' + o.w + '×' + o.h + ' · ' + kbT(o.bytes) + (o.resized ? ' (자동 압축)' : '');\n  box.hidden = false;\n}\nfunction clearImg(k, quiet) {\n  IMGW[k] = null;\n  showTh(k);\n  if (!quiet) hint(k, '첨부한 사진을 취소했습니다.');\n}\nfunction attach(w, file, name) {\n  var k = kOf(w);\n  if (!file || !/^image\\//.test(file.type || '')) { hint(w, '사진 파일만 붙일 수 있습니다 (화면 캡처·PNG·JPG 등).'); return; }\n  hint(w, '사진을 준비하는 중…');\n  readImg(file).then(function (o) {\n    o.name = String(name || file.name || '사진').slice(0, 120);\n    IMGW[k] = o;\n    showTh(k);\n    hint(w, '📷 사진 1장이 첨부되었습니다 (' + o.w + '×' + o.h + ' · ' + kbT(o.bytes) + (o.resized ? ' · 자동 압축' : '') + ') — [저장]을 누르면 메모와 함께 저장됩니다.');\n  }).catch(function (e) { hint(w, '사진을 붙이지 못했습니다 — ' + ((e && e.message) || '읽기 오류')); });\n}\nfunction openLb(url, nm) {\n  var lb = $('lb'), im = $('lbi'), ne = $('lbn');\n  if (!lb || !im || !url) return;\n  im.setAttribute('data-fb', '');\n  im.onerror = function () { picFallback(im); };\n  im.src = url;\n  if (ne) ne.textContent = '📷 ' + (nm || '첨부 사진');\n  lb.hidden = false;\n}\nfunction closeLb() {\n  var lb = $('lb'), im = $('lbi');\n  if (lb) lb.hidden = true;\n  if (im) { im.onerror = null; im.removeAttribute('src'); }\n}\n\n/* ---- 목록 카드에 사진 미리보기 ---- */\nnorm = function (it) {\n  if (it == null) return null;\n  if (typeof it === 'string') return { page: '공통', memo: it, time: '', image: '' };\n  if (Object.prototype.toString.call(it) === '[object Array]') {\n    return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || ''), image: String(it[3] || '') };\n  }\n  var page = it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : '');\n  var memo = it.memo != null ? it.memo : (it['메모'] != null ? it['메모'] : (it.content != null ? it.content : (it.text != null ? it.text : (it['내용'] != null ? it['내용'] : ''))));\n  var time = it.time != null ? it.time : (it['시간'] != null ? it['시간'] : (it.date != null ? it.date : (it.at != null ? it.at : (it.timestamp != null ? it.timestamp : ''))));\n  var image = it.image != null ? it.image : (it['이미지'] != null ? it['이미지'] : (it.imageUrl != null ? it.imageUrl : (it['사진'] != null ? it['사진'] : '')));\n  return { page: String(page), memo: String(memo), time: String(time), image: String(image) };\n};\n\ndraw = function (w, list) {\n  var box = $(w === 'common' ? 'l-common' : 'l-page');\n  if (!box) return;\n  if (!list.length) {\n    box.innerHTML = '<div class=\"empty\">' + (err ? '아직 불러오지 못했습니다. [↻ 새로고침]을 눌러 주세요.' : '저장된 메모가 없습니다.') + '</div>';\n    return;\n  }\n  box.innerHTML = list.slice().reverse().map(function (x) {\n    var t = timeText(x.time), u = String(x.image || '').trim(), pic = '';\n    if (u) {\n      pic = '<button type=\"button\" class=\"picb\" data-img=\"' + esc(u) + '\" data-name=\"' + esc(String(x.memo || '첨부 사진').slice(0, 40)) +\n        '\"><img class=\"pic\" src=\"' + esc(u) + '\" alt=\"첨부 사진 미리보기\" loading=\"lazy\" onerror=\"window.__v27fb(this)\"></button>' +\n        '<span class=\"picn\">📷 눌러서 크게 보기</span>';\n    }\n    return '<div class=\"item\">' + (t ? '<span class=\"t\">' + esc(t) + '</span>' : '') +\n      '<div class=\"m\">' + esc(x.memo) + '</div>' + pic + '</div>';\n  }).join('');\n  Array.prototype.forEach.call(box.querySelectorAll('.picb'), function (b) {\n    b.addEventListener('click', function () { openLb(b.getAttribute('data-img') || '', b.getAttribute('data-name') || ''); });\n  });\n};\n\n/* ---- [저장] : 사진이 있으면 함께 보낸다 ---- */\nsave = function (w) {\n  if (busy) return;\n  var page = (w === 'common') ? '공통' : PAGE;\n  var ta = $(w === 'common' ? 't-common' : 't-page');\n  var memo = (ta && ta.value ? ta.value : '').trim();\n  var im = IMGW[kOf(w)];\n  if (!memo && !im) { hint(w, '적은 내용이 없습니다. 한 줄이라도 적거나 [📷 사진]으로 사진을 붙여 주세요.'); if (ta) ta.focus(); return; }\n  if (!memo && im) memo = '📷 사진';\n  busy = true;\n  var btn = $(w === 'common' ? 's-common' : 's-page');\n  if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }\n  hint(w, im ? '사진을 함께 보내는 중…' : '저장 중…');\n  var payload = { page: page, memo: memo };\n  if (im) {\n    payload.imageBase64 = String(im.dataUrl).split(',')[1] || '';\n    payload.imageMime = im.mime || 'image/png';\n    payload.imageName = im.name || '사진';\n  }\n  post(payload).then(function () {\n    if (ta) ta.value = '';\n    if (im) clearImg(kOf(w), true);\n    stopVoice();\n    hint(w, (im ? '사진과 함께 저장 요청을 보냈습니다. ' : '저장 요청을 보냈습니다. ') + '목록을 다시 불러오는 중…');\n    return load().then(function (list) {\n      var found = (list || []).some(function (x) { return String(x.memo).trim() === memo && pageKey(x.page) === pageKey(page); });\n      if (found) hint(w, '저장했습니다. (' + page + (im ? ' · 사진 1장' : '') + ')');\n      else hint(w, '⚠️ 저장 요청은 보냈지만 목록에서 확인되지 않았습니다. 잠시 뒤 [↻ 새로고침]을 눌러 확인해 주세요.');\n    }).catch(function () {\n      items.push({ page: page, memo: memo, time: new Date().toISOString(), image: '' });\n      render();\n      hint(w, '저장 요청을 보냈습니다. (시트 목록은 아직 확인하지 못했습니다 — [↻ 새로고침])');\n    });\n  }).catch(function (e) {\n    hint(w, '저장하지 못했습니다 — ' + ((e && e.message) || '연결 오류') + ' · 잠시 뒤 다시 눌러 주세요.');\n  }).then(function () {\n    busy = false;\n    if (btn) { btn.disabled = false; btn.textContent = '저장'; }\n  });\n};\n\n/* ---- 붙이기(버튼·Ctrl+V) ---- */\nwindow.__v27fb = picFallback;\n(function bindImg() {\n  ['common', 'page'].forEach(function (w) {\n    var ta = $(w === 'common' ? 't-common' : 't-page');\n    if (ta) {\n      ta.addEventListener('paste', function (e) {\n        var dt = e.clipboardData;\n        if (!dt) return;\n        var f = null, i;\n        if (dt.items && dt.items.length) {\n          for (i = 0; i < dt.items.length; i++) {\n            var it = dt.items[i];\n            if (it.kind === 'file' && /^image\\//.test(it.type || '')) { f = it.getAsFile(); if (f) break; }\n          }\n        }\n        if (!f && dt.files && dt.files.length) {\n          for (i = 0; i < dt.files.length; i++) { if (/^image\\//.test(dt.files[i].type || '')) { f = dt.files[i]; break; } }\n        }\n        if (!f) return;\n        e.preventDefault();\n        attach(w, f, '붙여넣은 화면 캡처');\n      });\n    }\n    var pb = $('ph-' + w), fi = $('f-' + w);\n    if (pb && fi) pb.addEventListener('click', function () { fi.click(); });\n    if (fi) {\n      fi.addEventListener('change', function () {\n        var f = fi.files && fi.files[0];\n        if (f) attach(w, f, f.name || '사진');\n        fi.value = '';\n      });\n    }\n    var tx = $('thx-' + w);\n    if (tx) tx.addEventListener('click', function () { clearImg(kOf(w)); });\n  });\n  var lb = $('lb');\n  if (lb) lb.addEventListener('click', function (e) { if (e.target === lb || (e.target && e.target.id === 'lbi')) closeLb(); });\n  var cb = $('lbx-btn');\n  if (cb) cb.addEventListener('click', closeLb);\n  document.addEventListener('keydown', function (e) {\n    var b = $('lb');\n    if (e.key === 'Escape' && b && !b.hidden) { closeLb(); e.stopPropagation(); }\n  }, true);\n})();";
 
   var WIN_JS = [
     '(function(){',
@@ -26105,8 +26490,10 @@ bindQA();
     'document.title="📝 메모장 — "+PAGE;',
     'load().catch(function(){});timer=setInterval(function(){load().catch(function(){});},20000);',
     'window.addEventListener("beforeunload",function(){if(timer)clearInterval(timer);});',
+    '/*__V27_EXTRA__*/',
     '})();'
   ].join('\n');
+  WIN_JS = WIN_JS.split('/*__V27_EXTRA__*/').join(WIN_EXTRA);
 
   function buildMemoWinDoc(page) {
     var pgJson = JSON.stringify(String(page || '1페이지'));
