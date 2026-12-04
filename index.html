@@ -25366,8 +25366,17 @@ bindQA();
     });
   }
 
-  /* ---------- 음성 입력 (PC 크롬 마이크, ko-KR) ---------- */
+  /* ---------- 음성 입력 (PC 크롬 마이크, ko-KR) ----------
+     v26 197 후속 — 자동 재연결
+     · 크롬이 스스로 인식을 끊으면(onend) 0.2초 뒤 같은 입력칸에 다시 연결해
+       textarea 의 기존 내용 뒤에 이어서 받아 적는다.
+     · 사용자가 [⏹ 음성입력 중지]를 누르면 다시 연결하지 않는다(S.userStopped).
+     · 마이크 권한 거부처럼 다시 해도 안 되는 오류는 반복하지 않고 멈춘다.
+     · 말소리가 5분(300초) 없으면 안전하게 스스로 멈춘다. */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var AUTO_RESTART_MS = 200;        /* 끊긴 뒤 다시 연결까지 */
+  var SILENCE_LIMIT_MS = 300000;    /* 5분 동안 말소리가 없으면 안전 종료 */
+  var FATAL_SR = { 'not-allowed': 1, 'service-not-allowed': 1, 'audio-capture': 1 };
 
   function setVoiceBtn(w, on) {
     var b = byId(w === 'common' ? 'v22-voice-common' : 'v22-voice-page');
@@ -25376,33 +25385,56 @@ bindQA();
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.textContent = on ? '⏹ 음성입력 중지' : '🎙️ 음성입력';
   }
-  function stopVoice() {
-    if (S.rec) { try { S.rec.stop(); } catch (e) { } }
-    if (S.which) setVoiceBtn(S.which, false);
-    S.rec = null; S.which = null; S.base = '';
+
+  function clearVoiceTimers() {
+    if (S.restartTimer) { clearTimeout(S.restartTimer); S.restartTimer = null; }
+    if (S.idleTimer) { clearInterval(S.idleTimer); S.idleTimer = null; }
+    if (S.watchdog) { clearTimeout(S.watchdog); S.watchdog = null; }
   }
-  function voiceToggle(w) {
-    if (!SR) {
-      setHint(w, '이 브라우저는 음성인식을 지원하지 않습니다. PC 크롬에서 열면 마이크로 말해 적을 수 있고, 지금은 타자로 적어 주세요.');
+
+  /* 사용자가 직접 멈춤/저장/창 닫기 — 자동 재연결 금지 */
+  function stopVoice() {
+    S.userStopped = true;
+    clearVoiceTimers();
+    var rec = S.rec;
+    S.rec = null;
+    if (rec) { try { rec.onend = null; rec.stop(); } catch (e) { } }
+    if (S.which) setVoiceBtn(S.which, false);
+    S.which = null; S.base = '';
+  }
+
+  /* 말소리가 5분 없으면 안전 종료 */
+  function checkSilence() {
+    if (!S.which) {
+      if (S.idleTimer) { clearInterval(S.idleTimer); S.idleTimer = null; }
       return;
     }
-    if (S.which === w) { stopVoice(); setHint(w, '음성입력을 멈췄습니다.'); return; }
+    if (Date.now() - (S.lastSpeech || 0) < SILENCE_LIMIT_MS) return;
+    var w = S.which;
     stopVoice();
+    setHint(w, '5분 동안 말소리가 없어 음성입력을 안전하게 멈췄습니다. 다시 누르면 이어서 받아 적습니다.');
+  }
+
+  function startVoice(w, seed) {
     var ta = taEl(w);
     var rec = new SR();
     rec.lang = 'ko-KR';
     rec.continuous = true;
     rec.interimResults = true;
-    S.rec = rec; S.which = w;
-    S.base = (ta && ta.value ? ta.value : '');
-    if (S.base && !/\s$/.test(S.base)) S.base += ' ';
+    S.rec = rec;
+    S.which = w;
+    S.base = seed || '';
+    S.userStopped = false;
+    S.lastSpeech = Date.now();
+    if (S.idleTimer) clearInterval(S.idleTimer);
+    S.idleTimer = setInterval(checkSilence, 1000);
+
     var started = false;
-    var watchdog = null;
     rec.onstart = function () {
       started = true;
-      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+      if (S.watchdog) { clearTimeout(S.watchdog); S.watchdog = null; }
       setVoiceBtn(w, true);
-      setHint(w, '듣고 있습니다. 말씀하세요. (다시 누르면 멈춥니다)');
+      setHint(w, '듣고 있습니다. 말씀하세요. (다시 누르면 멈춥니다 · 끊겨도 자동으로 다시 연결합니다)');
     };
     rec.onresult = function (ev) {
       var fin = '', itm = '';
@@ -25411,31 +25443,81 @@ bindQA();
         if (r.isFinal) fin += r[0].transcript; else itm += r[0].transcript;
       }
       if (fin) S.base += fin;
+      S.lastSpeech = Date.now();
       if (ta) { ta.value = S.base + itm; ta.scrollTop = ta.scrollHeight; }
     };
     rec.onerror = function (ev) {
+      var code = ev.error || '';
       var m = {
         'not-allowed': '마이크 권한이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꿔 주세요.',
         'service-not-allowed': '마이크 권한이 막혀 있습니다. 크롬 설정에서 이 사이트의 마이크를 허용해 주세요.',
         'no-speech': '말소리가 들리지 않았습니다. 마이크 가까이에서 다시 말해 주세요.',
         'audio-capture': '마이크를 찾지 못했습니다. 마이크 연결을 확인해 주세요.',
-        'network': '음성인식 서버에 연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'
-      }[ev.error] || ('음성인식 오류: ' + ev.error);
+        'network': '음성인식 서버에 연결하지 못했습니다. 잠시 뒤 자동으로 다시 연결합니다.'
+      }[code] || ('음성인식 오류: ' + code);
       setHint(w, m);
+      if (FATAL_SR[code]) {                   /* 다시 해도 안 되는 오류 — 자동 재연결 중지 */
+        stopVoice();
+        setHint(w, m + ' (자동 재연결을 멈췄습니다)');
+      }
     };
     rec.onend = function () {
-      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
-      if (S.which === w) { setVoiceBtn(w, false); S.rec = null; S.which = null; }
+      if (S.watchdog) { clearTimeout(S.watchdog); S.watchdog = null; }
+      if (S.rec !== rec) return;              /* 이미 다른 인식기로 바뀐 경우 */
+      S.rec = null;
+      if (S.userStopped || S.which !== w) {
+        if (S.which === w) { setVoiceBtn(w, false); S.which = null; }
+        return;
+      }
+      /* 사용자가 멈추지 않았는데 끊겼다 → 0.2초 뒤 같은 입력칸에 이어서 다시 연결 */
+      if (S.restartTimer) clearTimeout(S.restartTimer);
+      setHint(w, '음성인식이 잠시 끊겨 다시 연결합니다…');
+      S.restartTimer = setTimeout(function () {
+        S.restartTimer = null;
+        if (S.userStopped || S.which !== w) return;
+        var t = taEl(w);
+        startVoice(w, t ? t.value : S.base);
+      }, AUTO_RESTART_MS);
     };
-    try { rec.start(); } catch (e) {
-      setHint(w, '음성인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    try {
+      rec.start();
+    } catch (e) {
+      /* 곧바로 시작하지 못하면 0.2초 뒤 한 번 더 */
+      S.restartTimer = setTimeout(function () {
+        S.restartTimer = null;
+        if (S.userStopped || S.which !== w) return;
+        try {
+          rec.start();
+        } catch (e2) {
+          stopVoice();
+          setHint(w, '음성인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+        }
+      }, AUTO_RESTART_MS);
     }
     /* 보험 — 마이크·권한 문제로 아무 반응이 없을 때 5초 뒤 안내 (조용히 실패하지 않게) */
-    watchdog = setTimeout(function () {
+    S.watchdog = setTimeout(function () {
+      S.watchdog = null;
       if (started || S.which !== w) return;
       setHint(w, '음성인식이 시작되지 않았습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용을 확인하고 다시 눌러 주세요.');
       try { rec.stop(); } catch (e) { }
     }, 5000);
+  }
+
+  function voiceToggle(w) {
+    if (!SR) {
+      setHint(w, '이 브라우저는 음성인식을 지원하지 않습니다. PC 크롬에서 열면 마이크로 말해 적을 수 있고, 지금은 타자로 적어 주세요.');
+      return;
+    }
+    if (S.which === w) { stopVoice(); setHint(w, '음성입력을 멈췄습니다.'); return; }
+    stopVoice();
+    var ta = taEl(w);
+    var seed = '';
+    if (ta && ta.value) {
+      seed = ta.value;
+      if (!/\s$/.test(seed)) seed += ' ';
+    }
+    startVoice(w, seed);
+    setVoiceBtn(w, true);     /* onstart 전에 다시 누르면 바로 멈추도록 */
   }
 
   /* ---------- 창 열기 / 닫기 ---------- */
@@ -25984,20 +26066,36 @@ bindQA();
     '.catch(function(){items.push({page:page,memo:memo,time:new Date().toISOString()});render();hint(w,"저장 요청을 보냈습니다. (시트 목록은 아직 확인하지 못했습니다 — [↻ 새로고침])");});})',
     '.catch(function(e){hint(w,"저장하지 못했습니다 — "+((e&&e.message)||"연결 오류")+" · 잠시 뒤 다시 눌러 주세요.");})',
     '.then(function(){busy=false;if(btn){btn.disabled=false;btn.textContent="저장";}});}',
-    'var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;var rec=null,which=null,base="";',
+    '/* v26 197 후속 — 끊기면 0.2초 뒤 자동 재연결 · [중지] 또는 5분 무음이면 안전 종료 */',
+    'var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;',
+    'var rec=null,which=null,base="",userStopped=false,lastSpeech=0,restartTimer=null,idleTimer=null,watchdog=null;',
+    'var FATAL={"not-allowed":1,"service-not-allowed":1,"audio-capture":1};',
     'function vBtn(w,on){var b=$(w==="common"?"v-common":"v-page");if(!b)return;b.classList.toggle("on",!!on);b.textContent=on?"⏹ 음성입력 중지":"🎙️ 음성입력";}',
-    'function stopVoice(){if(rec){try{rec.stop();}catch(e){}}if(which)vBtn(which,false);rec=null;which=null;base="";}',
+    'function clearT(){if(restartTimer){clearTimeout(restartTimer);restartTimer=null;}if(idleTimer){clearInterval(idleTimer);idleTimer=null;}if(watchdog){clearTimeout(watchdog);watchdog=null;}}',
+    'function stopVoice(){userStopped=true;clearT();var r=rec;rec=null;if(r){try{r.onend=null;r.stop();}catch(e){}}if(which)vBtn(which,false);which=null;base="";}',
+    'function checkSilence(){if(!which){if(idleTimer){clearInterval(idleTimer);idleTimer=null;}return;}',
+    'if(Date.now()-(lastSpeech||0)<300000)return;var w=which;stopVoice();hint(w,"5분 동안 말소리가 없어 음성입력을 안전하게 멈췄습니다. 다시 누르면 이어서 받아 적습니다.");}',
+    'function startVoice(w,seed){var ta=$(w==="common"?"t-common":"t-page");var r=new SR();r.lang="ko-KR";r.continuous=true;r.interimResults=true;',
+    'rec=r;which=w;base=seed||"";userStopped=false;lastSpeech=Date.now();if(idleTimer)clearInterval(idleTimer);idleTimer=setInterval(checkSilence,1000);',
+    'var started=false;',
+    'r.onstart=function(){started=true;if(watchdog){clearTimeout(watchdog);watchdog=null;}vBtn(w,true);hint(w,"듣고 있습니다. 말씀하세요. (다시 누르면 멈춥니다 · 끊겨도 자동으로 다시 연결합니다)");};',
+    'r.onresult=function(ev){var fin="",itm="";for(var i=ev.resultIndex;i<ev.results.length;i++){var x=ev.results[i];if(x.isFinal)fin+=x[0].transcript;else itm+=x[0].transcript;}',
+    'if(fin)base+=fin;lastSpeech=Date.now();if(ta){ta.value=base+itm;ta.scrollTop=ta.scrollHeight;}};',
+    'r.onerror=function(ev){var c=ev.error||"";var m={"not-allowed":"마이크 권한이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꿔 주세요.",',
+    '"no-speech":"말소리가 들리지 않았습니다. 마이크 가까이에서 다시 말해 주세요.","audio-capture":"마이크를 찾지 못했습니다.",',
+    '"network":"음성인식 서버에 연결하지 못했습니다. 잠시 뒤 자동으로 다시 연결합니다."}[c]||("음성인식 오류: "+c);hint(w,m);',
+    'if(FATAL[c]){stopVoice();hint(w,m+" (자동 재연결을 멈췄습니다)");}};',
+    'r.onend=function(){if(watchdog){clearTimeout(watchdog);watchdog=null;}if(rec!==r)return;rec=null;',
+    'if(userStopped||which!==w){if(which===w){vBtn(w,false);which=null;}return;}',
+    'if(restartTimer)clearTimeout(restartTimer);hint(w,"음성인식이 잠시 끊겨 다시 연결합니다…");',
+    'restartTimer=setTimeout(function(){restartTimer=null;if(userStopped||which!==w)return;var t=$(w==="common"?"t-common":"t-page");startVoice(w,t?t.value:base);},200);};',
+    'try{r.start();}catch(e){restartTimer=setTimeout(function(){restartTimer=null;if(userStopped||which!==w)return;',
+    'try{r.start();}catch(e2){stopVoice();hint(w,"음성인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.");}},200);}',
+    'watchdog=setTimeout(function(){watchdog=null;if(started||which!==w)return;hint(w,"음성인식이 시작되지 않았습니다. 잠시 뒤 다시 눌러 주세요.");try{r.stop();}catch(e){}},5000);}',
     'function voice(w){if(!SR){hint(w,"이 브라우저는 음성인식을 지원하지 않습니다. 크롬에서 열면 마이크로 말해 적을 수 있습니다.");return;}',
     'if(which===w){stopVoice();hint(w,"음성입력을 멈췄습니다.");return;}stopVoice();',
-    'var ta=$(w==="common"?"t-common":"t-page");var r=new SR();r.lang="ko-KR";r.continuous=true;r.interimResults=true;rec=r;which=w;',
-    'base=(ta&&ta.value?ta.value:"");if(base&&!/\\s$/.test(base))base+=" ";',
-    'r.onstart=function(){vBtn(w,true);hint(w,"듣고 있습니다. 말씀하세요. (다시 누르면 멈춥니다)");};',
-    'r.onresult=function(ev){var fin="",itm="";for(var i=ev.resultIndex;i<ev.results.length;i++){var x=ev.results[i];if(x.isFinal)fin+=x[0].transcript;else itm+=x[0].transcript;}',
-    'if(fin)base+=fin;if(ta){ta.value=base+itm;ta.scrollTop=ta.scrollHeight;}};',
-    'r.onerror=function(ev){var m={"not-allowed":"마이크 권한이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꿔 주세요.",',
-    '"no-speech":"말소리가 들리지 않았습니다. 마이크 가까이에서 다시 말해 주세요.","audio-capture":"마이크를 찾지 못했습니다."}[ev.error]||("음성인식 오류: "+ev.error);hint(w,m);};',
-    'r.onend=function(){if(which===w){vBtn(w,false);rec=null;which=null;}};',
-    'try{r.start();}catch(e){hint(w,"음성인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.");}}',
+    'var ta=$(w==="common"?"t-common":"t-page");var seed="";if(ta&&ta.value){seed=ta.value;if(!/\\s$/.test(seed))seed+=" ";}',
+    'startVoice(w,seed);vBtn(w,true);}',
     'document.getElementById("v-common").addEventListener("click",function(){voice("common");});',
     'document.getElementById("v-page").addEventListener("click",function(){voice("page");});',
     'document.getElementById("s-common").addEventListener("click",function(){save("common");});',
