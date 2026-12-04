@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v21 (2026-12-04)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v22 (2026-12-04)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -5346,6 +5346,158 @@ html { background: var(--bg); }
   #login_screen .v20-auth-row .btn { min-height: 46px; font-size: 14.5px; }
 }
 </style>
+<style>
+/* =========================================================================
+   v22 CSS (2026-12-04) — 194 · 186 · 187 · 178 · 179 · 190 · 191 · 193
+   ① 사이트 전체 명조체 통일(디자인 유의사항 6번)
+   ② [📝 메모장] 버튼(작업중 앞) · 2중 메모장 창 · 현황조사서 원문 창
+   ③ 2페이지 로그인 간격 50% 확대
+   ④ 3페이지 ④⑦ 인라인 버튼
+   ⑤ 등기부등본 보기: PC는 화면 안 스크롤 → 표 머리 고정이 실제로 동작
+   ========================================================================= */
+
+/* ---------- ① 사이트 전체 명조체 통일 ---------- */
+html, body, body * { font-family: var(--serif) !important; }
+
+/* ---------- ② 194번 [📝 메모장] 버튼 (작업중 바로 앞) ---------- */
+.v22-memo-btn {
+  appearance: none; -webkit-appearance: none;
+  background: none; border: 0; border-bottom: 1.4px solid #18222F; border-radius: 0;
+  font-size: 16px; font-weight: 800; color: #18222F;
+  letter-spacing: -0.01em; line-height: 1.15; padding: 2px 1px 3px;
+  margin-right: 2px; white-space: nowrap; cursor: pointer;
+}
+.v22-memo-btn:hover { color: #000; border-bottom-color: #000; }
+.v22-memo-btn:focus-visible { outline: 2px solid #0F2238; outline-offset: 3px; }
+
+/* ---------- ② 194번 2중 메모장 창 ---------- */
+.v22-memo-bg {
+  position: fixed; inset: 0; z-index: 90; padding: 18px;
+  background: rgba(15,34,56,0.55);
+  display: none; align-items: center; justify-content: center;
+}
+.v22-memo-bg.on { display: flex; }
+.v22-memo-bg[hidden] { display: none !important; }
+.v22-memo {
+  background: #FFFFFF; width: 100%; max-width: 1060px; max-height: calc(100vh - 36px);
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 14px; border-top: 3px solid var(--navy);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.30);
+}
+.v22-memo-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 13px 18px 11px; border-bottom: 1px solid #E6E2D8; background: #FBF9F4;
+}
+.v22-memo-ttl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.v22-memo-ttl b { font-size: 17px; color: #0F2238; }
+.v22-memo-ttl span { font-size: 12px; color: #5F6B7A; }
+.v22-memo-hr { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.v22-memo-state { font-size: 11.5px; color: #5F6B7A; }
+.v22-memo-x {
+  appearance: none; background: none; border: 1px solid #DCD5C7; border-radius: 8px;
+  width: 30px; height: 30px; font-size: 14px; color: #18222F; cursor: pointer;
+}
+.v22-memo-x:hover { border-color: #0F2238; }
+.v22-memo-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  padding: 14px 18px 6px; overflow: auto;
+}
+.v22-pane { display: flex; flex-direction: column; min-width: 0; }
+.v22-pane-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.v22-pane-h b { font-size: 15px; color: #0F2238; }
+.v22-pane-h span { font-size: 11.5px; color: #5F6B7A; }
+.v22-list { min-height: 96px; max-height: 34vh; overflow: auto; background: #FBF9F4; border-radius: 8px; padding: 7px 10px; }
+.v22-item { padding: 5px 0; border-bottom: 1px dashed #E3DCCD; }
+.v22-item:last-child { border-bottom: 0; }
+.v22-item .t { display: block; font-size: 10.5px; color: #7A8494; font-variant-numeric: tabular-nums; }
+.v22-item .m { font-size: 13px; color: #18222F; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.v22-empty { font-size: 12.5px; color: #8A94A3; padding: 22px 2px; text-align: center; }
+.v22-lbl { display: block; margin: 9px 0 4px; font-size: 11.5px; color: #5F6B7A; }
+.v22-ta {
+  width: 100%; min-height: 74px; padding: 8px 10px; border: 1px solid #DCD5C7; border-radius: 8px;
+  font-size: 13.5px; line-height: 1.55; color: #18222F; background: #FFFFFF; resize: vertical;
+}
+.v22-ta:focus { outline: none; border-color: #0F2238; box-shadow: 0 0 0 2px rgba(15,34,56,0.10); }
+.v22-btns { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.v22-voice {
+  appearance: none; display: inline-flex; align-items: center; gap: 5px;
+  min-height: 36px; padding: 7px 12px; border: 1px solid #DCD5C7; border-radius: 8px;
+  background: #FFFFFF; color: #18222F; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.v22-voice:hover { border-color: #0F2238; }
+.v22-voice.on { background: #B91C1C; border-color: #B91C1C; color: #FFFFFF; }
+.v22-save {
+  appearance: none; margin-left: auto; min-height: 36px; padding: 7px 20px;
+  border: 1px solid #0F2238; border-radius: 8px; background: #0F2238; color: #FFFFFF;
+  font-size: 13.5px; font-weight: 800; cursor: pointer;
+}
+.v22-save:hover { background: #1B3654; }
+.v22-save[disabled] { opacity: 0.55; cursor: default; }
+.v22-hint { min-height: 15px; margin-top: 5px; font-size: 11.5px; color: #9E6B00; }
+.v22-memo-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 18px 12px; border-top: 1px solid #E6E2D8; font-size: 11.5px; color: #5F6B7A;
+}
+.v22-refresh {
+  appearance: none; border: 1px solid #DCD5C7; background: #FFFFFF; border-radius: 8px;
+  padding: 5px 12px; font-size: 12px; color: #18222F; cursor: pointer;
+}
+.v22-refresh:hover { border-color: #0F2238; }
+body.v22-memo-open { overflow: hidden; }
+
+/* ---------- ② 178번 현황조사서 원문 창 ---------- */
+.v22-sv { max-width: 760px; }
+.v22-sv-body { padding: 14px 20px; overflow: auto; }
+.v22-pre { margin: 0; font-size: 13px; line-height: 1.7; color: #18222F; white-space: pre-wrap; word-break: break-word; }
+
+/* ---------- ③ 186 · 187번 2페이지 로그인 ---------- */
+/* 제목을 지우면 .field 가 #auth-login 의 첫 자식이 되어 기존 h1용 규칙(margin 16px !important)을
+   받으므로, 아이디 칸부터 같은 19.5px 이 되도록 한 단계 더 특정해 덮는다. */
+#login_screen #auth-login .field,
+#login_screen .v20-auth .field { margin-bottom: 19.5px !important; }
+#login_screen .v20-auth-row { margin-top: 9px; }
+#login_screen .v20-auth .legal-alert-box.lgb-v8 { margin-top: 30px; }
+
+/* ---------- ④ 178 · 179번 3페이지 ④⑦ 인라인 버튼 ---------- */
+.v22-occ { margin-bottom: 7px; }
+.v22-occ p { margin: 0 0 2px; }
+.v22-act-row { margin-top: 7px; }
+/* flex 를 쓰면 긴 문구가 max-content 로 계산돼 버튼이 다음 줄로 밀리므로,
+   문단은 그대로 흐르게 두고 버튼만 인라인으로 붙인다(문구 바로 옆). */
+.v22-inline-lead { display: block; }
+.v22-inline-btn {
+  appearance: none; display: inline-flex; align-items: baseline; gap: 4px;
+  margin-left: 4px; vertical-align: baseline;
+  padding: 2px 9px; border: 1px solid #C9BE9F; border-radius: 6px; background: #FFFFFF;
+  color: #0F2238; font-size: 12px; font-weight: 700; line-height: 1.5; cursor: pointer;
+  white-space: nowrap;
+}
+.v22-inline-btn:hover { border-color: #0F2238; background: #FBF9F4; }
+.v22-inline-btn:focus-visible { outline: 2px solid #0F2238; outline-offset: 2px; }
+
+/* ---------- ⑤ 등기부등본 보기 (PC: 화면 안 스크롤 → 표 머리 고정 동작) ---------- */
+@media (min-width: 901px) {
+  #registry_sample_screen { height: var(--v22-reg-h, calc(100vh - 60px)); overflow: hidden; }
+  #registry_sample_frame { height: var(--v22-reg-h, calc(100vh - 60px)) !important; }
+}
+
+/* ---------- 모바일 ---------- */
+@media (max-width: 860px) {
+  .v22-memo-grid { grid-template-columns: 1fr; gap: 12px; padding: 11px 13px 6px; }
+  .v22-memo { max-height: calc(100vh - 16px); }
+  .v22-memo-bg { padding: 8px; }
+  .v22-memo-head { padding: 10px 13px 8px; }
+  .v22-memo-ttl b { font-size: 15.5px; }
+  .v22-memo-ttl span { display: none; }       /* 좁은 화면에서는 설명 한 줄을 접어 입력칸 자리를 만든다 */
+  .v22-pane-h span { font-size: 11px; }
+  .v22-list { min-height: 62px; max-height: 18vh; }
+  .v22-ta { min-height: 58px; }
+  .v22-lbl { margin: 7px 0 3px; }
+  .v22-hint { min-height: 0; }
+  .v22-memo-foot { padding: 7px 13px 9px; font-size: 11px; flex-wrap: wrap; }
+  .v22-memo-btn { font-size: 14.5px; }
+}
+</style>
 </head>
 <body>
 
@@ -5369,6 +5521,7 @@ html { background: var(--bg); }
 <header class="topbar no-print" id="topbar">
   <div class="brand brand-v8" onclick="goSearchFresh()" aria-label="처음으로"></div>
   <div class="top-right">
+    <button type="button" class="v22-memo-btn" id="v22-memo-btn" aria-haspopup="dialog" aria-controls="v22-memo-bg" title="이 페이지 수정 메모 (공통 + 이 페이지 · 음성입력)" onclick="v22MemoOpen()">📝 메모장</button>
     <div class="v19-work" id="v19-work">
       <button type="button" class="v19-work-btn" id="v19-work-btn" aria-expanded="false" aria-controls="v19-work-panel" onclick="v19Panel()" title="임시·테스트 기능 모음 (정식 오픈 시 제거)">작업중</button>
       <div class="v19-panel" id="v19-work-panel" role="dialog" aria-label="작업중 메뉴" hidden>
@@ -5421,7 +5574,7 @@ html { background: var(--bg); }
           <button type="button" class="v19-p-btn" id="v20-tl-admin" onclick="v20TestLogin('admin')">조상길 (관리자)</button>
         </div>
 
-        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v21 (2026-12-04)</b></div>
+        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v22 (2026-12-04)</b></div>
       </div>
     </div>
     <button class="btn sm primary v19-login" id="btn-top-login" onclick="v8TopLogin()">[로그인]</button>
@@ -5436,7 +5589,6 @@ html { background: var(--bg); }
   <div class="v20-auth">
     <!-- 로그인 -->
     <div id="auth-login">
-      <h1 class="v20-auth-h">로그인</h1>
       <div class="field"><label for="li-id">아이디</label><input id="li-id" value="b2c" placeholder="b2c · b2b · admin" autocomplete="username" /></div>
       <div class="field"><label for="li-pw">비밀번호</label><input id="li-pw" type="password" value="1234" placeholder="기본 1234" autocomplete="current-password" /></div>
       <div class="err" id="li-err"></div>
@@ -6255,7 +6407,7 @@ html { background: var(--bg); }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
-    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    background:var(--bg); color:var(--ink); font-family:var(--serif);
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
     font-size:15px; line-height:1.55;
   }
@@ -6278,7 +6430,7 @@ html { background: var(--bg); }
     font-family:var(--serif); font-weight:700; color:var(--navy);
     font-size:31px; line-height:1.28; letter-spacing:-.01em; margin:12px 0 6px;
   }
-  h1.title .case{font-family:var(--sans); font-weight:800; letter-spacing:0;}
+  h1.title .case{font-family:var(--serif); font-weight:800; letter-spacing:0;}
   .addr{font-size:15px; color:var(--sub); margin:0;}
   .meta{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none;}
   .meta li{
@@ -6331,7 +6483,7 @@ html { background: var(--bg); }
   .seg{display:inline-flex; background:#FFFFFF; border:1px solid var(--line); border-radius:11px; padding:4px; gap:4px;}
   .seg button{
     appearance:none; border:0; background:transparent; cursor:pointer;
-    font-family:var(--sans); font-size:14px; font-weight:700; color:var(--navy-soft);
+    font-family:var(--serif); font-size:14px; font-weight:700; color:var(--navy-soft);
     padding:9px 16px; border-radius:8px; line-height:1.2; white-space:nowrap;
     transition:background .15s ease, color .15s ease, box-shadow .15s ease;
   }
@@ -6419,7 +6571,7 @@ html { background: var(--bg); }
   /* ── 하단 버튼 ───────────────────────────── */
   .actions{display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 0;}
   .btn{
-    appearance:none; cursor:pointer; font-family:var(--sans); font-size:13px; font-weight:700;
+    appearance:none; cursor:pointer; font-family:var(--serif); font-size:13px; font-weight:700;
     color:var(--navy); background:#FFFFFF; border:1px solid var(--line); border-radius:9px;
     padding:10px 15px; line-height:1.2; display:inline-flex; align-items:center; gap:7px;
     transition:background .15s ease, border-color .15s ease;
@@ -6429,7 +6581,7 @@ html { background: var(--bg); }
   .btn[aria-expanded=&quot;true&quot;]{background:var(--navy); color:#FFFFFF; border-color:var(--navy);}
   .panel{margin-top:12px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 18px;}
   .panel[hidden]{display:none;}
-  .panel h3{margin:0 0 6px; font-size:13.5px; color:var(--navy); font-family:var(--sans);}
+  .panel h3{margin:0 0 6px; font-size:13.5px; color:var(--navy); font-family:var(--serif);}
   .panel p{margin:0; font-size:13px; color:var(--sub); line-height:1.62;}
   .panel .hint{margin-top:8px; font-size:12px; color:var(--muted);}
 
@@ -6494,6 +6646,46 @@ html { background: var(--bg); }
     .seg button{font-size:12.5px; padding:9px 6px;}
     .stat .l{font-size:11px;}
   }
+&lt;/style&gt;
+&lt;style&gt;
+/* ==========================================================================
+   v22 덧씌움 (2026-12-04) — 190 · 191 · 193번
+   ① 겉 박스·맨 왼쪽/오른쪽 세로 테두리선 제거, 행 강조 왼쪽 세로막대도 제거
+   ② 표·리스트 행간(line-height)·줄 간격(padding) 축소 — 스크롤 최소화
+   ③ 표 머리(필드명) 스크롤 시 상단 고정, 단어 중간 끊김 방지
+   ④ 선순위 가등기·전세권 「확인 필요」 안내 + 3대 확인 경로
+   ========================================================================== */
+  html, body { font-family: var(--serif); }
+  .tbl { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .thead {
+    height: 36px; background: var(--bg);
+    border-top: 1.6px solid var(--navy); border-bottom: 1px solid var(--line);
+    position: -webkit-sticky; position: sticky; top: 0; z-index: 6;
+  }
+  .row { padding-top: 9px; padding-bottom: 9px; }
+  .row.r-assume, .row.r-check { box-shadow: none; }
+  .cell { line-height: 1.4; word-break: keep-all; }
+  .cell .line2 { margin-top: 1px; line-height: 1.32; }
+  .ghead { padding-top: 7px; padding-bottom: 7px; }
+  .baseline { padding-top: 5px; padding-bottom: 6px; }
+  .tnote { padding-top: 9px; padding-bottom: 11px; line-height: 1.45; }
+  .foot ul { line-height: 1.5; }
+  .foot li { margin: 0; }
+  .seg button, .btn, .panel h3 { font-family: var(--serif); }
+  .row .prior-tag { color: var(--amber); font-weight: 700; font-size: 10.5px; }
+
+  /* 193번 — 확인 필요(노랑)와 3대 확인 경로 (겉 박스·좌우 세로선 없음) */
+  .guide3 { margin: 15px 0 0; padding: 11px 0 2px; border-top: 1px solid var(--line); }
+  .g3-h { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .g3-h b {
+    font-size: 12.5px; color: var(--amber); background: var(--amber-bg);
+    border: 1px solid #FDE68A; border-radius: 6px; padding: 2px 8px; white-space: nowrap;
+  }
+  .g3-h span { font-size: 12px; color: var(--sub); }
+  .g3-b { margin: 8px 0 4px; font-size: 12.5px; color: var(--sub); }
+  .g3-l { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--sub); line-height: 1.55; }
+  .g3-l li { margin: 1px 0; }
+  .g3-l b { color: var(--ink); }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -6589,6 +6781,17 @@ html { background: var(--bg); }
     &lt;div class=&quot;tnote&quot; id=&quot;tnote&quot;&gt;
       표시 원칙: 등기부등본에 기재된 권리만 표시합니다. 순위번호는 공개 자료에서 확인된 &lt;b&gt;갑구 2번(가처분)&lt;/b&gt; 외에는 등기부 원문 확인 대상입니다.
     &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;!-- v22 193번 — 「확인 필요」(노랑) 판정과 3대 확인 경로 --&gt;
+  &lt;section class=&quot;guide3&quot; aria-label=&quot;확인 필요 판정 기준과 3대 확인 경로&quot;&gt;
+    &lt;div class=&quot;g3-h&quot;&gt;&lt;b&gt;🟡 확인 필요&lt;/b&gt;&lt;span&gt;선순위 가등기 · 선순위 전세권 — 등기부등본만으로 소멸·인수가 확정되지 않는 권리&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;g3-b&quot;&gt;위 표에서 &lt;b&gt;노란색 [확인 필요]&lt;/b&gt;로 표시된 권리는 아래 &lt;b&gt;3곳&lt;/b&gt;까지 확인해야 결론이 납니다.&lt;/div&gt;
+    &lt;ol class=&quot;g3-l&quot;&gt;
+      &lt;li&gt;&lt;b&gt;매각물건명세서&lt;/b&gt; — 매각으로 소멸되지 않는 권리·비고란 기재&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;문건/송달내역&lt;/b&gt; — 권리신고·채권계산서·배당요구 신청서 접수 여부&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;등기부 갑구 경매개시결정 · 사건기본내역&lt;/b&gt; — 신청채권자 이름 대조(직접 경매신청 여부)&lt;/li&gt;
+    &lt;/ol&gt;
   &lt;/section&gt;
 
   &lt;!-- ④ 하단 --&gt;
@@ -6871,6 +7074,44 @@ html { background: var(--bg); }
   });
 
   render('date');
+})();
+&lt;/script&gt;
+&lt;script&gt;
+/* ==========================================================================
+   v22 193번 — 선순위 가등기·전세권은 등기부만으로 확정되지 않으므로
+   「경매로 소멸」로 적혀 있어도 노랑(확인 필요)으로 되돌리고 3대 경로 확인을 붙인다.
+   ========================================================================== */
+(function () {
+  var tb = document.getElementById('tbody');
+  if (!tb || !window.MutationObserver) return;
+  function tag() {
+    var rows = tb.querySelectorAll('.row');
+    Array.prototype.forEach.call(rows, function (row) {
+      var p = row.querySelector('.purpose');
+      if (!p || !/가등기|전세권/.test(p.textContent || '')) return;
+      var b = row.querySelector('.badge');
+      if (!b) return;
+      if (b.classList.contains('assume') || b.classList.contains('base')) return;
+      if (!b.classList.contains('check')) {
+        b.classList.remove('gone');
+        b.classList.add('check');
+        b.textContent = '확인 필요';
+        row.classList.remove('r-gone');
+        row.classList.add('r-check');
+      }
+      if (!row.querySelector('.prior-tag')) {
+        var v = row.querySelector('.cell.res .v');
+        if (v) {
+          var s = document.createElement('span');
+          s.className = 'line2 prior-tag';
+          s.textContent = '3대 경로 확인 필요';
+          v.appendChild(s);
+        }
+      }
+    });
+  }
+  new MutationObserver(function () { tag(); }).observe(tb, { childList: true, subtree: false });
+  tag();
 })();
 &lt;/script&gt;
 &lt;/body&gt;
@@ -19905,7 +20146,7 @@ function removeBatchCase(uid, ev) {
         foot: '위험 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.'
       },
       {
-        no: '④', key: 'occ', title: '현재 누가 살고있나요?', g: g4,
+        no: '④', key: 'occ', title: '현재 누가 살고 있나요?', g: g4,
         lead: '', subs: [{ t: '점유자', g: g4 }]
       },
       {
@@ -21481,7 +21722,7 @@ function removeBatchCase(uid, ev) {
       { no: '①', key: 'q1', title: '입찰 전 꼭 확인해보아야 할 사항', g: g1 },
       { no: '②', key: 'ten', title: '낙찰자가 떠안아야 하는 임차보증금이 있나요?', g: g2, flat: (T.caseNo === 1) },
       { no: '③', key: 'q3', title: '낙찰자가 떠안아야 하는 임차보증금이 아닌 다른 위험', g: g3 },
-      { no: '④', key: 'occ', title: '현재 누가 살고있나요?', g: g4 },
+      { no: '④', key: 'occ', title: '현재 누가 살고 있나요?', g: g4 },
       { no: '⑤', key: 'unreg', title: '낙찰물건 중 아직 등기가 안 된 물건이 있나요?', g: g5 },
       { no: '⑥', key: 'noown', title: '낙찰을 받아도 낙찰자 소유가 안 되는 물건이 있나요?', g: g6 },
       { no: '⑦', key: 'viol', title: '불법증축 등 위반건축물이 있나요?', g: g7 }
@@ -21872,19 +22113,15 @@ function removeBatchCase(uid, ev) {
     out += tenDetailHtml(c, info);
     return out;
   }
+  /* v22 178번 — 현황조사서 핵심 1~2줄 요약 + [📄 현황조사서 원문 보기] */
   function bodyOcc(c) {
-    var ten = c.tenants || [];
-    var occ = c.occ || '';
-    var label = { '소유자거주': '소유자가 직접 거주', '공실추정': '공실로 추정 (현장 확인 필요)',
-      '점유불명': '점유자 확인 불명 (폐문 등)', '임차인 점유': '임차인이 점유' }[occ] || (occ || '점유 관계 확인 필요');
-    var out = '<p class="v16-lead">현재 점유: <b>' + ESC(label) + '</b></p>';
-    if (ten.length) {
-      out += '<p class="v16-lead">확인된 점유자·임차인 ' + ten.length + '명 — ' +
-        ESC(ten.slice(0, 4).map(function (t) { return maskName(t.name); }).join(', ')) + (ten.length > 4 ? ' 외' : '') + '</p>';
-    } else {
-      out += '<p class="v16-lead">전입세대·임차인 내역이 확인되지 않았습니다(소유자 점유 또는 공실).</p>';
-    }
-    out += '<p class="v16-note">※ 명도 비용과 기간은 점유 형태에 따라 달라집니다. 현장 확인과 인도명령 가능성 검토가 필요합니다.</p>';
+    var s = window.v22SurveyLines ? window.v22SurveyLines(c) : ['점유: 현황조사서 확인 필요', ''];
+    var out = '<div class="v22-occ">' +
+      '<p class="v16-lead"><b>' + ESC(s[0]) + '</b></p>' +
+      (s[1] ? '<p class="v16-lead">' + ESC(s[1]) + '</p>' : '') +
+      '</div>' +
+      '<div class="v22-act-row"><button type="button" class="btn sm v22-survey-btn" onclick="v22SurveyOpen()">📄 현황조사서 원문 보기</button></div>' +
+      '<p class="v16-note">※ 현장 조사는 조사 시점의 상황입니다. 명도 비용·기간은 점유 형태에 따라 달라지므로 입찰 전 현장 확인과 인도명령 가능성 검토가 필요합니다.</p>';
     return out;
   }
   function bodyUnreg(c) {
@@ -21908,21 +22145,26 @@ function removeBatchCase(uid, ev) {
     out += '</tbody></table>';
     return out;
   }
+  /* v22 179번 — 문구 바로 옆 인라인 [📄 건축물대장 보기] · 용어 통일 */
   function bodyViol(c) {
     var chk = c.checks || {};
-    var cond = String(chk.cond || ''), off = String(chk.offReg || '');
-    var src = cond + ' ' + off;
+    var src = String(chk.cond || '') + ' ' + String(chk.offReg || '');
+    var BTN = '<button type="button" class="v22-inline-btn v22-bldg-btn" onclick="openBuildingLedger()">📄 건축물대장 보기</button>';
+    var tail = '단, 건축물대장 등재 전 불법증축이 있을 수 있으므로 현장 확인이 필요합니다.';
+    var one, note;
     if (c.violation) {
-      return '<p class="v16-lead">건축물대장에 <b>' + ESC(c.violation) + '</b>이(가) 등재되어 있습니다. 이행강제금·원상복구 명령이 나올 수 있습니다.</p>' +
-        '<p class="v16-note">※ 위반건축물은 대출·보험·매각에 제한이 생길 수 있어 관할 구청 건축과 확인이 필요합니다.</p>';
+      one = '<span>건축물대장상 위반건축물로 등재되어 있습니다. (' + ESC(c.violation) + ')</span> ' + BTN;
+      note = '※ 이행강제금·원상복구 명령이 나올 수 있고, 대출·보험·매각에 제한이 생길 수 있으므로 관할 구청 건축과에 확인해 보셔야 합니다.';
+    } else if (has(src, /위반건축물|무단\s*증축|불법\s*증축/)) {
+      one = '<span>건축물대장상 위반건축물로 등재되어 있습니다.</span> ' + BTN;
+      note = '※ 매각물건명세서·건축물대장에 위반건축물 기재가 확인됩니다. 관할 구청 건축과에서 원상복구·이행강제금 여부를 확인해 보셔야 합니다.';
+    } else {
+      /* 179번 확정 문구 그대로 — 버튼은 첫 문장 바로 옆(같은 줄)에 붙이고 둘째 문장이 이어진다 */
+      one = '<span>건축물대장상 위반건축물 표기는 없습니다.</span> ' + BTN + ' <span>' + tail + '</span>';
+      note = '※ 건축물대장 열람으로 최종 확인해 보시고, 현장에서 대장에 없는 증축 부분이 보이면 알려 주세요.';
     }
-    if (has(src, /위반건축물|무단\s*증축|불법\s*증축/)) {
-      return '<p class="v16-lead">매각물건명세서·건축물대장에 <b>위반건축물(무단 증축) 등재</b> 사실이 확인됩니다. ' +
-        '관할 구청 건축과에서 원상복구·이행강제금 여부를 확인해 주세요.</p>' +
-        '<p class="v16-note">※ 현장 실사에서 건축물대장에 없는 증축 부분이 보이면 즉시 알려 주세요.</p>';
-    }
-    return '<p class="v16-lead">건축물대장·매각물건명세서상 <b>불법증축 등 위반건축물로 확인된 사항이 없습니다.</b></p>' +
-      '<p class="v16-note">※ 건축물대장 열람으로 최종 확인이 필요하며, 현장 실사에서 건축물대장에 없는 증축 부분이 보이면 즉시 알려 주세요.</p>';
+    return '<p class="v16-lead v22-inline-lead">' + one + '</p>' +
+      '<p class="v16-note">' + note + '</p>';
   }
 
   function body16(it, c) {
@@ -22344,7 +22586,7 @@ function removeBatchCase(uid, ev) {
   function version19() {
     /* v19: 버전은 우측 상단 '작업중' 패널 안에만 표시한다 (v18 뱃지 제거) */
     var v = document.getElementById('v19-ver');
-    if (v) { v.textContent = 'v21 (2026-12-04)'; v.title = '현재 화면 버전 v21 (2026-12-04)'; }
+    if (v) { v.textContent = 'v22 (2026-12-04)'; v.title = '현재 화면 버전 v22 (2026-12-04)'; }
   }
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { try { closeTenAll(); } catch (e) { } } });
 
@@ -22607,6 +22849,470 @@ function removeBatchCase(uid, ev) {
   window.addEventListener('resize', function () { setTimeout(fitFrame, 80); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindFrame);
   else bindFrame();
+})();
+</script>
+<!-- ================= v22 194번 [📝 메모장] 2중 메모장 (공통 + 이 페이지) ================= -->
+<div class="v22-memo-bg" id="v22-memo-bg" hidden>
+  <div class="v22-memo" role="dialog" aria-modal="true" aria-labelledby="v22-memo-title">
+    <div class="v22-memo-head">
+      <div class="v22-memo-ttl">
+        <b id="v22-memo-title">📝 메모장</b>
+        <span>① 공통 메모장은 모든 페이지에, ② 이 페이지 메모장은 지금 보고 있는 페이지에만 보입니다.</span>
+      </div>
+      <div class="v22-memo-hr">
+        <span class="v22-memo-state" id="v22-memo-state">불러오는 중…</span>
+        <button type="button" class="v22-memo-x" onclick="v22MemoClose()" aria-label="메모장 닫기">✕</button>
+      </div>
+    </div>
+
+    <div class="v22-memo-grid">
+      <section class="v22-pane">
+        <div class="v22-pane-h"><b>① 공통 메모장</b><span>페이지=공통 · 어느 페이지에서 적어도 전 페이지에 같이 보입니다</span></div>
+        <div class="v22-list" id="v22-list-common" aria-live="polite"><div class="v22-empty">불러오는 중…</div></div>
+        <label class="v22-lbl" for="v22-ta-common">공통으로 남길 메모</label>
+        <textarea class="v22-ta" id="v22-ta-common" rows="3" placeholder="예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요"></textarea>
+        <div class="v22-btns">
+          <button type="button" class="v22-voice" id="v22-voice-common" onclick="v22Voice('common')" aria-pressed="false">🎙️ 음성입력</button>
+          <button type="button" class="v22-save" id="v22-save-common" onclick="v22MemoSave('common')">저장</button>
+        </div>
+        <div class="v22-hint" id="v22-hint-common"></div>
+      </section>
+
+      <section class="v22-pane">
+        <div class="v22-pane-h"><b>② 이 페이지 메모장</b><span id="v22-page-name">현재 페이지: 1페이지</span></div>
+        <div class="v22-list" id="v22-list-page" aria-live="polite"><div class="v22-empty">불러오는 중…</div></div>
+        <label class="v22-lbl" for="v22-ta-page">이 페이지만 고칠 내용</label>
+        <textarea class="v22-ta" id="v22-ta-page" rows="3" placeholder="예) ④ 요약을 두 줄로 줄이고 원문 보기 버튼을 문구 오른쪽에 붙여 주세요"></textarea>
+        <div class="v22-btns">
+          <button type="button" class="v22-voice" id="v22-voice-page" onclick="v22Voice('page')" aria-pressed="false">🎙️ 음성입력</button>
+          <button type="button" class="v22-save" id="v22-save-page" onclick="v22MemoSave('page')">저장</button>
+        </div>
+        <div class="v22-hint" id="v22-hint-page"></div>
+      </section>
+    </div>
+
+    <div class="v22-memo-foot">
+      <span>[저장]을 누르면 구글 시트에 바로 기록되고, 창을 열어 둔 동안 20초마다 최신 목록을 다시 불러옵니다.</span>
+      <button type="button" class="v22-refresh" onclick="v22MemoLoad()">↻ 새로고침</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= v22 178번 ④ 현황조사서 원문 보기 ================= -->
+<div class="v22-memo-bg" id="modal-v22-survey" hidden>
+  <div class="v22-memo v22-sv" role="dialog" aria-modal="true" aria-labelledby="v22-survey-title">
+    <div class="v22-memo-head">
+      <div class="v22-memo-ttl">
+        <b id="v22-survey-title">📄 현황조사서 원문</b>
+        <span id="v22-survey-head"></span>
+      </div>
+      <div class="v22-memo-hr">
+        <button type="button" class="v22-memo-x" onclick="v22SurveyClose()" aria-label="현황조사서 닫기">✕</button>
+      </div>
+    </div>
+    <div class="v22-sv-body" id="v22-survey-body"></div>
+    <div class="v22-memo-foot">
+      <span>집행관 현황조사서는 조사 시점의 상황이므로 입찰 전 현장 확인이 필요합니다.</span>
+      <button type="button" class="v22-refresh" onclick="v22SurveyClose()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   v22 (2026-12-04) — 194번 [📝 메모장] 2중 메모장 · 음성 · 구글 시트
+   · 버튼은 모든 페이지 우측 상단 [작업중] 바로 앞 (마크업에 직접 넣었다)
+   · ① 공통(페이지=공통): 어느 페이지에서 적어 저장해도 모든 페이지에 같이 보인다
+   · ② 이 페이지(페이지=현재 페이지명): 그 페이지에서만 보인다
+   · 입력: 키보드 + PC 크롬 마이크 음성(ko-KR)   · 저장: 구글 Apps Script 웹 앱
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
+  var PAGE_OF = {
+    registry_sample_screen: '등기부등본 보기',
+    search_screen: '1페이지',
+    login_screen: '2페이지',
+    result_screen: '3페이지',
+    addon_screen: '3페이지',
+    tenants_screen: '3페이지',
+    extrabldg_screen: '3페이지',
+    excl_screen: '3페이지',
+    print_screen: '4페이지',
+    mypage_screen: '5페이지'
+  };
+  var ORDER = ['registry_sample_screen', 'search_screen', 'login_screen', 'result_screen', 'addon_screen',
+    'tenants_screen', 'extrabldg_screen', 'excl_screen', 'print_screen', 'mypage_screen'];
+  var S = { items: [], busy: false, err: '', timer: null, last: '', rec: null, which: null, base: '' };
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function two(n) { return ('0' + n).slice(-2); }
+
+  /* ---------- 지금 보고 있는 페이지 이름 ---------- */
+  function visibleScreen() {
+    for (var i = 0; i < ORDER.length; i++) {
+      var el = byId(ORDER[i]);
+      if (!el) continue;
+      var d = '';
+      try { d = getComputedStyle(el).display; } catch (e) { }
+      if (d && d !== 'none') return ORDER[i];
+    }
+    try { if (typeof state !== 'undefined' && state && state.curStep) return state.curStep; } catch (e) { }
+    return 'search_screen';
+  }
+  function pageName() { return PAGE_OF[visibleScreen()] || '1페이지'; }
+
+  /* 시트의 page 값을 「공통 / 1페이지 … / 등기부등본 보기」 로 맞춘다 */
+  function pageKey(p) {
+    var raw = String(p == null ? '' : p).trim();
+    var s = raw.replace(/\s+/g, '');
+    if (!s || /^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s)) return '공통';
+    s = s.replace(/페이지$/, '');
+    if (/^[1-5]$/.test(s)) return s + '페이지';
+    if (/^3-?4$/.test(s)) return '3페이지';
+    if (/^등기부등본(보기|분석표|요약)?$/.test(s)) return '등기부등본 보기';
+    return raw;
+  }
+
+  function norm(it) {
+    if (it == null) return null;
+    if (typeof it === 'string') return { page: '공통', memo: it, time: '' };
+    if (Object.prototype.toString.call(it) === '[object Array]') {
+      return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || '') };
+    }
+    var page = it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : '');
+    var memo = it.memo != null ? it.memo
+      : (it['메모'] != null ? it['메모']
+        : (it.content != null ? it.content : (it.text != null ? it.text : (it['내용'] != null ? it['내용'] : ''))));
+    var time = it.time != null ? it.time
+      : (it['시간'] != null ? it['시간']
+        : (it.date != null ? it.date : (it.at != null ? it.at : (it.timestamp != null ? it.timestamp : ''))));
+    return { page: String(page), memo: String(memo), time: String(time) };
+  }
+
+  function timeText(t) {
+    var s = String(t || '').trim();
+    if (!s) return '';
+    var d = new Date(s);
+    if (!isNaN(d.getTime())) return two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+    return s.length > 20 ? s.slice(0, 20) : s;
+  }
+
+  function setState(t) { var el = byId('v22-memo-state'); if (el) el.textContent = t; }
+  function hintEl(w) { return byId(w === 'common' ? 'v22-hint-common' : 'v22-hint-page'); }
+  function taEl(w) { return byId(w === 'common' ? 'v22-ta-common' : 'v22-ta-page'); }
+  function setHint(w, t) { var el = hintEl(w); if (el) el.textContent = t || ''; }
+
+  function draw(w, list) {
+    var box = byId(w === 'common' ? 'v22-list-common' : 'v22-list-page');
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = '<div class="v22-empty">' + (S.err ? '아직 불러오지 못했습니다. [↻ 새로고침]을 눌러 주세요.' : '저장된 메모가 없습니다.') + '</div>';
+      return;
+    }
+    box.innerHTML = list.slice().reverse().map(function (x) {
+      var t = timeText(x.time);
+      return '<div class="v22-item">' +
+        (t ? '<span class="t">' + esc(t) + '</span>' : '') +
+        '<div class="m">' + esc(x.memo) + '</div></div>';
+    }).join('');
+  }
+
+  function render() {
+    var cur = pageName();
+    var pn = byId('v22-page-name');
+    if (pn) pn.textContent = '현재 페이지: ' + cur + ' · 페이지=' + cur;
+    var common = [], mine = [];
+    (S.items || []).forEach(function (x) {
+      var k = pageKey(x.page);
+      if (k === '공통') common.push(x);
+      else if (k === cur) mine.push(x);
+    });
+    draw('common', common);
+    draw('page', mine);
+  }
+
+  /* ---------- 구글 시트: 읽기(GET) ---------- */
+  function load() {
+    return fetch(MEMO_URL, { method: 'GET', cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { throw new Error('시트 응답을 읽지 못했습니다'); }
+        if (!j || j.ok === false) throw new Error('시트 응답 오류');
+        var arr = j.items || j.list || j.rows || [];
+        S.items = (arr || []).map(norm).filter(function (x) { return x && x.memo; });
+        S.err = '';
+        var d = new Date();
+        S.last = two(d.getHours()) + ':' + two(d.getMinutes());
+        render();
+        setState('불러옴 ' + S.last + ' · ' + S.items.length + '건');
+        return S.items;
+      })
+      .catch(function (e) {
+        S.err = (e && e.message) ? e.message : '연결 실패';
+        setState('시트 연결 실패 — ' + S.err);
+        render();
+        throw e;
+      });
+  }
+
+  /* ---------- 구글 시트: 저장(POST) ----------
+     Apps Script 는 application/json 에서 preflight(OPTIONS) 로 CORS 가 막히므로
+     text/plain;charset=utf-8 (simple request, preflight 없음) 으로 JSON 문자열을 보낸다.
+     그래도 막히면 mode:'no-cors' 로 한 번 더 보내고, 저장 후 GET 으로 목록을 다시 받아 확인한다. */
+  function post(payload) {
+    var body = JSON.stringify(payload);
+    return fetch(MEMO_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body,
+      redirect: 'follow'
+    }).then(function (r) {
+      return r.text().then(function (t) { return { status: r.status, text: t }; });
+    }).then(function (o) {
+      var j = null;
+      try { j = JSON.parse(o.text); } catch (e) { }
+      if (j && j.ok === false) throw new Error('시트가 저장을 거부했습니다');
+      return j || { ok: true };
+    }).catch(function (e) {
+      return fetch(MEMO_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body
+      }).then(function () { return { ok: null, fallback: true }; });
+    });
+  }
+
+  function save(w) {
+    if (S.busy) return;
+    var page = (w === 'common') ? '공통' : pageName();
+    var ta = taEl(w);
+    var memo = (ta && ta.value ? ta.value : '').trim();
+    if (!memo) {
+      setHint(w, '적은 내용이 없습니다. 한 줄이라도 적어 주세요.');
+      if (ta) ta.focus();
+      return;
+    }
+    S.busy = true;
+    var btn = byId(w === 'common' ? 'v22-save-common' : 'v22-save-page');
+    if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+    setHint(w, '저장 중…');
+    post({ page: page, memo: memo }).then(function () {
+      if (ta) ta.value = '';
+      stopVoice();
+      setHint(w, '저장했습니다. (' + page + ')');
+      return load().catch(function () {
+        S.items.push({ page: page, memo: memo, time: new Date().toISOString() });
+        render();
+      });
+    }).catch(function (e) {
+      setHint(w, '저장하지 못했습니다 — ' + ((e && e.message) || '연결 오류') + ' · 잠시 뒤 다시 눌러 주세요.');
+    }).then(function () {
+      S.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '저장'; }
+    });
+  }
+
+  /* ---------- 음성 입력 (PC 크롬 마이크, ko-KR) ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+  function setVoiceBtn(w, on) {
+    var b = byId(w === 'common' ? 'v22-voice-common' : 'v22-voice-page');
+    if (!b) return;
+    b.classList.toggle('on', !!on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? '⏹ 음성입력 중지' : '🎙️ 음성입력';
+  }
+  function stopVoice() {
+    if (S.rec) { try { S.rec.stop(); } catch (e) { } }
+    if (S.which) setVoiceBtn(S.which, false);
+    S.rec = null; S.which = null; S.base = '';
+  }
+  function voiceToggle(w) {
+    if (!SR) {
+      setHint(w, '이 브라우저는 음성인식을 지원하지 않습니다. PC 크롬에서 열면 마이크로 말해 적을 수 있고, 지금은 타자로 적어 주세요.');
+      return;
+    }
+    if (S.which === w) { stopVoice(); setHint(w, '음성입력을 멈췄습니다.'); return; }
+    stopVoice();
+    var ta = taEl(w);
+    var rec = new SR();
+    rec.lang = 'ko-KR';
+    rec.continuous = true;
+    rec.interimResults = true;
+    S.rec = rec; S.which = w;
+    S.base = (ta && ta.value ? ta.value : '');
+    if (S.base && !/\s$/.test(S.base)) S.base += ' ';
+    var started = false;
+    var watchdog = null;
+    rec.onstart = function () {
+      started = true;
+      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+      setVoiceBtn(w, true);
+      setHint(w, '듣고 있습니다. 말씀하세요. (다시 누르면 멈춥니다)');
+    };
+    rec.onresult = function (ev) {
+      var fin = '', itm = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        if (r.isFinal) fin += r[0].transcript; else itm += r[0].transcript;
+      }
+      if (fin) S.base += fin;
+      if (ta) { ta.value = S.base + itm; ta.scrollTop = ta.scrollHeight; }
+    };
+    rec.onerror = function (ev) {
+      var m = {
+        'not-allowed': '마이크 권한이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꿔 주세요.',
+        'service-not-allowed': '마이크 권한이 막혀 있습니다. 크롬 설정에서 이 사이트의 마이크를 허용해 주세요.',
+        'no-speech': '말소리가 들리지 않았습니다. 마이크 가까이에서 다시 말해 주세요.',
+        'audio-capture': '마이크를 찾지 못했습니다. 마이크 연결을 확인해 주세요.',
+        'network': '음성인식 서버에 연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'
+      }[ev.error] || ('음성인식 오류: ' + ev.error);
+      setHint(w, m);
+    };
+    rec.onend = function () {
+      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+      if (S.which === w) { setVoiceBtn(w, false); S.rec = null; S.which = null; }
+    };
+    try { rec.start(); } catch (e) {
+      setHint(w, '음성인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    }
+    /* 보험 — 마이크·권한 문제로 아무 반응이 없을 때 5초 뒤 안내 (조용히 실패하지 않게) */
+    watchdog = setTimeout(function () {
+      if (started || S.which !== w) return;
+      setHint(w, '음성인식이 시작되지 않았습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용을 확인하고 다시 눌러 주세요.');
+      try { rec.stop(); } catch (e) { }
+    }, 5000);
+  }
+
+  /* ---------- 창 열기 / 닫기 ---------- */
+  function openMemo() {
+    var bg = byId('v22-memo-bg');
+    if (!bg) return;
+    try { if (typeof v19Panel === 'function') v19Panel(false); } catch (e) { }
+    bg.hidden = false;
+    bg.classList.add('on');
+    document.body.classList.add('v22-memo-open');
+    setHint('common', ''); setHint('page', '');
+    render();
+    setState('불러오는 중…');
+    load().catch(function () { });
+    if (S.timer) clearInterval(S.timer);
+    S.timer = setInterval(function () {
+      var b = byId('v22-memo-bg');
+      if (b && b.classList.contains('on')) load().catch(function () { });
+    }, 20000);
+    setTimeout(function () {
+      if (window.innerWidth > 860) { var ta = byId('v22-ta-page'); if (ta) ta.focus(); }
+    }, 90);
+  }
+  function closeMemo() {
+    var bg = byId('v22-memo-bg');
+    if (bg) { bg.hidden = true; bg.classList.remove('on'); }
+    document.body.classList.remove('v22-memo-open');
+    if (S.timer) { clearInterval(S.timer); S.timer = null; }
+    stopVoice();
+  }
+
+  /* ---------- 178번 ④ 현황조사서 1~2줄 요약 ---------- */
+  window.v22SurveyLines = function (c) {
+    c = c || {};
+    var txt = String(c.rawSurvey || c.survey || '').replace(/\s+/g, ' ').trim();
+    var ten = c.tenants || [];
+    var occ = String(c.occ || c.v15occ || '');
+    var l1;
+    if (/폐문/.test(txt)) l1 = '점유: 폐문부재 — 점유자를 만나지 못해 현장 확인이 필요합니다';
+    else if (/공실|비어\s*있|비어있/.test(txt)) l1 = '점유: 공실로 추정됩니다 (현장 확인 필요)';
+    else if (/임대차\s*없이|소유자[^.]{0,24}(거주|점유|이용|사용)/.test(txt)) l1 = '점유: 소유자 본인이 점유 (임대차 없음)';
+    else if (/임차인[^.]{0,12}(거주|점유)/.test(txt)) l1 = '점유: 임차인이 점유';
+    else l1 = {
+      '소유자거주': '점유: 소유자가 직접 거주',
+      '공실추정': '점유: 공실로 추정 (현장 확인 필요)',
+      '점유불명': '점유: 점유자 확인 불명 (폐문 등)',
+      '임차인 점유': '점유: 임차인이 점유'
+    }[occ] || '점유: 현황조사서에 점유 형태가 명확히 적혀 있지 않아 확인이 필요합니다';
+    var bits = [ten.length ? '임차인·점유자 ' + ten.length + '명' : '조사된 임차인 없음'];
+    if (/타인\s*전입세대?\s*없|전입세대\s*없/.test(txt)) bits.push('전입세대: 타인 전입 없음');
+    else {
+      var m = txt.match(/전입세대\s*(\d+)\s*세대/);
+      if (m) bits.push('전입세대: ' + m[1] + '세대');
+    }
+    if (/유치권\s*(없|없음)/.test(txt)) bits.push('유치권: 없음');
+    else if (/유치권/.test(txt)) bits.push('유치권: 신고·주장 확인 필요');
+    return [l1, bits.join(' · ')];
+  };
+
+  window.v22SurveyOpen = function () {
+    var c = null;
+    try { if (typeof state !== 'undefined' && state && state.curCase) c = state.curCase; } catch (e) { }
+    if (!c) { try { c = CASES[0]; } catch (e) { } }
+    var head = byId('v22-survey-head');
+    var body = byId('v22-survey-body');
+    if (head) head.textContent = c ? ((c.court || '') + ' ' + (c.id || '') + (c.addr ? ' · ' + c.addr : '')) : '';
+    if (body) {
+      var t = c ? String(c.rawSurvey || c.survey || '').trim() : '';
+      body.innerHTML = '<pre class="v22-pre">' + esc(t || '현황조사서 원문이 등록되지 않았습니다.') + '</pre>';
+    }
+    var bg = byId('modal-v22-survey');
+    if (bg) { bg.hidden = false; bg.classList.add('on'); }
+  };
+  window.v22SurveyClose = function () {
+    var bg = byId('modal-v22-survey');
+    if (bg) { bg.hidden = true; bg.classList.remove('on'); }
+  };
+
+  /* ---------- 바깥 클릭 · ESC ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && (t.id === 'v22-memo-bg' || t.id === 'modal-v22-survey')) {
+      if (t.id === 'v22-memo-bg') closeMemo(); else window.v22SurveyClose();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var m = byId('v22-memo-bg');
+    if (m && m.classList.contains('on')) { closeMemo(); return; }
+    var s = byId('modal-v22-survey');
+    if (s && s.classList.contains('on')) window.v22SurveyClose();
+  });
+
+  /* ---------- 등기부등본 보기: PC 화면 높이 계산(표 머리 고정이 실제로 동작) ---------- */
+  function regH() {
+    var tb = document.querySelector('#topbar') || document.querySelector('.topbar');
+    var h = tb ? tb.offsetHeight : 58;
+    document.documentElement.style.setProperty('--v22-reg-h', Math.max(320, window.innerHeight - h - 2) + 'px');
+  }
+  window.addEventListener('resize', regH);
+  window.addEventListener('load', regH);
+  regH();
+
+  window.v22MemoOpen = openMemo;
+  window.v22MemoClose = closeMemo;
+  window.v22MemoSave = save;
+  window.v22Voice = voiceToggle;
+  window.v22MemoLoad = function () { load().catch(function () { }); };
+
+  /* 3페이지는 화면을 그릴 때마다 다시 그려지므로, 열려 있는 메모장의 페이지 이름도 따라 바뀐다 */
+  var prevGo = window.goScreen;
+  if (typeof prevGo === 'function') {
+    window.goScreen = function () {
+      var r = prevGo.apply(this, arguments);
+      try {
+        var bg = byId('v22-memo-bg');
+        if (bg && bg.classList.contains('on')) render();
+      } catch (e) { }
+      return r;
+    };
+  }
 })();
 </script>
 </body>
