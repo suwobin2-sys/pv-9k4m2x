@@ -23109,10 +23109,18 @@ function removeBatchCase(uid, ev) {
     post({ page: page, memo: memo }).then(function () {
       if (ta) ta.value = '';
       stopVoice();
-      setHint(w, '저장했습니다. (' + page + ')');
-      return load().catch(function () {
+      setHint(w, '저장 요청을 보냈습니다. 목록을 다시 불러오는 중…');
+      return load().then(function (list) {
+        /* 저장이 정말 시트에 들어갔는지 목록에서 확인한다(폴백 no-cors 는 응답을 읽을 수 없으므로) */
+        var found = (list || []).some(function (x) {
+          return String(x.memo).trim() === memo && pageKey(x.page) === pageKey(page);
+        });
+        if (found) setHint(w, '저장했습니다. (' + page + ')');
+        else setHint(w, '⚠️ 저장 요청은 보냈지만 목록에서 확인되지 않았습니다. 잠시 뒤 [↻ 새로고침]을 눌러 확인해 주세요.');
+      }).catch(function () {
         S.items.push({ page: page, memo: memo, time: new Date().toISOString() });
         render();
+        setHint(w, '저장 요청을 보냈습니다. (시트 목록은 아직 확인하지 못했습니다 — [↻ 새로고침])');
       });
     }).catch(function (e) {
       setHint(w, '저장하지 못했습니다 — ' + ((e && e.message) || '연결 오류') + ' · 잠시 뒤 다시 눌러 주세요.');
