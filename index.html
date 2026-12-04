@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v19 (2026-12-04)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v20 (2026-12-04)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -5259,6 +5259,93 @@ html { background: var(--bg); }
 }
 
 </style>
+<style>
+/* =========================================================================
+   v20 CSS (2026-12-04) — 183 · 184 · 185번
+   ① 1페이지 [검색]·[샘플보기] → 피클이 디자인한 돋보기·눈 아이콘 버튼으로 복구
+   ② '작업중' 패널 544px · 내부 글자 14px 로 확대 (61세 사용자 가독성)
+   ③ 2페이지 로그인·회원가입: 겉 박스 제거 · 바탕 위 중앙 정렬 · 두 버튼 한 줄
+   ========================================================================= */
+
+/* ---------- ① 1페이지 검색창 아이콘 버튼 ---------- */
+#search_screen .search-bar { padding-right: 10px !important; }
+#search_screen .v20-sb-acts { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin-left: 6px; }
+#search_screen .v20-sbtn {
+  appearance: none; -webkit-appearance: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 44px; min-height: 44px; width: auto; margin: 0; padding: 0 17px;
+  border-radius: 999px; border: 1px solid transparent;
+  font-family: inherit; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em;
+  line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease;
+}
+#search_screen .v20-sbtn .v20-ico {
+  width: 15px; height: 15px; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round;
+}
+#search_screen .v20-sbtn-primary { background: #0F2238; color: #FFFFFF; border-color: #0F2238; box-shadow: 0 2px 8px rgba(15,34,56,0.16); }
+#search_screen .v20-sbtn-primary:hover { background: #1B3654; border-color: #1B3654; }
+#search_screen .v20-sbtn-ghost { background: #FFFFFF; color: #18222F; border-color: #DCD5C7; }
+#search_screen .v20-sbtn-ghost:hover { background: #F7F5EF; border-color: #0F2238; }
+#search_screen .v20-sbtn:focus-visible { outline: 2px solid #0F2238; outline-offset: 3px; }
+#search_screen .v20-sbtn:active { transform: translateY(1px); box-shadow: none; }
+
+/* ---------- ② '작업중' 패널 확대 ---------- */
+@media (min-width: 701px) {
+  .v19-panel { width: 544px; padding: 18px 20px 15px; border-radius: 18px; }
+  .v19-panel::before { right: 26px; }
+}
+.v19-p-head { padding-bottom: 11px; }
+.v19-p-head b { font-size: 19px; }
+.v19-p-head span { font-size: 12px; }
+.v19-p-close { font-size: 16px; padding: 2px 4px; }
+.v19-p-sec { margin: 16px 0 7px; font-size: 11.5px; letter-spacing: 0.13em; }
+.v19-p-tabs { gap: 8px; }
+.v19-p-tab, .v19-p-btn {
+  min-height: 42px; padding: 8px 10px; border-radius: 10px;
+  font-size: 14px; line-height: 1.3;
+}
+.v19-p-row { gap: 8px; }
+.v19-p-row > .btn.sm { min-height: 42px; padding: 8px 12px; font-size: 14px; border-radius: 10px; }
+.v19-p-note { font-size: 13px; line-height: 1.6; }
+.v19-p-foot { margin-top: 15px; padding-top: 11px; font-size: 12.5px; }
+.v19-p-foot b { font-size: 13px; }
+.v20-p-tests { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v20-p-tests .v19-p-btn { background: #FFFFFF; border-color: #D8D0C0; }
+
+/* ---------- ③ 2페이지 로그인·회원가입 (겉 박스 없이) ---------- */
+#login_screen .v20-auth {
+  max-width: 440px; margin: clamp(26px, 7vh, 68px) auto 48px; padding: 0;
+  background: transparent; border: 0; box-shadow: none;
+}
+#login_screen .v20-auth-h {
+  margin: 0 0 24px; text-align: center;
+  font-family: var(--serif); font-size: 28px; font-weight: 800;
+  letter-spacing: 0.02em; line-height: 1.3; color: #0F2238;
+}
+#login_screen .v20-auth .field { margin-bottom: 13px; }
+#login_screen .v20-auth .field label { font-size: 13.5px; font-weight: 700; color: #3B4757; margin-bottom: 6px; }
+#login_screen .v20-auth .field input { min-height: 48px; padding: 11px 14px; font-size: 15.5px; border-radius: 9px; }
+#login_screen .v20-auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+#login_screen .v20-auth-row .btn {
+  width: 100%; min-height: 48px; padding: 10px 12px; font-size: 15px; border-radius: 9px;
+}
+#login_screen .v20-auth .legal-alert-box.lgb-v8 { margin-top: 20px; }
+#login_screen .v20-auth #auth-signup > div:last-child { margin-top: 16px; }
+
+@media (max-width: 700px) {
+  #search_screen .v20-sbtn { height: 40px; min-height: 40px; padding: 0 14px; font-size: 13.5px; gap: 5px; }
+  #search_screen .v20-sbtn .v20-ico { width: 14px; height: 14px; }
+  #search_screen .v20-sb-acts { gap: 7px; }
+  .v19-panel { padding: 15px 15px 12px; }
+  .v19-p-tab, .v19-p-btn { font-size: 13px; min-height: 40px; padding: 7px 8px; }
+  .v19-p-row > .btn.sm { font-size: 13px; min-height: 40px; }
+  .v19-p-head b { font-size: 17.5px; }
+  #login_screen .v20-auth { max-width: none; margin: 18px auto 40px; padding: 0 2px; }
+  #login_screen .v20-auth-h { font-size: 24px; margin-bottom: 20px; }
+  #login_screen .v20-auth-row .btn { min-height: 46px; font-size: 14.5px; }
+}
+</style>
 </head>
 <body>
 
@@ -5325,7 +5412,15 @@ html { background: var(--bg); }
           <button class="btn sm" id="btn-top-logout" style="display:none;" onclick="logout()">로그아웃</button>
         </div>
 
-        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v19 (2026-12-04)</b></div>
+        <div class="v19-p-sec">테스트 계정 로그인</div>
+        <div class="v20-p-tests">
+          <button type="button" class="v19-p-btn" id="v20-tl-b2c" onclick="v20TestLogin('b2c')">B2C 유료 (2회)</button>
+          <button type="button" class="v19-p-btn" id="v20-tl-b2c-non" onclick="v20TestLogin('b2c_non')">B2C 무료 (0회)</button>
+          <button type="button" class="v19-p-btn" id="v20-tl-b2b" onclick="v20TestLogin('b2b')">B2B 거래처</button>
+          <button type="button" class="v19-p-btn" id="v20-tl-admin" onclick="v20TestLogin('admin')">조상길 (관리자)</button>
+        </div>
+
+        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v20 (2026-12-04)</b></div>
       </div>
     </div>
     <button class="btn sm primary v19-login" id="btn-top-login" onclick="v8TopLogin()">[로그인]</button>
@@ -5337,33 +5432,17 @@ html { background: var(--bg); }
 
   <!-- 로그인 · 회원가입 : 진짜 로그인 화면은 이 1곳뿐 (2. 로그인 탭) -->
 <section id="login_screen" style="display:none;">
-  <div class="card" style="max-width:480px; margin:34px auto; border-top:3px solid var(--navy); padding:34px 30px 30px;">
-    <h1 style="text-align:center; font-family:var(--serif);">로그인 · 회원가입</h1>
-    <p class="sub" style="text-align:center; margin-bottom:20px;">일반 고객 기준 10초 간편 가입</p>
-
-
-    <div class="tabs" id="v16-auth-tabs">
-      <button class="tab" id="t-signup" onclick="switchAuth('signup')">회원가입</button>
-    </div>
-    <div class="v16-auth-back" id="v16-auth-back" style="display:none;">
-      <button type="button" class="btn sm" onclick="switchAuth('login')">← 로그인으로 돌아가기</button>
-    </div>
-
+  <div class="v20-auth">
     <!-- 로그인 -->
     <div id="auth-login">
-      <div style="margin-bottom:12px; padding:9px 11px; background:#F8FAFC; border:1px dashed #C6D8FA; border-radius:8px;">
-        <div style="font-size:11.5px; font-weight:800; color:#1B5696; margin-bottom:6px;">프로토타입 테스트 계정 (누르면 바로 로그인 · 비밀번호 1234)</div>
-        <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          <button class="btn sm" onclick="quickLogin('b2c')">B2C 유료회원 (2회 남음)</button>
-          <button class="btn sm" onclick="quickLogin('b2c_non')">B2C 무료종료 (0회)</button>
-          <button class="btn sm" onclick="quickLogin('b2b')">B2B 거래처</button>
-          <button class="btn sm" onclick="quickLogin('admin')">조상길 (관리자)</button>
-        </div>
-      </div>
-      <div class="field"><label>아이디 (b2c · b2c_non · b2b · admin)</label><input id="li-id" value="b2c" /></div>
-      <div class="field"><label>비밀번호 (기본 1234)</label><input id="li-pw" type="password" value="1234" /></div>
+      <h1 class="v20-auth-h">로그인</h1>
+      <div class="field"><label for="li-id">아이디</label><input id="li-id" value="b2c" placeholder="b2c · b2b · admin" autocomplete="username" /></div>
+      <div class="field"><label for="li-pw">비밀번호</label><input id="li-pw" type="password" value="1234" placeholder="기본 1234" autocomplete="current-password" /></div>
       <div class="err" id="li-err"></div>
-      <button class="btn primary" style="width:100%;" onclick="doLogin()">로그인하기</button>
+      <div class="v20-auth-row">
+        <button class="btn primary" onclick="doLogin()">로그인 하기</button>
+        <button class="btn" id="v20-go-signup" onclick="switchAuth('signup')">회원가입</button>
+      </div>
       <div class="legal-alert-box lgb-v8">
         <div class="lg-2line">
           <div class="lg-row lg-good"><span class="lg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="2.7" rx="4.1" ry="1.4" fill="none" stroke="#0E7A3C" stroke-width="1.5"/><path d="M8.3 5.7C6.3 4.2 3.7 3.9 1.9 5c.9 2 3 3.2 5.7 3.4z" fill="#0E7A3C"/><path d="M15.7 5.7c2-1.5 4.6-1.8 6.4-.7-.9 2-3 3.2-5.7 3.4z" fill="#0E7A3C"/><path d="M12 4.5c2.3 0 4.1 1.8 4.1 4.2s-1.8 4.2-4.1 4.2-4.1-1.8-4.1-4.2S9.7 4.5 12 4.5z" fill="#12A150"/><circle cx="10.5" cy="7.9" r=".8" fill="#06281A"/><circle cx="13.5" cy="7.9" r=".8" fill="#06281A"/><path d="M12 13c-2.9 0-5.2 1.6-6.2 4.7 1.9 1 4 1.5 6.2 1.5s4.3-.5 6.2-1.5C17.2 14.6 14.9 13 12 13z" fill="#12A150"/></svg></span><span><span class="lg-tag">[변호사 박근하]</span> 대한민국의 변호사가 하는 합법적인 권리분석입니다.</span></div>
@@ -5374,9 +5453,10 @@ html { background: var(--bg); }
 
     <!-- 회원가입: B2C 단일 간편 가입 (B2B 구분 탭 없음) -->
     <div id="auth-signup" style="display:none;">
-      <div class="field"><label>이메일 (아이디)</label><input id="su-email" placeholder="hong@example.com" /></div>
-      <div class="field"><label>비밀번호</label><input id="su-pw" type="password" value="1234" /></div>
-      <div class="field"><label>휴대폰 번호 (본인인증)</label><input id="su-phone" placeholder="010-1234-5678" /></div>
+      <h1 class="v20-auth-h">회원가입</h1>
+      <div class="field"><label for="su-email">이메일 (아이디)</label><input id="su-email" placeholder="hong@example.com" /></div>
+      <div class="field"><label for="su-pw">비밀번호</label><input id="su-pw" type="password" value="1234" /></div>
+      <div class="field"><label for="su-phone">휴대폰 번호 (본인인증)</label><input id="su-phone" placeholder="010-1234-5678" /></div>
 
       <div style="margin:12px 0 14px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:#FAF9F5; font-size:13px; line-height:1.7;">
         <label style="display:flex; align-items:center; gap:6px; font-weight:700; padding-bottom:6px; border-bottom:1px dashed var(--border); margin-bottom:6px;">
@@ -5399,7 +5479,10 @@ html { background: var(--bg); }
         </div>
       </div>
       <div class="err" id="su-err"></div>
-      <button class="btn primary" style="width:100%;" onclick="doSignup()">가입하고 시작하기</button>
+      <div class="v20-auth-row">
+        <button class="btn primary" onclick="doSignup()">가입하고 시작하기</button>
+        <button class="btn" id="v20-go-login" onclick="switchAuth('login')">← 로그인으로</button>
+      </div>
       <div style="text-align:center; margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); font-size:12px; color:var(--muted); line-height:1.6;">
         거래처(B2B) 등록·사업자 정보 입력은 <strong>로그인 후 마이페이지 &gt; [🏢 B2B 거래처 등록 / 전환]</strong>에서 하실 수 있습니다.
         <span class="badge-new">🆕 이동</span>
@@ -5495,9 +5578,15 @@ html { background: var(--bg); }
     <input id="s-query" type="search" inputmode="text" enterkeyhint="search" autocomplete="off"
       placeholder="2025타경 1234"
       onfocus="clearAutoFill()" onpaste="handleSearchPaste(event)" />
-    <div class="v19-sb-acts">
-      <button type="submit" class="v19-sbtn" id="v19-search-btn" aria-label="검색">[검색]</button>
-      <button type="button" class="v19-sbtn" id="btn-sample-inline" onclick="viewSampleReport()" title="실제 권리분석 샘플 리포트 보기 (로그인 없이 1건 무료 열람)" aria-label="실제 권리분석 샘플 리포트 보기">[샘플보기]</button>
+    <div class="v19-sb-acts v20-sb-acts">
+      <button type="submit" class="v20-sbtn v20-sbtn-primary" id="v19-search-btn" aria-label="검색" title="사건번호로 검색">
+        <svg class="v20-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.2"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+        <span>검색</span>
+      </button>
+      <button type="button" class="v20-sbtn v20-sbtn-ghost" id="btn-sample-inline" onclick="viewSampleReport()" title="실제 권리분석 샘플 리포트 보기 (로그인 없이 1건 무료 열람)" aria-label="실제 권리분석 샘플 리포트 보기">
+        <svg class="v20-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.8 12 5.8 22.2 12 22.2 12 18.6 18.2 12 18.2 1.8 12 1.8 12z"></path><circle cx="12" cy="12" r="3.1"></circle></svg>
+        <span>샘플 보기</span>
+      </button>
     </div>
   </form>
 
@@ -21586,7 +21675,7 @@ function removeBatchCase(uid, ev) {
   function version19() {
     /* v19: 버전은 우측 상단 '작업중' 패널 안에만 표시한다 (v18 뱃지 제거) */
     var v = document.getElementById('v19-ver');
-    if (v) { v.textContent = 'v19 (2026-12-04)'; v.title = '현재 화면 버전 v19 (2026-12-04)'; }
+    if (v) { v.textContent = 'v20 (2026-12-04)'; v.title = '현재 화면 버전 v20 (2026-12-04)'; }
   }
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { try { closeTenAll(); } catch (e) { } } });
 
@@ -21689,6 +21778,44 @@ function removeBatchCase(uid, ev) {
     var p = byId('v19-work-panel');
     if (p && !p.hasAttribute('hidden')) window.v19Panel(false);
   });
+})();
+</script>
+<script>
+/* =====================================================================
+   v20 (2026-12-04) — 184 · 185번
+   · '작업중' 패널의 테스트 계정 4개: 누르면 패널을 닫고 그 계정으로 로그인
+   · 2페이지(로그인 화면)에서는 우측 상단 [로그인] 을 숨겨 '작업중'만 보이게 한다
+   ===================================================================== */
+(function () {
+  'use strict';
+  window.v20TestLogin = function (type) {
+    try { window.v19Panel(false); } catch (e) { }
+    try { quickLogin(type); } catch (e) { if (window.console) console.error('v20 quickLogin', e); }
+  };
+
+  function syncTopLogin() {
+    var b = document.getElementById('btn-top-login');
+    if (!b) return;
+    var s = null;
+    try { s = (typeof state !== 'undefined') ? state : null; } catch (e) { }
+    var loggedIn = !!(s && s.user);
+    var onLogin = !!(s && s.curStep === 'login_screen');
+    b.style.display = (loggedIn || onLogin) ? 'none' : 'inline-flex';
+  }
+  window.v20SyncTopLogin = syncTopLogin;
+
+  var prevGo = window.goScreen;
+  if (typeof prevGo === 'function') {
+    window.goScreen = function () {
+      var r = prevGo.apply(this, arguments);
+      try { syncTopLogin(); } catch (e) { }
+      return r;
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncTopLogin);
+  else syncTopLogin();
+  setTimeout(syncTopLogin, 60);
+  setTimeout(syncTopLogin, 400);
 })();
 </script>
 </body>
