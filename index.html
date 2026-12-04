@@ -23677,7 +23677,7 @@ body.memo-open{overflow:hidden;}
       &lt;/section&gt;
 
       &lt;section class=&quot;pane&quot;&gt;
-        &lt;div class=&quot;pane-h&quot;&gt;&lt;b&gt;② 이 페이지 메모장&lt;/b&gt;&lt;span id=&quot;page-name&quot;&gt;현재 페이지: 소유자 노선도 샘플&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;pane-h&quot;&gt;&lt;b&gt;② 이 페이지 메모장&lt;/b&gt;&lt;span id=&quot;page-name&quot;&gt;현재 페이지: 소유자 노선도 v3&lt;/span&gt;&lt;/div&gt;
         &lt;div class=&quot;memo-list&quot; id=&quot;list-page&quot; aria-live=&quot;polite&quot;&gt;&lt;div class=&quot;memo-empty&quot;&gt;불러오는 중…&lt;/div&gt;&lt;/div&gt;
         &lt;label class=&quot;memo-lbl&quot; for=&quot;ta-page&quot;&gt;이 화면만 고칠 내용&lt;/label&gt;
         &lt;textarea class=&quot;memo-ta&quot; id=&quot;ta-page&quot; rows=&quot;3&quot; placeholder=&quot;예) 열차가 4번에 서는 위치를 조금 더 왼쪽으로, 배당 설명은 세 줄로 줄여 주세요&quot;&gt;&lt;/textarea&gt;
@@ -24562,7 +24562,7 @@ bindQA();
   'use strict';
 
   var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
-  var PAGE = '소유자 노선도 샘플';
+  var PAGE = '소유자 노선도 v3';
   var S = { items: [], busy: false, err: '', timer: null, rec: null, which: null, base: '' };
 
   function byId(id) { return document.getElementById(id); }
@@ -24576,6 +24576,7 @@ bindQA();
     var s = raw.replace(/\s+/g, '');
     if (!s || /^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s)) return '공통';
     if (s === PAGE.replace(/\s+/g, '')) return PAGE;
+    if (/^소유자노선도(샘플)?(v3|3)?$/.test(s)) return PAGE;   /* v1·v2 때 적은 메모도 이 화면 목록에 이어 보인다 */
     return raw;
   }
 
