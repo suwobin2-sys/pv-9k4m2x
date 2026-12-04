@@ -757,7 +757,7 @@ body.memo-open{overflow:hidden;}
       </section>
 
       <section class="pane">
-        <div class="pane-h"><b>② 이 페이지 메모장</b><span id="page-name">현재 페이지: 소유자 노선도 샘플</span></div>
+        <div class="pane-h"><b>② 이 페이지 메모장</b><span id="page-name">현재 페이지: 소유자 노선도 v3</span></div>
         <div class="memo-list" id="list-page" aria-live="polite"><div class="memo-empty">불러오는 중…</div></div>
         <label class="memo-lbl" for="ta-page">이 화면만 고칠 내용</label>
         <textarea class="memo-ta" id="ta-page" rows="3" placeholder="예) 열차가 4번에 서는 위치를 조금 더 왼쪽으로, 배당 설명은 세 줄로 줄여 주세요"></textarea>
@@ -1642,7 +1642,7 @@ bindQA();
   'use strict';
 
   var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
-  var PAGE = '소유자 노선도 샘플';
+  var PAGE = '소유자 노선도 v3';
   var S = { items: [], busy: false, err: '', timer: null, rec: null, which: null, base: '' };
 
   function byId(id) { return document.getElementById(id); }
@@ -1656,6 +1656,7 @@ bindQA();
     var s = raw.replace(/\s+/g, '');
     if (!s || /^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s)) return '공통';
     if (s === PAGE.replace(/\s+/g, '')) return PAGE;
+    if (/^소유자노선도(샘플)?(v3|3)?$/.test(s)) return PAGE;   /* v1·v2 때 적은 메모도 이 화면 목록에 이어 보인다 */
     return raw;
   }
 
