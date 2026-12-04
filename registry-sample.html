@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>등기부등본 요약 · 인천지방법원 2025타경1008[1] · 샘플</title>
+<meta name="description" content="인천지방법원 2025타경1008[1] 등기부등본 요약 독립 샘플 — 등기부에 기재된 권리만 표시">
+<style>
+  :root{
+    --bg:#F8F7F2;
+    --paper:#FFFFFF;
+    --navy:#0F2744;
+    --navy-soft:#24405F;
+    --line:#E6E2D8;
+    --line-soft:#F0EDE3;
+    --ink:#1B1B1B;
+    --sub:#4B5563;
+    --muted:#6B7280;
+    --red:#B91C1C;
+    --red-deep:#991B1B;
+    --red-bg:#FEE2E2;
+    --red-line:#FCA5A5;
+    --red-row:#FFF8F8;
+    --amber:#B45309;
+    --amber-bg:#FEF3C7;
+    --amber-row:#FFFCF2;
+    --green:#047857;
+    --green-bg:#ECFDF5;
+    --green-line:#D1FAE5;
+    --serif:"Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR","함초롬바탕","AppleMyeongjo","Batang","바탕",Georgia,serif;
+    --sans:"Pretendard","Apple SD Gothic Neo","맑은 고딕","Malgun Gothic","Noto Sans KR","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    font-size:15px; line-height:1.55;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px 56px;}
+  .num{font-variant-numeric:tabular-nums;}
+
+  /* ── 헤더 ───────────────────────────────── */
+  .top{border-top:5px solid var(--navy); background:var(--bg);}
+  .top-in{border-bottom:1px solid var(--line); padding:26px 0 22px;}
+  .brandline{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  .wordmark{font-family:var(--serif); font-size:13px; letter-spacing:.14em; color:var(--navy-soft);}
+  .wordmark b{font-weight:700; color:var(--navy);}
+  .badge-sample{
+    display:inline-flex; align-items:center; height:24px; padding:0 11px;
+    border:1px solid rgba(15,39,68,.30); border-radius:999px;
+    font-size:11.5px; letter-spacing:.04em; color:var(--navy); background:rgba(255,255,255,.6);
+    white-space:nowrap;
+  }
+  h1.title{
+    font-family:var(--serif); font-weight:700; color:var(--navy);
+    font-size:31px; line-height:1.28; letter-spacing:-.01em; margin:12px 0 6px;
+  }
+  h1.title .case{font-family:var(--sans); font-weight:800; letter-spacing:0;}
+  .addr{font-size:15px; color:var(--sub); margin:0;}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none;}
+  .meta li{
+    font-size:12px; color:var(--navy-soft); background:#FFFFFF;
+    border:1px solid var(--line); border-radius:6px; padding:4px 9px; line-height:1.3;
+  }
+
+  /* ── 요약 카드 3 ─────────────────────────── */
+  .cards{display:grid; grid-template-columns:1fr 1.18fr 1fr; gap:14px; margin:20px 0 0;}
+  .card{
+    background:var(--paper); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px 17px; box-shadow:0 1px 2px rgba(15,39,68,.04);
+    display:flex; flex-direction:column;
+  }
+  .card-k{font-size:11.5px; letter-spacing:.09em; color:var(--muted); text-transform:uppercase; margin:0 0 9px;}
+  .card-k b{color:var(--navy); font-weight:700;}
+  .owner-name{font-family:var(--serif); font-size:21px; font-weight:700; color:var(--navy); line-height:1.3; letter-spacing:-.01em;}
+  .owner-sub{font-size:13px; color:var(--sub); margin-top:4px;}
+  .card .kv.tight{margin-top:11px; padding-top:10px; border-top:1px dashed var(--line);}
+  .card .kv.tight dt{font-size:12px;}
+  .card .kv.tight dd{font-size:13px; font-weight:600;}
+
+  .kv{display:grid; grid-template-columns:78px 1fr; gap:4px 10px; font-size:13.5px;}
+  .kv dt{color:var(--muted); font-size:12.5px;}
+  .kv dd{margin:0; color:var(--ink); font-weight:600;}
+  .kv dd .d{font-weight:700; color:var(--navy); margin-right:6px;}
+  .kv dd .t{font-weight:500; color:var(--sub);}
+  .kv + .kv{margin-top:8px; padding-top:8px; border-top:1px dashed var(--line);}
+
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:2px;}
+  .stat{border:1px solid var(--line); border-radius:10px; padding:9px 8px 8px; text-align:center; background:#FDFCF9;}
+  .stat .n{display:block; font-size:23px; font-weight:800; line-height:1.12; letter-spacing:-.02em;}
+  .stat .l{display:block; font-size:11.5px; color:var(--sub); margin-top:3px; white-space:nowrap;}
+  .stat.s-assume{background:var(--red-bg); border-color:var(--red-line);}
+  .stat.s-assume .n{color:var(--red-deep);}
+  .stat.s-assume .l{color:var(--red-deep); font-weight:700;}
+  .stat.s-check{background:var(--amber-bg); border-color:#FDE68A;}
+  .stat.s-check .n{color:var(--amber);}
+  .stat.s-check .l{color:var(--amber); font-weight:700;}
+  .stat.s-gone{background:var(--green-bg); border-color:var(--green-line);}
+  .stat.s-gone .n{color:var(--green);}
+  .stat.s-gone .l{color:#065F46; font-weight:700;}
+  .card-foot{font-size:11.5px; color:var(--muted); margin-top:10px; padding-top:0; line-height:1.45;}
+  .card-foot:last-child{margin-top:auto; padding-top:11px;}
+  .card-foot.alert{color:var(--red-deep); font-weight:600;}
+  .card-foot b.strong{color:#374151;}
+
+  /* ── 보기 전환 ───────────────────────────── */
+  .bar{display:flex; align-items:center; justify-content:space-between; gap:16px; margin:26px 0 12px; flex-wrap:wrap;}
+  .seg{display:inline-flex; background:#FFFFFF; border:1px solid var(--line); border-radius:11px; padding:4px; gap:4px;}
+  .seg button{
+    appearance:none; border:0; background:transparent; cursor:pointer;
+    font-family:var(--sans); font-size:14px; font-weight:700; color:var(--navy-soft);
+    padding:9px 16px; border-radius:8px; line-height:1.2; white-space:nowrap;
+    transition:background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  .seg button .em{font-size:14px; margin-right:5px;}
+  .seg button[aria-pressed="true"]{background:var(--navy); color:#FFFFFF; box-shadow:0 1px 2px rgba(15,39,68,.22);}
+  .seg button:not([aria-pressed="true"]):hover{background:#F3F1EA;}
+  .seg button:focus-visible{outline:2px solid var(--navy); outline-offset:2px;}
+  .legend{display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--sub);}
+  .legend span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap;}
+  .dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
+  .dot.a{background:var(--red);}
+  .dot.c{background:#D97706;}
+  .dot.g{background:#0E9F6E;}
+
+  /* ── 표 ─────────────────────────────────── */
+  .tbl{background:var(--paper); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 1px 2px rgba(15,39,68,.04);}
+  .thead,.row{
+    display:grid;
+    grid-template-columns:84px 106px minmax(150px,1.10fr) minmax(226px,1.34fr) 146px;
+    column-gap:18px; align-items:start;
+    padding-left:22px; padding-right:22px;
+  }
+  .thead{height:42px; align-items:center; background:#FAF9F4; border-bottom:1px solid var(--line);}
+  .thead div{font-size:11.5px; letter-spacing:.06em; color:#6A7484; font-weight:700;}
+  .thead div:last-child{text-align:right;}
+  .row{padding-top:14px; padding-bottom:14px; border-bottom:1px solid var(--line-soft);}
+  .row:last-child{border-bottom:0;}
+  .cell{font-size:13.5px; line-height:1.5; min-width:0;}
+  .cell .line2{display:block; font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.4;}
+
+  .gu{font-size:12.5px; font-weight:700; color:var(--navy-soft); white-space:nowrap;}
+  .gu .rank{display:inline-block; font-size:11px; font-weight:700; color:#FFFFFF; background:var(--navy-soft); border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:1px;}
+  .gu.unknown{color:var(--amber);}
+  .gu.unknown .rank{background:var(--amber-bg); color:var(--amber);}
+  .date{font-size:13px; color:var(--ink); white-space:nowrap;}
+  .purpose{font-size:14px; font-weight:700; color:var(--ink);}
+  .holder{font-size:13.5px; font-weight:700; color:var(--ink);}
+  .amount{font-size:13px; color:var(--sub); white-space:nowrap;}
+  .amount .k{font-size:11px; color:var(--muted); margin-right:5px; font-weight:600;}
+  .cell.res{text-align:right;}
+  .badge{
+    display:inline-flex; align-items:center; gap:5px; height:23px; padding:0 9px;
+    border-radius:6px; font-size:11.5px; font-weight:700; letter-spacing:.01em; white-space:nowrap;
+    border:1px solid transparent; vertical-align:top;
+  }
+  .badge.assume{background:var(--red-bg); color:var(--red-deep); border-color:var(--red-line);}
+  .badge.check{background:var(--amber-bg); color:var(--amber); border-color:#FDE68A;}
+  .badge.gone{background:var(--green-bg); color:var(--green); border-color:var(--green-line);}
+  .badge.base{background:#EEF1F5; color:var(--navy-soft); border-color:#DCE3EA;}
+  .res .line2{text-align:right;}
+
+  /* 판정별 행 강조 */
+  .row.r-assume{background:var(--red-row); box-shadow:inset 3px 0 0 var(--red);}
+  .row.r-assume .purpose,.row.r-assume .holder{color:var(--red);}
+  .row.r-assume .amount,.row.r-assume .cell .line2{color:#9C3B3B;}
+  .row.r-check{background:var(--amber-row); box-shadow:inset 3px 0 0 #D97706;}
+  .row.r-check .purpose,.row.r-check .holder{color:var(--amber);}
+  .row.r-check .amount,.row.r-check .cell .line2{color:#96652A;}
+  .row.r-gone .purpose{color:#374151;}
+  .row.r-gone .holder{color:#4B5563; font-weight:600;}
+  .row.r-base{background:#FCFBF6;}
+
+  /* 기준선 */
+  .baseline{display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin:0 22px 0; padding:7px 0 8px; border-top:2px dashed rgba(15,39,68,.42); background:transparent;}
+  .baseline .t{font-size:11.5px; font-weight:800; color:var(--navy); letter-spacing:.03em;}
+  .baseline .v{font-size:11.5px; font-weight:700; color:var(--navy-soft);}
+  .baseline .v b{color:var(--navy);}
+
+  /* 그룹 머리 */
+  .ghead{display:flex; align-items:center; justify-content:flex-start; gap:10px;
+    padding:10px 22px; border-top:1px solid var(--line); border-bottom:1px solid var(--line-soft);}
+  .ghead .gl{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; letter-spacing:.02em;}
+  .ghead .gc{font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px;}
+  .ghead .gd{font-size:11.5px; color:var(--muted); font-weight:500;}
+  .ghead .gd::before{content:"·"; margin-right:6px; color:#B9BEC6;}
+  .ghead.g-assume{background:#FDF1F1;} .ghead.g-assume .gl{color:var(--red-deep);} .ghead.g-assume .gc{background:var(--red-bg); color:var(--red-deep);}
+  .ghead.g-check{background:#FEF8E7;} .ghead.g-check .gl{color:var(--amber);} .ghead.g-check .gc{background:var(--amber-bg); color:var(--amber);}
+  .ghead.g-gone{background:#F2FAF7;} .ghead.g-gone .gl{color:#065F46;} .ghead.g-gone .gc{background:var(--green-bg); color:var(--green);}
+  .ghead.g-base{background:#F7F6EF;} .ghead.g-base .gl{color:var(--navy-soft);} .ghead.g-base .gc{background:#EEF1F5; color:var(--navy-soft);}
+
+  .tnote{padding:11px 22px 13px; border-top:1px solid var(--line-soft); background:#FCFBF6;
+    font-size:11.5px; color:var(--muted); line-height:1.5;}
+
+  /* ── 하단 버튼 ───────────────────────────── */
+  .actions{display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 0;}
+  .btn{
+    appearance:none; cursor:pointer; font-family:var(--sans); font-size:13px; font-weight:700;
+    color:var(--navy); background:#FFFFFF; border:1px solid var(--line); border-radius:9px;
+    padding:10px 15px; line-height:1.2; display:inline-flex; align-items:center; gap:7px;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{background:#F5F3EC; border-color:#D8D2C2;}
+  .btn:focus-visible{outline:2px solid var(--navy); outline-offset:2px;}
+  .btn[aria-expanded="true"]{background:var(--navy); color:#FFFFFF; border-color:var(--navy);}
+  .panel{margin-top:12px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 18px;}
+  .panel[hidden]{display:none;}
+  .panel h3{margin:0 0 6px; font-size:13.5px; color:var(--navy); font-family:var(--sans);}
+  .panel p{margin:0; font-size:13px; color:var(--sub); line-height:1.62;}
+  .panel .hint{margin-top:8px; font-size:12px; color:var(--muted);}
+
+  /* ── 하단 원칙 ───────────────────────────── */
+  .foot{margin-top:26px; border-top:1px solid var(--line); padding-top:16px;}
+  .foot .rule{display:flex; gap:9px; font-size:12.5px; color:var(--sub); line-height:1.62; margin:0 0 10px;}
+  .foot .rule b{
+    flex:0 0 auto; font-size:11px; color:#FFFFFF; background:var(--navy); border-radius:5px;
+    padding:2px 7px; height:19px; line-height:15px; font-weight:700; margin-top:1px;
+  }
+  .foot .rule b.strong{background:none; color:#374151; font-size:12.5px; height:auto; line-height:inherit; padding:0; margin:0;}
+  .foot ul{margin:0; padding-left:15px; font-size:11.5px; color:var(--muted); line-height:1.62;}
+  .foot li{margin:1px 0;}
+  .foot li b{color:#4B5563; font-weight:700;}
+
+  /* ── 모달 ───────────────────────────────── */
+  .modal[hidden]{display:none;}
+  .modal{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:24px;}
+  .modal .bd{position:absolute; inset:0; background:rgba(15,23,38,.46);}
+  .modal .box{
+    position:relative; background:#FFFFFF; border-radius:16px; max-width:560px; width:100%;
+    padding:24px 26px 20px; box-shadow:0 18px 48px rgba(15,23,38,.28);
+  }
+  .modal h2{margin:0 0 4px; font-family:var(--serif); font-size:20px; color:var(--navy);}
+  .modal .sub{margin:0 0 14px; font-size:12px; color:var(--muted);}
+  .modal ol{margin:0; padding-left:17px; font-size:13px; color:var(--sub); line-height:1.66;}
+  .modal ol li{margin-bottom:5px;}
+  .modal ol b{color:var(--ink);}
+  .modal .mfoot{display:flex; justify-content:flex-end; margin-top:16px; padding-top:14px; border-top:1px solid var(--line);}
+
+  /* ── 모바일 ─────────────────────────────── */
+  @media (max-width:880px){
+    .wrap{padding:0 16px 40px;}
+    h1.title{font-size:23px;}
+    .addr{font-size:13.5px;}
+    .cards{grid-template-columns:1fr; gap:11px;}
+    .owner-name{font-size:19px;}
+    .bar{flex-direction:column; align-items:stretch; gap:10px;}
+    .seg{width:100%;}
+    .seg button{flex:1 1 0; padding:10px 8px; font-size:13px;}
+    .legend{justify-content:flex-start;}
+    .thead{display:none;}
+    .row{grid-template-columns:1fr; row-gap:7px; padding:13px 16px 14px;}
+    .row > .cell{display:flex; align-items:flex-start; gap:10px;}
+    .row > .cell::before{
+      content:attr(data-label); flex:0 0 66px; font-size:11.5px; color:var(--muted); font-weight:600; padding-top:2px;
+    }
+    .row > .cell > .v{flex:1 1 auto; min-width:0;}
+    .cell.res{text-align:left;}
+    .res .line2{text-align:left;}
+    .gu .rank{margin-left:3px;}
+    .amount{white-space:normal;}
+    .baseline{margin:0 16px; flex-wrap:wrap; gap:4px 10px;}
+    .ghead{padding:9px 16px; flex-wrap:wrap; gap:4px 8px;}
+    .ghead .gd{display:none;}
+    .tnote{padding:10px 16px 12px;}
+    .actions .btn{flex:1 1 auto; justify-content:center;}
+    .modal{padding:16px;}
+  }
+  @media (max-width:400px){
+    h1.title{font-size:21px;}
+    .seg button{font-size:12.5px; padding:9px 6px;}
+    .stat .l{font-size:11px;}
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap top-in">
+    <div class="brandline">
+      <span class="wordmark">권리분석 <b>등기부등본 요약</b></span>
+      <span class="badge-sample">등기부등본 요약 샘플 (독립 시안)</span>
+    </div>
+    <h1 class="title">인천지방법원 <span class="case">2025타경1008[1]</span></h1>
+    <p class="addr">인천광역시 미추홀구 학익동 264-4 지하층 101호</p>
+    <ul class="meta">
+      <li>부동산강제경매</li>
+      <li>경매22계</li>
+      <li>등기 기재 <b class="num">10</b>건 (갑구·을구)</li>
+      <li>공개자료 기준일 <b class="num">2026.12.03</b></li>
+    </ul>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ① 요약 카드 3 -->
+  <section class="cards" aria-label="핵심 요약">
+    <div class="card" id="card-owner">
+      <p class="card-k"><b>①</b> 소유권 현황</p>
+      <div class="owner-name">하나파트너스 주식회사</div>
+      <div class="owner-sub">단독 소유 · 등기부상 소유자 <b class="num">1</b>인</div>
+      <dl class="kv tight">
+        <dt>소유권 등기</dt>
+        <dd>갑구 1번 · 소유권보존</dd>
+        <dt>소유권 이전</dt>
+        <dd>없음 <span class="t">소유자 변동 없음</span></dd>
+        <dt>대지권</dt>
+        <dd>미등기 <span class="t">표제부 기준</span></dd>
+        <dt>변경전 상호</dt>
+        <dd>하나파트너(주)</dd>
+      </dl>
+    </div>
+
+    <div class="card" id="card-auction">
+      <p class="card-k"><b>②</b> 경매 신청 / 기준 권리</p>
+      <dl class="kv">
+        <dt>경매개시결정</dt>
+        <dd><span class="d num">2025.04.23</span><span class="t">강제경매</span></dd>
+        <dt>청구금액</dt>
+        <dd class="num">146,454,794원</dd>
+        <dt>신청 채권자</dt>
+        <dd>농○○○ <span class="t">금융기관</span></dd>
+      </dl>
+      <dl class="kv">
+        <dt>기준 권리</dt>
+        <dd><span class="d num">2015.04.29</span><span class="t">가등기 · 최선순위 설정</span></dd>
+      </dl>
+      <p class="card-foot">이 날짜보다 <b class="strong">앞선 등기</b>는 매각으로 지워지지 않고 인수됩니다.</p>
+    </div>
+
+    <div class="card" id="card-verdict">
+      <p class="card-k"><b>③</b> 등기 권리 판정 <span style="letter-spacing:0; color:#9AA3AF;">(9건)</span></p>
+      <div class="stats">
+        <div class="stat s-assume"><span class="n num">1</span><span class="l">인수 · 말소 안 됨</span></div>
+        <div class="stat s-check"><span class="n num">1</span><span class="l">확인 필요</span></div>
+        <div class="stat s-gone"><span class="n num">7</span><span class="l">경매로 소멸</span></div>
+      </div>
+      <p class="card-foot">소유권 1건은 판정에서 빼고 계산했습니다(합계 10건).</p>
+      <p class="card-foot alert">인수 1건(가처분)은 금액 미상 — 부담액을 특정할 수 없습니다.</p>
+    </div>
+  </section>
+
+  <!-- ② 보기 전환 -->
+  <div class="bar">
+    <div class="seg" role="group" aria-label="보기 방식 전환">
+      <button type="button" id="btn-date" data-view="date" aria-pressed="true"><span class="em">📅</span>등기일자 순 보기</button>
+      <button type="button" id="btn-verdict" data-view="verdict" aria-pressed="false"><span class="em">🚦</span>소멸·인수별 보기</button>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot a"></i>인수</span>
+      <span><i class="dot c"></i>확인 필요</span>
+      <span><i class="dot g"></i>경매로 소멸</span>
+    </div>
+  </div>
+
+  <!-- ③ 등기 권리 표 -->
+  <section class="tbl" id="tbl" role="table" aria-label="등기 권리 목록 (갑구·을구 통합)">
+    <div class="thead" role="row">
+      <div role="columnheader">구분 · 순위</div>
+      <div role="columnheader">접수일자</div>
+      <div role="columnheader">등기목적</div>
+      <div role="columnheader">권리자 / 금액·내용</div>
+      <div role="columnheader">매각 후 결과</div>
+    </div>
+    <div id="tbody"></div>
+    <div class="tnote" id="tnote">
+      표시 원칙: 등기부등본에 기재된 권리만 표시합니다. 순위번호는 공개 자료에서 확인된 <b>갑구 2번(가처분)</b> 외에는 등기부 원문 확인 대상입니다.
+    </div>
+  </section>
+
+  <!-- ④ 하단 -->
+  <div class="actions">
+    <button type="button" class="btn" id="btn-erased" aria-expanded="false" aria-controls="panel-erased">🕳 지워진 과거 기록(말소사항) 보기</button>
+    <button type="button" class="btn" id="btn-original">📄 등기부등본 원문 안내</button>
+  </div>
+
+  <div class="panel" id="panel-erased" hidden>
+    <h3>말소사항(지워진 과거 기록)</h3>
+    <p>공개 구조화 자료에서는 이 물건의 <b>말소(과거 기록) 항목이 확인되지 않았습니다.</b></p>
+    <p class="hint">말소사항은 등기부등본 원문(갑구·을구 말소사항란)에서만 확인할 수 있습니다. 이 화면은 말소된 기록을 복원하지 않습니다.</p>
+  </div>
+
+  <div class="foot">
+    <p class="rule"><b>표시 원칙</b><span>이 화면은 <b class="strong">등기부등본에 기재된 권리만</b> 표시합니다. 등기부에 나타나지 않는 대항력 있는 임차인, 현황조사서상 점유자, 유치권 주장, 건축물대장 내용은 이 화면에 넣지 않습니다.</span></p>
+    <ul>
+      <li>권리 내역: 법원경매정보 공개 구조화 자료(<b>2026.12.03</b> 기준) 대조 — 최종 판단은 등기부 원문으로 확인해야 합니다.</li>
+      <li>등기부 표제부상 <b>대지권이 등기되지 않은 상태</b>이며, 이 사건은 건물만 매각 대상입니다.</li>
+      <li>권리자 성명은 공개 자료 기준 일부 가림(○○) 처리했습니다.</li>
+      <li>가등기(2015.04.29)는 최선순위 기준 권리로 소멸 대상이나, <b>보전가등기·담보가등기의 성격과 피담보채권액이 확인되지 않아</b> '확인 필요'로 분류했습니다.</li>
+      <li>가처분(2014.05.02)은 매각물건명세서에 매수인 인수로 기재되어 있으나, <b>피보전권리 내용·금액이 미상</b>이어서 인수 부담액은 특정할 수 없습니다.</li>
+      <li>경매로 소멸되는 권리 중 기재금액이 확인된 5건의 단순합은 <b class="num">11,575,993,151원</b>입니다(청구금액·채권최고액 혼합 합계, 중복 계상 가능).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 원문 안내 모달 -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="bd" data-close="1"></div>
+  <div class="box">
+    <h2 id="modal-title">등기부등본 원문 안내</h2>
+    <p class="sub">이 화면은 요약 샘플이며 등기부등본 원문이 아닙니다.</p>
+    <ol>
+      <li><b>원문 발급</b> — 인터넷등기소(iros.go.kr) 열람·발급 또는 인천등기국 방문 발급.</li>
+      <li><b>표시 범위</b> — 등기부등본에 기재된 권리만 표시합니다. 미등기 임차인·점유자·유치권 등 등기부 밖 자료는 제외했습니다.</li>
+      <li><b>원문에서 다시 볼 항목</b> — 가등기의 성격(보전/담보)과 피담보채권액, 가처분 피보전권리, 순위번호·접수번호 전체, 말소사항란.</li>
+      <li><b>판정 기준</b> — 최선순위 설정 권리(2015.04.29 가등기)보다 앞선 등기는 인수, 그 권리와 후순위 등기는 매각으로 소멸로 보았습니다.</li>
+    </ol>
+    <div class="mfoot"><button type="button" class="btn" id="btn-close" data-close="1">닫기</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── 등기부 기재 내역 (공개 구조화 자료 대조) ── */
+  var OWNER = {
+    gu: '갑구', rank: '1번',
+    date: '', dateLabel: '원문 확인',
+    purpose: '소유권', purposeNote: '소유권보존 · 이전 등기 없음',
+    holder: '하나파트너스 주식회사', holderNote: '변경전 상호 하나파트너(주)',
+    amount: '', amountKind: '', amountNote: '단독 소유 · 소유자 1인',
+    verdict: 'base', reason: '권리 판정 기준(소유자)', flag: ''
+  };
+
+  var RIGHTS = [
+    { gu:'갑구', rank:'2번', date:'2014.05.02', purpose:'가처분', purposeNote:'처분금지가처분',
+      holder:'유○○ 외 5인', holderNote:'가처분권자 6인',
+      amount:'', amountKind:'', amountNote:'피보전권리·금액 미상',
+      verdict:'assume', reason:'명세서: 매수인 인수', flag:'선순위' },
+
+    { gu:'미확정', rank:'', date:'2015.04.29', purpose:'가등기', purposeNote:'말소기준권리 · 최선순위 설정',
+      holder:'이○○', holderNote:'배당요구 2025.07.17',
+      amount:'', amountKind:'', amountNote:'피담보채권액 미상',
+      verdict:'check', reason:'성격·금액 확인 필요', flag:'기준 권리' },
+
+    { gu:'갑구', rank:'', date:'2017.04.06', purpose:'가압류', purposeNote:'강제경매 신청에 따른',
+      holder:'고○', holderNote:'',
+      amount:'50,000,000', amountKind:'청구금액', amountNote:'',
+      verdict:'gone', reason:'기준 권리보다 후순위', flag:'' },
+
+    { gu:'을구', rank:'', date:'2017.05.23', purpose:'근저당권', purposeNote:'',
+      holder:'유○○', holderNote:'',
+      amount:'900,000,000', amountKind:'채권최고액', amountNote:'',
+      verdict:'gone', reason:'기준 권리보다 후순위', flag:'' },
+
+    { gu:'을구', rank:'', date:'2017.07.31', purpose:'근저당권', purposeNote:'',
+      holder:'이○○', holderNote:'',
+      amount:'350,000,000', amountKind:'채권최고액', amountNote:'',
+      verdict:'gone', reason:'기준 권리보다 후순위', flag:'' },
+
+    { gu:'갑구', rank:'', date:'2020.10.28', purpose:'가압류', purposeNote:'',
+      holder:'이○○', holderNote:'',
+      amount:'3,660,500,000', amountKind:'청구금액', amountNote:'',
+      verdict:'gone', reason:'기준 권리보다 후순위', flag:'' },
+
+    { gu:'갑구', rank:'', date:'2021.03.10', purpose:'가압류', purposeNote:'',
+      holder:'농○○○', holderNote:'금융기관',
+      amount:'6,615,493,151', amountKind:'청구금액', amountNote:'',
+      verdict:'gone', reason:'기준 권리보다 후순위', flag:'' },
+
+    { gu:'갑구', rank:'', date:'2025.04.23', purpose:'강제경매개시결정', purposeNote:'이 사건 경매개시',
+      holder:'농○○○', holderNote:'경매신청 채권자',
+      amount:'146,454,794', amountKind:'청구금액', amountNote:'',
+      verdict:'gone', reason:'매각으로 말소', flag:'' },
+
+    { gu:'갑구', rank:'', date:'2025.05.26', purpose:'압류', purposeNote:'교부청구에 따른 압류',
+      holder:'국(대한민국)', holderNote:'',
+      amount:'', amountKind:'', amountNote:'금액 미상',
+      verdict:'gone', reason:'매각으로 말소', flag:'' }
+  ];
+
+  var VD = {
+    assume: { label: '인수 · 말소 안 됨', cls: 'assume' },
+    check:  { label: '확인 필요', cls: 'check' },
+    gone:   { label: '경매로 소멸', cls: 'gone' },
+    base:   { label: '기준 소유자', cls: 'base' }
+  };
+
+  var tbody = document.getElementById('tbody');
+  var btnDate = document.getElementById('btn-date');
+  var btnVerdict = document.getElementById('btn-verdict');
+  var current = 'date';
+
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+
+  function comma(numStr) {
+    if (!numStr) return '';
+    return numStr.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function makeRow(d) {
+    var row = el('div', 'row r-' + d.verdict);
+    row.setAttribute('role', 'row');
+    row.setAttribute('data-verdict', d.verdict);
+    row.setAttribute('data-date', d.date || '0000.00.00');
+
+    function cell(label, cls) {
+      var c = el('div', 'cell' + (cls ? ' ' + cls : ''));
+      c.setAttribute('role', 'cell');
+      c.setAttribute('data-label', label);
+      var v = el('div', 'v');
+      c.appendChild(v);
+      return c;
+    }
+
+    /* 구분 · 순위 */
+    var c1 = cell('구분');
+    var v1 = c1.firstChild;
+    v1.appendChild(el('span', 'gu' + (d.gu === '미확정' ? ' unknown' : ''), d.gu === '미확정' ? '갑/을구 미확정' : d.gu));
+    if (d.rank) v1.appendChild(el('span', 'rank', d.rank));
+
+    /* 접수일자 */
+    var c2 = cell('접수일');
+    var v2 = c2.firstChild;
+    if (d.date) {
+      v2.appendChild(el('span', 'date num', d.date));
+    } else {
+      var dt = el('span', 'date', d.dateLabel || '미상');
+      dt.style.color = '#9AA3AF';
+      v2.appendChild(dt);
+    }
+
+    /* 등기목적 */
+    var c3 = cell('등기목적');
+    var v3 = c3.firstChild;
+    v3.appendChild(el('span', 'purpose', d.purpose));
+    if (d.purposeNote) v3.appendChild(el('span', 'line2', d.purposeNote));
+
+    /* 권리자 / 금액 */
+    var c4 = cell('권리자·금액');
+    var v4 = c4.firstChild;
+    v4.appendChild(el('span', 'holder', d.holder));
+    if (d.holderNote) v4.appendChild(el('span', 'line2', d.holderNote));
+    if (d.amount) {
+      var wrap = el('span', 'line2');
+      var am = el('span', 'amount');
+      am.appendChild(el('span', 'k', d.amountKind));
+      am.appendChild(el('span', 'num', comma(d.amount) + '원'));
+      wrap.appendChild(am);
+      v4.appendChild(wrap);
+    } else if (d.amountNote) {
+      v4.appendChild(el('span', 'line2', d.amountNote));
+    }
+
+    /* 매각 후 결과 */
+    var c5 = cell('매각 후 결과', 'res');
+    var v5 = c5.firstChild;
+    var meta = VD[d.verdict];
+    v5.appendChild(el('span', 'badge ' + meta.cls, meta.label));
+    if (d.reason) v5.appendChild(el('span', 'line2', d.reason));
+
+    row.appendChild(c1); row.appendChild(c2); row.appendChild(c3);
+    row.appendChild(c4); row.appendChild(c5);
+    return row;
+  }
+
+  function baselineEl() {
+    var b = el('div', 'baseline');
+    b.id = 'baseline';
+    b.appendChild(el('span', 't', '▼ 매각으로 소멸되는 권리의 기준선'));
+    var v = el('span', 'v');
+    v.appendChild(el('b', 'num', '2015.04.29 가등기'));
+    v.appendChild(document.createTextNode(' — 이 아래부터 경매로 소멸'));
+    b.appendChild(v);
+    return b;
+  }
+
+  function groupHead(kind, title, desc, count) {
+    var g = el('div', 'ghead g-' + kind);
+    var l = el('div', 'gl');
+    l.appendChild(el('span', '', title));
+    l.appendChild(el('span', 'gc num', count + '건'));
+    g.appendChild(l);
+    g.appendChild(el('div', 'gd', desc));
+    return g;
+  }
+
+  function render(view) {
+    current = view;
+    tbody.textContent = '';
+
+    if (view === 'date') {
+      tbody.appendChild(makeRow(OWNER));
+      RIGHTS.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; })
+        .forEach(function (d) {
+          tbody.appendChild(makeRow(d));
+          if (d.verdict === 'check') tbody.appendChild(baselineEl());
+        });
+    } else {
+      tbody.appendChild(groupHead('base', '기준 소유자', '권리 판정의 출발점', 1));
+      tbody.appendChild(makeRow(OWNER));
+
+      var order = [
+        ['assume', '말소 안 됨 (인수)', '낙찰자가 그대로 떠안는 권리 — 가장 먼저 확인'],
+        ['check',  '확인 필요 (애매)', '성격·금액을 확정할 수 없어 원문 확인이 필요한 권리'],
+        ['gone',   '경매로 소멸', '기준 권리보다 후순위 — 매각으로 지워지는 권리']
+      ];
+      order.forEach(function (o) {
+        var list = RIGHTS.filter(function (d) { return d.verdict === o[0]; })
+          .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        if (!list.length) return;
+        tbody.appendChild(groupHead(o[0], o[1], o[2], list.length));
+        list.forEach(function (d) { tbody.appendChild(makeRow(d)); });
+      });
+    }
+
+    btnDate.setAttribute('aria-pressed', String(view === 'date'));
+    btnVerdict.setAttribute('aria-pressed', String(view !== 'date'));
+    document.body.setAttribute('data-view', view);
+  }
+
+  btnDate.addEventListener('click', function () { render('date'); });
+  btnVerdict.addEventListener('click', function () { render('verdict'); });
+  btnDate.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { render('verdict'); btnVerdict.focus(); }
+  });
+  btnVerdict.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { render('date'); btnDate.focus(); }
+  });
+
+  /* 말소사항 토글 */
+  var btnErased = document.getElementById('btn-erased');
+  var panelErased = document.getElementById('panel-erased');
+  btnErased.addEventListener('click', function () {
+    var open = btnErased.getAttribute('aria-expanded') === 'true';
+    btnErased.setAttribute('aria-expanded', String(!open));
+    panelErased.hidden = open;
+  });
+
+  /* 원문 안내 모달 */
+  var modal = document.getElementById('modal');
+  var btnOriginal = document.getElementById('btn-original');
+  var btnClose = document.getElementById('btn-close');
+  function openModal() { modal.hidden = false; btnClose.focus(); }
+  function closeModal() { modal.hidden = true; btnOriginal.focus(); }
+  btnOriginal.addEventListener('click', openModal);
+  modal.addEventListener('click', function (e) {
+    if (e.target.getAttribute && e.target.getAttribute('data-close')) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  render('date');
+})();
+</script>
+</body>
+</html>
