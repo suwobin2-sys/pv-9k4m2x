@@ -12,8 +12,10 @@
    소유자·채무자 한 장 화면 v3 — 4단락 (물건기본 정보 · 대응전략 · 진행과정 · 자주묻는 질문)
    · 2026-12-05 사용자 확정 12개 역 (인도 관련 표현은 '인도명령 신청·결정'으로 통일)
    · 역 등급 라벨 문구 없음 / 모든 역 날짜에 연도 포함 · 진하게
-   · 작은 열차가 1→2→3번을 지나 4번에 도착·정차 → 4번→종착역 LED 화살표 시차 순 흐름
+   · 작은 열차가 1→2→3번을 지나 4번에 감속 정차(1.8초) → 1번으로 돌아가 끝없이 반복 주행
+   · 4번→종착역 LED 화살표 시차 순 흐름
    · 명조체 · 옅은 가로줄 · 습관적 바깥 박스/좌우 세로선 금지
+   · 고객 배포용 독립 화면이므로 관리자 메모 UI([📝 메모장] 버튼·패널)는 CSS 로 완전히 감춘다
    ===================================================================== */
 :root{
   --bg:#F4F3EE; --card:#FFFFFF; --paper:#FFFDF9;
@@ -207,7 +209,7 @@ button{font-family:inherit;}
 .train .beam{opacity:0; transition:opacity .35s ease;}
 .rails.go .train .beam,.train.arrived .beam{opacity:.5;}
 .train .head{fill:#FFD79A;}
-.train.arrived{animation:trainSettle .7s ease-out 1;}
+.train.arrived .tinner{animation:trainSettle .7s ease-out 1;}
 @keyframes trainSettle{
   0%{transform:translateY(0);} 35%{transform:translateY(-1.6px);} 100%{transform:translateY(0);}
 }
@@ -572,8 +574,12 @@ body.memo-open{overflow:hidden;}
   .memo-foot{padding:7px 13px 9px; font-size:11px; flex-wrap:wrap;}
 }
 @media (prefers-reduced-motion:reduce){
-  .stn.now .dot,.stn.now .arrow,.led,.train.arrived{animation:none !important;}
+  .stn.now .dot,.stn.now .arrow,.led,.train.arrived .tinner{animation:none !important;}
 }
+
+/* 고객에게 그대로 보내는 독립 화면 — 관리자용 메모 UI(버튼·패널)는 화면에도 포커스에도 드러나지 않는다.
+   (메모는 메인 사이트 v25 의 [작업중 > 🚇 소유자 노선도 v3] 화면에서 계속 쓰신다) */
+.memo-fab,.memo-bg{display:none !important;}
 </style>
 </head>
 <body>
@@ -941,7 +947,7 @@ function stationHtml(s) {
 })();
 
 /* ---- 선로 · LED · 열차 ---- */
-var MAP = { ready: false, trainDone: false, trainStarted: false, progress: 0, token: 0 };
+var MAP = { ready: false, token: 0 };
 
 function buildMap() {
   var srows = document.getElementById('srows');
@@ -1054,21 +1060,20 @@ function buildMap() {
   }
   svg.removeChild(measurer);
 
-  /* 열차 — 1번에서 2·3번을 지나 현재 역(4번) 앞에 정차 */
+  /* 열차 — 1번 출발 → 2·3번 통과 → 4번(현재 역) 앞에 감속 정차 1.8초 → 1번으로 돌아가 다시 출발
+     · 한 번 달리고 서 있지 않고, 같은 주행을 끝없이 반복한다 (infinite loop) */
   var trainG = mk('g', { 'class': 'train', id: 'train' });
   trainG.innerHTML =
+    '<g class="tinner">' +
     '<path class="beam" d="M 18 -15 L 40 -11 L 40 -4 L 18 -8 Z" fill="#F2B441" />' +
     '<rect x="-21" y="-21" width="42" height="16" rx="5" fill="#C0392B" />' +
     '<rect x="-16" y="-18" width="11" height="7" rx="1.6" fill="#FFF4F1" />' +
     '<rect x="-1" y="-18" width="9" height="7" rx="1.6" fill="#FFF4F1" />' +
     '<rect class="head" x="11" y="-18" width="5" height="7" rx="1.4" fill="#FFD79A" />' +
     '<circle cx="-12" cy="-3.2" r="3" fill="#8C2F39" />' +
-    '<circle cx="10" cy="-3.2" r="3" fill="#8C2F39" />';
-  trainG.setAttribute('transform', 'translate(' + (c[1].x - 58) + ' ' + c[1].y + ')');
+    '<circle cx="10" cy="-3.2" r="3" fill="#8C2F39" />' +
+    '</g>';
   svg.appendChild(trainG);
-
-  svg.classList.remove('go');
-  trainG.classList.remove('arrived');
 
   var train = trainG;
   var stopX = c[4].x - 58;
@@ -1081,46 +1086,68 @@ function buildMap() {
   MAP.svg = svg;
   MAP.stopX = stopX; MAP.startX = startX;
 
+  svg.classList.remove('go');
+  train.classList.remove('arrived');
+  train.style.opacity = '';
+  MAP.ready = false;
+
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (MAP.trainDone || reduced) {
+  if (reduced) {
+    /* 움직임 최소화 설정이면 반복 주행 없이 4번에 서 있는 한 장면만 */
     MAP.place(stopX);
-    if (MAP.trainDone) train.classList.add('arrived');
-    else MAP.trainDone = true;
     svg.classList.add('go');
     MAP.ready = true;
     return;
   }
 
-  /* 아직 달리는 중이면 그 지점에서 이어 달린다 */
-  var fromP = MAP.trainStarted ? (MAP.progress || 0) : 0;
-  MAP.trainStarted = true;
-  MAP.place(startX + (stopX - startX) * fromP);
+  /* 한 바퀴 타임라인 (ms)
+     출발 대기 → 주행 → 4번 정차(1.8초) → 사라짐 → 1번에서 나타남 → 출발 대기 … 무한 반복 */
+  var D_LEAD = 420, D_RUN = 2500, D_STOP = 1800, D_FADE = 340, D_HOLD = 420;
+  var T_ARRIVE = D_LEAD + D_RUN;
+  var T_FADE_OUT = T_ARRIVE + D_STOP;
+  var T_FADE_IN = T_FADE_OUT + D_FADE;
+  var CYCLE = T_FADE_IN + D_FADE + D_HOLD;
 
-  clearTimeout(MAP.timer);
-  MAP.timer = setTimeout(function () { startStep(TOKEN, fromP); }, fromP > 0 ? 0 : 420);
-
-  function startStep(token, p0) {
-    if (token !== MAP.token) return;
-    var svgEl = MAP.svg, tr = MAP.train;
-    if (!svgEl || !tr || !tr.isConnected) return;
-    var t0 = null, DUR = 2600 * (1 - p0);
-    function step(ts) {
-      if (token !== MAP.token || !tr.isConnected) return;
-      if (t0 === null) t0 = ts;
-      var p = p0 + (1 - p0) * Math.min(1, (ts - t0) / DUR);
-      var e = 1 - Math.pow(1 - p, 2.7);            /* 부드럽게 감속하며 도착 */
-      MAP.progress = p;
-      MAP.place(MAP.startX + (MAP.stopX - MAP.startX) * e);
-      if (p < 1) { requestAnimationFrame(step); }
-      else {
-        tr.classList.add('arrived');
-        MAP.trainDone = true;
-        MAP.ready = true;
-        setTimeout(function () { if (svgEl.isConnected) svgEl.classList.add('go'); }, 420);
-      }
-    }
-    requestAnimationFrame(step);
+  function easeRun(p) {   /* 천천히 출발 → 중간에 속도를 내고 → 4번 앞에서 부드럽게 감속 */
+    return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
   }
+
+  function frame(ts) {
+    if (TOKEN !== MAP.token || !train.isConnected || !svg.isConnected) return;
+    if (frame.t0 === undefined) frame.t0 = ts;
+    var t = (ts - frame.t0) % CYCLE;
+
+    if (t < D_LEAD) {                        /* 1번에서 출발 대기 */
+      MAP.place(startX);
+      train.style.opacity = '1';
+    } else if (t < T_ARRIVE) {               /* 1 → 2 → 3 → 4 주행 */
+      if (train.classList.contains('arrived')) train.classList.remove('arrived');
+      MAP.place(startX + (stopX - startX) * easeRun((t - D_LEAD) / D_RUN));
+      train.style.opacity = '1';
+    } else if (t < T_FADE_OUT) {             /* 4번 앞에 정차 (1.8초) */
+      MAP.place(stopX);
+      train.style.opacity = '1';
+      if (!train.classList.contains('arrived')) train.classList.add('arrived');
+      if (!MAP.ready) {
+        MAP.ready = true;
+        setTimeout(function () { if (TOKEN === MAP.token && svg.isConnected) svg.classList.add('go'); }, 420);
+      }
+    } else if (t < T_FADE_IN) {              /* 정차 자리에서 사뿐히 사라짐 */
+      MAP.place(stopX);
+      train.style.opacity = String(Math.max(0, 1 - (t - T_FADE_OUT) / D_FADE));
+    } else if (t < T_FADE_IN + D_FADE) {     /* 1번 자리에서 다시 나타남 (되돌아가는 모습 대신) */
+      if (train.classList.contains('arrived')) train.classList.remove('arrived');
+      MAP.place(startX);
+      train.style.opacity = String(Math.min(1, (t - T_FADE_IN) / D_FADE));
+    } else {                                 /* 다음 출발을 기다림 */
+      MAP.place(startX);
+      train.style.opacity = '1';
+    }
+    requestAnimationFrame(frame);
+  }
+
+  MAP.place(startX);          /* 첫 프레임 전에 1번 자리에 세워 둔다 (0,0 에서 튀지 않게) */
+  requestAnimationFrame(frame);
 
   /* 환승선 — 4번 역 아래에서 알약까지 점선 */
   var st4 = document.querySelector('.stn[data-k="4"]');
