@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>내 사건 진행 노선도 · 소유자·채무자 화면 (샘플 v4)</title>
+<title>내 사건 진행 노선도 · 소유자·채무자 화면 (샘플 v4b)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
-   소유자·채무자 화면 v4 — 4단락 (물건기본 정보 · 대응전략 · 진행과정 · 자주묻는 질문)
+   소유자·채무자 화면 v4b — 4단락 (물건기본 정보 · 대응전략 · 진행과정 · 자주묻는 질문)
    · 2026-12-05 사용자 최종 확정 13개 역 (본선 하나, 시간 순으로 이어짐)
      경매개시 · 현황·감정 · 매각기일·낙찰 · 1차 이의신청 · 2차 이의신청 ·
      대금 납부 통보 · 대금 납부 · 인도명령 결정 · 채무자 배당이의 ·
@@ -17,6 +17,8 @@
    · 타원(역) 안 글씨는 1차·2차 이의신청만 / 나머지 역명·날짜·설명은 전부 타원 바깥
    · 7일 막대 2개(낙찰→1차 / 1차→2차), 같은 두께, 가운데를 끊고 그 자리에 '7일'
    · 공탁금 3중 연출 (상시 표시 · 누르면 비교 카드 / 롤링 카운터)
+   · 공탁금 금액은 원 단위·만 원 단위를 병기한다 (금액은 낙찰대금 × 10% 에서 계산)
+     1차 단계 사건은 원 단위 전체 숫자를 크게 + 만 원 단위를 보조로, 2차 단계 사건은 그 반대
    · 노선은 흐르는 점선 + 셰브론으로 진행 방향이 즉시 읽히게 (지나간 구간은 정지)
    · 명조체 · 옅은 가로줄 · 습관적 바깥 박스/좌우 세로선 금지 · 오른쪽 정렬 금지
    · 고객 배포용 독립 화면이므로 관리자 메모 UI 는 넣지 않는다
@@ -165,6 +167,9 @@ button{font-family:inherit;}
   font-size:14.4px; font-weight:900; color:var(--pink-deep); line-height:1.18; letter-spacing:-0.035em;
   animation:blinkSoft 1.5s ease-in-out infinite; margin-bottom:1px;
 }
+/* 공탁금 병기 — 주 표기(크게) 옆에 보조 표기를 작게, 끊지 않고 한 줄에 붙인다 */
+.stn .big-fee .fee-main{white-space:nowrap;}
+.stn .big-fee .fee-sub{font-size:0.74em; font-weight:800; letter-spacing:0; color:#B05A8C; margin-left:3px; white-space:nowrap;}
 .stn .dw{display:flex; align-items:center; justify-content:center; gap:5px; width:100%; height:38px;}
 .stn .no{
   flex:0 0 auto; width:17px; height:17px; border-radius:50%; background:#fff;
@@ -325,6 +330,7 @@ button{font-family:inherit;}
 .cmp-card span{font-size:12.2px; font-weight:700;}
 .cmp-card.first{border-color:#CFE2D6; background:#F2F7F3;} .cmp-card.first b{color:#1F5A40;} .cmp-card.first span{color:#3F6B55;}
 .cmp-card.second{border-color:var(--pink-line); background:var(--pink-soft);} .cmp-card.second b{color:var(--pink-deep);} .cmp-card.second span{color:#9C5480;}
+.cmp-card b .cmp-sub{font-size:11.6px; font-weight:800; letter-spacing:0; color:#9C5480; margin-left:4px; white-space:nowrap;}
 .cmp-vs{align-self:center; font-size:15px; font-weight:900; color:var(--muted2);}
 
 /* 롤링 카운터 (2차 클릭) */
@@ -337,12 +343,14 @@ button{font-family:inherit;}
 .counter .from{font-size:14.5px; font-weight:800; color:#8A94A3;}
 .counter .arw{font-size:13px; color:#C08AA8;}
 .counter .cnow{font-size:25px; font-weight:900; color:#8A94A3; font-variant-numeric:tabular-nums; letter-spacing:-0.03em; transition:color .35s ease;}
+.counter .cnow .cnow-sub{font-size:13px; font-weight:800; letter-spacing:0; color:#9C5480; margin-left:5px; white-space:nowrap;}
 .counter.done .cnow{color:var(--pink-deep);}
 
 /* PDF 원문 카드 (④·⑤) */
 .pdfbox{border-top:1px solid var(--rule); padding-top:11px; margin-top:3px;}
 .pdfbox p{font-size:14.2px; line-height:1.52; color:#20293A;}
 .pdfbox .hl-money{color:var(--red-deep); font-weight:900; font-variant-numeric:tabular-nums;}
+.hl-money .hl-sub{font-size:12.4px; font-weight:800; letter-spacing:0; color:var(--red-deep); margin-left:3px; white-space:nowrap;}
 .outcome{margin-top:10px; padding:9px 12px; border-radius:9px;}
 .outcome.ok{background:#F2F7F3; border:1px solid #CFE2D6;}
 .outcome.no{background:#FDF4F2; border:1px solid var(--red-line);}
@@ -357,6 +365,7 @@ button{font-family:inherit;}
 .money-strip{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin-top:11px; padding:9px 13px; border-radius:9px; background:#FBF6EC; border:1px solid #EDDFC4;}
 .money-strip .k{font-size:11.2px; font-weight:800; color:var(--gold); white-space:nowrap;}
 .money-strip .v{font-size:18px; font-weight:900; color:#7A3B22; font-variant-numeric:tabular-nums; letter-spacing:-0.02em;}
+.money-strip .v .ms-sub{font-size:12.6px; font-weight:800; letter-spacing:0; color:#8A5A3F; margin-left:4px; white-space:nowrap;}
 .money-strip .d{font-size:12.2px; color:#5F5138; font-weight:600;}
 
 .refund-link{
@@ -514,6 +523,8 @@ button{font-family:inherit;}
   .stn .items i{font-size:9.9px;}
   .stn .big-free{font-size:14.4px;}
   .stn .big-fee{font-size:13.6px;}
+  .stn .big-fee .fee-sub{font-size:10.2px;}
+  .counter .cnow .cnow-sub{font-size:11.8px;}
   .stn .cap{width:44px; height:20px;}
   .stn.past .cap{width:38px; height:18px;}
   .stn.now .cap,.stn.fee .cap{width:56px; height:26px; padding:0 4px;}
@@ -804,6 +815,9 @@ var DEC_HHMM = DateU.pad(TM.h) + ':' + DateU.pad(TM.m);
 var DEC_KO = TM.m === 0 ? (TM.h + '시') : (TM.h + '시 ' + TM.m + '분');
 var T2 = '24시';
 var MONEY10 = Math.round(CASE.bidPrice * 0.1);          /* 2차 공탁금 = 낙찰대금의 10% */
+/* 같은 금액의 두 가지 표기 — 원 단위 전체 숫자 / 만 원 단위(÷10,000, 소수점 반올림) */
+var BOND_WON = DateU.money(MONEY10) + '원';                       /* 원 단위 전체 숫자 */
+var BOND_MAN = DateU.money(Math.round(MONEY10 / 10000)) + '만 원';  /* 만 원 단위(반올림) */
 
 /* 오늘 위치 — 1차 마감(A 14:00)이 지났으면 2차부터 */
 var NOWDT = new Date();
@@ -819,6 +833,14 @@ var CUR = 4;
   if (CUR < 4) CUR = 4;
 })();
 var STAGE2 = PASSED1 || CUR >= 5;      /* 이미 2차 단계 → 1차 유도(무료 안내·비교 카드)를 숨긴다 */
+
+/* 공탁금 병기 — 어느 쪽을 크게 보여줄지는 사건 단계가 정한다.
+   1차 단계 대상자에게는 0이 많은 원 단위 전체 숫자를 크게(실감), 2차 단계 대상자에게는
+   만 원 단위를 크게(부담 완화). 보조 표기는 주 표기 바로 옆에 작게 붙인다. */
+var BOND_BIG = STAGE2 ? BOND_MAN : BOND_WON;
+var BOND_SMALL = STAGE2 ? BOND_WON : BOND_MAN;
+function bondBig(cls) { return '<span class="' + cls + '">' + BOND_BIG + '</span>'; }
+function bondSmall(cls) { return '<span class="' + cls + '">(' + BOND_SMALL + ')</span>'; }
 
 /* =====================================================================
    1) Ⅰ. 물건기본 정보 채우기
@@ -897,7 +919,7 @@ function stationHtml(s) {
 
   var big = '';
   if (s.k === 4 && !STAGE2) big = '<span class="big-free">공탁금 없이 무료 이의신청</span>';
-  if (s.k === 5 && st !== 'past') big = '<span class="big-fee">공탁금 ' + DateU.money(MONEY10) + '원 있음</span>';
+  if (s.k === 5 && st !== 'past') big = '<span class="big-fee">공탁금 ' + bondBig('fee-main') + ' 있음' + bondSmall('fee-sub') + '</span>';
 
   var capt = (s.k === 4) ? '1차 이의신청' : ((s.k === 5) ? '2차 이의신청' : '');
   var nm2 = '<span class="nm2' + (capt ? ' m-only' : '') + '"><i class="kn">' + s.k + '</i>' + s.nm + '</span>';
@@ -1139,7 +1161,7 @@ function compareCards() {
   return '<div class="cmp">' +
       '<div class="cmp-card first"><b>1차 · 공탁금 0원</b><span>지금 바로 할 수 있습니다</span></div>' +
       '<span class="cmp-vs" aria-hidden="true">↔</span>' +
-      '<div class="cmp-card second"><b>2차 · 공탁금 ' + M(MONEY10) + '원</b><span>7일 뒤, 공탁금을 맡기고</span></div>' +
+      '<div class="cmp-card second"><b>2차 · 공탁금 ' + bondBig('cmp-main') + bondSmall('cmp-sub') + '</b><span>7일 뒤, 공탁금을 맡기고</span></div>' +
     '</div>';
 }
 
@@ -1156,13 +1178,13 @@ function pdfCard4() {
     '</div>' +
     '<div class="outcome no">' +
       '<div class="oh"><b>[법원이 이의신청을 인정해주지 않으면]</b><span>(최고가매각허가)</span></div>' +
-      '<p>' + FSP(D[5]) + '까지 <span class="hl-money">공탁금 ' + M(MONEY10) + '원</span>(낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
+      '<p>' + FSP(D[5]) + '까지 <span class="hl-money">공탁금 ' + bondBig('hl-main') + bondSmall('hl-sub') + '</span> (낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
       '마지막 2차 이의신청을 하면, 경매진행이 무조건 일정기간 동안 정지되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
       '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
     '</div>' +
     '<div class="money-strip">' +
       '<span class="k">2차 공탁금</span>' +
-      '<span class="v">' + M(MONEY10) + '원</span>' +
+      '<span class="v">' + bondBig('ms-main') + bondSmall('ms-sub') + '</span>' +
       '<span class="d">낙찰금액 ' + M(CASE.bidPrice) + '원의 10% (+ 인지대·송달료)</span>' +
     '</div>' +
     (STAGE2 ? '' : compareCards());
@@ -1171,7 +1193,7 @@ function pdfCard4() {
 function pdfCard5() {
   return '' +
     '<div class="pdfbox">' +
-      '<p>' + FSP(D[5]) + ' ' + T2 + '까지 <span class="hl-money">공탁금 ' + M(MONEY10) + '원</span>(낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
+      '<p>' + FSP(D[5]) + ' ' + T2 + '까지 <span class="hl-money">공탁금 ' + bondBig('hl-main') + bondSmall('hl-sub') + '</span> (낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
       '마지막 2차 이의신청이 가능합니다.<br>' +
       '마지막 2차 이의신청을 하면, 경매진행이 <b>\'무조건\' 일정기간 동안 정지</b>되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
       '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
@@ -1387,7 +1409,10 @@ function runCounter() {
     var v = Math.round(to * e);
     out.textContent = M(v) + '원';
     if (p < 1) requestAnimationFrame(step);
-    else { out.textContent = M(to) + '원'; box.classList.add('done'); }
+    else {   /* 굴림이 끝난 뒤 최종값만 병기 표기로 바꾼다 (굴리는 동안은 원 단위 숫자) */
+      out.innerHTML = '<span class="cnow-main">' + BOND_BIG + '</span><span class="cnow-sub">(' + BOND_SMALL + ')</span>';
+      box.classList.add('done');
+    }
   }
   requestAnimationFrame(step);
 }
