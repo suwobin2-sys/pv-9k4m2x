@@ -5406,6 +5406,8 @@ html, body, body * { font-family: var(--serif) !important; }
 .v22-pane-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .v22-pane-h b { font-size: 15px; color: #0F2238; }
 .v22-pane-h span { font-size: 11.5px; color: #5F6B7A; }
+.v22-page-sel { font-size: 11.5px; font-weight: 700; color: #0F2238; background: #FFF; border: 1px solid #C9BE9F; border-radius: 6px; padding: 2px 6px; max-width: 210px; }
+.v22-page-sel:focus { outline: none; box-shadow: 0 0 0 2px rgba(15,34,56,.14); }
 .v22-list { min-height: 96px; max-height: 34vh; overflow: auto; background: #FBF9F4; border-radius: 8px; padding: 7px 10px; }
 .v22-item { padding: 5px 0; border-bottom: 1px dashed #E3DCCD; }
 .v22-item:last-child { border-bottom: 0; }
@@ -25900,7 +25902,18 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
       </section>
 
       <section class="v22-pane p-page">
-        <div class="v22-pane-h"><b>② 이 페이지 메모장</b><span id="v22-page-name">현재 페이지: 1페이지</span></div>
+        <div class="v22-pane-h"><b>② 이 페이지 메모장</b><span id="v22-page-name">현재 페이지: 1페이지</span>
+          <select class="v22-page-sel" id="v22-page-sel" onchange="v22MemoPickPage(this.value)" title="이 메모장을 저장할 페이지 — 기본은 지금 보고 있는 화면을 따라갑니다">
+            <option value="">지금 화면 따라가기</option>
+            <option value="소유자·채무자 화면 v33">소유자·채무자 화면 v33</option>
+            <option value="등기부등본 보기">등기부등본 보기</option>
+            <option value="1페이지">1페이지</option>
+            <option value="2페이지">2페이지</option>
+            <option value="3페이지">3페이지</option>
+            <option value="4페이지">4페이지</option>
+            <option value="5페이지">5페이지</option>
+            <option value="DM 머지">DM 머지</option>
+          </select></div>
         <div class="v22-list" id="v22-list-page" aria-live="polite"><div class="v22-empty">불러오는 중…</div></div>
         <div class="v22-row">
           <label class="v22-lbl" for="v22-ta-page">이 페이지만 고칠 내용</label>
@@ -25984,7 +25997,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   var ORDER = ['owner_sample_screen', 'registry_sample_screen', 'search_screen', 'login_screen', 'result_screen', 'addon_screen',
     'tenants_screen', 'extrabldg_screen', 'excl_screen', 'print_screen', 'mypage_screen'];
   var S = { items: [], busy: false, err: '', timer: null, last: '', rec: null, which: null, base: '',
-            img: { common: null, page: null } };   /* v27 195: 입력칸별 첨부 사진 */
+            manual: '', img: { common: null, page: null } };   /* v27 195: 입력칸별 첨부 사진 · v33 212: 고른 페이지 */
 
   function byId(id) { return document.getElementById(id); }
   function esc(s) {
@@ -26063,10 +26076,18 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   }
 
   function pageName() {
+    if (S.manual) return S.manual;                 /* v33 212: 페이지 선택칸에서 고른 페이지가 우선 */
     var pop = v26OpenPopup();
     if (pop) return '팝업: ' + pop.title;
     return PAGE_OF[visibleScreen()] || '1페이지';
   }
+
+  /* v33 212 — ② 이 페이지 메모장의 페이지 선택칸. 고른 페이지로 저장하고 목록도 그 페이지 것을 보여 준다 */
+  window.v22MemoPickPage = function (v) {
+    S.manual = String(v == null ? '' : v).trim();
+    try { render(); } catch (e) { }
+    try { if (window.v26MemoPushPage) window.v26MemoPushPage(pageName()); } catch (e) { }
+  };
 
   window.v26Memo = window.v26Memo || {};
   window.v26Memo.pageName = pageName;
@@ -27223,6 +27244,10 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     'document.getElementById("pg").textContent=PAGE;',
     'document.title="📝 메모장 — "+PAGE;',
     'load().catch(function(){});timer=setInterval(function(){load().catch(function(){});},20000);',
+    '/* v33 212 — 본 화면에서 페이지가 바뀌면 새 창의 페이지 표시와 목록도 따라 바뀐다 */',
+    'function setPage(p){var n=String(p==null?"":p).trim();if(!n||n===PAGE)return;PAGE=n;var pg=$("pg");if(pg)pg.textContent=PAGE;document.title="📝 메모장 — "+PAGE;render();}',
+    'window.addEventListener("message",function(e){if(!window.opener||e.source!==window.opener)return;var d=e.data||{};if(d&&d.type==="pickle-memo-page")setPage(d.page);});',
+    'try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:"pickle-memo-ready"},"*");}catch(e){}',
     'window.addEventListener("beforeunload",function(){if(timer)clearInterval(timer);});',
     '/*__V27_EXTRA__*/',
     '})();'
@@ -27239,6 +27264,24 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   }
 
   var memoWin = null;
+
+  /* v33 212 — 본 화면에서 페이지가 바뀌면 새 창 메모장의 페이지 표시·목록도 따라 바뀐다.
+     같은 출처(same-origin) 안에서 postMessage 로만 알린다. 새 창이 닫혀 있으면 아무 일도 하지 않는다. */
+  function pushPageToWin(nm) {
+    try {
+      if (!memoWin || memoWin.closed || !nm) return;
+      memoWin.postMessage({ type: 'pickle-memo-page', page: String(nm) }, '*');
+    } catch (e) { }
+  }
+  window.addEventListener('message', function (e) {
+    try {
+      if (!e || !e.data || e.data.type !== 'pickle-memo-ready') return;
+      if (!memoWin || e.source !== memoWin) return;
+      var nm = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '';
+      pushPageToWin(nm);
+    } catch (err) { }
+  });
+  window.v26MemoPushPage = pushPageToWin;
 
   window.v26MemoPopWindow = function () {
     var page = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '1페이지';
@@ -27263,6 +27306,8 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
       return;
     }
     memoWin = win;
+    /* v33 68 — 새 창을 열면 이 페이지의 기존 메모장 패널은 자동으로 닫는다 (창이 두 개로 겹치지 않게) */
+    try { if (window.v22MemoClose) window.v22MemoClose(); } catch (e) { }
     if (!blobUrl) {
       try {
         win.document.open();
@@ -27297,6 +27342,19 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     if (force || nm !== shownName) {
       shownName = nm;
       try { window.v26Memo.render(); } catch (e) { }
+      pushPageToWin(nm);
+    }
+  }
+
+  /* v33 212 — [⇗ 새 창으로]로 패널을 닫은 뒤에도 새 창은 본 화면 페이지를 따라가야 한다 */
+  var winShownName = '';
+  function syncWinPage(force) {
+    if (!memoWin || memoWin.closed) return;
+    var nm = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '';
+    if (!nm) return;
+    if (force || nm !== winShownName) {
+      winShownName = nm;
+      pushPageToWin(nm);
     }
   }
 
@@ -27304,9 +27362,9 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   function startTick() {
     if (tick) return;
     tick = setInterval(function () {
-      if (!isOpen()) { syncPopBtn(); return; }
       syncPopBtn();
-      syncPageName(false);
+      syncWinPage(false);
+      if (isOpen()) syncPageName(false);
     }, 400);
   }
 
