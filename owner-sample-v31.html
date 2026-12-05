@@ -2168,8 +2168,10 @@ function applyAnimOff(off) {
   }
 })();
 
-/* v31 — 첫 화면: 지금 역(4번) 카드를 열고 그 역을 선택 상태로 표시 */
+/* v31 — 첫 화면: 지금 역(4번) 카드를 열고 그 역을 선택 상태로 표시
+   · 첫 화면에 이미 1차 카드가 열려 있으므로, 4번을 누르면 곧바로 '한 번 더'로 보고 환승 전환 */
 pick(String(CUR));
+if (String(CUR) === '4') C4.opened = true;
 </script>
 </body>
 </html>
