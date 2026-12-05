@@ -3072,6 +3072,9 @@ window.__camBind = function () {
     if (!st) return;
     st.addEventListener('mouseenter', function () { showFor(String(k)); });
     st.addEventListener('mouseleave', function () { setTimeout(function () { if (!pop.matches(':hover')) hide(); }, 120); });
+    st.querySelectorAll('.tip').forEach(function (t) {
+      t.addEventListener('mouseenter', function () { hide(); });
+    });
     var cam = st.querySelector('.cam');
     if (cam) {
       cam.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); hide(); window.vidOpen(CAMSET[String(k)].open); });
