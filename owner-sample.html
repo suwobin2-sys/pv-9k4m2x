@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>내 사건 진행 노선도 · 소유자·채무자 화면 (샘플 v4b)</title>
+<title>내 사건 진행 노선도 · 소유자·채무자 화면 (샘플 v5)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
-   소유자·채무자 화면 v4b — 4단락 (물건기본 정보 · 대응전략 · 진행과정 · 자주묻는 질문)
+   소유자·채무자 화면 v5 — 4단락 (물건기본 정보 · 대응전략 · 진행과정 · 자주묻는 질문)
+   · 사건: 수원지방법원 경매2계 2025타경58287 부동산임의경매 (소유자 고희선 · 채무자 신미영)
+     2026-12-05 대법원 법원경매정보 · 지지옥션 교차 확인 값으로 채움 (구조·디자인 불변)
    · 2026-12-05 사용자 최종 확정 13개 역 (본선 하나, 시간 순으로 이어짐)
      경매개시 · 현황·감정 · 매각기일·낙찰 · 1차 이의신청 · 2차 이의신청 ·
      대금 납부 통보 · 대금 납부 · 인도명령 결정 · 채무자 배당이의 ·
@@ -580,19 +582,19 @@ button{font-family:inherit;}
     <div class="info" id="info">
       <div class="r">
         <div class="l">소재지</div>
-        <div class="v" style="grid-column:2 / -1;">경상남도 거제시 양정동 79-5 <span class="sub">(단독주택 · 토지·건물 일괄매각)</span></div>
+        <div class="v" style="grid-column:2 / -1;">경기도 용인시 기흥구 공세동 676 화성파크드림프라브 805동 1층 105호 <span class="sub">(연립주택 · 집합건물 · 대지권 포함)</span></div>
       </div>
       <div class="r">
         <div class="l">건물면적</div>
-        <div class="v">132.6㎡ <span class="sub">(40.1평)</span></div>
+        <div class="v">84.9㎡ <span class="sub">(25.7평)</span></div>
         <div class="l pair2">토지면적</div>
-        <div class="v">264.5㎡ <span class="sub">(80.0평) · 대</span></div>
+        <div class="v">126.8㎡ <span class="sub">(38.4평) · 대지권(대)</span></div>
       </div>
       <div class="r">
         <div class="l">최초매각가</div>
-        <div class="v">320,510,000원</div>
+        <div class="v">412,000,000원</div>
         <div class="l pair2">최저매각가</div>
-        <div class="v">224,360,000원 <span class="sub">(1회 유찰 · 70%)</span></div>
+        <div class="v">288,400,000원 <span class="sub">(1회 유찰 · 70%)</span></div>
       </div>
       <div class="r">
         <div class="l">낙찰일</div>
@@ -610,13 +612,13 @@ button{font-family:inherit;}
         <div class="l">대금납부일</div>
         <div class="v">해당없음</div>
         <div class="l pair2">인도명령사건</div>
-        <div class="v">2026타인 ****</div>
+        <div class="v">미지정 <span class="sub">(대금 완납 후 신청)</span></div>
       </div>
       <div class="r">
         <div class="l">다음입찰일</div>
         <div class="v" data-cell="nextbid"></div>
         <div class="l pair2">다음최저매각가</div>
-        <div class="v">157,052,000원 <span class="sub">(최초대비 49.0%)</span></div>
+        <div class="v">201,880,000원 <span class="sub">(최초대비 49.0%)</span> <span class="tick">예상</span></div>
       </div>
     </div>
 
@@ -740,7 +742,7 @@ button{font-family:inherit;}
 <script>
 /* =====================================================================
    0) 사건 데이터 · 날짜 규칙
-      · 매각결정기일(A) = 2026-12-07 14:00 (확정된 샘플 사건 기준)
+      · 매각결정기일(A) = 2026-12-07 14:00 (2025타경58287 확정값)
       · 1차 이의신청 마감 = A 그날 14:00 / 2차 마감 = A+7 24시
       · 2차 이후 날짜는 사용자가 워드로 확정한 날짜(모두 2027년)에 맞춘 간격이다.
           통보 A+8 (12.15) · 대금납부 A+39 (2027.01.15) · 인도명령 결정 A+46 (01.22)
@@ -748,20 +750,27 @@ button{font-family:inherit;}
           강제집행 예고 A+56~84 (2027. 02.~03.) · 강제집행 A+84~115 (2027. 03.~04.)
    ===================================================================== */
 var CASE = {
-  court: '창원지방법원 통영지원',
-  no: '2025타경22180',
+  court: '수원지방법원',
+  no: '2025타경58287',
   gae: '2계',
-  kind: '단독주택',
-  owner: '홍길동',
-  firstPrice: 320510000,     /* 최초매각가 = 감정가 */
-  minPrice: 224360000,       /* 1회 유찰 후 최저매각가 (70%) */
-  bidPrice: 248000000,       /* 낙찰대금 */
-  decisionTime: { h: 14, m: 0 },  /* 매각결정기일 시각 — 사건 데이터에서 가져온다 */
-  addr: '경상남도 거제시 양정동 79-5',
-  lat: 34.8720651, lng: 128.6527738
+  kind: '연립주택',
+  owner: '고희선',
+  debtor: '신미영',
+  firstPrice: 412000000,     /* 최초매각가 = 감정가 (감정 2025.10.30) */
+  minPrice: 288400000,       /* 2회차 최저매각가 (1회 유찰 · 70%) */
+  bidPrice: 342260000,       /* 매각금액 (2026.11.30, 83.07%) */
+  decisionTime: { h: 14, m: 0 },  /* 매각결정기일 시각 — 2026.12.07(월) 14:00 */
+  addr: '경기도 용인시 기흥구 공세동 676 화성파크드림프라브 805동 1층 105호',
+  road: '경기 용인시 기흥구 한보라2로 141',
+  zip: '17083',
+  areaB: 84.9, areaL: 126.8,  /* 건물 84.9㎡(25.7평) / 대지권 126.8㎡(38.4평) */
+  startDate: '2025-10-17',    /* 개시결정일 (접수 2025.10.14) */
+  appraisalDate: '2025-10-30',/* 감정일 */
+  saleDate: '2026-11-30',     /* 매각기일 */
+  lat: 37.24571, lng: 127.11029
 };
 
-var FIXED_ANCHOR = '2026-12-07';   /* 확정 샘플의 매각결정기일 (사건 데이터로 대체되는 자리) */
+var FIXED_ANCHOR = '2026-12-07';   /* 이 사건의 매각결정기일 (2026.12.07 월 14:00) */
 
 var DateU = (function () {
   'use strict';
@@ -791,9 +800,9 @@ var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 var A = FIXED_ANCHOR ? DateU.parse(FIXED_ANCHOR) : DateU.addDays(TODAY, 5);   /* 매각결정기일 */
 
 var D = {
-  1:  DateU.addDays(A, -163),   /* 경매개시 */
-  2:  DateU.addDays(A, -111),   /* 현황·감정 */
-  3:  DateU.addDays(A, -7),     /* 매각기일·낙찰 */
+  1:  CASE.startDate ? DateU.parse(CASE.startDate) : DateU.addDays(A, -163),   /* 경매개시 = 개시결정일 */
+  2:  CASE.appraisalDate ? DateU.parse(CASE.appraisalDate) : DateU.addDays(A, -111),   /* 현황·감정 = 감정일 */
+  3:  CASE.saleDate ? DateU.parse(CASE.saleDate) : DateU.addDays(A, -7),     /* 매각기일·낙찰 */
   4:  A,                        /* 1차 이의신청 */
   5:  DateU.addDays(A, 7),      /* 2차 이의신청 */
   6:  DateU.addDays(A, 8),      /* 대금 납부 통보 */
@@ -817,7 +826,17 @@ var T2 = '24시';
 var MONEY10 = Math.round(CASE.bidPrice * 0.1);          /* 2차 공탁금 = 낙찰대금의 10% */
 /* 같은 금액의 두 가지 표기 — 원 단위 전체 숫자 / 만 원 단위(÷10,000, 소수점 반올림) */
 var BOND_WON = DateU.money(MONEY10) + '원';                       /* 원 단위 전체 숫자 */
-var BOND_MAN = DateU.money(Math.round(MONEY10 / 10000)) + '만 원';  /* 만 원 단위(반올림) */
+/* 만 원 표기 — 만 원 아래 나머지(수천 원)를 버리지 않고 '만·천·원'으로 그대로 적는다.
+   만 원 단위 반올림은 버린 금액만큼을 더 보이게 하므로 쓰지 않는다. */
+function manText(n) {
+  var man = Math.floor(n / 10000), rest = n % 10000;
+  if (!rest) return DateU.money(man) + '만 원';
+  var cheon = Math.floor(rest / 1000), baek = rest % 1000, out = DateU.money(man) + '만';
+  if (cheon) out += ' ' + cheon + '천';
+  if (baek) out += ' ' + baek;
+  return out + ' 원';
+}
+var BOND_MAN = manText(MONEY10);
 
 /* 오늘 위치 — 1차 마감(A 14:00)이 지났으면 2차부터 */
 var NOWDT = new Date();
@@ -850,7 +869,8 @@ function bondSmall(cls) { return '<span class="' + cls + '">(' + BOND_SMALL + ')
   var f = DateU.fmt;
   document.getElementById('case-line').innerHTML =
     '<b>' + CASE.no + '</b><span class="sep">·</span>' + CASE.court + ' 경매 ' + CASE.gae +
-    '<span class="sep">·</span>' + CASE.kind + '<span class="sep">·</span>소유자 ' + CASE.owner;
+    '<span class="sep">·</span>' + CASE.kind + '<span class="sep">·</span>소유자 ' + CASE.owner +
+    '<span class="sep">·</span>채무자 ' + CASE.debtor;
 
   function cell(k, html) {
     var el = document.querySelector('[data-cell="' + k + '"]');
@@ -858,10 +878,10 @@ function bondSmall(cls) { return '<span class="' + cls + '">(' + BOND_SMALL + ')
   }
   function y(k) { return f(D[k]) + ' <span class="sub">(' + DateU.dow(D[k]) + ')</span>'; }
 
-  cell('bid', y(3));
+  cell('bid', y(3) + ' <span class="sub">매각허가 전</span>');
   cell('decision', f(D[4]) + ' <span class="sub">(' + DateU.dow(D[4]) + ')</span> <b>' + DEC_HHMM + '</b>');
   cell('fixed', y(5));
-  cell('paydue', y(7));
+  cell('paydue', '미지정 <span class="sub">(법원 지정 전)</span>');
 
   var nb = DateU.workday(DateU.addDays(D[5], 91));
   cell('nextbid', f(nb) + ' <span class="sub">(' + DateU.dow(nb) + ')</span> <span class="tick">예상</span>');
@@ -1244,7 +1264,8 @@ var DATA = {
     body: [
       '새 주인(낙찰자)이 정해진 날입니다. 이때부터 남은 시간이 일주일 단위로 줄어듭니다.'
     ],
-    note: { k: '낙찰대금', v: M(CASE.bidPrice) + '원' + ' (최초매각가의 77.4%)' }
+    note: { k: '낙찰대금', v: M(CASE.bidPrice) + '원' + ' (최초매각가의 ' +
+      (CASE.bidPrice / CASE.firstPrice * 100).toFixed(2).replace(/\.?0+$/, '') + '%)' }
   },
   4: { no: '4', name: '1차 이의신청', pdf: 4 },
   5: { no: '5', name: '2차 이의신청', pdf: 5 },
@@ -1269,7 +1290,7 @@ var DATA = {
       '낙찰자의 신청에 대해 법원이 “집을 비워 달라”는 결정을 내리는 단계입니다. 결정이 나면 정해진 기한까지 집을 비우셔야 합니다.',
       '결정과 실제 집행 사이에 이사·협의를 할 수 있는 여지가 남아 있습니다. 여기서 협의가 되지 않으면 다음 역(12·13번)으로 넘어갑니다.'
     ],
-    note: { k: '인도명령사건', v: '2026타인 **** (별도 사건번호)' }
+    note: { k: '인도명령사건', v: '미지정 (대금 완납 후 신청하는 별도 사건)' }
   },
   9: {
     no: '9', name: '채무자 배당이의',
