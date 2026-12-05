@@ -2066,6 +2066,26 @@ function setGreen4(on, animate, src) {
     var badge = document.getElementById('map-badge');
     if (badge) badge.innerHTML = '지금 내리실 역 · ' + nstHtml(CUR) + '번';
   }
+  /* v31b — 자동 순환은 4번 색과 그 아래 카드를 함께 움직인다 (클릭은 아래 클릭 처리가 전담) */
+  if (src === 'auto') autoCard4(!!on, false);
+  else if (src === 'off') autoCard4(!!on, true);   /* 애니메이션 끄기로 빨강이 되돌아오면 카드도 원래대로 */
+}
+
+/* v31b — 자동 순환 중 4번 카드 동시 전환
+   · 4번 카드(1차 ↔ 회생·파산)가 열려 있거나 카드가 아예 없을 때만 바꾼다.
+   · 다른 역 카드를 보고 있으면 그 카드는 그대로 둔다.
+   · 클릭 상태(C4)·선택 표시(aria-pressed)·지도 배지는 건드리지 않는다.
+   · 애니메이션 끄기 상태에서는 전환하지 않는다(force 는 끄기로 색이 되돌아온 경우만). */
+function autoCard4(on, force) {
+  if (!force && ANIM.off) return;
+  var cur = detail.getAttribute('data-card');
+  if (cur && cur !== '4_red' && cur !== '4_green' && cur !== 'xfer') return;
+  COUNT_TOKEN++;                      /* 앞 카드의 잔여 카운터 동작 정지 */
+  detail.innerHTML = card(on ? 'xfer' : '4');
+  detail.setAttribute('data-card', on ? '4_green' : '4_red');
+  window.__LOG.push({ t: Math.round(performance.now()), src: 'autocard',
+    green: !!on, card: detail.getAttribute('data-card'),
+    h3: (document.querySelector('#detail h3') || {}).textContent });
 }
 
 /* B3·B4. 노선도를 역 순서대로 천천히 지우고 / 다시 나타나게 한다 */
