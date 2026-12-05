@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v27 (2026-12-05)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v29 (2026-12-05 · 소유자·채무자 화면 v5)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -5805,7 +5805,7 @@ body.v22-memo-open { overflow: visible !important; }
           <button type="button" class="v19-p-tab" data-nav="print_screen" onclick="v19Go('print_screen')">4. 출력 리포트</button>
           <button type="button" class="v19-p-tab" data-nav="mypage_screen" onclick="v19Go('mypage_screen')">5. 마이페이지·관리자</button>
           <button type="button" class="v19-p-tab" id="v21-registry-open" data-nav="registry_sample_screen" onclick="v21RegistryOpen()">📑 등기부등본 보기</button>
-          <button type="button" class="v19-p-tab" id="v24-owner-open" data-nav="owner_sample_screen" onclick="v24OwnerOpen()" title="소유자·채무자 안내용 4단락 노선도 v3 (독립 화면 · 샘플)">🚇 소유자 노선도 v3</button>
+          <button type="button" class="v19-p-tab" id="v24-owner-open" data-nav="owner_sample_screen" onclick="v24OwnerOpen()" title="소유자·채무자 화면 v5 (독립 화면 · 샘플)">🚇 소유자·채무자 화면 v5</button>
         </div>
 
         <div class="v19-p-sec">이동 · 테스트</div>
@@ -5841,7 +5841,7 @@ body.v22-memo-open { overflow: visible !important; }
           <button type="button" class="v19-p-btn" id="v20-tl-admin" onclick="v20TestLogin('admin')">조상길 (관리자)</button>
         </div>
 
-        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v27 (2026-12-05)</b></div>
+        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v29 (2026-12-05)</b></div>
       </div>
     </div>
     <button class="btn sm primary v19-login" id="btn-top-login" onclick="v8TopLogin()">[로그인]</button>
@@ -22905,7 +22905,7 @@ function removeBatchCase(uid, ev) {
   function version19() {
     /* v19: 버전은 우측 상단 '작업중' 패널 안에만 표시한다 (v18 뱃지 제거) */
     var v = document.getElementById('v19-ver');
-    if (v) { v.textContent = 'v27 (2026-12-05)'; v.title = '현재 화면 버전 v27 (2026-12-05)'; }
+    if (v) { v.textContent = 'v29 (2026-12-05)'; v.title = '현재 화면 버전 v29 (2026-12-05)'; }
   }
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { try { closeTenAll(); } catch (e) { } } });
 
@@ -23171,18 +23171,21 @@ function removeBatchCase(uid, ev) {
 })();
 </script>
 <!-- ===================================================================
-     v25 (2026-12-05) — '작업중' > 🚇 소유자 노선도 v3 (4단락 · 12개 역 · 열차/LED · Q&A)
+     v29 (2026-12-05) — '작업중' > 🚇 소유자·채무자 화면 v5 (4단락 · 확정 13개 역 ·
+       타원 밖 역명/날짜 · 7일 막대 · 공탁금 3중 연출 · 흐르는 진행 방향 · 빨간 안내문)
      · srcdoc iframe 안에서만 샘플의 CSS·JS 가 돈다 → 기존 1~5페이지와 충돌 0건
-     · 샘플 HTML(downloads/소유자_노선도_샘플_v3.html)을
+     · 샘플 HTML(downloads/소유자_노선도_샘플_v5.html)을
        통째로 넣고, 겹치는 [📝 메모장] 버튼 하나만 CSS 로 감췄다
-       (본 페이지 우측 상단 메모장이 이 화면에서 '소유자 노선도 v3' 로 기록한다)
+       (본 페이지 우측 상단 메모장이 이 화면에서 '소유자·채무자 화면 v4' 로 기록한다)
      · 2026-12-05 2차 수정 — 작은 열차가 1→2→3번을 지나 4번 앞에 1.8초 정지한 뒤
        1번으로 돌아가 끝없이 반복 주행(무한 루프). 고객용 owner-sample.html 은 메모 UI 완전 숨김
+       v28b — iframe 안 내용만 v4b 로 교체(공탁금 금액 병기 표기). 1~5페이지 코드는 v28 그대로
+       v29 — iframe 안 내용만 실사건(수원지방법원 2025타경58287) v5 로 교체. 1~5페이지 코드는 v28b 그대로
      =================================================================== -->
-<section id="owner_sample_screen" aria-label="소유자·채무자 4단락 노선도 v3 (독립 화면)"
+<section id="owner_sample_screen" aria-label="소유자·채무자 화면 v5 (독립 화면)"
          style="display:none; margin:0; padding:0;">
   <iframe id="owner_sample_frame"
-          title="내 사건 진행 노선도 · 소유자·채무자 안내 (샘플 v3)"
+          title="내 사건 진행 노선도 · 소유자·채무자 화면 (샘플 v5)"
           scrolling="no"
           style="display:block; width:100%; margin:0; padding:0; border:0; overflow:hidden; background:#F4F3EE; height:1200px;"
           srcdoc="&lt;!DOCTYPE html&gt;
@@ -23190,36 +23193,45 @@ function removeBatchCase(uid, ev) {
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot; /&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
-&lt;title&gt;내 사건 진행 노선도 · 소유자·채무자 안내 (샘플 v3)&lt;/title&gt;
+&lt;title&gt;내 사건 진행 노선도 · 소유자·채무자 화면 (샘플 v5)&lt;/title&gt;
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
 &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
 &lt;style&gt;
 /* =====================================================================
-   소유자·채무자 한 장 화면 v3 — 4단락 (물건기본 정보 · 대응전략 · 진행과정 · 자주묻는 질문)
-   · 2026-12-05 사용자 확정 12개 역 (인도 관련 표현은 '인도명령 신청·결정'으로 통일)
-   · 역 등급 라벨 문구 없음 / 모든 역 날짜에 연도 포함 · 진하게
-   · 작은 열차가 1→2→3번을 지나 4번에 감속 정차(1.8초) → 1번으로 돌아가 끝없이 반복 주행
-   · 4번→종착역 LED 화살표 시차 순 흐름
-   · 명조체 · 옅은 가로줄 · 습관적 바깥 박스/좌우 세로선 금지
-   · 고객 배포용 독립 화면이므로 관리자 메모 UI([📝 메모장] 버튼·패널)는 CSS 로 완전히 감춘다
+   소유자·채무자 화면 v5 — 4단락 (물건기본 정보 · 대응전략 · 진행과정 · 자주묻는 질문)
+   · 사건: 수원지방법원 경매2계 2025타경58287 부동산임의경매 (소유자 고희선 · 채무자 신미영)
+     2026-12-05 대법원 법원경매정보 · 지지옥션 교차 확인 값으로 채움 (구조·디자인 불변)
+   · 2026-12-05 사용자 최종 확정 13개 역 (본선 하나, 시간 순으로 이어짐)
+     경매개시 · 현황·감정 · 매각기일·낙찰 · 1차 이의신청 · 2차 이의신청 ·
+     대금 납부 통보 · 대금 납부 · 인도명령 결정 · 채무자 배당이의 ·
+     배당기일·배당이의 · 배당이의 소송 · 강제집행 예고 · 강제집행(종착)
+   · 타원(역) 안 글씨는 1차·2차 이의신청만 / 나머지 역명·날짜·설명은 전부 타원 바깥
+   · 7일 막대 2개(낙찰→1차 / 1차→2차), 같은 두께, 가운데를 끊고 그 자리에 &#x27;7일&#x27;
+   · 공탁금 3중 연출 (상시 표시 · 누르면 비교 카드 / 롤링 카운터)
+   · 공탁금 금액은 원 단위·만 원 단위를 병기한다 (금액은 낙찰대금 × 10% 에서 계산)
+     1차 단계 사건은 원 단위 전체 숫자를 크게 + 만 원 단위를 보조로, 2차 단계 사건은 그 반대
+   · 노선은 흐르는 점선 + 셰브론으로 진행 방향이 즉시 읽히게 (지나간 구간은 정지)
+   · 명조체 · 옅은 가로줄 · 습관적 바깥 박스/좌우 세로선 금지 · 오른쪽 정렬 금지
+   · 고객 배포용 독립 화면이므로 관리자 메모 UI 는 넣지 않는다
    ===================================================================== */
 :root{
   --bg:#F4F3EE; --card:#FFFFFF; --paper:#FFFDF9;
-  --ink:#0F2238; --ink2:#22303F; --muted:#6E7683; --muted2:#98A0AC;
-  --rule:#EAE4D8; --rule2:#DFD8C9; --gold:#8A6E3C;
-  --gray:#C7CDD7; --gray-ink:#8F96A1; --gray-ink2:#B4BAC3;
-  --red:#C0392B; --red-deep:#8C2F39; --red-soft:#FDECEA; --red-line:#F0C9C3; --red-rail:#DDB6BA;
+  --ink:#0B1420; --ink2:#1C2634; --muted:#4C5563; --muted2:#6B7480;
+  --rule:#E7E1D5; --rule2:#DAD3C4; --gold:#8A6E3C;
+  --gray:#C4CAD4; --gray-ink:#6E7682; --gray-ink2:#9AA1AB;
+  --red:#C0392B; --red-deep:#8C2F39; --red-soft:#FDECEA; --red-line:#F0C9C3; --red-rail:#EFC3C8;
+  --pink:#D8558F; --pink-deep:#B3246B; --pink-soft:#FDF1F6; --pink-line:#F2C6D8;
   --green:#2A6C4E; --green-soft:#EDF4EF; --green-line:#BBD6C6;
   --blue:#1F4FA3;
   --serif:&quot;Noto Serif KR&quot;,&quot;Nanum Myeongjo&quot;,&quot;Noto Serif CJK KR&quot;,&quot;함초롬바탕&quot;,&quot;AppleMyungjo&quot;,&quot;Batang&quot;,&quot;바탕&quot;,Georgia,serif;
-  --dotRow:58px; --whenH:30px; --nmH:34px; --railW:7px;
+  --railW:7px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html{-webkit-text-size-adjust:100%;}
 body{
   font-family:var(--serif); background:var(--bg); color:var(--ink);
-  font-size:15px; line-height:1.7; letter-spacing:-0.012em;
+  font-size:15px; line-height:1.55; letter-spacing:-0.012em;
   word-break:keep-all; overflow-wrap:break-word;
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
 }
@@ -23227,555 +23239,529 @@ button{font-family:inherit;}
 .num-t{font-variant-numeric:tabular-nums;}
 
 /* ---------------- 본문 틀 ---------------- */
-.wrap{max-width:1180px; margin:0 auto; padding:22px 24px 72px; position:relative;}
-/* 메모장 — 상단 바 없이 오른쪽 위에 작게 (화면 첫 줄은 Ⅰ. 물건기본 정보) */
-.memo-fab{
-  position:absolute; right:24px; top:20px; z-index:20;
-  appearance:none; background:var(--bg); border:0; border-bottom:1.2px solid #C6BEA9;
-  color:var(--muted); font-size:12.5px; font-weight:700; cursor:pointer;
-  padding:1px 0 2px 10px; white-space:nowrap; letter-spacing:-0.01em;
-}
-.memo-fab:hover{color:var(--ink); border-bottom-color:var(--ink);}
-.memo-fab:focus-visible{outline:2px solid var(--ink); outline-offset:3px;}
-.sec{margin-top:34px;}
-.sec:first-of-type{margin-top:4px;}
+.wrap{max-width:1180px; margin:0 auto; padding:20px 24px 64px; position:relative;}
+.sec{margin-top:28px;}
+.sec:first-of-type{margin-top:2px;}
 .sec-t{
-  display:flex; align-items:center; gap:12px;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
   font-size:18px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;
-  margin-bottom:11px;
+  margin-bottom:9px;
 }
 .sec-t::after{content:&quot;&quot;; flex:1 1 auto; height:1px; background:var(--rule2);}
-.sec-note{font-size:12px; font-weight:600; color:var(--muted);}
+/* Ⅲ. 진행과정 — 밑줄(실선) 없음, ※ 옆에 30% 작은 빨간 깜빡임 */
+.sec-t-map::after{display:none;}
+.sec-t-map .mk{color:var(--red); font-size:15px; font-weight:900; margin-left:-4px;}
+.sec-t-map .mk-note{
+  font-size:12.6px; font-weight:700; color:var(--red); letter-spacing:-0.01em;
+  animation:blinkSoft 1.6s ease-in-out infinite;
+}
+@media (max-width:1099px){ .sec-t-map .mk-note{font-size:11.4px;} }
+
+/* 맨 위 안내 (빨간 글씨) */
+.top-note{
+  font-size:14.5px; font-weight:800; color:var(--red); letter-spacing:-0.02em;
+  padding:2px 0 10px; border-bottom:1px solid var(--red-line);
+}
 
 /* ---------------- Ⅰ. 물건기본 정보 ---------------- */
-.case-line{
-  font-size:15.5px; color:var(--ink); line-height:1.6; margin:2px 0 12px;
-}
+.case-line{font-size:15.5px; color:var(--ink); line-height:1.45; margin:0 0 8px;}
 .case-line b{font-weight:900; letter-spacing:0.01em;}
 .case-line .sep{color:var(--muted2); margin:0 6px;}
 .info{border-top:1.6px solid var(--ink);}
 .info .r{
   display:grid; grid-template-columns:94px minmax(0,1fr) 108px minmax(0,1fr);
-  column-gap:16px; border-bottom:1px solid var(--rule);
+  column-gap:14px; border-bottom:1px solid var(--rule);
 }
-.info .r.split{border-bottom:1px solid var(--rule2);}
 .info .l{
   font-size:12.5px; font-weight:700; color:var(--muted);
-  padding:9px 0; align-self:center; white-space:nowrap;
+  padding:4px 0; align-self:center; white-space:nowrap;
 }
 .info .v{
-  font-size:14.5px; color:var(--ink); padding:9px 0; align-self:center;
+  font-size:14.2px; color:var(--ink); padding:4px 0; align-self:center; line-height:1.3;
   font-variant-numeric:tabular-nums;
 }
-.info .v .sub{font-size:12.5px; color:var(--muted); font-weight:400; margin-left:5px;}
+.info .v .sub{font-size:12.2px; color:var(--muted); font-weight:400; margin-left:5px;}
 .info .v.key{font-weight:700; color:var(--red-deep);}
-.info .v .tick{font-size:12.5px; color:var(--gold); font-weight:700; margin-left:5px;}
-.info-foot{margin-top:8px; font-size:12px; color:var(--muted); line-height:1.6;}
+.info .v .tick{font-size:12.2px; color:var(--gold); font-weight:700; margin-left:5px;}
+.info-foot{margin-top:5px; font-size:12px; color:var(--muted); line-height:1.45;}
 .info-foot b{color:var(--ink2);}
 
 /* ---------------- Ⅱ. 대응전략 ---------------- */
 .strategy{
   background:var(--paper); border:1px solid var(--rule); border-radius:10px;
-  padding:16px 20px; min-height:140px;
+  padding:13px 18px; min-height:118px;
   display:flex; flex-direction:column;
 }
-.strategy-h{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
-.strategy-h b{font-size:15.5px; font-weight:900; color:var(--ink);}
+.strategy-h{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;}
+.strategy-h b{font-size:15.2px; font-weight:900; color:var(--ink);}
 .strategy-h .badge{
   font-size:11px; font-weight:700; color:#8A6E3C; background:#F7F1E4;
   border:1px solid #E7DAC0; border-radius:999px; padding:1px 9px;
 }
-.strategy-body{
-  flex:1 1 auto; display:flex; align-items:center; justify-content:center;
-  padding:18px 6px 4px; text-align:center;
-}
-.strategy-body p{font-size:14px; color:#6B6355; line-height:1.75;}
-.strategy-body p b{color:#4E4636; font-weight:700;}
+.strategy-body{flex:1 1 auto; display:flex; align-items:center; justify-content:center; padding:14px 4px 2px; text-align:center;}
+.strategy-body p{font-size:13.6px; color:#5E5748; line-height:1.55;}
+.strategy-body p b{color:#423C2F; font-weight:700;}
 
 /* ---------------- Ⅲ. 진행과정 (노선도) ---------------- */
 .map-card{
   background:var(--card); border:1px solid var(--rule); border-radius:14px;
   box-shadow:0 3px 16px rgba(15,34,56,0.05);
-  padding:16px 22px 14px; overflow:hidden;
+  padding:14px 20px 12px; overflow:hidden;
 }
-.map-top{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:6px;}
-.map-title b{font-size:17px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
-.map-title span{display:block; margin-top:3px; font-size:12px; color:var(--muted);}
+/* 제목 → 상태 배지는 오른쪽 끝이 아니라 제목 바로 옆 */
+.map-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px;}
+.map-title b{font-size:16.5px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
 .map-badge{
-  font-size:11.5px; font-weight:700; color:var(--red-deep);
-  background:var(--red-soft); border:1px solid var(--red-line); border-radius:999px; padding:3px 11px;
+  font-size:11.5px; font-weight:800; color:var(--red-deep);
+  background:var(--red-soft); border:1px solid var(--red-line); border-radius:999px; padding:2px 10px;
 }
 .map-badge.xfer{color:#1F5A40; background:#EAF3EC; border-color:var(--green-line);}
+.map-sub{font-size:11.6px; color:var(--muted); font-weight:700;}
 
 .srows{position:relative; margin-top:10px;}
 .srow{display:grid; position:relative; z-index:2;}
-.srow.top{grid-template-columns:0.74fr 0.74fr 0.74fr 1.52fr 1.36fr; padding-right:46px; margin-bottom:96px;}
-.srow.bot{grid-template-columns:repeat(7,1fr); padding-right:46px;}
+.srow.top{grid-template-columns:0.70fr 0.70fr 0.70fr 1.25fr 1.25fr 1.15fr 1.25fr; padding-right:44px; margin-bottom:76px;}
+.srow.bot{grid-template-columns:repeat(6,1fr); padding-right:44px;}
 
 /* 역 */
 .stn{
   appearance:none; background:none; border:0; cursor:pointer; position:relative; z-index:3;
-  display:grid; justify-items:center; align-items:center; min-width:0; padding:0; color:inherit;
-  grid-template-rows:var(--whenH) var(--dotRow) var(--nmH) auto;
+  display:grid; justify-items:center; align-items:start; min-width:0; padding:0; color:inherit;
+  grid-template-rows:116px 38px auto;
 }
-.stn:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:6px;}
+.stn:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:8px;}
+.stn .lbl{
+  align-self:end; display:flex; flex-direction:column; align-items:center; gap:1px;
+  text-align:center; width:100%; padding-bottom:7px;
+}
 .stn .when{
-  align-self:end; display:flex; align-items:flex-end; justify-content:center; gap:5px;
-  white-space:nowrap; line-height:1; padding-bottom:3px;
-  font-size:15px; font-weight:800; color:var(--ink2); letter-spacing:-0.02em;
-  font-variant-numeric:tabular-nums;
+  font-size:13.4px; font-weight:800; color:var(--ink2); line-height:1.25; white-space:nowrap;
+  font-variant-numeric:tabular-nums; letter-spacing:-0.02em;
 }
+.stn .when .dw2{font-size:11.6px; font-weight:700; color:var(--muted);}
+.stn .when .hh{font-size:13px; font-weight:900; color:var(--red-deep);}
 .stn .when .dd{
-  font-size:11px; font-weight:900; color:#fff; background:var(--red);
-  border-radius:999px; padding:1px 7px; line-height:1.55; letter-spacing:0;
+  font-size:10.5px; font-weight:900; color:#fff; background:var(--red);
+  border-radius:999px; padding:1px 6px; letter-spacing:0; vertical-align:1px;
 }
-.stn .when .hh{font-size:13px; font-weight:900; color:var(--red-deep); letter-spacing:0;}
-.stn .dwrap{position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:100%;}
-.stn .dot{
-  position:relative; z-index:2;
-  width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-  font-size:12.5px; font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap;
-  background:#fff; border:2.5px solid var(--red-deep); color:var(--red-deep);
+.stn .nm2{font-size:13.2px; font-weight:900; color:var(--ink); line-height:1.25; letter-spacing:-0.02em;}
+.stn .nm2 .kn{display:none;}
+.stn .m-only{display:none;}
+.stn .sub2{font-size:10.6px; font-weight:700; color:var(--muted); line-height:1.3;}
+.stn .items{display:grid; grid-template-columns:1fr 1fr; gap:0 5px; margin:2px 0 1px; width:100%; max-width:190px;}
+.stn .items i{font-style:normal; font-size:10.1px; font-weight:700; color:var(--muted); line-height:1.35; text-align:left; white-space:nowrap;}
+.stn .items i::before{content:&quot;· &quot;; color:var(--muted2);}
+.stn .big-free{
+  font-size:15.6px; font-weight:900; color:var(--red); line-height:1.18; letter-spacing:-0.035em;
+  animation:blinkSoft 1.5s ease-in-out infinite; margin-bottom:1px;
+}
+.stn .big-fee{
+  font-size:14.4px; font-weight:900; color:var(--pink-deep); line-height:1.18; letter-spacing:-0.035em;
+  animation:blinkSoft 1.5s ease-in-out infinite; margin-bottom:1px;
+}
+/* 공탁금 병기 — 주 표기(크게) 옆에 보조 표기를 작게, 끊지 않고 한 줄에 붙인다 */
+.stn .big-fee .fee-main{white-space:nowrap;}
+.stn .big-fee .fee-sub{font-size:0.74em; font-weight:800; letter-spacing:0; color:#B05A8C; margin-left:3px; white-space:nowrap;}
+.stn .dw{display:flex; align-items:center; justify-content:center; gap:5px; width:100%; height:38px;}
+.stn .no{
+  flex:0 0 auto; width:17px; height:17px; border-radius:50%; background:#fff;
+  border:1.5px solid var(--rule2); color:var(--muted); font-size:9.6px; font-weight:900;
+  display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums;
+}
+.stn .cap{
+  flex:0 0 auto; width:62px; height:24px; border-radius:999px;
+  border:2.5px solid var(--red-deep); background:#fff;
+  display:flex; align-items:center; justify-content:center;
   transition:transform .16s ease, box-shadow .16s ease;
 }
-.stn .nm{
-  align-self:start; padding-top:8px; font-size:13.5px; font-weight:900; color:var(--ink2);
-  letter-spacing:-0.02em; line-height:1.3; text-align:center; white-space:nowrap;
-}
-.stn .sub{
-  align-self:start; font-size:10.8px; font-weight:700; color:var(--muted); line-height:1.45;
-  text-align:center; padding-top:1px;
-}
-.stn .arrow{display:none;}
+.stn .cap .capt{font-size:11.4px; font-weight:900; color:#fff; white-space:nowrap; letter-spacing:-0.02em;}
+.stn .under{display:block; width:100%; text-align:center; padding-top:4px; min-height:16px;}
+.stn .tap{font-size:10.6px; font-weight:800; color:var(--red); animation:blinkSoft 1.5s ease-in-out infinite;}
+.stn .end-t{font-size:10.8px; font-weight:900; color:var(--red-deep); letter-spacing:0.02em;}
 
-/* 이미 지난 단계 — 점만 회색, 날짜는 진하게 */
-.stn.past .dot{width:24px; height:24px; background:var(--gray); border:0; color:#fff; font-size:11px; font-weight:800;}
-.stn.past .nm{color:#5E6672; font-weight:700;}
-.stn.past .sub{color:var(--gray-ink);}
-.stn.past .when{color:#3B4654; font-size:14px;}
+/* 지나간 역 — 회색은 유지하되 글씨는 읽히게 */
+.stn.past .cap{width:56px; height:22px; background:var(--gray); border-color:transparent;}
+.stn.past .no{border-color:#DDE1E6; color:#848C97;}
+.stn.past .when{color:#3F4753; font-size:12.7px; font-weight:700;}
+.stn.past .nm2{color:#333B47; font-weight:800; font-size:12.7px;}
+.stn.past .sub2{color:#5F6874;}
 
-/* 현재 역 — 빨간 원 + 깜빡이는 역삼각형 */
-.stn.now .dot{
-  width:54px; height:54px; border:0; background:var(--red); color:#fff; font-size:21px;
-  box-shadow:0 0 0 7px rgba(192,57,43,0.15), 0 8px 20px rgba(192,57,43,0.26);
-  animation:vmNow 1.5s ease-in-out infinite;
+/* 지금 내리실 역 — 빨간 타원 */
+.stn.now .cap{
+  width:120px; height:34px; border-color:var(--red); background:var(--red);
+  box-shadow:0 0 0 6px rgba(192,57,43,0.14), 0 6px 16px rgba(192,57,43,0.26);
+  animation:pulseNow 1.6s ease-in-out infinite;
 }
-@keyframes vmNow{
-  0%,100%{box-shadow:0 0 0 6px rgba(192,57,43,0.20), 0 8px 20px rgba(192,57,43,0.24); transform:scale(1);}
-  50%{box-shadow:0 0 0 14px rgba(192,57,43,0.05), 0 10px 24px rgba(192,57,43,0.30); transform:scale(1.04);}
-}
-.stn.now .arrow{
-  display:block; position:absolute; left:50%; bottom:100%; margin-bottom:2px;
-  font-size:12.5px; line-height:1; color:var(--red);
-  animation:vmArrow 1.1s ease-in-out infinite;
-}
-@keyframes vmArrow{
-  0%,100%{transform:translateX(-50%) translateY(-3px); opacity:.5;}
-  50%{transform:translateX(-50%) translateY(2px); opacity:1;}
-}
-.stn.now .when{font-size:17px; font-weight:900; color:var(--red); padding-bottom:27px; gap:8px;}
-.stn.now .nm{font-size:15px; color:var(--red-deep);}
-.stn.now .sub{color:var(--red-deep); opacity:.85; font-weight:800;}
-.stn.next .when{color:var(--ink);}
-.stn.next .nm{color:var(--ink);}
-.stn:hover .dot{transform:scale(1.06);}
-.stn.now:hover .dot{animation-play-state:paused; transform:scale(1.06);}
-.stn[aria-pressed=&quot;true&quot;] .nm{text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:5px; text-decoration-color:rgba(192,57,43,0.45);}
+.stn.now .cap .capt{font-size:12.4px;}
+.stn.now .when{font-size:14.4px; font-weight:900; color:var(--red);}
+.stn.now .no{border-color:var(--red-line); color:var(--red-deep);}
 
-/* 선로 · LED · 열차 (SVG) */
+/* 2차 — 분홍 그라데이션 + 깜빡임 (4번 빨강과 구분) */
+.stn.fee .cap{
+  width:120px; height:34px; border:0;
+  background:linear-gradient(115deg,#FAD7E4 0%,#E982B0 42%,#D2467F 100%);
+  background-size:220% 220%; animation:pinkPulse 2.2s ease-in-out infinite;
+  box-shadow:0 4px 14px rgba(216,85,143,0.26);
+}
+.stn.fee .cap .capt{font-size:12.4px;}
+.stn.fee .no{border-color:var(--pink-line); color:var(--pink-deep);}
+.stn.fee .when{color:var(--pink-deep);}
+.stn.fee .sub2{color:#9C5480;}
+
+.stn:hover .cap{transform:scale(1.05);}
+.stn.now:hover .cap{animation-play-state:paused; transform:scale(1.06);}
+.stn[aria-pressed=&quot;true&quot;] .nm2{text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; text-decoration-color:rgba(192,57,43,0.45);}
+
+@keyframes blinkSoft{0%,100%{opacity:1;} 50%{opacity:.38;}}
+@keyframes pulseNow{
+  0%,100%{box-shadow:0 0 0 5px rgba(192,57,43,0.16),0 6px 16px rgba(192,57,43,0.24); transform:scale(1);}
+  50%{box-shadow:0 0 0 13px rgba(192,57,43,0.04),0 8px 20px rgba(192,57,43,0.30); transform:scale(1.03);}
+}
+@keyframes pinkPulse{
+  0%,100%{background-position:0% 50%; box-shadow:0 4px 14px rgba(216,85,143,0.22); transform:scale(1);}
+  50%{background-position:100% 50%; box-shadow:0 7px 20px rgba(216,85,143,0.38); transform:scale(1.03);}
+}
+
+/* 선로 · 흐르는 점선 · 셰브론 · 열차 (SVG) */
 .rails{position:absolute; left:0; top:0; z-index:1; pointer-events:none; overflow:visible;}
 .rail{fill:none; stroke-width:var(--railW); stroke-linecap:round;}
 .rail.past{stroke:var(--gray);}
 .rail.future{stroke:var(--red-rail);}
-.led path{fill:none; stroke:var(--red); stroke-width:2.9; stroke-linecap:round; stroke-linejoin:round;}
-.led{opacity:.07; animation:ledRun 3.4s linear infinite; animation-play-state:paused;}
-.rails.go .led{animation-play-state:running;}
-@keyframes ledRun{
-  0%{opacity:.06;} 4%{opacity:1;} 13%{opacity:1;} 20%{opacity:.06;} 100%{opacity:.06;}
-}
+/* 진행 방향이 읽히는 흐르는 점선 (앞으로 흘러감) */
+.flow{fill:none; stroke:var(--red); stroke-width:3.4px; stroke-linecap:round; stroke-dasharray:9 17; animation:march 1.05s linear infinite;}
+@keyframes march{from{stroke-dashoffset:0;} to{stroke-dashoffset:-52;}}
+.chev polygon{fill:var(--red-deep); stroke:#fff; stroke-width:1.5; stroke-linejoin:round;}
+.rails.still .flow{animation:none; stroke-dashoffset:0;}
 .train .beam{opacity:0; transition:opacity .35s ease;}
 .rails.go .train .beam,.train.arrived .beam{opacity:.5;}
 .train .head{fill:#FFD79A;}
-.train.arrived .tinner{animation:trainSettle .7s ease-out 1;}
-@keyframes trainSettle{
-  0%{transform:translateY(0);} 35%{transform:translateY(-1.6px);} 100%{transform:translateY(0);}
-}
-.train .glow{opacity:.85;}
 
-/* 환승 알약 */
-.xf-pill{
-  position:absolute; z-index:4; transform:translateX(-50%);
-  display:inline-flex; align-items:center; gap:6px;
-  background:var(--green); color:#fff; border:0; border-radius:999px;
-  padding:5px 14px; font-size:12.5px; font-weight:700; white-space:nowrap; cursor:pointer;
-  box-shadow:0 3px 10px rgba(42,108,78,0.25);
-}
-.xf-pill:hover{background:#1F5A40;}
-.xf-pill:focus-visible{outline:2px solid var(--green); outline-offset:3px;}
-.xf-pill[aria-pressed=&quot;true&quot;]{background:#17452F;}
-.xf-line{position:absolute; z-index:1; width:0; border-left:2px dashed var(--green); opacity:.75;}
+/* 7일 막대 */
+.bars{position:absolute; left:0; top:0; z-index:1; pointer-events:none; overflow:visible;}
+.bars .bline{stroke:var(--red-deep); stroke-width:9px; stroke-linecap:round;}
+.bars .btick{stroke:var(--red-deep); stroke-width:2px; stroke-linecap:round; opacity:.55;}
+.bars .blab{fill:var(--muted); font-size:10.6px; font-weight:800; letter-spacing:-0.02em;}
+.bars .bday{fill:var(--red-deep); font-size:13.5px; font-weight:900; letter-spacing:-0.02em;}
+.bars .bhit{fill:#fff;}
 
-/* 환승을 고르면 5~12번 역은 흐려지고 앞으로의 흐름도 멈춘다 (경매 정지 · 빚 정리) */
-.srows.xfer .stn.next{opacity:.24; filter:saturate(.3);}
-.srows.xfer .stn.next .dot{border-color:#D8D2C6;}
-.srows.xfer .stn.next .when{color:#A9AEB8;}
-.srows.xfer .rail.future{stroke:#E7E0D4;}
-.srows.xfer .rails .led{animation:none !important; opacity:.06 !important;}
-.stn,.rail{transition:opacity .28s ease, filter .28s ease, stroke .28s ease;}
+/* 모바일용 7일 막대 (SVG를 못 쓰는 폭에서) */
+.span-mobile{display:none;}
+.span-mobile .sp{display:flex; align-items:center; gap:8px; margin-top:6px;}
+.span-mobile .sp .sl{font-size:11px; font-weight:800; color:var(--muted); white-space:nowrap;}
+.span-mobile .sp .sb{flex:1 1 auto; height:9px; border-radius:999px; background:var(--red-deep);}
+.span-mobile .sp b{font-size:12.5px; font-weight:900; color:var(--red-deep);}
 
-.map-note{margin:14px 0 0; font-size:11.8px; color:var(--muted); line-height:1.65;}
-.map-note b{color:#9A6A3E;}
+.map-note{margin:12px 0 0; font-size:11.6px; color:var(--muted); line-height:1.55;}
+.map-note b{color:#8A5A2E;}
 
-/* ---------------- 환승역 패널 ---------------- */
+/* 환승 카드 (노선도 아래) */
 .xpanel{
-  display:flex; align-items:center; gap:15px; width:100%; text-align:left;
-  appearance:none; cursor:pointer; margin-top:16px;
+  display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+  appearance:none; cursor:pointer; margin-top:12px;
   background:linear-gradient(180deg,#F7FAF7 0%,#EFF5F0 100%);
-  border:1.5px dashed var(--green-line); border-radius:10px; padding:13px 17px;
+  border:1.5px dashed var(--green-line); border-radius:10px; padding:11px 15px;
   color:var(--ink); transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
 }
 .xpanel:hover{border-color:var(--green); box-shadow:0 4px 16px rgba(42,108,78,0.11);}
 .xpanel:focus-visible{outline:2px solid var(--ink); outline-offset:3px;}
 .xpanel[aria-pressed=&quot;true&quot;]{border-style:solid; border-color:var(--green); background:#EAF3EC;}
 .xpanel .xp-ic{
-  flex:0 0 auto; width:46px; height:46px; border-radius:50%;
+  flex:0 0 auto; width:42px; height:42px; border-radius:50%;
   background:#fff; border:2px solid var(--green-line); display:flex; align-items:center; justify-content:center;
-  font-size:21px; color:var(--green); font-weight:700;
+  font-size:19px; color:var(--green); font-weight:700;
 }
 .xpanel .xp-body{min-width:0; flex:1 1 auto;}
-.xpanel .xp-t{display:flex; align-items:center; gap:9px; flex-wrap:wrap;}
-.xpanel .xp-t b{font-size:15px; color:var(--ink);}
-.xpanel .xp-t .badge{font-size:11px; font-weight:700; color:#fff; background:var(--green); border-radius:999px; padding:2px 9px;}
-.xpanel .xp-p{font-size:12.5px; color:#5E6B62; margin-top:2px; line-height:1.55;}
-.xpanel .xp-go{flex:0 0 auto; font-size:12.5px; font-weight:700; color:var(--green); border-bottom:1px solid var(--green-line); padding-bottom:1px;}
+.xpanel .xp-t{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.xpanel .xp-t b{font-size:14.6px; color:var(--ink);}
+.xpanel .xp-t .badge{font-size:10.8px; font-weight:700; color:#fff; background:var(--green); border-radius:999px; padding:1px 8px;}
+.xpanel .xp-p{font-size:12.2px; color:#4F5B53; margin-top:1px; line-height:1.45;}
 
 /* ---------------- 설명 카드 ---------------- */
 .detail{
   background:var(--card); border:1px solid var(--rule); border-radius:14px;
-  padding:20px 22px 18px; margin-top:16px; min-height:230px;
+  padding:16px 20px 14px; margin-top:14px; min-height:210px;
   box-shadow:0 2px 10px rgba(15,34,56,0.04);
 }
-.dc-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.dc-head{display:flex; align-items:center; gap:9px; flex-wrap:wrap;}
 .dc-badge{
-  flex:0 0 auto; width:34px; height:34px; border-radius:50%;
+  flex:0 0 auto; width:30px; height:30px; border-radius:50%;
   display:flex; align-items:center; justify-content:center;
-  font-size:15px; font-weight:900; background:var(--gray); color:#fff; font-variant-numeric:tabular-nums;
+  font-size:13.5px; font-weight:900; background:var(--gray); color:#fff; font-variant-numeric:tabular-nums;
 }
-.dc-badge.now{background:var(--red); box-shadow:0 0 0 5px rgba(192,57,43,0.13);}
+.dc-badge.now{background:var(--red); box-shadow:0 0 0 4px rgba(192,57,43,0.13);}
 .dc-badge.next{background:#fff; border:2px solid var(--red-deep); color:var(--red-deep);}
-.dc-badge.xfer{background:#fff; border:2px dashed var(--green-line); color:var(--green); font-size:17px;}
-.dc-head h3{font-size:19px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
-.dc-chip{font-size:11.5px; font-weight:700; border-radius:999px; padding:2px 10px;}
-.dc-chip.past{background:#F0F1F3; color:#7C8390; border:1px solid #E2E4E8;}
+.dc-badge.fee{background:var(--pink); color:#fff;}
+.dc-badge.xfer{background:#fff; border:2px dashed var(--green-line); color:var(--green); font-size:15px;}
+.dc-head h3{font-size:18px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
+.dc-chip{font-size:11.2px; font-weight:700; border-radius:999px; padding:2px 9px;}
+.dc-chip.past{background:#EFF0F2; color:#5A626E; border:1px solid #DFE2E6;}
 .dc-chip.now{background:var(--red); color:#fff;}
 .dc-chip.next{background:var(--red-soft); color:var(--red-deep); border:1px solid var(--red-line);}
+.dc-chip.fee{background:var(--pink-soft); color:var(--pink-deep); border:1px solid var(--pink-line);}
 .dc-chip.xfer{background:var(--green-soft); color:var(--green); border:1px solid var(--green-line);}
 
-.dc-meta{
-  display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
-  margin:14px 0 0; padding-bottom:13px; border-bottom:1px solid var(--rule);
-}
-.dc-meta .lab{font-size:11.5px; font-weight:800; color:var(--muted); letter-spacing:0.02em;}
-.dc-meta .big{
-  font-size:28px; font-weight:900; line-height:1.15; letter-spacing:-0.035em;
-  font-variant-numeric:tabular-nums; color:var(--ink);
-}
+.dc-meta{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:10px 0 0; padding-bottom:9px; border-bottom:1px solid var(--rule);}
+.dc-meta .lab{font-size:11.2px; font-weight:800; color:var(--muted); letter-spacing:0.02em;}
+.dc-meta .big{font-size:26px; font-weight:900; line-height:1.12; letter-spacing:-0.035em; font-variant-numeric:tabular-nums; color:var(--ink);}
 .dc-meta.now .big{color:var(--red);}
-.dc-meta.past .big{color:#6E7683; font-size:23px;}
-.dc-meta .dow{font-size:14px; font-weight:700; color:var(--muted);}
-.dc-meta .warn{font-size:11.5px; font-weight:700; color:#9A6A3E; background:#FBF3E8; border:1px solid #EBD9BF; border-radius:999px; padding:2px 9px;}
-.dc-meta .dd{font-size:12px; font-weight:900; color:#fff; background:var(--red); border-radius:999px; padding:2px 10px;}
+.dc-meta.fee .big{color:var(--pink-deep);}
+.dc-meta.past .big{color:#525A66; font-size:22px;}
+.dc-meta .dow{font-size:13.5px; font-weight:700; color:var(--muted);}
+.dc-meta .warn{font-size:11.2px; font-weight:700; color:#8A5A2E; background:#FBF3E8; border:1px solid #EBD9BF; border-radius:999px; padding:1px 8px;}
+.dc-meta .dd{font-size:11.5px; font-weight:900; color:#fff; background:var(--red); border-radius:999px; padding:1px 9px;}
 
-.dc-body{padding-top:13px;}
-.dc-body p{font-size:14.5px; line-height:1.8; color:#2A3442; margin-bottom:8px;}
+.dc-body{padding-top:10px;}
+.dc-body p{font-size:14.2px; line-height:1.48; color:#20293A; margin-bottom:4px;}
 .dc-body p:last-child{margin-bottom:0;}
 .dc-body b{color:var(--ink);}
 
+/* 공탁금 비교 카드 (1차 클릭) */
+.cmp{display:flex; align-items:stretch; gap:9px; flex-wrap:wrap; margin:10px 0 4px;}
+.cmp-card{flex:1 1 220px; border-radius:10px; padding:10px 13px; border:1.5px solid; display:flex; flex-direction:column; gap:1px;}
+.cmp-card b{font-size:14.6px; font-weight:900; letter-spacing:-0.02em;}
+.cmp-card span{font-size:12.2px; font-weight:700;}
+.cmp-card.first{border-color:#CFE2D6; background:#F2F7F3;} .cmp-card.first b{color:#1F5A40;} .cmp-card.first span{color:#3F6B55;}
+.cmp-card.second{border-color:var(--pink-line); background:var(--pink-soft);} .cmp-card.second b{color:var(--pink-deep);} .cmp-card.second span{color:#9C5480;}
+.cmp-card b .cmp-sub{font-size:11.6px; font-weight:800; letter-spacing:0; color:#9C5480; margin-left:4px; white-space:nowrap;}
+.cmp-vs{align-self:center; font-size:15px; font-weight:900; color:var(--muted2);}
+
+/* 롤링 카운터 (2차 클릭) */
+.counter{
+  display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;
+  margin:10px 0 4px; padding:11px 14px; border-radius:10px;
+  background:var(--pink-soft); border:1px solid var(--pink-line);
+}
+.counter .cl{font-size:11.5px; font-weight:800; color:#A8618A;}
+.counter .from{font-size:14.5px; font-weight:800; color:#8A94A3;}
+.counter .arw{font-size:13px; color:#C08AA8;}
+.counter .cnow{font-size:25px; font-weight:900; color:#8A94A3; font-variant-numeric:tabular-nums; letter-spacing:-0.03em; transition:color .35s ease;}
+.counter .cnow .cnow-sub{font-size:13px; font-weight:800; letter-spacing:0; color:#9C5480; margin-left:5px; white-space:nowrap;}
+.counter.done .cnow{color:var(--pink-deep);}
+
 /* PDF 원문 카드 (④·⑤) */
-.pdfbox{border-top:1px solid var(--rule); padding-top:14px; margin-top:4px;}
-.pdfbox p{font-size:14.5px; line-height:1.85; color:#2A3442;}
+.pdfbox{border-top:1px solid var(--rule); padding-top:11px; margin-top:3px;}
+.pdfbox p{font-size:14.2px; line-height:1.52; color:#20293A;}
 .pdfbox .hl-money{color:var(--red-deep); font-weight:900; font-variant-numeric:tabular-nums;}
-.outcome{margin-top:14px; padding:12px 14px; border-radius:9px;}
+.hl-money .hl-sub{font-size:12.4px; font-weight:800; letter-spacing:0; color:var(--red-deep); margin-left:3px; white-space:nowrap;}
+.outcome{margin-top:10px; padding:9px 12px; border-radius:9px;}
 .outcome.ok{background:#F2F7F3; border:1px solid #CFE2D6;}
 .outcome.no{background:#FDF4F2; border:1px solid var(--red-line);}
-.outcome .oh{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
-.outcome .oh b{font-size:14.5px; font-weight:900;}
+.outcome .oh{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:3px;}
+.outcome .oh b{font-size:14.2px; font-weight:900;}
 .outcome.ok .oh b{color:#1F5A40;}
 .outcome.no .oh b{color:#8C2F39;}
-.outcome .oh span{font-size:12px; font-weight:700; color:var(--muted);}
-.outcome p{font-size:14px; line-height:1.8; color:#2A3442;}
+.outcome .oh span{font-size:11.6px; font-weight:700; color:var(--muted);}
+.outcome p{font-size:13.8px; line-height:1.48; color:#20293A;}
 .outcome p b{color:var(--ink);}
 
-.money-strip{
-  display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
-  margin-top:15px; padding:11px 14px; border-radius:9px;
-  background:#FBF6EC; border:1px solid #EDDFC4;
-}
-.money-strip .k{font-size:11.5px; font-weight:800; color:var(--gold); white-space:nowrap;}
-.money-strip .v{font-size:19px; font-weight:900; color:#7A3B22; font-variant-numeric:tabular-nums; letter-spacing:-0.02em;}
-.money-strip .d{font-size:12.5px; color:#6B5B43; font-weight:600;}
+.money-strip{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin-top:11px; padding:9px 13px; border-radius:9px; background:#FBF6EC; border:1px solid #EDDFC4;}
+.money-strip .k{font-size:11.2px; font-weight:800; color:var(--gold); white-space:nowrap;}
+.money-strip .v{font-size:18px; font-weight:900; color:#7A3B22; font-variant-numeric:tabular-nums; letter-spacing:-0.02em;}
+.money-strip .v .ms-sub{font-size:12.6px; font-weight:800; letter-spacing:0; color:#8A5A3F; margin-left:4px; white-space:nowrap;}
+.money-strip .d{font-size:12.2px; color:#5F5138; font-weight:600;}
 
 .refund-link{
   appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
-  margin-top:13px; padding:8px 14px; border-radius:8px;
+  margin-top:10px; padding:7px 13px; border-radius:8px;
   border:1px solid var(--red-line); background:#fff; color:var(--red-deep);
-  font-size:13.5px; font-weight:800;
+  font-size:13.2px; font-weight:800;
 }
 .refund-link:hover{background:var(--red-soft);}
 .refund-link:focus-visible{outline:2px solid var(--red-deep); outline-offset:2px;}
 
-/* 배당 3단계 */
-.steps{margin:13px 0 2px; border-top:1px solid var(--rule);}
-.step{display:grid; grid-template-columns:96px 1fr; gap:4px 14px; padding:11px 0; border-bottom:1px solid var(--rule);}
-.step .sd{grid-row:span 2; font-size:18px; font-weight:900; color:var(--red-deep); font-variant-numeric:tabular-nums; letter-spacing:-0.03em; line-height:1.2;}
-.step .sd small{display:block; font-size:10.5px; font-weight:700; color:var(--muted); margin-top:3px; letter-spacing:0.01em;}
-.step .sl{font-size:13px; font-weight:900; color:var(--ink);}
-.step p{font-size:14px; line-height:1.7; color:#2A3442;}
+/* 대금납부 4개 항목 · 배당 3단계 */
+.steps{margin:6px 0 2px; border-top:1px solid var(--rule);}
+.step{display:grid; grid-template-columns:92px 1fr; gap:1px 12px; padding:5px 0; border-bottom:1px solid var(--rule);}
+.step .sd{grid-row:span 2; font-size:13.5px; font-weight:900; color:var(--red-deep); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; line-height:1.3;}
+.step .sd small{display:block; font-size:10.2px; font-weight:700; color:var(--muted); margin-top:1px; letter-spacing:0.01em;}
+.step .sl{font-size:12.8px; font-weight:900; color:var(--ink);}
+.step p{font-size:13.6px; line-height:1.45; color:#20293A;}
 
-.dc-note{
-  display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
-  margin-top:13px; padding:10px 12px; background:var(--paper); border-radius:6px;
-  font-size:13.5px; color:#4A4234; line-height:1.7;
-}
-.dc-note .k{font-size:11.5px; font-weight:800; color:var(--gold); white-space:nowrap;}
+.dc-note{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-top:10px; padding:8px 11px; background:var(--paper); border-radius:6px; font-size:13.2px; color:#3E382C; line-height:1.55;}
+.dc-note .k{font-size:11.2px; font-weight:800; color:var(--gold); white-space:nowrap;}
 .dc-note b{color:var(--ink); font-variant-numeric:tabular-nums;}
-.dc-note.warn{background:#FDF6EC; color:#6B4A1E;}
-.dc-foot{
-  margin-top:15px; padding-top:12px; border-top:1px solid var(--rule);
-  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
-}
-.dc-foot .say{font-size:13px; color:var(--muted);}
+.dc-note.warn{background:#FDF6EC; color:#5E4318;}
+.dc-foot{margin-top:11px; padding-top:9px; border-top:1px solid var(--rule); display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.dc-foot .say{font-size:12.6px; color:var(--muted);}
 .replay{
   appearance:none; cursor:pointer; border:1px solid #C9BE9F; background:#fff; color:var(--ink);
-  border-radius:8px; padding:8px 14px; font-size:13px; font-weight:700; white-space:nowrap;
+  border-radius:8px; padding:7px 13px; font-size:12.8px; font-weight:700; white-space:nowrap;
 }
 .replay:hover{border-color:var(--ink); background:var(--paper);}
 .qa-jump{
   appearance:none; cursor:pointer; border:1px solid var(--rule2); background:#fff; color:var(--ink);
-  border-radius:8px; padding:8px 14px; font-size:13px; font-weight:700; white-space:nowrap;
+  border-radius:8px; padding:7px 13px; font-size:12.8px; font-weight:700; white-space:nowrap;
 }
 .qa-jump:hover{border-color:var(--ink); background:var(--paper);}
 
 /* ---------------- Ⅳ. 자주묻는 질문 ---------------- */
-.qa-tools{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;}
+.qa-tools{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:10px;}
 .qa-search{
   display:flex; align-items:center; gap:8px; flex:1 1 300px; min-width:0;
   border:1.5px solid var(--rule2); background:#fff; border-radius:9px; padding:0 12px;
 }
 .qa-search:focus-within{border-color:var(--ink); box-shadow:0 0 0 2px rgba(15,34,56,0.07);}
 .qa-search .ic{font-size:15px; color:var(--muted); flex:0 0 auto;}
-.qa-search input{
-  appearance:none; border:0; outline:none; background:none; width:100%;
-  font-family:inherit; font-size:14.5px; color:var(--ink); padding:10px 0;
-}
-.qa-search input::placeholder{color:#A6ACB6;}
-.qa-search input::-webkit-search-cancel-button,
-.qa-search input::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none;}
-.qa-search .clr{
-  appearance:none; border:0; background:none; cursor:pointer; color:var(--muted);
-  font-size:15px; line-height:1; padding:4px 2px; display:none;
-}
+.qa-search input{appearance:none; border:0; outline:none; background:none; width:100%; font-family:inherit; font-size:14.2px; color:var(--ink); padding:9px 0;}
+.qa-search input::placeholder{color:#939AA5;}
+.qa-search input::-webkit-search-cancel-button,.qa-search input::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none;}
+.qa-search .clr{appearance:none; border:0; background:none; cursor:pointer; color:var(--muted); font-size:15px; line-height:1; padding:4px 2px; display:none;}
 .qa-search.has .clr{display:block;}
-.qa-tabs{display:flex; flex-wrap:wrap; gap:7px;}
+.qa-tabs{display:flex; flex-wrap:wrap; gap:6px;}
 .qa-tab{
   appearance:none; cursor:pointer; border:1px solid var(--rule2); background:#fff; color:var(--ink2);
-  border-radius:999px; padding:8px 15px; font-size:13.2px; font-weight:700; line-height:1.3;
+  border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700; line-height:1.3;
 }
 .qa-tab:hover{border-color:var(--ink2);}
 .qa-tab[aria-selected=&quot;true&quot;]{background:var(--ink); border-color:var(--ink); color:#fff;}
-.qa-tab .cnt{font-size:11px; font-weight:700; opacity:.72; margin-left:4px;}
+.qa-tab .cnt{font-size:10.8px; font-weight:700; opacity:.72; margin-left:4px;}
 
 .qa-list{border-top:1.6px solid var(--ink);}
 .qa-item{border-bottom:1px solid var(--rule);}
-.qa-q{
-  appearance:none; width:100%; text-align:left; cursor:pointer; background:none; border:0;
-  display:flex; align-items:flex-start; gap:10px; padding:13px 2px; color:inherit;
-}
+.qa-q{appearance:none; width:100%; text-align:left; cursor:pointer; background:none; border:0; display:flex; align-items:flex-start; gap:9px; padding:11px 2px; color:inherit;}
 .qa-q:focus-visible{outline:2px solid var(--ink); outline-offset:3px;}
-.qa-q .qmark{flex:0 0 auto; font-size:14px; font-weight:900; color:var(--gold); line-height:1.6;}
-.qa-q .qt{flex:1 1 auto; font-size:14.6px; font-weight:700; color:var(--ink); line-height:1.55;}
-.qa-q .qtag{
-  flex:0 0 auto; font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 8px; margin-top:2px;
-  border:1px solid var(--rule2); color:var(--muted); white-space:nowrap;
-}
+.qa-q .qmark{flex:0 0 auto; font-size:13.6px; font-weight:900; color:var(--gold); line-height:1.55;}
+.qa-q .qt{flex:0 1 auto; font-size:14.2px; font-weight:700; color:var(--ink); line-height:1.5;}
+.qa-q .qsp{flex:1 1 auto; min-width:0;}
+.qa-q .qtag{flex:0 0 auto; font-size:10.4px; font-weight:800; border-radius:999px; padding:1px 8px; margin-top:3px; border:1px solid var(--rule2); color:var(--muted); white-space:nowrap;}
 .qtag.t1{color:#8C2F39; border-color:var(--red-line); background:var(--red-soft);}
 .qtag.t2{color:#7A4A12; border-color:#EBD9BF; background:#FBF3E8;}
 .qtag.tc{color:#4C5563; border-color:#DDE1E6; background:#F4F6F8;}
 .qtag.tf{color:#1F5A40; border-color:var(--green-line); background:var(--green-soft);}
-.qa-q .caret{flex:0 0 auto; font-size:12px; color:var(--muted2); margin-top:4px; transition:transform .18s ease;}
+.qa-q .caret{flex:0 0 auto; font-size:10.5px; color:var(--muted2); margin-top:5px; transition:transform .18s ease;}
 .qa-item.open .qa-q .caret{transform:rotate(180deg);}
-.qa-a{display:none; padding:0 2px 16px 26px;}
+.qa-a{display:none; padding:0 2px 14px 24px;}
 .qa-item.open .qa-a{display:block;}
-.qa-a p{font-size:14.2px; line-height:1.85; color:#2E3846;}
-.qa-a p + p{margin-top:8px;}
+.qa-a p{font-size:13.8px; line-height:1.72; color:#252E3C;}
+.qa-a p + p{margin-top:6px;}
 .qa-a b{color:var(--ink);}
-.qa-a .more{margin-top:9px; font-size:12.8px; color:var(--muted);}
-.qa-empty{padding:26px 4px; font-size:14px; color:var(--muted); text-align:center;}
+.qa-a .more{margin-top:7px; font-size:12.4px; color:var(--muted);}
+.qa-empty{padding:24px 4px; font-size:13.6px; color:var(--muted); text-align:center;}
 .qa-item.flash{animation:qaFlash 1.6s ease-out 1;}
 @keyframes qaFlash{0%{background:#FBF3E8;} 100%{background:transparent;}}
 
 /* ---------------- 상담 버튼 ---------------- */
-.cta{margin-top:24px; text-align:center;}
+.cta{margin-top:20px; text-align:center;}
 .cta button{
   appearance:none; cursor:pointer; border:0; border-radius:10px;
-  background:var(--ink); color:#fff; font-size:17px; font-weight:700;
-  padding:17px 26px; width:100%; max-width:520px; letter-spacing:-0.01em;
+  background:var(--ink); color:#fff; font-size:16.5px; font-weight:700;
+  padding:15px 24px; width:100%; max-width:520px; letter-spacing:-0.01em;
   box-shadow:0 6px 20px rgba(15,34,56,0.18); transition:background .15s ease, transform .1s ease;
 }
 .cta button:hover{background:#1B3654;}
 .cta button:active{transform:translateY(1px);}
-.cta .hint{font-size:12.5px; color:var(--muted); margin-top:8px;}
-.notice{
-  margin:12px auto 0; max-width:520px; font-size:13px; color:#7E2C22;
-  background:#FDF3F1; border:1px solid var(--red-line); border-radius:8px; padding:10px 12px; display:none;
-}
+.cta .hint{font-size:12.2px; color:var(--muted); margin-top:6px;}
+.notice{margin:10px auto 0; max-width:520px; font-size:12.8px; color:#7E2C22; background:#FDF3F1; border:1px solid var(--red-line); border-radius:8px; padding:9px 12px; display:none;}
 .notice.on{display:block;}
 
-/* ---------------- 바닥 안내 ---------------- */
-.foot-note{margin-top:26px; padding-top:14px; border-top:1px solid var(--rule2); font-size:12px; color:#8A8478; line-height:1.75;}
+/* 맨 마지막 — 이사 갈 집 (작은 한 줄) */
+.move-line{margin-top:22px; padding-top:12px; border-top:1px solid var(--rule2); font-size:12.6px; color:var(--muted);}
+.move-line a{color:var(--ink2); font-weight:700; text-decoration:none; border-bottom:1px solid var(--rule2); padding-bottom:1px;}
+.move-line a:hover{border-bottom-color:var(--ink);}
 
-/* ===================== 메모장 모달 ===================== */
-.memo-bg{position:fixed; inset:0; z-index:90; padding:18px; background:rgba(15,34,56,0.55); display:none; align-items:center; justify-content:center;}
-.memo-bg.on{display:flex;}
-.memo-bg[hidden]{display:none !important;}
-.memo{
-  background:#fff; width:100%; max-width:1060px; max-height:calc(100vh - 36px);
-  display:flex; flex-direction:column; overflow:hidden;
-  border-radius:14px; border-top:3px solid var(--ink); box-shadow:0 24px 64px rgba(0,0,0,0.30);
-}
-.memo-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:13px 18px 11px; border-bottom:1px solid #E6E2D8; background:#FBF9F4;}
-.memo-ttl{display:flex; flex-direction:column; gap:3px; min-width:0;}
-.memo-ttl b{font-size:17px; color:var(--ink);}
-.memo-ttl span{font-size:12px; color:var(--muted);}
-.memo-hr{display:flex; align-items:center; gap:10px; flex:0 0 auto;}
-.memo-state{font-size:11.5px; color:var(--muted);}
-.memo-x{appearance:none; background:none; border:1px solid #DCD5C7; border-radius:8px; width:30px; height:30px; font-size:14px; color:var(--ink); cursor:pointer;}
-.memo-x:hover{border-color:var(--ink);}
-.memo-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:14px 18px 6px; overflow:auto;}
-.pane{display:flex; flex-direction:column; min-width:0;}
-.pane-h{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
-.pane-h b{font-size:15px; color:var(--ink);}
-.pane-h span{font-size:11.5px; color:var(--muted);}
-.memo-list{min-height:96px; max-height:34vh; overflow:auto; background:#FBF9F4; border-radius:8px; padding:7px 10px;}
-.memo-item{padding:5px 0; border-bottom:1px dashed #E3DCCD;}
-.memo-item:last-child{border-bottom:0;}
-.memo-item .t{display:block; font-size:10.5px; color:#7A8494; font-variant-numeric:tabular-nums;}
-.memo-item .m{font-size:13px; color:var(--ink); line-height:1.5; white-space:pre-wrap; word-break:break-word;}
-.memo-empty{font-size:12.5px; color:#8A94A3; padding:22px 2px; text-align:center;}
-.memo-lbl{display:block; margin:9px 0 4px; font-size:11.5px; color:var(--muted);}
-.memo-ta{width:100%; min-height:74px; padding:8px 10px; border:1px solid #DCD5C7; border-radius:8px; font-size:13.5px; line-height:1.55; color:var(--ink); background:#fff; resize:vertical;}
-.memo-ta:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 2px rgba(15,34,56,0.10);}
-.memo-btns{display:flex; align-items:center; gap:8px; margin-top:7px;}
-.memo-voice{appearance:none; display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:7px 12px; border:1px solid #DCD5C7; border-radius:8px; background:#fff; color:var(--ink); font-size:13px; font-weight:700; cursor:pointer;}
-.memo-voice:hover{border-color:var(--ink);}
-.memo-voice.on{background:#B91C1C; border-color:#B91C1C; color:#fff;}
-.memo-save{appearance:none; margin-left:auto; min-height:36px; padding:7px 20px; border:1px solid var(--ink); border-radius:8px; background:var(--ink); color:#fff; font-size:13.5px; font-weight:700; cursor:pointer;}
-.memo-save:hover{background:#1B3654;}
-.memo-save[disabled]{opacity:0.55; cursor:default;}
-.memo-hint{min-height:15px; margin-top:5px; font-size:11.5px; color:#9E6B00;}
-.memo-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 18px 12px; border-top:1px solid #E6E2D8; font-size:11.5px; color:var(--muted);}
-.memo-refresh{appearance:none; border:1px solid #DCD5C7; background:#fff; border-radius:8px; padding:5px 12px; font-size:12px; color:var(--ink); cursor:pointer;}
-.memo-refresh:hover{border-color:var(--ink);}
-body.memo-open{overflow:hidden;}
+.foot-note{margin-top:12px; font-size:11.8px; color:#6F6A5F; line-height:1.6;}
 
 /* ===================== 영상 자리 모달 ===================== */
 .vid-bg{position:fixed; inset:0; z-index:95; padding:18px; background:rgba(15,34,56,0.62); display:none; align-items:center; justify-content:center;}
 .vid-bg.on{display:flex;}
 .vid{background:#fff; width:100%; max-width:720px; border-radius:14px; overflow:hidden; border-top:3px solid var(--ink); box-shadow:0 24px 64px rgba(0,0,0,0.35);}
-.vid-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; border-bottom:1px solid #E6E2D8; background:#FBF9F4;}
-.vid-head b{font-size:16px; color:var(--ink);}
-.vid-body{padding:16px;}
+.vid-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 16px; border-bottom:1px solid #E6E2D8; background:#FBF9F4;}
+.vid-head b{font-size:15.5px; color:var(--ink);}
+.vid-x{appearance:none; background:none; border:1px solid #DCD5C7; border-radius:8px; width:28px; height:28px; font-size:13px; color:var(--ink); cursor:pointer;}
+.vid-body{padding:15px;}
 .vid-box{width:100%; aspect-ratio:16/9; background:#12212F; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#C9D3DF;}
-.vid-box .big{font-size:34px;}
-.vid-box .t{font-size:13px;}
-.vid-note{margin-top:10px; font-size:12.5px; color:var(--muted); line-height:1.6;}
+.vid-box .big{font-size:32px;}
+.vid-box .t{font-size:12.6px;}
+.vid-note{margin-top:9px; font-size:12.2px; color:var(--muted); line-height:1.55;}
 
 /* ===================== 반응형 ===================== */
-@media (max-width:1024px){
-  .stn .nm{font-size:12.6px;}
-  .stn .sub{font-size:10.3px;}
-  .stn .when{font-size:13.6px;}
+@media (max-width:1240px){
+  .stn .nm2{font-size:12.4px;}
+  .stn .sub2{font-size:10.2px;}
+  .stn .when{font-size:12.6px;}
+  .stn .big-free{font-size:14.2px;}
+  .stn .big-fee{font-size:13.2px;}
 }
-@media (max-width:899px){
-  .wrap{padding:18px 14px 56px;}
-  .memo-fab{top:16px; right:14px; font-size:12px;}
-  .sec{margin-top:26px;}
-  .sec-t{font-size:16.5px;}
-  .info .r{grid-template-columns:84px minmax(0,1fr); column-gap:10px;}
-  .info .l{font-size:12px;}
-  .info .v{font-size:13.5px;}
-  .map-card{padding:14px 12px 12px;}
+@media (max-width:1099px){
+  .wrap{padding:16px 14px 52px;}
+  .sec{margin-top:24px;}
+  .sec-t{font-size:16.2px;}
+  .top-note{font-size:13px;}
+  .info .r{grid-template-columns:82px minmax(0,1fr); column-gap:9px;}
+  .info .l{font-size:11.6px;}
+  .info .v{font-size:13.2px;}
+  .info .r .pair2{display:none;}
+  .info .r .v:nth-child(4){grid-column:2;}
+  .map-card{padding:12px 12px 10px;}
   .srow.top,.srow.bot{display:flex !important; flex-direction:column; padding-right:0; margin-bottom:0;}
+  .qa-q .qsp{display:none;}
   .srow.bot{flex-direction:column-reverse;}
-  .rails,.xf-pill,.xf-line{display:none !important;}
+  .rails,.bars{display:none !important;}
+  .span-mobile{display:block; margin-top:10px;}
   .stn{
     display:grid; width:100%; text-align:left;
-    grid-template-columns:50px minmax(0,1fr);
-    grid-template-areas:&quot;dot when&quot; &quot;dot nm&quot; &quot;dot sub&quot;;
-    grid-template-rows:auto auto auto;
-    column-gap:12px; row-gap:0; padding:11px 0; align-items:center; justify-items:start;
+    grid-template-columns:72px minmax(0,1fr); grid-template-rows:auto;
+    grid-template-areas:&quot;dw lbl&quot; &quot;dw under&quot;;
+    column-gap:10px; row-gap:0; padding:10px 0; align-items:center; justify-items:start;
     border-bottom:1px solid var(--rule);
   }
-  .stn .when{grid-area:when; justify-self:end; align-self:start; font-size:14.5px; padding:2px 0 0;}
-  .stn .dwrap{grid-area:dot; width:50px; height:50px; align-self:center;}
-  .stn .nm{grid-area:nm; text-align:left; white-space:normal; padding-top:3px; font-size:14px;}
-  .stn .sub{grid-area:sub; text-align:left; font-size:11px; padding-top:1px;}
-  .stn .dot{width:26px; height:26px; font-size:12px;}
-  .stn.now .dot{width:48px; height:48px; font-size:19px;}
-  .stn.now .when{font-size:16px;}
-  .stn.now .nm{font-size:14.6px;}
-  .stn .arrow{display:none !important;}
-  .stn::before{
-    content:&quot;&quot;; position:absolute; left:21.5px; top:0; bottom:0; width:7px;
-    background:var(--gray); border-radius:4px; z-index:0;
-  }
+  .stn .lbl{grid-area:lbl; align-items:flex-start; text-align:left; padding-bottom:0; gap:0; width:auto;}
+  .stn .dw{grid-area:dw; width:72px; height:auto; align-self:center; flex-direction:column; gap:4px;}
+  .stn .under{grid-area:under; text-align:left; padding-top:2px;}
+  .stn .when{font-size:12.8px;}
+  .stn .nm2{font-size:13.2px;}
+  .stn .sub2{font-size:10.8px;}
+  .stn .items{max-width:none; margin-top:1px;}
+  .stn .items i{font-size:9.9px;}
+  .stn .big-free{font-size:14.4px;}
+  .stn .big-fee{font-size:13.6px;}
+  .stn .big-fee .fee-sub{font-size:10.2px;}
+  .counter .cnow .cnow-sub{font-size:11.8px;}
+  .stn .cap{width:44px; height:20px;}
+  .stn.past .cap{width:38px; height:18px;}
+  .stn.now .cap,.stn.fee .cap{width:56px; height:26px; padding:0 4px;}
+  .stn.now .cap .capt,.stn.fee .cap .capt{display:none;}
+  .stn .m-only{display:block;}
+  .stn .nm2 .kn{display:inline-block; font-style:normal; font-size:9.6px; font-weight:900; color:var(--muted); margin-right:4px;}
+  .stn .no{display:none;}
+  .stn::before{content:&quot;&quot;; position:absolute; left:33px; top:0; bottom:0; width:6px; background:var(--gray); border-radius:4px; z-index:0;}
   .stn.next::before{background:var(--red-rail);}
   .stn.head::before{top:50%; border-radius:4px 4px 0 0;}
   .stn.tail::before{bottom:50%; border-radius:0 0 4px 4px;}
-  .detail{padding:16px 15px; min-height:0;}
-  .dc-head h3{font-size:17px;}
-  .dc-meta .big{font-size:24px;}
-  .dc-body p,.pdfbox p,.outcome p,.qa-a p{font-size:13.8px;}
-  .money-strip .v{font-size:17px;}
-  .step{grid-template-columns:78px 1fr;}
-  .step .sd{font-size:16px;}
-  .xpanel{padding:12px 13px; gap:6px 11px; display:grid; grid-template-columns:40px 1fr; grid-template-areas:&quot;ic t&quot; &quot;p p&quot;; align-items:center;}
-  .xpanel .xp-ic{grid-area:ic; width:40px; height:40px; font-size:18px;}
-  .xpanel .xp-body{display:contents;}
-  .xpanel .xp-t{grid-area:t; gap:3px 7px; align-items:baseline;}
-  .xpanel .xp-p{grid-area:p; margin-top:4px; font-size:12.2px;}
-  .xpanel .xp-go{display:none;}
+  .stn.now::before{background:linear-gradient(180deg,var(--gray) 0%,var(--red-rail) 60%);}
+  .detail{padding:14px 13px; min-height:0;}
+  .dc-head h3{font-size:16.5px;}
+  .dc-meta .big{font-size:23px;}
+  .dc-body p,.pdfbox p,.outcome p{font-size:13.4px;}
+  .money-strip .v{font-size:16px;}
+  .step{grid-template-columns:76px 1fr;}
+  .step .sd{font-size:12.4px;}
+  .step p{font-size:13.2px;}
+  .xpanel{padding:11px 12px; gap:5px 10px;}
+  .xpanel .xp-ic{width:38px; height:38px; font-size:17px;}
+  .xpanel .xp-p{font-size:11.8px;}
   .qa-tools{flex-direction:column; align-items:stretch;}
   .qa-search{flex:1 1 auto;}
-  .qa-tab{font-size:12.4px; padding:7px 12px;}
-  .qa-q .qt{font-size:14px;}
-  .cta button{font-size:15.5px; padding:15px 18px;}
-  .memo-grid{grid-template-columns:1fr; gap:12px; padding:11px 13px 6px;}
-  .memo{max-height:calc(100vh - 16px);}
-  .memo-bg{padding:8px;}
-  .memo-head{padding:10px 13px 8px;}
-  .memo-ttl b{font-size:15.5px;}
-  .memo-ttl span{display:none;}
-  .memo-list{min-height:60px; max-height:17vh;}
-  .memo-ta{min-height:56px;}
-  .memo-foot{padding:7px 13px 9px; font-size:11px; flex-wrap:wrap;}
+  .qa-tab{font-size:12.2px; padding:6px 11px;}
+  .qa-q .qt{font-size:13.8px;}
+  .cta button{font-size:15.2px; padding:14px 16px;}
+  .cmp{flex-direction:column;}
+  .cmp-card{flex:0 0 auto;}
+  .cmp-vs{display:none;}
+  .counter .cnow{font-size:21px;}
 }
 @media (prefers-reduced-motion:reduce){
-  .stn.now .dot,.stn.now .arrow,.led,.train.arrived .tinner{animation:none !important;}
+  .stn.now .cap,.stn.fee .cap,.stn .big-free,.stn .big-fee,.stn .tap,.sec-t-map .mk-note{animation:none !important;}
+  .flow{animation:none !important;}
+  .chev{display:none;}
 }
-
-/* 고객에게 그대로 보내는 독립 화면 — 관리자용 메모 UI(버튼·패널)는 화면에도 포커스에도 드러나지 않는다.
-   (메모는 메인 사이트 v25 의 [작업중 &gt; 🚇 소유자 노선도 v3] 화면에서 계속 쓰신다) */
-.memo-fab,.memo-bg{display:none !important;}
 &lt;/style&gt;
-&lt;style&gt;/* v25: 이 화면의 메모장은 본 페이지 우측 상단 메모장으로 일원화 (겹치는 버튼 1개만 감춤) */.memo-fab{display:none !important;}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 
-&lt;main class=&quot;wrap&quot;&gt;
+&lt;main class=&quot;wrap&quot; aria-label=&quot;소유자·채무자 화면 — 내 사건 진행 노선도&quot;&gt;
 
-  &lt;button type=&quot;button&quot; class=&quot;memo-fab&quot; id=&quot;memo-btn&quot; aria-haspopup=&quot;dialog&quot; aria-controls=&quot;memo-bg&quot;
-          title=&quot;이 페이지 수정 메모 (공통 + 이 페이지 · 음성입력)&quot; onclick=&quot;memoOpen()&quot;&gt;📝 메모장&lt;/button&gt;
+  &lt;p class=&quot;top-note&quot; role=&quot;note&quot;&gt;이 화면의 날짜와 내용은 실제 사건 진행과 다를 수 있습니다.&lt;/p&gt;
 
   &lt;!-- ============ Ⅰ. 물건기본 정보 ============ --&gt;
   &lt;section class=&quot;sec&quot; id=&quot;sec1&quot;&gt;
@@ -23784,21 +23770,21 @@ body.memo-open{overflow:hidden;}
     &lt;p class=&quot;case-line&quot; id=&quot;case-line&quot;&gt;&lt;/p&gt;
 
     &lt;div class=&quot;info&quot; id=&quot;info&quot;&gt;
-      &lt;div class=&quot;r split&quot;&gt;
+      &lt;div class=&quot;r&quot;&gt;
         &lt;div class=&quot;l&quot;&gt;소재지&lt;/div&gt;
-        &lt;div class=&quot;v&quot; style=&quot;grid-column:2 / -1;&quot;&gt;경상남도 거제시 양정동 79-5 &lt;span class=&quot;sub&quot;&gt;(단독주택 · 토지·건물 일괄매각)&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;v&quot; style=&quot;grid-column:2 / -1;&quot;&gt;경기도 용인시 기흥구 공세동 676 화성파크드림프라브 805동 1층 105호 &lt;span class=&quot;sub&quot;&gt;(연립주택 · 집합건물 · 대지권 포함)&lt;/span&gt;&lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;r&quot;&gt;
         &lt;div class=&quot;l&quot;&gt;건물면적&lt;/div&gt;
-        &lt;div class=&quot;v&quot;&gt;132.6㎡ &lt;span class=&quot;sub&quot;&gt;(40.1평)&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;v&quot;&gt;84.9㎡ &lt;span class=&quot;sub&quot;&gt;(25.7평)&lt;/span&gt;&lt;/div&gt;
         &lt;div class=&quot;l pair2&quot;&gt;토지면적&lt;/div&gt;
-        &lt;div class=&quot;v&quot;&gt;264.5㎡ &lt;span class=&quot;sub&quot;&gt;(80.0평) · 대&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;v&quot;&gt;126.8㎡ &lt;span class=&quot;sub&quot;&gt;(38.4평) · 대지권(대)&lt;/span&gt;&lt;/div&gt;
       &lt;/div&gt;
-      &lt;div class=&quot;r split&quot;&gt;
+      &lt;div class=&quot;r&quot;&gt;
         &lt;div class=&quot;l&quot;&gt;최초매각가&lt;/div&gt;
-        &lt;div class=&quot;v&quot;&gt;320,510,000원&lt;/div&gt;
+        &lt;div class=&quot;v&quot;&gt;412,000,000원&lt;/div&gt;
         &lt;div class=&quot;l pair2&quot;&gt;최저매각가&lt;/div&gt;
-        &lt;div class=&quot;v&quot;&gt;224,360,000원 &lt;span class=&quot;sub&quot;&gt;(1회 유찰 · 70%)&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;v&quot;&gt;288,400,000원 &lt;span class=&quot;sub&quot;&gt;(1회 유찰 · 70%)&lt;/span&gt;&lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;r&quot;&gt;
         &lt;div class=&quot;l&quot;&gt;낙찰일&lt;/div&gt;
@@ -23816,19 +23802,18 @@ body.memo-open{overflow:hidden;}
         &lt;div class=&quot;l&quot;&gt;대금납부일&lt;/div&gt;
         &lt;div class=&quot;v&quot;&gt;해당없음&lt;/div&gt;
         &lt;div class=&quot;l pair2&quot;&gt;인도명령사건&lt;/div&gt;
-        &lt;div class=&quot;v&quot;&gt;2026타인 ****&lt;/div&gt;
+        &lt;div class=&quot;v&quot;&gt;미지정 &lt;span class=&quot;sub&quot;&gt;(대금 완납 후 신청)&lt;/span&gt;&lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;r&quot;&gt;
         &lt;div class=&quot;l&quot;&gt;다음입찰일&lt;/div&gt;
         &lt;div class=&quot;v&quot; data-cell=&quot;nextbid&quot;&gt;&lt;/div&gt;
         &lt;div class=&quot;l pair2&quot;&gt;다음최저매각가&lt;/div&gt;
-        &lt;div class=&quot;v&quot;&gt;157,052,000원 &lt;span class=&quot;sub&quot;&gt;(최초대비 49.0%)&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;v&quot;&gt;201,880,000원 &lt;span class=&quot;sub&quot;&gt;(최초대비 49.0%)&lt;/span&gt; &lt;span class=&quot;tick&quot;&gt;예상&lt;/span&gt;&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
 
     &lt;p class=&quot;info-foot&quot;&gt;
       &lt;b&gt;매각결정확정&lt;/b&gt;은 매각결정기일부터 &lt;b&gt;7일째 되는 날&lt;/b&gt;입니다. &lt;b&gt;인도명령사건&lt;/b&gt;은 대금 완납 뒤 낙찰자가 신청하는 별도 사건번호입니다.
-      다음입찰일은 매각이 허가되지 않을 경우 다시 잡히는 기일(예상)입니다.
       &lt;b&gt;매각결정기일 시각은 법원·사건마다 다르며&lt;/b&gt;(09:00·10:00·14:00·16:00 등), 1차 이의신청은 그 시각 이전까지입니다.
     &lt;/p&gt;
   &lt;/section&gt;
@@ -23852,59 +23837,61 @@ body.memo-open{overflow:hidden;}
 
   &lt;!-- ============ Ⅲ. 진행과정 ============ --&gt;
   &lt;section class=&quot;sec&quot; id=&quot;sec3&quot;&gt;
-    &lt;h2 class=&quot;sec-t&quot;&gt;Ⅲ. [진행과정]&lt;/h2&gt;
+    &lt;h2 class=&quot;sec-t sec-t-map&quot;&gt;Ⅲ. 진행과정&lt;span class=&quot;mk&quot; aria-hidden=&quot;true&quot;&gt;※&lt;/span&gt;&lt;span class=&quot;mk-note&quot;&gt;날짜·내용은 실제와 다를 수 있습니다&lt;/span&gt;&lt;/h2&gt;
 
     &lt;div class=&quot;map-card&quot;&gt;
       &lt;div class=&quot;map-top&quot;&gt;
-        &lt;div class=&quot;map-title&quot;&gt;
-          &lt;b&gt;내 사건 진행 노선도&lt;/b&gt;
-          &lt;span id=&quot;map-sub&quot;&gt;1번부터 12번까지 · 지금 내리실 역은 4번입니다&lt;/span&gt;
-        &lt;/div&gt;
+        &lt;div class=&quot;map-title&quot;&gt;&lt;b&gt;내 사건 진행 노선도&lt;/b&gt;&lt;/div&gt;
         &lt;span class=&quot;map-badge&quot; id=&quot;map-badge&quot;&gt;지금 내리실 역 · 4번&lt;/span&gt;
+        &lt;span class=&quot;map-sub&quot; id=&quot;map-sub&quot;&gt;&lt;/span&gt;
       &lt;/div&gt;
 
       &lt;div class=&quot;srows&quot; id=&quot;srows&quot;&gt;
-        &lt;div class=&quot;srow top&quot; id=&quot;rowTop&quot;&gt;&lt;!-- JS --&gt;&lt;/div&gt;
-        &lt;div class=&quot;srow bot&quot; id=&quot;rowBot&quot;&gt;&lt;!-- JS --&gt;&lt;/div&gt;
+        &lt;div class=&quot;srow top&quot; id=&quot;rowTop&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;srow bot&quot; id=&quot;rowBot&quot;&gt;&lt;/div&gt;
         &lt;svg class=&quot;rails&quot; id=&quot;rails&quot; aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;
-        &lt;button type=&quot;button&quot; class=&quot;xf-pill&quot; id=&quot;xf-pill&quot; onclick=&quot;pick('xfer')&quot; aria-pressed=&quot;false&quot;&gt;🔄 개인회생 · 파산 환승선&lt;/button&gt;
-        &lt;span class=&quot;xf-line&quot; id=&quot;xf-line&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+        &lt;svg class=&quot;bars&quot; id=&quot;bars&quot; aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;span-mobile&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;div class=&quot;sp&quot;&gt;&lt;span class=&quot;sl&quot;&gt;낙찰 → 1차&lt;/span&gt;&lt;span class=&quot;sb&quot;&gt;&lt;/span&gt;&lt;b&gt;7일&lt;/b&gt;&lt;span class=&quot;sb&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;sp&quot;&gt;&lt;span class=&quot;sl&quot;&gt;1차 → 2차&lt;/span&gt;&lt;span class=&quot;sb&quot;&gt;&lt;/span&gt;&lt;b&gt;7일&lt;/b&gt;&lt;span class=&quot;sb&quot;&gt;&lt;/span&gt;&lt;/div&gt;
       &lt;/div&gt;
 
       &lt;p class=&quot;map-note&quot;&gt;
-        ※ &lt;b&gt;6~12번&lt;/b&gt; 역의 날짜는 사정에 따라 달라질 수 있는 &lt;b&gt;예상일&lt;/b&gt;입니다. &lt;b&gt;4·5번&lt;/b&gt; 역은 그 날이 지나면 방법이 달라지는 &lt;b&gt;마감일&lt;/b&gt;입니다.
+        ※ &lt;b&gt;6번 이후&lt;/b&gt; 역의 날짜는 사정에 따라 달라질 수 있는 &lt;b&gt;예상일&lt;/b&gt;입니다. &lt;b&gt;4·5번&lt;/b&gt; 역은 그 날이 지나면 방법이 달라지는 &lt;b&gt;마감일&lt;/b&gt;입니다.
+        노선의 화살표 흐름은 &lt;b&gt;1차 → 2차 → … → 강제집행&lt;/b&gt; 순서입니다.
       &lt;/p&gt;
 
-      &lt;button type=&quot;button&quot; class=&quot;xpanel&quot; data-k=&quot;xfer&quot; aria-pressed=&quot;false&quot; onclick=&quot;pick('xfer')&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;xpanel&quot; data-k=&quot;xfer&quot; aria-pressed=&quot;false&quot; onclick=&quot;pick(&#x27;xfer&#x27;)&quot;&gt;
         &lt;span class=&quot;xp-ic&quot; aria-hidden=&quot;true&quot;&gt;🔄&lt;/span&gt;
         &lt;span class=&quot;xp-body&quot;&gt;
           &lt;span class=&quot;xp-t&quot;&gt;
             &lt;b&gt;개인회생 · 파산 환승역&lt;/b&gt;
             &lt;span class=&quot;badge&quot;&gt;4번 역에서 지금 갈아탈 수 있음&lt;/span&gt;
           &lt;/span&gt;
-          &lt;span class=&quot;xp-p&quot;&gt;경매를 멈추고 빚을 정리하는 방법입니다. 갈아타면 5번부터 12번까지는 가지 않아도 됩니다.&lt;/span&gt;
+          &lt;span class=&quot;xp-p&quot;&gt;경매를 멈추고 빚을 정리하는 방법입니다. 갈아타면 2차 이후 단계는 가지 않아도 됩니다.&lt;/span&gt;
         &lt;/span&gt;
-        &lt;span class=&quot;xp-go&quot;&gt;설명 보기 ›&lt;/span&gt;
       &lt;/button&gt;
     &lt;/div&gt;
 
-    &lt;section class=&quot;detail&quot; id=&quot;detail&quot; aria-live=&quot;polite&quot;&gt;&lt;!-- JS --&gt;&lt;/section&gt;
+    &lt;section class=&quot;detail&quot; id=&quot;detail&quot; aria-live=&quot;polite&quot;&gt;&lt;/section&gt;
   &lt;/section&gt;
 
   &lt;!-- ============ Ⅳ. 자주묻는 질문 ============ --&gt;
   &lt;section class=&quot;sec&quot; id=&quot;sec4&quot;&gt;
-    &lt;h2 class=&quot;sec-t&quot;&gt;Ⅳ. [자주묻는 질문]&lt;/h2&gt;
+    &lt;h2 class=&quot;sec-t&quot;&gt;Ⅳ. 자주묻는 질문&lt;/h2&gt;
 
     &lt;div class=&quot;qa-tools&quot;&gt;
+      &lt;div class=&quot;qa-tabs&quot; role=&quot;tablist&quot; aria-label=&quot;역별 질문 분류&quot;&gt;
+        &lt;button type=&quot;button&quot; class=&quot;qa-tab&quot; role=&quot;tab&quot; data-tab=&quot;all&quot; aria-selected=&quot;true&quot;&gt;전체&lt;span class=&quot;cnt&quot; data-cnt=&quot;all&quot;&gt;&lt;/span&gt;&lt;/button&gt;
+        &lt;button type=&quot;button&quot; class=&quot;qa-tab&quot; role=&quot;tab&quot; data-tab=&quot;1&quot; aria-selected=&quot;false&quot;&gt;4번 · 1차 이의신청&lt;span class=&quot;cnt&quot; data-cnt=&quot;1&quot;&gt;&lt;/span&gt;&lt;/button&gt;
+        &lt;button type=&quot;button&quot; class=&quot;qa-tab&quot; role=&quot;tab&quot; data-tab=&quot;2&quot; aria-selected=&quot;false&quot;&gt;5번 · 2차 이의신청&lt;span class=&quot;cnt&quot; data-cnt=&quot;2&quot;&gt;&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
       &lt;div class=&quot;qa-search&quot; id=&quot;qa-search-wrap&quot;&gt;
         &lt;span class=&quot;ic&quot; aria-hidden=&quot;true&quot;&gt;🔍&lt;/span&gt;
         &lt;input type=&quot;search&quot; id=&quot;qa-search&quot; placeholder=&quot;궁금한 말을 적어 보세요 (예: 공탁금, 기한, 이사)&quot; aria-label=&quot;자주 묻는 질문 키워드 검색&quot; /&gt;
         &lt;button type=&quot;button&quot; class=&quot;clr&quot; id=&quot;qa-clear&quot; aria-label=&quot;검색어 지우기&quot;&gt;✕&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;qa-tabs&quot; role=&quot;tablist&quot; aria-label=&quot;역별 질문 분류&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;qa-tab&quot; role=&quot;tab&quot; data-tab=&quot;all&quot; aria-selected=&quot;true&quot;&gt;전체(자주 묻는 질문)&lt;span class=&quot;cnt&quot; data-cnt=&quot;all&quot;&gt;&lt;/span&gt;&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;qa-tab&quot; role=&quot;tab&quot; data-tab=&quot;1&quot; aria-selected=&quot;false&quot;&gt;4번 · 1차 이의신청&lt;span class=&quot;cnt&quot; data-cnt=&quot;1&quot;&gt;&lt;/span&gt;&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;qa-tab&quot; role=&quot;tab&quot; data-tab=&quot;2&quot; aria-selected=&quot;false&quot;&gt;5번 · 2차 이의신청&lt;span class=&quot;cnt&quot; data-cnt=&quot;2&quot;&gt;&lt;/span&gt;&lt;/button&gt;
       &lt;/div&gt;
     &lt;/div&gt;
 
@@ -23917,65 +23904,20 @@ body.memo-open{overflow:hidden;}
     &lt;/div&gt;
   &lt;/section&gt;
 
+  &lt;p class=&quot;move-line&quot;&gt;이사 갈 집을 찾으시나요? &lt;a id=&quot;move-link&quot; href=&quot;#&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;이 근처 보증금 낮은 월세 보기 →&lt;/a&gt;&lt;/p&gt;
+
   &lt;p class=&quot;foot-note&quot;&gt;
-    이 화면은 소유자·채무자 안내용 &lt;b&gt;샘플&lt;/b&gt;입니다. 날짜는 오늘을 기준으로 규칙에 따라 계산한 예시이며, &lt;b&gt;예상&lt;/b&gt;으로 표시한 날짜는 사정에 따라 달라질 수 있습니다.
+    이 화면은 소유자·채무자 안내용 &lt;b&gt;샘플&lt;/b&gt;입니다. 날짜는 사건 기록을 기준으로 규칙에 따라 계산한 예시이며, &lt;b&gt;예상&lt;/b&gt;으로 표시한 날짜는 사정에 따라 달라질 수 있습니다.
     실제 사건의 기일·금액은 법원 기록에 따릅니다. 구체적인 대응 방법과 서류 준비는 전화 상담에서 안내드립니다.
   &lt;/p&gt;
 &lt;/main&gt;
-
-&lt;!-- ===================== 메모장 ===================== --&gt;
-&lt;div class=&quot;memo-bg&quot; id=&quot;memo-bg&quot; hidden&gt;
-  &lt;div class=&quot;memo&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;memo-title&quot;&gt;
-    &lt;div class=&quot;memo-head&quot;&gt;
-      &lt;div class=&quot;memo-ttl&quot;&gt;
-        &lt;b id=&quot;memo-title&quot;&gt;📝 메모장&lt;/b&gt;
-        &lt;span&gt;① 공통 메모장은 모든 페이지에, ② 이 페이지 메모장은 이 화면에만 보입니다.&lt;/span&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;memo-hr&quot;&gt;
-        &lt;span class=&quot;memo-state&quot; id=&quot;memo-state&quot;&gt;불러오는 중…&lt;/span&gt;
-        &lt;button type=&quot;button&quot; class=&quot;memo-x&quot; onclick=&quot;memoClose()&quot; aria-label=&quot;메모장 닫기&quot;&gt;✕&lt;/button&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;div class=&quot;memo-grid&quot;&gt;
-      &lt;section class=&quot;pane&quot;&gt;
-        &lt;div class=&quot;pane-h&quot;&gt;&lt;b&gt;① 공통 메모장&lt;/b&gt;&lt;span&gt;페이지=공통 · 어느 페이지에서 적어도 전 페이지에 같이 보입니다&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;memo-list&quot; id=&quot;list-common&quot; aria-live=&quot;polite&quot;&gt;&lt;div class=&quot;memo-empty&quot;&gt;불러오는 중…&lt;/div&gt;&lt;/div&gt;
-        &lt;label class=&quot;memo-lbl&quot; for=&quot;ta-common&quot;&gt;공통으로 남길 메모&lt;/label&gt;
-        &lt;textarea class=&quot;memo-ta&quot; id=&quot;ta-common&quot; rows=&quot;3&quot; placeholder=&quot;예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요&quot;&gt;&lt;/textarea&gt;
-        &lt;div class=&quot;memo-btns&quot;&gt;
-          &lt;button type=&quot;button&quot; class=&quot;memo-voice&quot; id=&quot;voice-common&quot; onclick=&quot;memoVoice('common')&quot; aria-pressed=&quot;false&quot;&gt;🎙️ 음성입력&lt;/button&gt;
-          &lt;button type=&quot;button&quot; class=&quot;memo-save&quot; id=&quot;save-common&quot; onclick=&quot;memoSave('common')&quot;&gt;저장&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;memo-hint&quot; id=&quot;hint-common&quot;&gt;&lt;/div&gt;
-      &lt;/section&gt;
-
-      &lt;section class=&quot;pane&quot;&gt;
-        &lt;div class=&quot;pane-h&quot;&gt;&lt;b&gt;② 이 페이지 메모장&lt;/b&gt;&lt;span id=&quot;page-name&quot;&gt;현재 페이지: 소유자 노선도 v3&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;memo-list&quot; id=&quot;list-page&quot; aria-live=&quot;polite&quot;&gt;&lt;div class=&quot;memo-empty&quot;&gt;불러오는 중…&lt;/div&gt;&lt;/div&gt;
-        &lt;label class=&quot;memo-lbl&quot; for=&quot;ta-page&quot;&gt;이 화면만 고칠 내용&lt;/label&gt;
-        &lt;textarea class=&quot;memo-ta&quot; id=&quot;ta-page&quot; rows=&quot;3&quot; placeholder=&quot;예) 열차가 4번에 서는 위치를 조금 더 왼쪽으로, 배당 설명은 세 줄로 줄여 주세요&quot;&gt;&lt;/textarea&gt;
-        &lt;div class=&quot;memo-btns&quot;&gt;
-          &lt;button type=&quot;button&quot; class=&quot;memo-voice&quot; id=&quot;voice-page&quot; onclick=&quot;memoVoice('page')&quot; aria-pressed=&quot;false&quot;&gt;🎙️ 음성입력&lt;/button&gt;
-          &lt;button type=&quot;button&quot; class=&quot;memo-save&quot; id=&quot;save-page&quot; onclick=&quot;memoSave('page')&quot;&gt;저장&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;memo-hint&quot; id=&quot;hint-page&quot;&gt;&lt;/div&gt;
-      &lt;/section&gt;
-    &lt;/div&gt;
-
-    &lt;div class=&quot;memo-foot&quot;&gt;
-      &lt;span&gt;[저장]을 누르면 구글 시트에 바로 기록되고, 창을 열어 둔 동안 20초마다 최신 목록을 다시 불러옵니다.&lt;/span&gt;
-      &lt;button type=&quot;button&quot; class=&quot;memo-refresh&quot; onclick=&quot;memoLoad()&quot;&gt;↻ 새로고침&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-&lt;/div&gt;
 
 &lt;!-- ===================== 강제집행 재연 (자리) ===================== --&gt;
 &lt;div class=&quot;vid-bg&quot; id=&quot;vid-bg&quot;&gt;
   &lt;div class=&quot;vid&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;vid-title&quot;&gt;
     &lt;div class=&quot;vid-head&quot;&gt;
       &lt;b id=&quot;vid-title&quot;&gt;🎬 강제집행 현장 재연&lt;/b&gt;
-      &lt;button type=&quot;button&quot; class=&quot;memo-x&quot; onclick=&quot;vidClose()&quot; aria-label=&quot;닫기&quot;&gt;✕&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;vid-x&quot; onclick=&quot;vidClose()&quot; aria-label=&quot;닫기&quot;&gt;✕&lt;/button&gt;
     &lt;/div&gt;
     &lt;div class=&quot;vid-body&quot;&gt;
       &lt;div class=&quot;vid-box&quot;&gt;
@@ -23990,794 +23932,902 @@ body.memo-open{overflow:hidden;}
 &lt;script&gt;
 /* =====================================================================
    0) 사건 데이터 · 날짜 규칙
-      · 매각결정기일(A) → 매각결정확정 = A + 7일 (즉시항고 기간)
-      · 1차 이의신청 마감 = 매각결정기일 (그날은 사건 데이터의 기일 시각까지) / 2차 마감 = 매각결정확정일 24시
-      · 대금납부기한 = A + 46일(법원이 정한 날 · PDF 원안의 간격 그대로, 주말이면 다음 평일)
-      · 다음입찰일 = 매각결정확정 + 91일(매각불허가 시 약 3개월 뒤 재매각 · 예상)
-      · 오늘을 기준으로 A를 잡아, 샘플을 언제 열어도 '지금 내리실 역'이 지난 날짜가 되지 않게 한다
+      · 매각결정기일(A) = 2026-12-07 14:00 (2025타경58287 확정값)
+      · 1차 이의신청 마감 = A 그날 14:00 / 2차 마감 = A+7 24시
+      · 2차 이후 날짜는 사용자가 워드로 확정한 날짜(모두 2027년)에 맞춘 간격이다.
+          통보 A+8 (12.15) · 대금납부 A+39 (2027.01.15) · 인도명령 결정 A+46 (01.22)
+          채무자 배당이의 A+67 (02.12) · 배당기일 A+70 (02.15) · 배당이의 소송 A+77 (02.22)
+          강제집행 예고 A+56~84 (2027. 02.~03.) · 강제집행 A+84~115 (2027. 03.~04.)
    ===================================================================== */
 var CASE = {
-  court: '창원지방법원 통영지원',
-  no: '2025타경22180',
-  gae: '2계',
-  kind: '단독주택',
-  owner: '홍길동',
-  firstPrice: 320510000,     /* 최초매각가 = 감정가 */
-  minPrice: 224360000,       /* 1회 유찰 후 최저매각가 (70%) */
-  bidPrice: 248000000,       /* 낙찰대금 */
-  decisionTime: { h: 14, m: 0 }  /* 매각결정기일 시각 — 법원·사건마다 다름 (09:00·10:00·14:00·16:00 등) */
+  court: &#x27;수원지방법원&#x27;,
+  no: &#x27;2025타경58287&#x27;,
+  gae: &#x27;2계&#x27;,
+  kind: &#x27;연립주택&#x27;,
+  owner: &#x27;고희선&#x27;,
+  debtor: &#x27;신미영&#x27;,
+  firstPrice: 412000000,     /* 최초매각가 = 감정가 (감정 2025.10.30) */
+  minPrice: 288400000,       /* 2회차 최저매각가 (1회 유찰 · 70%) */
+  bidPrice: 342260000,       /* 매각금액 (2026.11.30, 83.07%) */
+  decisionTime: { h: 14, m: 0 },  /* 매각결정기일 시각 — 2026.12.07(월) 14:00 */
+  addr: &#x27;경기도 용인시 기흥구 공세동 676 화성파크드림프라브 805동 1층 105호&#x27;,
+  road: &#x27;경기 용인시 기흥구 한보라2로 141&#x27;,
+  zip: &#x27;17083&#x27;,
+  areaB: 84.9, areaL: 126.8,  /* 건물 84.9㎡(25.7평) / 대지권 126.8㎡(38.4평) */
+  startDate: &#x27;2025-10-17&#x27;,    /* 개시결정일 (접수 2025.10.14) */
+  appraisalDate: &#x27;2025-10-30&#x27;,/* 감정일 */
+  saleDate: &#x27;2026-11-30&#x27;,     /* 매각기일 */
+  lat: 37.24571, lng: 127.11029
 };
 
-var FIXED_ANCHOR = null;      /* 고정 날짜로 쓸 때만 'YYYY-MM-DD' (예: '2026-12-24') */
+var FIXED_ANCHOR = &#x27;2026-12-07&#x27;;   /* 이 사건의 매각결정기일 (2026.12.07 월 14:00) */
 
 var DateU = (function () {
-  'use strict';
-  var DOW = '일월화수목금토';
-  function pad(n) { return ('0' + n).slice(-2); }
-  function fmt(d) { return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()); }
-  function fmtSp(d) { return d.getFullYear() + '. ' + pad(d.getMonth() + 1) + '. ' + pad(d.getDate()) + '.'; }
+  &#x27;use strict&#x27;;
+  var DOW = &#x27;일월화수목금토&#x27;;
+  function pad(n) { return (&#x27;0&#x27; + n).slice(-2); }
+  function fmt(d) { return d.getFullYear() + &#x27;.&#x27; + pad(d.getMonth() + 1) + &#x27;.&#x27; + pad(d.getDate()); }
+  function fmtSp(d) { return d.getFullYear() + &#x27;. &#x27; + pad(d.getMonth() + 1) + &#x27;. &#x27; + pad(d.getDate()) + &#x27;.&#x27;; }
   function dow(d) { return DOW.charAt(d.getDay()); }
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
-  function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function workday(d) {            /* 토·일이면 다음 평일로 */
+  function parse(s) { var p = s.split(&#x27;-&#x27;); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function workday(d) {
     var x = new Date(d.getTime());
     while (x.getDay() === 0 || x.getDay() === 6) x = addDays(x, 1);
     return x;
   }
-  function money(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  return { pad: pad, fmt: fmt, fmtSp: fmtSp, dow: dow, addDays: addDays, parse: parse, workday: workday, money: money };
+  function money(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, &#x27;,&#x27;); }
+  /* 기간 표기: 2027. 02. ~ 03. (같은 해) */
+  function period(a, b) {
+    var s = a.getFullYear() + &#x27;. &#x27; + pad(a.getMonth() + 1) + &#x27;.&#x27;;
+    var e = (a.getFullYear() === b.getFullYear() ? pad(b.getMonth() + 1) : b.getFullYear() + &#x27;. &#x27; + pad(b.getMonth() + 1)) + &#x27;.&#x27;;
+    return s + &#x27; ~ &#x27; + e;
+  }
+  return { pad: pad, fmt: fmt, fmtSp: fmtSp, dow: dow, addDays: addDays, parse: parse, workday: workday, money: money, period: period };
 })();
 
 var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 var A = FIXED_ANCHOR ? DateU.parse(FIXED_ANCHOR) : DateU.addDays(TODAY, 5);   /* 매각결정기일 */
 
 var D = {
-  1:  DateU.addDays(A, -163),
-  2:  DateU.addDays(A, -111),
-  3:  DateU.addDays(A, -7),
-  4:  A,
-  5:  DateU.addDays(A, 7),                      /* 매각결정확정 = 매각결정기일 + 7 */
-  6:  DateU.workday(DateU.addDays(A, 12)),      /* 대금 납부 통보 */
-  7:  DateU.workday(DateU.addDays(A, 46)),      /* 잔금 납부 = 대금납부기한 */
-  8:  DateU.workday(DateU.addDays(A, 56)),      /* 인도명령 신청·결정 */
-  9:  DateU.workday(DateU.addDays(A, 70)),      /* 계고장 부착 */
-  10: DateU.workday(DateU.addDays(A, 77)),      /* 강제집행 */
-  11: DateU.workday(DateU.addDays(A, 84)),      /* 집을 비움 */
-  12: DateU.workday(DateU.addDays(A, 91))       /* 배당 확인 */
+  1:  CASE.startDate ? DateU.parse(CASE.startDate) : DateU.addDays(A, -163),   /* 경매개시 = 개시결정일 */
+  2:  CASE.appraisalDate ? DateU.parse(CASE.appraisalDate) : DateU.addDays(A, -111),   /* 현황·감정 = 감정일 */
+  3:  CASE.saleDate ? DateU.parse(CASE.saleDate) : DateU.addDays(A, -7),     /* 매각기일·낙찰 */
+  4:  A,                        /* 1차 이의신청 */
+  5:  DateU.addDays(A, 7),      /* 2차 이의신청 */
+  6:  DateU.addDays(A, 8),      /* 대금 납부 통보 */
+  7:  DateU.addDays(A, 39),     /* 대금 납부 */
+  8:  DateU.addDays(A, 46),     /* 인도명령 결정 */
+  9:  DateU.addDays(A, 67),     /* 채무자 배당이의 */
+  10: DateU.addDays(A, 70),     /* 배당기일·배당이의 */
+  11: DateU.addDays(A, 77)      /* 배당이의 소송 */
 };
-var DDAY = Math.round((A - TODAY) / 86400000);
-var MONEY10 = Math.round(CASE.bidPrice * 0.1);          /* 2차 공탁금 = 낙찰대금의 10% */
+var PER = {
+  12: { from: DateU.addDays(A, 56),  to: DateU.addDays(A, 84) },    /* 강제집행 예고 : 2027. 02. ~ 03. */
+  13: { from: DateU.addDays(A, 84),  to: DateU.addDays(A, 115) }    /* 강제집행 : 2027. 03. ~ 04. */
+};
+PER[12].txt = DateU.period(PER[12].from, PER[12].to);
+PER[13].txt = DateU.period(PER[13].from, PER[13].to);
 
-/* 이의신청 마감 시각 — 매각결정기일 시각은 사건 데이터에서 가져온다 (하드코딩 금지) */
 var TM = CASE.decisionTime;
-var DEC_HHMM = DateU.pad(TM.h) + ':' + DateU.pad(TM.m);                       /* 예: 14:00 */
-var DEC_KO = TM.m === 0 ? (TM.h + '시') : (TM.h + '시 ' + TM.m + '분');       /* 예: 14시 */
-var T2 = '24시';
+var DEC_HHMM = DateU.pad(TM.h) + &#x27;:&#x27; + DateU.pad(TM.m);
+var DEC_KO = TM.m === 0 ? (TM.h + &#x27;시&#x27;) : (TM.h + &#x27;시 &#x27; + TM.m + &#x27;분&#x27;);
+var T2 = &#x27;24시&#x27;;
+var MONEY10 = Math.round(CASE.bidPrice * 0.1);          /* 2차 공탁금 = 낙찰대금의 10% */
+/* 같은 금액의 두 가지 표기 — 원 단위 전체 숫자 / 만 원 단위(÷10,000, 소수점 반올림) */
+var BOND_WON = DateU.money(MONEY10) + &#x27;원&#x27;;                       /* 원 단위 전체 숫자 */
+/* 만 원 표기 — 만 원 아래 나머지(수천 원)를 버리지 않고 &#x27;만·천·원&#x27;으로 그대로 적는다.
+   만 원 단위 반올림은 버린 금액만큼을 더 보이게 하므로 쓰지 않는다. */
+function manText(n) {
+  var man = Math.floor(n / 10000), rest = n % 10000;
+  if (!rest) return DateU.money(man) + &#x27;만 원&#x27;;
+  var cheon = Math.floor(rest / 1000), baek = rest % 1000, out = DateU.money(man) + &#x27;만&#x27;;
+  if (cheon) out += &#x27; &#x27; + cheon + &#x27;천&#x27;;
+  if (baek) out += &#x27; &#x27; + baek;
+  return out + &#x27; 원&#x27;;
+}
+var BOND_MAN = manText(MONEY10);
+
+/* 오늘 위치 — 1차 마감(A 14:00)이 지났으면 2차부터 */
+var NOWDT = new Date();
+var A_DEADLINE = new Date(A.getTime()); A_DEADLINE.setHours(TM.h, TM.m, 0, 0);
+var PASSED1 = NOWDT &gt; A_DEADLINE;
+
+var CUR = 4;
+(function () {
+  for (var k = 1; k &lt;= 11; k++) { if (D[k] &gt;= TODAY) { CUR = k; break; } }
+  if (TODAY &gt; PER[12].from) CUR = 12;
+  if (TODAY &gt;= PER[13].from) CUR = 13;
+  if (PASSED1 &amp;&amp; CUR &lt; 5) CUR = 5;
+  if (CUR &lt; 4) CUR = 4;
+})();
+var STAGE2 = PASSED1 || CUR &gt;= 5;      /* 이미 2차 단계 → 1차 유도(무료 안내·비교 카드)를 숨긴다 */
+
+/* 공탁금 병기 — 어느 쪽을 크게 보여줄지는 사건 단계가 정한다.
+   1차 단계 대상자에게는 0이 많은 원 단위 전체 숫자를 크게(실감), 2차 단계 대상자에게는
+   만 원 단위를 크게(부담 완화). 보조 표기는 주 표기 바로 옆에 작게 붙인다. */
+var BOND_BIG = STAGE2 ? BOND_MAN : BOND_WON;
+var BOND_SMALL = STAGE2 ? BOND_WON : BOND_MAN;
+function bondBig(cls) { return &#x27;&lt;span class=&quot;&#x27; + cls + &#x27;&quot;&gt;&#x27; + BOND_BIG + &#x27;&lt;/span&gt;&#x27;; }
+function bondSmall(cls) { return &#x27;&lt;span class=&quot;&#x27; + cls + &#x27;&quot;&gt;(&#x27; + BOND_SMALL + &#x27;)&lt;/span&gt;&#x27;; }
 
 /* =====================================================================
    1) Ⅰ. 물건기본 정보 채우기
    ===================================================================== */
 (function () {
-  'use strict';
+  &#x27;use strict&#x27;;
   var f = DateU.fmt;
-  document.getElementById('case-line').innerHTML =
-    '&lt;b&gt;' + CASE.no + '&lt;/b&gt;&lt;span class=&quot;sep&quot;&gt;·&lt;/span&gt;' + CASE.court + ' 경매 ' + CASE.gae +
-    '&lt;span class=&quot;sep&quot;&gt;·&lt;/span&gt;' + CASE.kind + '&lt;span class=&quot;sep&quot;&gt;·&lt;/span&gt;소유자 ' + CASE.owner;
+  document.getElementById(&#x27;case-line&#x27;).innerHTML =
+    &#x27;&lt;b&gt;&#x27; + CASE.no + &#x27;&lt;/b&gt;&lt;span class=&quot;sep&quot;&gt;·&lt;/span&gt;&#x27; + CASE.court + &#x27; 경매 &#x27; + CASE.gae +
+    &#x27;&lt;span class=&quot;sep&quot;&gt;·&lt;/span&gt;&#x27; + CASE.kind + &#x27;&lt;span class=&quot;sep&quot;&gt;·&lt;/span&gt;소유자 &#x27; + CASE.owner +
+    &#x27;&lt;span class=&quot;sep&quot;&gt;·&lt;/span&gt;채무자 &#x27; + CASE.debtor;
 
   function cell(k, html) {
-    var el = document.querySelector('[data-cell=&quot;' + k + '&quot;]');
+    var el = document.querySelector(&#x27;[data-cell=&quot;&#x27; + k + &#x27;&quot;]&#x27;);
     if (el) el.innerHTML = html;
   }
-  var y = function (k) { return f(D[k]) + ' &lt;span class=&quot;sub&quot;&gt;(' + DateU.dow(D[k]) + ')&lt;/span&gt;'; };
+  function y(k) { return f(D[k]) + &#x27; &lt;span class=&quot;sub&quot;&gt;(&#x27; + DateU.dow(D[k]) + &#x27;)&lt;/span&gt;&#x27;; }
 
-  cell('bid', y(3));
-  cell('decision', f(D[4]) + ' &lt;span class=&quot;sub&quot;&gt;(' + DateU.dow(D[4]) + ')&lt;/span&gt; &lt;b&gt;' + DEC_HHMM + '&lt;/b&gt;');
-  cell('fixed', f(D[5]) + ' &lt;span class=&quot;sub&quot;&gt;(' + DateU.dow(D[5]) + ')&lt;/span&gt;');
-  cell('paydue', f(D[7]) + ' &lt;span class=&quot;sub&quot;&gt;(' + DateU.dow(D[7]) + ')&lt;/span&gt;');
+  cell(&#x27;bid&#x27;, y(3) + &#x27; &lt;span class=&quot;sub&quot;&gt;매각허가 전&lt;/span&gt;&#x27;);
+  cell(&#x27;decision&#x27;, f(D[4]) + &#x27; &lt;span class=&quot;sub&quot;&gt;(&#x27; + DateU.dow(D[4]) + &#x27;)&lt;/span&gt; &lt;b&gt;&#x27; + DEC_HHMM + &#x27;&lt;/b&gt;&#x27;);
+  cell(&#x27;fixed&#x27;, y(5));
+  cell(&#x27;paydue&#x27;, &#x27;미지정 &lt;span class=&quot;sub&quot;&gt;(법원 지정 전)&lt;/span&gt;&#x27;);
 
-  /* 다음입찰일 = 매각결정확정(5) + 91일 */
   var nb = DateU.workday(DateU.addDays(D[5], 91));
-  cell('nextbid', f(nb) + ' &lt;span class=&quot;sub&quot;&gt;(' + DateU.dow(nb) + ')&lt;/span&gt; &lt;span class=&quot;tick&quot;&gt;예상&lt;/span&gt;');
+  cell(&#x27;nextbid&#x27;, f(nb) + &#x27; &lt;span class=&quot;sub&quot;&gt;(&#x27; + DateU.dow(nb) + &#x27;)&lt;/span&gt; &lt;span class=&quot;tick&quot;&gt;예상&lt;/span&gt;&#x27;);
+})();
+
+/* 이사 갈 집 — 보증금 상한 = 낙찰대금 × 30% (최소 500만 · 최대 1억) */
+(function () {
+  var cap = Math.min(100000000, Math.max(5000000, Math.round(CASE.bidPrice * 0.3)));
+  var url = &#x27;https://fin.land.naver.com/map?center=&#x27; + CASE.lng + &#x27;-&#x27; + CASE.lat +
+            &#x27;&amp;zoom=15&amp;tradeTypes=B2&amp;warrantyPrice=0-&#x27; + cap;
+  var a = document.getElementById(&#x27;move-link&#x27;);
+  if (a) a.href = url;
 })();
 
 /* =====================================================================
-   2) Ⅲ. 노선도 — 12개 역 · 선로 · LED · 작은 열차
+   2) Ⅲ. 노선도 — 13개 역 (본선 하나) · 선로 · 흐르는 점선 · 셰브론 · 열차
    ===================================================================== */
 var ST = [
-  { k: 1,  nm: '경매개시',        sub: '법원이 경매를 시작' },
-  { k: 2,  nm: '현황·감정',       sub: '감정가를 정한 날' },
-  { k: 3,  nm: '매각기일·낙찰',   sub: '새 주인이 정해짐' },
-  { k: 4,  nm: '1차 이의신청',    sub: '공탁금 없이' },
-  { k: 5,  nm: '2차 이의신청',    sub: '공탁금 10% · 24시까지' },
-  { k: 6,  nm: '대금 납부 통보',  sub: '법원이 납부 안내' },
-  { k: 7,  nm: '잔금 납부',       sub: '낙찰자가 대금 완납' },
-  { k: 8,  nm: '인도명령 신청·결정', sub: '집을 비워 달라는 신청' },
-  { k: 9,  nm: '계고장 부착',     sub: '대문에 안내문 부착' },
-  { k: 10, nm: '강제집행',        sub: '집행일이 정해짐' },
-  { k: 11, nm: '집을 비움',       sub: '실제로 나가게 되는 날' },
-  { k: 12, nm: '배당 확인',       sub: '배당표 확인 3단계' }
+  { k: 1,  nm: &#x27;경매개시&#x27;,        sub: &#x27;법원이 경매를 시작&#x27; },
+  { k: 2,  nm: &#x27;현황·감정&#x27;,       sub: &#x27;감정가를 정한 날&#x27; },
+  { k: 3,  nm: &#x27;매각기일·낙찰&#x27;,   sub: &#x27;새 주인이 정해짐&#x27; },
+  { k: 4,  nm: &#x27;1차 이의신청&#x27;,    sub: &#x27;공탁금 납부 없음(무료)&#x27; },
+  { k: 5,  nm: &#x27;2차 이의신청&#x27;,    sub: &#x27;공탁금 납부 있음(유료)&#x27; },
+  { k: 6,  nm: &#x27;대금 납부 통보&#x27;,  sub: &#x27;법원이 납부 안내&#x27; },
+  { k: 7,  nm: &#x27;대금 납부&#x27;,       sub: &#x27;낙찰자가 대금을 완납&#x27;,
+    items: [&#x27;대금납부기한&#x27;, &#x27;대금납부&#x27;, &#x27;소유권 이전&#x27;, &#x27;인도명령 신청&#x27;] },
+  { k: 8,  nm: &#x27;인도명령 결정&#x27;,   sub: &#x27;집을 비워 달라는 결정&#x27; },
+  { k: 9,  nm: &#x27;채무자 배당이의&#x27;, sub: &#x27;배당표를 미리 확인&#x27; },
+  { k: 10, nm: &#x27;배당기일·배당이의&#x27;, sub: &#x27;배당기일에 다툼&#x27; },
+  { k: 11, nm: &#x27;배당이의 소송&#x27;,   sub: &#x27;기일 후 7일 안에&#x27; },
+  { k: 12, nm: &#x27;강제집행 예고&#x27;,   sub: &#x27;집행 예고문이 붙음&#x27; },
+  { k: 13, nm: &#x27;강제집행&#x27;,        sub: &#x27;실제로 집을 비움&#x27; }
 ];
 
-var CUR = 4;          /* 지금 내리실 역 — A가 오늘+5일이므로 언제 열어도 4번 */
-(function () {
-  'use strict';
-  /* 오늘 날짜가 더 진행됐다면 현재 역을 앞으로 옮긴다 */
-  for (var k = 4; k &lt;= 12; k++) { if (D[k] &gt;= TODAY) { CUR = k; break; } }
-  if (CUR &lt; 4) CUR = 4;
-  if (CUR &gt; 12) CUR = 12;
-})();
+function stateOf(k) { return k &lt; CUR ? &#x27;past&#x27; : (k === CUR ? &#x27;now&#x27; : &#x27;next&#x27;); }
 
-function stateOf(k) { return k &lt; CUR ? 'past' : (k === CUR ? 'now' : 'next'); }
+function whenHtml(k) {
+  if (PER[k]) return PER[k].txt;
+  var d = D[k];
+  var s = DateU.fmt(d) + &#x27; &lt;span class=&quot;dw2&quot;&gt;(&#x27; + DateU.dow(d) + &#x27;)&lt;/span&gt;&#x27;;
+  if (k === 4) s += &#x27; &lt;b class=&quot;hh&quot;&gt;&#x27; + DEC_HHMM + &#x27;&lt;/b&gt;&#x27;;
+  if (k === CUR) {
+    var dd = Math.round((d - TODAY) / 86400000);
+    if (dd &gt;= 0) s += &#x27; &lt;span class=&quot;dd&quot;&gt;D-&#x27; + dd + &#x27;&lt;/span&gt;&#x27;;
+  }
+  return s;
+}
 
 function stationHtml(s) {
   var st = stateOf(s.k);
-  var cls = 'stn ' + st + (s.k === 1 ? ' head' : '') + (s.k === 12 ? ' tail' : '');
-  var dd = (s.k === CUR &amp;&amp; DDAY &gt; 0) ? '&lt;span class=&quot;dd&quot;&gt;D-' + DDAY + '&lt;/span&gt;' : '';
-  var hh = (s.k === 4) ? '&lt;span class=&quot;hh&quot;&gt;' + DEC_HHMM + '&lt;/span&gt;' : '';
-  var sub = (s.k === 4) ? '공탁금 없이 · ' + DEC_HHMM + '까지' : s.sub;
-  var arrow = (s.k === CUR) ? '&lt;span class=&quot;arrow&quot; aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt;' : '';
-  return '&lt;button type=&quot;button&quot; class=&quot;' + cls + '&quot; data-k=&quot;' + s.k + '&quot; aria-pressed=&quot;false&quot;&gt;' +
-      '&lt;span class=&quot;when&quot;&gt;' + DateU.fmt(D[s.k]) + hh + dd + '&lt;/span&gt;' +
-      '&lt;span class=&quot;dwrap&quot;&gt;' + arrow + '&lt;span class=&quot;dot&quot;&gt;' + s.k + '&lt;/span&gt;&lt;/span&gt;' +
-      '&lt;span class=&quot;nm&quot;&gt;' + s.nm + '&lt;/span&gt;' +
-      '&lt;span class=&quot;sub&quot;&gt;' + sub + '&lt;/span&gt;' +
-    '&lt;/button&gt;';
+  var extra = &#x27;&#x27;;
+  if (s.k === 1) extra += &#x27; head&#x27;;
+  if (s.k === 13) extra += &#x27; tail&#x27;;
+  var cls = &#x27;stn &#x27; + st + extra + (s.k === 5 ? &#x27; fee&#x27; : &#x27;&#x27;);
+
+  var big = &#x27;&#x27;;
+  if (s.k === 4 &amp;&amp; !STAGE2) big = &#x27;&lt;span class=&quot;big-free&quot;&gt;공탁금 없이 무료 이의신청&lt;/span&gt;&#x27;;
+  if (s.k === 5 &amp;&amp; st !== &#x27;past&#x27;) big = &#x27;&lt;span class=&quot;big-fee&quot;&gt;공탁금 &#x27; + bondBig(&#x27;fee-main&#x27;) + &#x27; 있음&#x27; + bondSmall(&#x27;fee-sub&#x27;) + &#x27;&lt;/span&gt;&#x27;;
+
+  var capt = (s.k === 4) ? &#x27;1차 이의신청&#x27; : ((s.k === 5) ? &#x27;2차 이의신청&#x27; : &#x27;&#x27;);
+  var nm2 = &#x27;&lt;span class=&quot;nm2&#x27; + (capt ? &#x27; m-only&#x27; : &#x27;&#x27;) + &#x27;&quot;&gt;&lt;i class=&quot;kn&quot;&gt;&#x27; + s.k + &#x27;&lt;/i&gt;&#x27; + s.nm + &#x27;&lt;/span&gt;&#x27;;
+  var items = s.items ? &#x27;&lt;span class=&quot;items&quot;&gt;&#x27; + s.items.map(function (x) { return &#x27;&lt;i&gt;&#x27; + x + &#x27;&lt;/i&gt;&#x27;; }).join(&#x27;&#x27;) + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;;
+
+  var under = &#x27;&#x27;;
+  if (s.k === 4 &amp;&amp; st === &#x27;now&#x27; &amp;&amp; !STAGE2) under = &#x27;&lt;span class=&quot;tap&quot;&gt;▼ 눌러서 설명 보기&lt;/span&gt;&#x27;;
+  if (s.k === 13) under = &#x27;&lt;span class=&quot;end-t&quot;&gt;종착&lt;/span&gt;&#x27;;
+
+  return &#x27;&lt;button type=&quot;button&quot; class=&quot;&#x27; + cls + &#x27;&quot; data-k=&quot;&#x27; + s.k + &#x27;&quot; aria-pressed=&quot;false&quot;&#x27; +
+      &#x27; aria-label=&quot;&#x27; + s.k + &#x27;번 역 &#x27; + s.nm + &#x27;&quot; data-nm=&quot;&#x27; + s.nm + &#x27;&quot;&gt;&#x27; +
+      &#x27;&lt;span class=&quot;lbl&quot;&gt;&#x27; + big +
+        &#x27;&lt;span class=&quot;when&quot;&gt;&#x27; + whenHtml(s.k) + &#x27;&lt;/span&gt;&#x27; + nm2 + items +
+        &#x27;&lt;span class=&quot;sub2&quot;&gt;&#x27; + s.sub + &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;dw&quot;&gt;&lt;span class=&quot;no&quot;&gt;&#x27; + s.k + &#x27;&lt;/span&gt;&lt;span class=&quot;cap&quot;&gt;&#x27; +
+        (capt ? &#x27;&lt;span class=&quot;capt&quot;&gt;&#x27; + capt + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/span&gt;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;under&quot;&gt;&#x27; + under + &#x27;&lt;/span&gt;&#x27; +
+    &#x27;&lt;/button&gt;&#x27;;
 }
 
 (function renderStations() {
-  'use strict';
-  var top = ST.filter(function (s) { return s.k &lt;= 5; });
-  var bot = ST.filter(function (s) { return s.k &gt;= 6; }).reverse();   /* 화면은 6번이 오른쪽 끝 */
-  document.getElementById('rowTop').innerHTML = top.map(stationHtml).join('');
-  document.getElementById('rowBot').innerHTML = bot.map(stationHtml).join('');
-  document.getElementById('map-sub').textContent = '1번부터 12번까지 · 지금 내리실 역은 ' + CUR + '번입니다';
-  document.getElementById('map-badge').textContent = '지금 내리실 역 · ' + CUR + '번';
+  &#x27;use strict&#x27;;
+  var top = ST.filter(function (s) { return s.k &lt;= 7; });
+  var bot = ST.filter(function (s) { return s.k &gt;= 8; }).reverse();   /* 화면은 8번이 오른쪽 끝 */
+  document.getElementById(&#x27;rowTop&#x27;).innerHTML = top.map(stationHtml).join(&#x27;&#x27;);
+  document.getElementById(&#x27;rowBot&#x27;).innerHTML = bot.map(stationHtml).join(&#x27;&#x27;);
+  document.getElementById(&#x27;map-sub&#x27;).textContent = &#x27;지난 역 &#x27; + (CUR - 1) + &#x27;개 · 앞으로 &#x27; + (13 - CUR) + &#x27;개 역&#x27;;
+  document.getElementById(&#x27;map-badge&#x27;).textContent = &#x27;지금 내리실 역 · &#x27; + CUR + &#x27;번&#x27;;
 })();
 
-/* ---- 선로 · LED · 열차 ---- */
 var MAP = { ready: false, token: 0 };
 
 function buildMap() {
-  var srows = document.getElementById('srows');
-  var svg = document.getElementById('rails');
-  var pill = document.getElementById('xf-pill');
-  var xfl = document.getElementById('xf-line');
+  var srows = document.getElementById(&#x27;srows&#x27;);
+  var svg = document.getElementById(&#x27;rails&#x27;);
+  var bars = document.getElementById(&#x27;bars&#x27;);
   if (!srows || !svg) return;
 
-  var wide = window.innerWidth &gt;= 900;
-  var W = srows.getBoundingClientRect().width;
-  var H = srows.getBoundingClientRect().height;
-  svg.innerHTML = '';
-  if (!wide) { svg.style.display = 'none'; if (pill) pill.style.display = 'none'; if (xfl) xfl.style.display = 'none'; return; }
-  svg.style.display = 'block';
-  if (pill) pill.style.display = '';
-  if (xfl) xfl.style.display = '';
+  var wide = window.innerWidth &gt;= 1100;
+  svg.innerHTML = &#x27;&#x27;;
+  bars.innerHTML = &#x27;&#x27;;
+  if (!wide) { svg.style.display = &#x27;none&#x27;; bars.style.display = &#x27;none&#x27;; return; }
+  svg.style.display = &#x27;block&#x27;;
+  bars.style.display = &#x27;block&#x27;;
 
   var base = srows.getBoundingClientRect();
+  var W = base.width, H = base.height;
   var c = {};
-  document.querySelectorAll('.stn').forEach(function (el) {
-    var d = el.querySelector('.dot').getBoundingClientRect();
-    c[el.getAttribute('data-k')] = {
+  document.querySelectorAll(&#x27;.stn&#x27;).forEach(function (el) {
+    var d = el.querySelector(&#x27;.cap&#x27;).getBoundingClientRect();
+    c[el.getAttribute(&#x27;data-k&#x27;)] = {
       x: d.left - base.left + d.width / 2,
       y: d.top - base.top + d.height / 2
     };
   });
-  if (!c[1] || !c[12]) return;
+  if (!c[1] || !c[13]) return;
 
-  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-  svg.setAttribute('width', W);
-  svg.setAttribute('height', H);
-  var NS = 'http://www.w3.org/2000/svg';
+  svg.setAttribute(&#x27;viewBox&#x27;, &#x27;0 0 &#x27; + W + &#x27; &#x27; + H);
+  svg.setAttribute(&#x27;width&#x27;, W);
+  svg.setAttribute(&#x27;height&#x27;, H);
+  bars.setAttribute(&#x27;viewBox&#x27;, &#x27;0 0 &#x27; + W + &#x27; &#x27; + H);
+  bars.setAttribute(&#x27;width&#x27;, W);
+  bars.setAttribute(&#x27;height&#x27;, H);
 
-  function mk(tag, attrs) {
+  var NS = &#x27;http://www.w3.org/2000/svg&#x27;;
+  function mk(tag, attrs, parent) {
     var el = document.createElementNS(NS, tag);
     for (var k in attrs) el.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(el);
     return el;
   }
-  function segCls(a, b) { return (b &lt;= CUR) ? 'past' : 'future'; }
+  function segCls(a, b) { return (b &lt;= CUR) ? &#x27;past&#x27; : &#x27;future&#x27;; }
 
-  /* 1~5 : 한 줄 직선 */
-  for (var k = 1; k &lt;= 4; k++) {
-    var a = c[k], b = c[k + 1];
-    svg.appendChild(mk('path', {
-      'class': 'rail ' + segCls(k, k + 1),
-      d: 'M ' + a.x + ' ' + a.y + ' L ' + b.x + ' ' + b.y
-    }));
+  /* 1 ~ 7 : 윗줄 직선 (왼 → 오른) */
+  for (var k = 1; k &lt;= 6; k++) {
+    mk(&#x27;path&#x27;, { &#x27;class&#x27;: &#x27;rail &#x27; + segCls(k, k + 1),
+      d: &#x27;M &#x27; + c[k].x + &#x27; &#x27; + c[k].y + &#x27; L &#x27; + c[k + 1].x + &#x27; &#x27; + c[k + 1].y });
   }
 
-  /* 5 → 6 : 오른쪽으로 도는 S자 */
-  var y5 = c[5].y, y6 = c[6].y, x5 = c[5].x, x6 = c[6].x;
-  var xr = W - 20, rr = Math.min(30, Math.max(14, (y6 - y5) / 4));
-  var dS = 'M ' + x5 + ' ' + y5 +
-           ' H ' + (xr - rr) +
-           ' Q ' + xr + ' ' + y5 + ' ' + xr + ' ' + (y5 + rr) +
-           ' V ' + (y6 - rr) +
-           ' Q ' + xr + ' ' + y6 + ' ' + (xr - rr) + ' ' + y6 +
-           ' H ' + x6;
-  var sPath = mk('path', { 'class': 'rail ' + segCls(5, 6), d: dS });
-  svg.appendChild(sPath);
+  /* 7 → 8 : 오른쪽으로 도는 S자 */
+  var xr = W - 20, rr = Math.min(34, Math.max(14, Math.abs(c[8].y - c[7].y) / 4));
+  var dS = &#x27;M &#x27; + c[7].x + &#x27; &#x27; + c[7].y +
+           &#x27; H &#x27; + (xr - rr) +
+           &#x27; Q &#x27; + xr + &#x27; &#x27; + c[7].y + &#x27; &#x27; + xr + &#x27; &#x27; + (c[7].y + rr) +
+           &#x27; V &#x27; + (c[8].y - rr) +
+           &#x27; Q &#x27; + xr + &#x27; &#x27; + c[8].y + &#x27; &#x27; + (xr - rr) + &#x27; &#x27; + c[8].y +
+           &#x27; H &#x27; + c[8].x;
+  mk(&#x27;path&#x27;, { &#x27;class&#x27;: &#x27;rail &#x27; + segCls(7, 8), d: dS });
 
-  /* 6 ~ 12 : 아랫줄 (오른쪽 → 왼쪽) */
-  for (var m = 6; m &lt;= 11; m++) {
-    var p = c[m], q = c[m + 1];
-    svg.appendChild(mk('path', {
-      'class': 'rail ' + segCls(m, m + 1),
-      d: 'M ' + p.x + ' ' + p.y + ' L ' + q.x + ' ' + q.y
-    }));
+  /* 8 ~ 13 : 아랫줄 직선 (오른 → 왼) */
+  for (var m = 8; m &lt;= 12; m++) {
+    mk(&#x27;path&#x27;, { &#x27;class&#x27;: &#x27;rail &#x27; + segCls(m, m + 1),
+      d: &#x27;M &#x27; + c[m].x + &#x27; &#x27; + c[m].y + &#x27; L &#x27; + c[m + 1].x + &#x27; &#x27; + c[m + 1].y });
   }
 
-  /* LED 화살표 — 현재 역부터 종착역(12번)까지 시차 순으로 켜진다 */
-  var order = 0;
-  var measurer = mk('path', { d: dS });
-  svg.appendChild(measurer);
-  var total = measurer.getTotalLength();
-  function pointAt(pathEl, t) {
-    if (!pathEl) return null;
-    var L = pathEl.getTotalLength();
-    var p1 = pathEl.getPointAtLength(Math.max(0, L * t - 1));
-    var p2 = pathEl.getPointAtLength(Math.min(L, L * t + 1));
-    return { x: p1.x, y: p1.y, a: Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI };
-  }
-  function addLed(x, y, ang, i) {
-    var g = mk('g', {
-      'class': 'led',
-      transform: 'translate(' + x + ' ' + y + ') rotate(' + ang + ')'
-    });
-    g.style.animationDelay = (i * 0.155).toFixed(2) + 's';
-    g.appendChild(mk('path', { d: 'M -4.2 -5.2 L 3.4 0 L -4.2 5.2' }));
-    svg.appendChild(g);
-  }
-  function lineLeds(a, b, i0) {
-    var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-    [0.34, 0.68].forEach(function (t, j) {
-      addLed(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, ang, i0 + j);
-    });
-    return i0 + 2;
+  /* 경로 문자열 — 역 순서(진행 방향)대로 만든다 */
+  function routeD(from, to) {
+    var d = &#x27;M &#x27; + c[from].x + &#x27; &#x27; + c[from].y;
+    for (var k2 = from; k2 &lt; to; k2++) {
+      if (k2 === 7) d += &#x27; &#x27; + dS.replace(/^M\s*[\d.]+\s*[\d.]+/, &#x27;&#x27;);
+      else d += &#x27; L &#x27; + c[k2 + 1].x + &#x27; &#x27; + c[k2 + 1].y;
+    }
+    return d;
   }
 
-  for (var s2 = CUR; s2 &lt;= 11; s2++) {
-    if (s2 === 5) {
-      [0.22, 0.5, 0.78].forEach(function (t, j) {
-        var pt = pointAt(sPath, t);
-        addLed(pt.x, pt.y, pt.a, order + j);
-      });
-      order += 3;
-    } else {
-      order = lineLeds(c[s2], c[s2 + 1], order);
+  var reduced = window.matchMedia &amp;&amp; window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
+
+  /* 지나간 구간은 흐름을 멈추고 약하게 — 앞으로 갈 구간만 흐르는 점선 + 셰브론 */
+  if (CUR &lt; 13) {
+    var flowD = routeD(CUR, 13);
+    mk(&#x27;path&#x27;, { &#x27;class&#x27;: &#x27;flow&#x27;, id: &#x27;flowPath&#x27;, d: flowD });
+    if (!reduced) {
+      for (var q = 0; q &lt; 3; q++) {
+        var g = mk(&#x27;g&#x27;, { &#x27;class&#x27;: &#x27;chev&#x27; });
+        g.appendChild(mk(&#x27;polygon&#x27;, { points: &#x27;0,-6.2 7,0 0,6.2&#x27; }, g));
+        var am = mk(&#x27;animateMotion&#x27;, {
+          dur: &#x27;6.2s&#x27;, repeatCount: &#x27;indefinite&#x27;, rotate: &#x27;auto&#x27;, begin: (-2.05 * q) + &#x27;s&#x27;
+        }, g);
+        var mp = mk(&#x27;mpath&#x27;, {}, am);
+        mp.setAttributeNS(&#x27;http://www.w3.org/1999/xlink&#x27;, &#x27;xlink:href&#x27;, &#x27;#flowPath&#x27;);
+        mp.setAttribute(&#x27;href&#x27;, &#x27;#flowPath&#x27;);
+      }
     }
   }
-  svg.removeChild(measurer);
 
-  /* 열차 — 1번 출발 → 2·3번 통과 → 4번(현재 역) 앞에 감속 정차 1.8초 → 1번으로 돌아가 다시 출발
-     · 한 번 달리고 서 있지 않고, 같은 주행을 끝없이 반복한다 (infinite loop) */
-  var trainG = mk('g', { 'class': 'train', id: 'train' });
+  /* 7일 막대 — 낙찰(3) → 1차(4), 1차(4) → 2차(5). 두 막대 같은 두께, 가운데를 끊고 그 자리에 &#x27;7일&#x27; */
+  var rowTopEl = document.querySelector(&#x27;.srow.top&#x27;);
+  var yBar = (rowTopEl.getBoundingClientRect().bottom - base.top) + 26;
+  var GAP = 22;
+  function spanBar(xa, xb, label) {
+    var mid = (xa + xb) / 2;
+    mk(&#x27;line&#x27;, { &#x27;class&#x27;: &#x27;bline&#x27;, x1: xa, y1: yBar, x2: mid - GAP, y2: yBar }, bars);
+    mk(&#x27;line&#x27;, { &#x27;class&#x27;: &#x27;bline&#x27;, x1: mid + GAP, y1: yBar, x2: xb, y2: yBar }, bars);
+    mk(&#x27;line&#x27;, { &#x27;class&#x27;: &#x27;btick&#x27;, x1: xa, y1: yBar - 8, x2: xa, y2: yBar + 8 }, bars);
+    mk(&#x27;line&#x27;, { &#x27;class&#x27;: &#x27;btick&#x27;, x1: xb, y1: yBar - 8, x2: xb, y2: yBar + 8 }, bars);
+    mk(&#x27;rect&#x27;, { &#x27;class&#x27;: &#x27;bhit&#x27;, x: mid - GAP, y: yBar - 3, width: GAP * 2, height: 6 }, bars);
+    var t = mk(&#x27;text&#x27;, { &#x27;class&#x27;: &#x27;bday&#x27;, x: mid, y: yBar + 4.5, &#x27;text-anchor&#x27;: &#x27;middle&#x27; }, bars);
+    t.textContent = &#x27;7일&#x27;;
+    var l = mk(&#x27;text&#x27;, { &#x27;class&#x27;: &#x27;blab&#x27;, x: mid, y: yBar + 22, &#x27;text-anchor&#x27;: &#x27;middle&#x27; }, bars);
+    l.textContent = label;
+  }
+  spanBar(c[3].x, c[4].x, &#x27;낙찰 → 1차&#x27;);
+  spanBar(c[4].x, c[5].x, &#x27;1차 → 2차&#x27;);
+
+  /* 열차 — 1번에서 출발해 지금 역 앞에 감속 정차(1.8초) → 처음으로 돌아가 반복 */
+  var trainG = mk(&#x27;g&#x27;, { &#x27;class&#x27;: &#x27;train&#x27;, id: &#x27;train&#x27; });
   trainG.innerHTML =
-    '&lt;g class=&quot;tinner&quot;&gt;' +
-    '&lt;path class=&quot;beam&quot; d=&quot;M 18 -15 L 40 -11 L 40 -4 L 18 -8 Z&quot; fill=&quot;#F2B441&quot; /&gt;' +
-    '&lt;rect x=&quot;-21&quot; y=&quot;-21&quot; width=&quot;42&quot; height=&quot;16&quot; rx=&quot;5&quot; fill=&quot;#C0392B&quot; /&gt;' +
-    '&lt;rect x=&quot;-16&quot; y=&quot;-18&quot; width=&quot;11&quot; height=&quot;7&quot; rx=&quot;1.6&quot; fill=&quot;#FFF4F1&quot; /&gt;' +
-    '&lt;rect x=&quot;-1&quot; y=&quot;-18&quot; width=&quot;9&quot; height=&quot;7&quot; rx=&quot;1.6&quot; fill=&quot;#FFF4F1&quot; /&gt;' +
-    '&lt;rect class=&quot;head&quot; x=&quot;11&quot; y=&quot;-18&quot; width=&quot;5&quot; height=&quot;7&quot; rx=&quot;1.4&quot; fill=&quot;#FFD79A&quot; /&gt;' +
-    '&lt;circle cx=&quot;-12&quot; cy=&quot;-3.2&quot; r=&quot;3&quot; fill=&quot;#8C2F39&quot; /&gt;' +
-    '&lt;circle cx=&quot;10&quot; cy=&quot;-3.2&quot; r=&quot;3&quot; fill=&quot;#8C2F39&quot; /&gt;' +
-    '&lt;/g&gt;';
+    &#x27;&lt;g class=&quot;tinner&quot;&gt;&#x27; +
+    &#x27;&lt;path class=&quot;beam&quot; d=&quot;M 18 -15 L 40 -11 L 40 -4 L 18 -8 Z&quot; fill=&quot;#F2B441&quot; /&gt;&#x27; +
+    &#x27;&lt;rect x=&quot;-21&quot; y=&quot;-21&quot; width=&quot;42&quot; height=&quot;16&quot; rx=&quot;5&quot; fill=&quot;#C0392B&quot; /&gt;&#x27; +
+    &#x27;&lt;rect x=&quot;-16&quot; y=&quot;-18&quot; width=&quot;11&quot; height=&quot;7&quot; rx=&quot;1.6&quot; fill=&quot;#FFF4F1&quot; /&gt;&#x27; +
+    &#x27;&lt;rect x=&quot;-1&quot; y=&quot;-18&quot; width=&quot;9&quot; height=&quot;7&quot; rx=&quot;1.6&quot; fill=&quot;#FFF4F1&quot; /&gt;&#x27; +
+    &#x27;&lt;rect class=&quot;head&quot; x=&quot;11&quot; y=&quot;-18&quot; width=&quot;5&quot; height=&quot;7&quot; rx=&quot;1.4&quot; fill=&quot;#FFD79A&quot; /&gt;&#x27; +
+    &#x27;&lt;circle cx=&quot;-12&quot; cy=&quot;-3.2&quot; r=&quot;3&quot; fill=&quot;#8C2F39&quot; /&gt;&#x27; +
+    &#x27;&lt;circle cx=&quot;10&quot; cy=&quot;-3.2&quot; r=&quot;3&quot; fill=&quot;#8C2F39&quot; /&gt;&#x27; +
+    &#x27;&lt;/g&gt;&#x27;;
   svg.appendChild(trainG);
 
-  var train = trainG;
-  var stopX = c[4].x - 58;
-  var startX = Math.max(-10, c[1].x - 58);
-  var railY = c[1].y;
   var TOKEN = ++MAP.token;
+  var measure = mk(&#x27;path&#x27;, { d: routeD(1, CUR &gt; 1 ? CUR : 2) });
+  var L = measure.getTotalLength ? measure.getTotalLength() : 0;
+  svg.removeChild(measure);
 
-  MAP.train = train;
-  MAP.place = function (x) { train.setAttribute('transform', 'translate(' + x + ' ' + railY + ')'); };
-  MAP.svg = svg;
-  MAP.stopX = stopX; MAP.startX = startX;
+  /* 정차 지점 — 지금 역 타원의 왼쪽 앞 */
+  var stopLen = Math.max(0, L - 117);
+  function placeAt(len) {
+    if (!measure.isConnected &amp;&amp; measure.getTotalLength) { /* noop */ }
+    var p = measure.getPointAtLength(Math.min(L, Math.max(0, len)));
+    var p2 = measure.getPointAtLength(Math.min(L, Math.max(0, len) + 1));
+    var ang = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+    trainG.setAttribute(&#x27;transform&#x27;, &#x27;translate(&#x27; + p.x + &#x27; &#x27; + p.y + &#x27;) rotate(&#x27; + ang.toFixed(1) + &#x27;)&#x27;);
+  }
+  /* 측정용 path 를 다시 붙여 두고(화면에는 안 보임) 위치 계산에 쓴다 */
+  measure.setAttribute(&#x27;fill&#x27;, &#x27;none&#x27;); measure.setAttribute(&#x27;stroke&#x27;, &#x27;none&#x27;);
+  svg.appendChild(measure);
 
-  svg.classList.remove('go');
-  train.classList.remove('arrived');
-  train.style.opacity = '';
   MAP.ready = false;
+  svg.classList.remove(&#x27;go&#x27;);
+  trainG.classList.remove(&#x27;arrived&#x27;);
 
-  var reduced = window.matchMedia &amp;&amp; window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) {
-    /* 움직임 최소화 설정이면 반복 주행 없이 4번에 서 있는 한 장면만 */
-    MAP.place(stopX);
-    svg.classList.add('go');
+  if (reduced || !L || CUR &lt;= 1) {
+    placeAt(stopLen);
+    svg.classList.add(&#x27;go&#x27;);
     MAP.ready = true;
     return;
   }
 
-  /* 한 바퀴 타임라인 (ms)
-     출발 대기 → 주행 → 4번 정차(1.8초) → 사라짐 → 1번에서 나타남 → 출발 대기 … 무한 반복 */
-  var D_LEAD = 420, D_RUN = 2500, D_STOP = 1800, D_FADE = 340, D_HOLD = 420;
-  var T_ARRIVE = D_LEAD + D_RUN;
-  var T_FADE_OUT = T_ARRIVE + D_STOP;
-  var T_FADE_IN = T_FADE_OUT + D_FADE;
+  var D_LEAD = 420, D_RUN = 2600, D_STOP = 1800, D_FADE = 320, D_HOLD = 420;
+  var T_ARRIVE = D_LEAD + D_RUN, T_FADE_OUT = T_ARRIVE + D_STOP, T_FADE_IN = T_FADE_OUT + D_FADE;
   var CYCLE = T_FADE_IN + D_FADE + D_HOLD;
-
-  function easeRun(p) {   /* 천천히 출발 → 중간에 속도를 내고 → 4번 앞에서 부드럽게 감속 */
-    return p &lt; 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-  }
+  function easeRun(p) { return p &lt; 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
 
   function frame(ts) {
-    if (TOKEN !== MAP.token || !train.isConnected || !svg.isConnected) return;
+    if (TOKEN !== MAP.token || !trainG.isConnected || !svg.isConnected) return;
     if (frame.t0 === undefined) frame.t0 = ts;
     var t = (ts - frame.t0) % CYCLE;
-
-    if (t &lt; D_LEAD) {                        /* 1번에서 출발 대기 */
-      MAP.place(startX);
-      train.style.opacity = '1';
-    } else if (t &lt; T_ARRIVE) {               /* 1 → 2 → 3 → 4 주행 */
-      if (train.classList.contains('arrived')) train.classList.remove('arrived');
-      MAP.place(startX + (stopX - startX) * easeRun((t - D_LEAD) / D_RUN));
-      train.style.opacity = '1';
-    } else if (t &lt; T_FADE_OUT) {             /* 4번 앞에 정차 (1.8초) */
-      MAP.place(stopX);
-      train.style.opacity = '1';
-      if (!train.classList.contains('arrived')) train.classList.add('arrived');
+    if (t &lt; D_LEAD) {
+      placeAt(0); trainG.style.opacity = &#x27;1&#x27;;
+    } else if (t &lt; T_ARRIVE) {
+      if (trainG.classList.contains(&#x27;arrived&#x27;)) trainG.classList.remove(&#x27;arrived&#x27;);
+      placeAt(stopLen * easeRun((t - D_LEAD) / D_RUN)); trainG.style.opacity = &#x27;1&#x27;;
+    } else if (t &lt; T_FADE_OUT) {
+      placeAt(stopLen);
+      if (!trainG.classList.contains(&#x27;arrived&#x27;)) trainG.classList.add(&#x27;arrived&#x27;);
       if (!MAP.ready) {
         MAP.ready = true;
-        setTimeout(function () { if (TOKEN === MAP.token &amp;&amp; svg.isConnected) svg.classList.add('go'); }, 420);
+        setTimeout(function () { if (TOKEN === MAP.token &amp;&amp; svg.isConnected) svg.classList.add(&#x27;go&#x27;); }, 380);
       }
-    } else if (t &lt; T_FADE_IN) {              /* 정차 자리에서 사뿐히 사라짐 */
-      MAP.place(stopX);
-      train.style.opacity = String(Math.max(0, 1 - (t - T_FADE_OUT) / D_FADE));
-    } else if (t &lt; T_FADE_IN + D_FADE) {     /* 1번 자리에서 다시 나타남 (되돌아가는 모습 대신) */
-      if (train.classList.contains('arrived')) train.classList.remove('arrived');
-      MAP.place(startX);
-      train.style.opacity = String(Math.min(1, (t - T_FADE_IN) / D_FADE));
-    } else {                                 /* 다음 출발을 기다림 */
-      MAP.place(startX);
-      train.style.opacity = '1';
+    } else if (t &lt; T_FADE_IN) {
+      placeAt(stopLen); trainG.style.opacity = String(Math.max(0, 1 - (t - T_FADE_OUT) / D_FADE));
+    } else if (t &lt; T_FADE_IN + D_FADE) {
+      if (trainG.classList.contains(&#x27;arrived&#x27;)) trainG.classList.remove(&#x27;arrived&#x27;);
+      placeAt(0); trainG.style.opacity = String(Math.min(1, (t - T_FADE_IN) / D_FADE));
+    } else {
+      placeAt(0); trainG.style.opacity = &#x27;1&#x27;;
     }
     requestAnimationFrame(frame);
   }
-
-  MAP.place(startX);          /* 첫 프레임 전에 1번 자리에 세워 둔다 (0,0 에서 튀지 않게) */
+  placeAt(0);
   requestAnimationFrame(frame);
-
-  /* 환승선 — 4번 역 아래에서 알약까지 점선 */
-  var st4 = document.querySelector('.stn[data-k=&quot;4&quot;]');
-  if (st4 &amp;&amp; pill &amp;&amp; xfl) {
-    var r4 = st4.getBoundingClientRect();
-    var topRow = document.querySelector('.srow.top').getBoundingClientRect();
-    var botRow = document.querySelector('.srow.bot').getBoundingClientRect();
-    var yMid = (topRow.bottom - base.top + botRow.top - base.top) / 2;
-    var x4 = c[4].x;
-    var yFrom = r4.bottom - base.top + 8;
-    pill.style.left = x4 + 'px';
-    pill.style.top = (yMid - 14) + 'px';
-    xfl.style.left = x4 + 'px';
-    xfl.style.top = yFrom + 'px';
-    xfl.style.height = Math.max(8, (yMid - 14) - yFrom) + 'px';
-  }
 }
 
-window.addEventListener('resize', function () {
+window.addEventListener(&#x27;resize&#x27;, function () {
   clearTimeout(window.__mt);
   window.__mt = setTimeout(buildMap, 120);
 });
-window.addEventListener('load', buildMap);
+window.addEventListener(&#x27;load&#x27;, buildMap);
 if (document.fonts &amp;&amp; document.fonts.ready) { document.fonts.ready.then(function () { setTimeout(buildMap, 30); }); }
 buildMap();
 setTimeout(buildMap, 400);
+
 /* =====================================================================
-   3) 역 설명 카드 (④·⑤는 PDF 원문 그대로 + 실제 금액)
+   3) 역 설명 카드
    ===================================================================== */
 var F = DateU.fmt, FSP = DateU.fmtSp, M = DateU.money;
-var DATA = {
-  1: {
-    no: '1', name: '경매개시',
-    body: [
-      '법원이 이 집에 대한 경매를 시작한 날입니다. 그때는 빚을 정리하거나 집을 지킬 방법이 지금보다 훨씬 많았습니다.',
-      '이미 지나온 단계이지만, 그동안 무엇이 있었는지 아는 것이 지금 남은 판단에 도움이 됩니다.'
-    ]
-  },
-  2: {
-    no: '2', name: '현황·감정',
-    body: [
-      '집값(감정가)을 정하고 현장을 확인한 단계입니다. 감정가가 실제 시세보다 낮게 잡혔거나 건물 구조가 빠져 있었다면, 그때 바로잡을 수 있었습니다.'
-    ],
-    note: { k: '감정가', v: M(CASE.firstPrice) + '원' }
-  },
-  3: {
-    no: '3', name: '매각기일·낙찰',
-    body: [
-      '새 주인(낙찰자)이 정해진 날입니다. 이때부터 남은 시간이 일주일 단위로 줄어듭니다.'
-    ],
-    note: { k: '낙찰대금', v: M(CASE.bidPrice) + '원' + ' (최초매각가의 77.4%)' }
-  },
-  4: { no: '4', name: '1차 이의신청', pdf: 4 },
-  5: { no: '5', name: '2차 이의신청', pdf: 5 },
-  6: {
-    no: '6', name: '대금 납부 통보',
-    body: [
-      '법원이 낙찰자에게 대금 납부 안내를 보내는 단계입니다. 낙찰자는 안내받은 기한 안에 대금을 내야 합니다.',
-      '소유자·채무자에게는 채권자와 합의하거나 빚을 갚아 정리할 수 있는 시간이 남아 있는 구간입니다.'
-    ],
-    note: { k: '대금납부기한', v: F(D[7]) + ' (' + DateU.dow(D[7]) + ') · 예상' }
-  },
-  7: {
-    no: '7', name: '잔금 납부',
-    body: [
-      '낙찰자가 대금을 모두 내는 날입니다. 잔금이 완납되면 소유권이 낙찰자에게 넘어갑니다.',
-      '이 날이 지나면 집을 되찾는 일은 사실상 어려워지고, 남는 것은 이사와 빚 정리 문제입니다.'
-    ],
-    note: { k: '이 날까지', v: '취하·변제로 정리할 수 있는 마지막 한계선' }
-  },
-  8: {
-    no: '8', name: '인도명령 신청·결정',
-    body: [
-      '낙찰자가 대금을 완납한 뒤, 법원에 &quot;집을 비워 달라&quot;고 신청하는 단계입니다. 법원이 결정을 내리면 정해진 기한까지 집을 비우셔야 합니다.',
-      '신청과 결정 사이에 이사·협의를 할 수 있는 여지가 남아 있습니다.'
-    ],
-    note: { k: '인도명령사건', v: '2026타인 **** (별도 사건번호)' }
-  },
-  9: {
-    no: '9', name: '계고장 부착',
-    body: [
-      '집 대문에 &quot;나가 달라&quot;는 안내문이 붙는 단계입니다.',
-      '이때부터 실제 강제집행 일정이 잡히고, 협의할 수 있는 시간이 며칠 단위로 줄어듭니다.'
-    ]
-  },
-  10: {
-    no: '10', name: '강제집행',
-    body: [
-      '법원 집행관이 실제로 집을 비우게 하는 단계입니다. 집행일이 정해지면 그날 짐이 밖으로 나오게 됩니다.',
-      '여기까지 오면 선택지가 거의 남지 않습니다.'
-    ],
-    video: true,
-    note: { k: '이 날짜는', v: '사정에 따라 달라지는 예상일입니다' }
-  },
-  11: {
-    no: '11', name: '집을 비움',
-    body: [
-      '실제로 집에서 나가게 되는 마지막 단계입니다.',
-      '지금 4번 역에서 결정하지 않으면, 결국 이 역까지 오게 됩니다.'
-    ]
-  },
-  12: {
-    no: '12', name: '배당 확인',
-    body: [
-      '낙찰자가 낸 돈을 채권자들에게 나눠 주는 절차입니다. 소유자·채무자에게는 &lt;b&gt;내가 받을 돈이 있는지&lt;/b&gt;, &lt;b&gt;남의 채권이 부풀려져 있지 않은지&lt;/b&gt;를 따져 볼 수 있는 자리입니다.',
-      '기회는 세 번뿐입니다. 날짜로 보시면 이렇습니다.'
-    ],
-    steps: true,
-    note: { k: '7일을 넘기면', v: '배당이 확정되어 돈이 나가고, 그 뒤에는 별도 소송으로 되돌려 받는 방법밖에 없어 훨씬 어려워집니다' }
-  },
-  xfer: {
-    no: '🔄', name: '개인회생 · 파산 환승역', xfer: true,
-    body: [
-      '경매를 멈추고 빚을 정리하는 방법입니다. &lt;b&gt;개인회생&lt;/b&gt;은 법원이 정한 범위에서 빚을 갚아 나가면서 경매를 멈추는 절차이고, &lt;b&gt;파산&lt;/b&gt;은 갚을 수 없는 빚을 정리하는 절차입니다.',
-      '갈아타면 5번부터 12번까지는 가지 않아도 됩니다. 어느 쪽이 맞는지는 소득·재산·빚의 종류에 따라 달라지므로 상담에서 확인하셔야 합니다.'
-    ],
-    note: { k: '환승 시점', v: '5~9번 역에서도 갈아탈 수 있지만, 시간이 지날수록 선택지가 줄어듭니다' }
-  }
-};
 
-function stepsHtml() {
-  var a = D[12], before = DateU.addDays(a, -3), after = DateU.addDays(a, 7);
-  function f(d) { return F(d); }
-  return '' +
-    '&lt;div class=&quot;steps&quot;&gt;' +
-      '&lt;div class=&quot;step&quot;&gt;' +
-        '&lt;span class=&quot;sd&quot;&gt;' + f(before) + '&lt;small&gt;기일 3일 전&lt;/small&gt;&lt;/span&gt;' +
-        '&lt;span class=&quot;sl&quot;&gt;배당표 미리 보기&lt;/span&gt;' +
-        '&lt;p&gt;법원에 &lt;b&gt;배당표&lt;/b&gt;(누가 얼마씩 받는지 적힌 표)가 이날부터 비치됩니다. 미리 확인하시고, 서면으로 낼 내용이 있으면 그때 정리해 두세요.&lt;/p&gt;' +
-      '&lt;/div&gt;' +
-      '&lt;div class=&quot;step&quot;&gt;' +
-        '&lt;span class=&quot;sd&quot;&gt;' + f(a) + '&lt;small&gt;배당기일 당일&lt;/small&gt;&lt;/span&gt;' +
-        '&lt;span class=&quot;sl&quot;&gt;그 자리에서 다툼&lt;/span&gt;' +
-        '&lt;p&gt;잘못 계산된 부분이 있으면 배당기일이 끝나기 전까지 다퉈 볼 수 있습니다. 직접 나가지 못하면 그날까지 서면으로 내도 됩니다.&lt;/p&gt;' +
-      '&lt;/div&gt;' +
-      '&lt;div class=&quot;step&quot;&gt;' +
-        '&lt;span class=&quot;sd&quot;&gt;' + f(after) + '&lt;small&gt;기일 후 7일&lt;/small&gt;&lt;/span&gt;' +
-        '&lt;span class=&quot;sl&quot;&gt;계속 다투려면 이 안에&lt;/span&gt;' +
-        '&lt;p&gt;다툼을 이어가려면 이 7일 안에 법원에 소를 내야 하고, 그때까지는 그 돈이 묶입니다.&lt;/p&gt;' +
-      '&lt;/div&gt;' +
-    '&lt;/div&gt;';
+function compareCards() {
+  return &#x27;&lt;div class=&quot;cmp&quot;&gt;&#x27; +
+      &#x27;&lt;div class=&quot;cmp-card first&quot;&gt;&lt;b&gt;1차 · 공탁금 0원&lt;/b&gt;&lt;span&gt;지금 바로 할 수 있습니다&lt;/span&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;span class=&quot;cmp-vs&quot; aria-hidden=&quot;true&quot;&gt;↔&lt;/span&gt;&#x27; +
+      &#x27;&lt;div class=&quot;cmp-card second&quot;&gt;&lt;b&gt;2차 · 공탁금 &#x27; + bondBig(&#x27;cmp-main&#x27;) + bondSmall(&#x27;cmp-sub&#x27;) + &#x27;&lt;/b&gt;&lt;span&gt;7일 뒤, 공탁금을 맡기고&lt;/span&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27;;
 }
 
 function pdfCard4() {
-  return '' +
-    '&lt;div class=&quot;pdfbox&quot;&gt;' +
-      '&lt;p&gt;' + FSP(D[4]) + ' ' + DEC_KO + ' 이전까지 법원에 &lt;b&gt;공탁금 납부 없이 \'무료\'로&lt;/b&gt; 1차 이의신청이 가능합니다.&lt;br&gt;' +
-      '법원에 이의신청을 하면, 법원이 &lt;b&gt;' + FSP(D[4]) + ' ' + DEC_KO + '에 재판&lt;/b&gt;을 하고&lt;/p&gt;' +
-    '&lt;/div&gt;' +
-    '&lt;div class=&quot;outcome ok&quot;&gt;' +
-      '&lt;div class=&quot;oh&quot;&gt;&lt;b&gt;[법원이 이의신청을 인정해주면]&lt;/b&gt;&lt;span&gt;(최고가매각불허가)&lt;/span&gt;&lt;/div&gt;' +
-      '&lt;p&gt;' + FSP(D[3]) + ' 낙찰된 것은 &lt;b&gt;무효 처리&lt;/b&gt;가 되고 약 2~3개월 후에 매각이 다시 진행됩니다. ' +
-      '그러므로 채무자가 아닌 소유자 등은 입찰에 참여도 할 수 있습니다.&lt;/p&gt;' +
-    '&lt;/div&gt;' +
-    '&lt;div class=&quot;outcome no&quot;&gt;' +
-      '&lt;div class=&quot;oh&quot;&gt;&lt;b&gt;[법원이 이의신청을 인정해주지 않으면]&lt;/b&gt;&lt;span&gt;(최고가매각허가)&lt;/span&gt;&lt;/div&gt;' +
-      '&lt;p&gt;' + FSP(D[5]) + '까지 &lt;span class=&quot;hl-money&quot;&gt;공탁금 ' + M(MONEY10) + '원&lt;/span&gt;(낙찰대금의 10%)과 &lt;b&gt;인지대·송달료&lt;/b&gt;를 납부하고 ' +
-      '마지막 2차 이의신청을 하면, 경매진행이 무조건 일정기간 동안 정지되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
-      '소유자·임차인 등은 계속 거주가 가능합니다.&lt;/p&gt;' +
-    '&lt;/div&gt;' +
-    '&lt;div class=&quot;money-strip&quot;&gt;' +
-      '&lt;span class=&quot;k&quot;&gt;2차 공탁금&lt;/span&gt;' +
-      '&lt;span class=&quot;v&quot;&gt;' + M(MONEY10) + '원&lt;/span&gt;' +
-      '&lt;span class=&quot;d&quot;&gt;낙찰금액 ' + M(CASE.bidPrice) + '원의 10% (+ 인지대·송달료)&lt;/span&gt;' +
-    '&lt;/div&gt;';
+  return &#x27;&#x27; +
+    &#x27;&lt;div class=&quot;pdfbox&quot;&gt;&#x27; +
+      &#x27;&lt;p&gt;&#x27; + FSP(D[4]) + &#x27; &#x27; + DEC_KO + &#x27; 이전까지 법원에 &lt;b&gt;공탁금 납부 없이 \&#x27;무료\&#x27;로&lt;/b&gt; 1차 이의신청이 가능합니다.&lt;br&gt;&#x27; +
+      &#x27;법원에 이의신청을 하면, 법원이 &lt;b&gt;&#x27; + FSP(D[4]) + &#x27; &#x27; + DEC_KO + &#x27;에 재판&lt;/b&gt;을 하고&lt;/p&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;outcome ok&quot;&gt;&#x27; +
+      &#x27;&lt;div class=&quot;oh&quot;&gt;&lt;b&gt;[법원이 이의신청을 인정해주면]&lt;/b&gt;&lt;span&gt;(최고가매각불허가)&lt;/span&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;p&gt;&#x27; + FSP(D[3]) + &#x27; 낙찰된 것은 &lt;b&gt;무효 처리&lt;/b&gt;가 되고 약 2~3개월 후에 매각이 다시 진행됩니다. &#x27; +
+      &#x27;그러므로 채무자가 아닌 소유자 등은 입찰에 참여도 할 수 있습니다.&lt;/p&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;outcome no&quot;&gt;&#x27; +
+      &#x27;&lt;div class=&quot;oh&quot;&gt;&lt;b&gt;[법원이 이의신청을 인정해주지 않으면]&lt;/b&gt;&lt;span&gt;(최고가매각허가)&lt;/span&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;p&gt;&#x27; + FSP(D[5]) + &#x27;까지 &lt;span class=&quot;hl-money&quot;&gt;공탁금 &#x27; + bondBig(&#x27;hl-main&#x27;) + bondSmall(&#x27;hl-sub&#x27;) + &#x27;&lt;/span&gt; (낙찰대금의 10%)과 &lt;b&gt;인지대·송달료&lt;/b&gt;를 납부하고 &#x27; +
+      &#x27;마지막 2차 이의신청을 하면, 경매진행이 무조건 일정기간 동안 정지되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, &#x27; +
+      &#x27;소유자·임차인 등은 계속 거주가 가능합니다.&lt;/p&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;money-strip&quot;&gt;&#x27; +
+      &#x27;&lt;span class=&quot;k&quot;&gt;2차 공탁금&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;v&quot;&gt;&#x27; + bondBig(&#x27;ms-main&#x27;) + bondSmall(&#x27;ms-sub&#x27;) + &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;d&quot;&gt;낙찰금액 &#x27; + M(CASE.bidPrice) + &#x27;원의 10% (+ 인지대·송달료)&lt;/span&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27; +
+    (STAGE2 ? &#x27;&#x27; : compareCards());
 }
 
 function pdfCard5() {
-  return '' +
-    '&lt;div class=&quot;pdfbox&quot;&gt;' +
-      '&lt;p&gt;' + FSP(D[5]) + ' ' + T2 + '까지 &lt;span class=&quot;hl-money&quot;&gt;공탁금 ' + M(MONEY10) + '원&lt;/span&gt;(낙찰대금의 10%)과 &lt;b&gt;인지대·송달료&lt;/b&gt;를 납부하고 ' +
-      '마지막 2차 이의신청이 가능합니다.&lt;br&gt;' +
-      '마지막 2차 이의신청을 하면, 경매진행이 &lt;b&gt;\'무조건\' 일정기간 동안 정지&lt;/b&gt;되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
-      '소유자·임차인 등은 계속 거주가 가능합니다.&lt;/p&gt;' +
-      '&lt;p style=&quot;margin-top:10px;&quot;&gt;특히 &lt;b&gt;회생신청이나 채무변제&lt;/b&gt; 등을 위한 &lt;b&gt;시간을 확보&lt;/b&gt;하기 위해서는 최상의 방법입니다.&lt;/p&gt;' +
-      '&lt;p style=&quot;margin-top:10px;&quot;&gt;공탁금(낙찰대금의 10%)은 &lt;b&gt;돌려주기도, 돌려주지 않기도&lt;/b&gt; 하니, 자세한 내용은 아래를 클릭해 보시기 바랍니다.&lt;/p&gt;' +
-    '&lt;/div&gt;' +
-    '&lt;div class=&quot;money-strip&quot;&gt;' +
-      '&lt;span class=&quot;k&quot;&gt;2차 공탁금&lt;/span&gt;' +
-      '&lt;span class=&quot;v&quot;&gt;' + M(MONEY10) + '원&lt;/span&gt;' +
-      '&lt;span class=&quot;d&quot;&gt;낙찰금액 ' + M(CASE.bidPrice) + '원의 10% (+ 인지대·송달료)&lt;/span&gt;' +
-    '&lt;/div&gt;' +
-    '&lt;button type=&quot;button&quot; class=&quot;refund-link&quot; onclick=&quot;goQA(\'refund2\')&quot;&gt;☞ 공탁금 반환 안내 보기 (자주 묻는 질문으로 이동)&lt;/button&gt;';
+  return &#x27;&#x27; +
+    &#x27;&lt;div class=&quot;pdfbox&quot;&gt;&#x27; +
+      &#x27;&lt;p&gt;&#x27; + FSP(D[5]) + &#x27; &#x27; + T2 + &#x27;까지 &lt;span class=&quot;hl-money&quot;&gt;공탁금 &#x27; + bondBig(&#x27;hl-main&#x27;) + bondSmall(&#x27;hl-sub&#x27;) + &#x27;&lt;/span&gt; (낙찰대금의 10%)과 &lt;b&gt;인지대·송달료&lt;/b&gt;를 납부하고 &#x27; +
+      &#x27;마지막 2차 이의신청이 가능합니다.&lt;br&gt;&#x27; +
+      &#x27;마지막 2차 이의신청을 하면, 경매진행이 &lt;b&gt;\&#x27;무조건\&#x27; 일정기간 동안 정지&lt;/b&gt;되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, &#x27; +
+      &#x27;소유자·임차인 등은 계속 거주가 가능합니다.&lt;/p&gt;&#x27; +
+      &#x27;&lt;p style=&quot;margin-top:6px;&quot;&gt;특히 &lt;b&gt;회생신청이나 채무변제&lt;/b&gt; 등을 위한 &lt;b&gt;시간을 확보&lt;/b&gt;하기 위해서는 최상의 방법입니다.&lt;/p&gt;&#x27; +
+      &#x27;&lt;p style=&quot;margin-top:6px;&quot;&gt;공탁금(낙찰대금의 10%)은 &lt;b&gt;돌려주기도, 돌려주지 않기도&lt;/b&gt; 하니, 자세한 내용은 아래를 클릭해 보시기 바랍니다.&lt;/p&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;counter&quot; id=&quot;bond-count&quot;&gt;&#x27; +
+      &#x27;&lt;span class=&quot;cl&quot;&gt;2차 공탁금&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;from&quot;&gt;없음&lt;/span&gt;&lt;span class=&quot;arw&quot; aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;cnow&quot; id=&quot;bond-now&quot;&gt;0원&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;d&quot; style=&quot;font-size:12px;color:#9C5480;font-weight:700;&quot;&gt;낙찰대금의 10%&lt;/span&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;button type=&quot;button&quot; class=&quot;refund-link&quot; onclick=&quot;goQA(\&#x27;refund2\&#x27;)&quot;&gt;☞ 공탁금 반환 안내 보기 (자주 묻는 질문으로 이동)&lt;/button&gt;&#x27;;
 }
 
-var detail = document.getElementById('detail');
+/* 대금 납부 역 — 같은 역 안 4개 항목 */
+function paySteps() {
+  var d = F(D[7]);
+  return &#x27;&lt;div class=&quot;steps&quot;&gt;&#x27; +
+    &#x27;&lt;div class=&quot;step&quot;&gt;&lt;span class=&quot;sd&quot;&gt;&#x27; + d + &#x27;&lt;small&gt;대금납부기한&lt;/small&gt;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;sl&quot;&gt;대금납부기한&lt;/span&gt;&lt;p&gt;법원이 정한 이 날까지 낙찰자가 대금을 내야 합니다. 이 기한이 지나면 낙찰이 취소되고 다시 매각될 수 있습니다.&lt;/p&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;step&quot;&gt;&lt;span class=&quot;sd&quot;&gt;&#x27; + d + &#x27;&lt;small&gt;대금납부&lt;/small&gt;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;sl&quot;&gt;대금납부&lt;/span&gt;&lt;p&gt;낙찰자가 대금을 완납하는 날입니다. 이 날까지가 취하·변제로 정리할 수 있는 마지막 한계선입니다.&lt;/p&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;step&quot;&gt;&lt;span class=&quot;sd&quot;&gt;&#x27; + d + &#x27;&lt;small&gt;소유권 이전&lt;/small&gt;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;sl&quot;&gt;소유권 이전&lt;/span&gt;&lt;p&gt;대금이 완납되면 소유권이 낙찰자에게 넘어갑니다. 이때부터 집을 되찾는 일은 사실상 어려워집니다.&lt;/p&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;step&quot;&gt;&lt;span class=&quot;sd&quot;&gt;&#x27; + d + &#x27;&lt;small&gt;인도명령 신청&lt;/small&gt;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;sl&quot;&gt;인도명령 신청&lt;/span&gt;&lt;p&gt;낙찰자가 대금을 낸 뒤 법원에 “집을 비워 달라”고 신청하는 단계입니다. 다음 역(8번)에서 결정이 납니다.&lt;/p&gt;&lt;/div&gt;&#x27; +
+  &#x27;&lt;/div&gt;&#x27;;
+}
+
+var DATA = {
+  1: {
+    no: &#x27;1&#x27;, name: &#x27;경매개시&#x27;,
+    body: [
+      &#x27;법원이 이 집에 대한 경매를 시작한 날입니다. 그때는 빚을 정리하거나 집을 지킬 방법이 지금보다 훨씬 많았습니다.&#x27;,
+      &#x27;이미 지나온 단계이지만, 그동안 무엇이 있었는지 아는 것이 지금 남은 판단에 도움이 됩니다.&#x27;
+    ]
+  },
+  2: {
+    no: &#x27;2&#x27;, name: &#x27;현황·감정&#x27;,
+    body: [
+      &#x27;집값(감정가)을 정하고 현장을 확인한 단계입니다. 감정가가 실제 시세보다 낮게 잡혔거나 건물 구조가 빠져 있었다면, 그때 바로잡을 수 있었습니다.&#x27;
+    ],
+    note: { k: &#x27;감정가&#x27;, v: M(CASE.firstPrice) + &#x27;원&#x27; }
+  },
+  3: {
+    no: &#x27;3&#x27;, name: &#x27;매각기일·낙찰&#x27;,
+    body: [
+      &#x27;새 주인(낙찰자)이 정해진 날입니다. 이때부터 남은 시간이 일주일 단위로 줄어듭니다.&#x27;
+    ],
+    note: { k: &#x27;낙찰대금&#x27;, v: M(CASE.bidPrice) + &#x27;원&#x27; + &#x27; (최초매각가의 &#x27; +
+      (CASE.bidPrice / CASE.firstPrice * 100).toFixed(2).replace(/\.?0+$/, &#x27;&#x27;) + &#x27;%)&#x27; }
+  },
+  4: { no: &#x27;4&#x27;, name: &#x27;1차 이의신청&#x27;, pdf: 4 },
+  5: { no: &#x27;5&#x27;, name: &#x27;2차 이의신청&#x27;, pdf: 5 },
+  6: {
+    no: &#x27;6&#x27;, name: &#x27;대금 납부 통보&#x27;,
+    body: [
+      &#x27;법원이 낙찰자에게 대금 납부 안내를 보내는 단계입니다. 낙찰자는 안내받은 기한 안에 대금을 내야 합니다.&#x27;,
+      &#x27;소유자·채무자에게는 채권자와 합의하거나 빚을 갚아 정리할 수 있는 시간이 남아 있는 구간입니다.&#x27;
+    ],
+    note: { k: &#x27;대금납부기한&#x27;, v: F(D[7]) + &#x27; (&#x27; + DateU.dow(D[7]) + &#x27;) · 예상&#x27; }
+  },
+  7: {
+    no: &#x27;7&#x27;, name: &#x27;대금 납부&#x27;,
+    body: [
+      &#x27;낙찰자가 대금을 완납하고 소유권이 넘어가는 구간입니다. 이 역 안에 &lt;b&gt;대금납부기한 · 대금납부 · 소유권 이전 · 인도명령 신청&lt;/b&gt; 네 가지가 함께 있습니다.&#x27;
+    ],
+    pay: true
+  },
+  8: {
+    no: &#x27;8&#x27;, name: &#x27;인도명령 결정&#x27;,
+    body: [
+      &#x27;낙찰자의 신청에 대해 법원이 “집을 비워 달라”는 결정을 내리는 단계입니다. 결정이 나면 정해진 기한까지 집을 비우셔야 합니다.&#x27;,
+      &#x27;결정과 실제 집행 사이에 이사·협의를 할 수 있는 여지가 남아 있습니다. 여기서 협의가 되지 않으면 다음 역(12·13번)으로 넘어갑니다.&#x27;
+    ],
+    note: { k: &#x27;인도명령사건&#x27;, v: &#x27;미지정 (대금 완납 후 신청하는 별도 사건)&#x27; }
+  },
+  9: {
+    no: &#x27;9&#x27;, name: &#x27;채무자 배당이의&#x27;,
+    body: [
+      &#x27;낙찰자가 낸 돈을 채권자들에게 나누는 절차가 시작되는 구간입니다. 배당기일 &lt;b&gt;3일 전&lt;/b&gt;부터 법원에 &lt;b&gt;배당표&lt;/b&gt;(누가 얼마씩 받는지 적힌 표)가 비치됩니다.&#x27;,
+      &#x27;미리 확인하시고, 잘못 계산된 부분이 있으면 그때 정리해 두셔야 합니다. 채무자도 이의를 낼 수 있습니다.&#x27;
+    ],
+    note: { k: &#x27;기일 3일 전&#x27;, v: F(D[9]) + &#x27;부터 배당표 확인 가능 (예상)&#x27; }
+  },
+  10: {
+    no: &#x27;10&#x27;, name: &#x27;배당기일·배당이의&#x27;,
+    body: [
+      &#x27;배당기일 당일에 배당표가 확정됩니다. 잘못 계산된 부분이 있으면 &lt;b&gt;배당기일이 끝나기 전까지&lt;/b&gt; 다퉈 볼 수 있습니다.&#x27;,
+      &#x27;직접 나가지 못하면 그날까지 서면으로 내도 됩니다. 이 날을 넘기면 다툴 수 있는 문이 크게 좁아집니다.&#x27;
+    ],
+    note: { k: &#x27;배당기일&#x27;, v: F(D[10]) + &#x27; (&#x27; + DateU.dow(D[10]) + &#x27;) · 예상&#x27; }
+  },
+  11: {
+    no: &#x27;11&#x27;, name: &#x27;배당이의 소송&#x27;,
+    body: [
+      &#x27;배당기일에서 다툼이 정리되지 않으면, 기일 후 &lt;b&gt;7일 안에&lt;/b&gt; 법원에 소를 내야 합니다.&#x27;,
+      &#x27;그때까지는 문제가 된 돈이 묶입니다. 이 기간을 넘기면 배당이 확정되어, 그 뒤에는 되돌려 받는 방법밖에 없어 훨씬 어려워집니다.&#x27;
+    ],
+    note: { k: &#x27;기일 후 7일&#x27;, v: F(D[11]) + &#x27;까지 (예상)&#x27; }
+  },
+  12: {
+    no: &#x27;12&#x27;, name: &#x27;강제집행 예고&#x27;,
+    period: 12,
+    body: [
+      &#x27;인도명령 결정 이후에도 집을 비우지 않으면, 법원 집행관이 대문에 “나가 달라”는 예고문을 붙이고 실제 집행일을 잡는 구간입니다.&#x27;,
+      &#x27;이때부터 협의할 수 있는 시간이 며칠 단위로 줄어듭니다. 이사비·이사 시기는 이 구간에서 협의하는 경우가 많습니다.&#x27;
+    ],
+    note: { k: &#x27;이 기간은&#x27;, v: &#x27;사정에 따라 달라지는 예상 기간입니다&#x27; }
+  },
+  13: {
+    no: &#x27;13&#x27;, name: &#x27;강제집행&#x27;,
+    period: 13,
+    body: [
+      &#x27;법원 집행관이 실제로 집을 비우게 하는 종착역입니다. 집행일이 정해지면 그날 짐이 밖으로 나오게 됩니다.&#x27;,
+      &#x27;여기까지 오면 선택지가 거의 남지 않습니다.&#x27;
+    ],
+    video: true,
+    note: { k: &#x27;이 기간은&#x27;, v: &#x27;사정에 따라 달라지는 예상 기간입니다&#x27; }
+  },
+  xfer: {
+    no: &#x27;🔄&#x27;, name: &#x27;개인회생 · 파산 환승역&#x27;, xfer: true,
+    body: [
+      &#x27;경매를 멈추고 빚을 정리하는 방법입니다. &lt;b&gt;개인회생&lt;/b&gt;은 법원이 정한 범위에서 빚을 갚아 나가면서 경매를 멈추는 절차이고, &lt;b&gt;파산&lt;/b&gt;은 갚을 수 없는 빚을 정리하는 절차입니다.&#x27;,
+      &#x27;갈아타면 2차 이후 단계는 가지 않아도 됩니다. 어느 쪽이 맞는지는 소득·재산·빚의 종류에 따라 달라지므로 상담에서 확인하셔야 합니다.&#x27;
+    ],
+    note: { k: &#x27;환승 시점&#x27;, v: &#x27;5~9번 역에서도 갈아탈 수 있지만, 시간이 지날수록 선택지가 줄어듭니다&#x27; }
+  }
+};
+
+var detail = document.getElementById(&#x27;detail&#x27;);
 
 function card(k) {
   var d = DATA[k];
-  if (!d) return '';
-  var st = (k === 'xfer') ? 'xfer' : stateOf(Number(k));
-  var badgeCls = st === 'now' ? ' now' : (st === 'xfer' ? ' xfer' : (st === 'past' ? '' : ' next'));
-  var chipTxt = st === 'now' ? '지금 내리실 역' : (st === 'past' ? '이미 지난 단계' : (st === 'xfer' ? '지금 갈아탈 수 있음' : '앞으로의 단계'));
+  if (!d) return &#x27;&#x27;;
+  var st = (k === &#x27;xfer&#x27;) ? &#x27;xfer&#x27; : stateOf(Number(k));
+  var badgeCls = st === &#x27;now&#x27; ? &#x27; now&#x27; : (st === &#x27;xfer&#x27; ? &#x27; xfer&#x27; : (st === &#x27;past&#x27; ? &#x27;&#x27; : (k === &#x27;5&#x27; ? &#x27; fee&#x27; : &#x27; next&#x27;)));
+  var chipTxt = st === &#x27;now&#x27; ? &#x27;지금 내리실 역&#x27; : (st === &#x27;past&#x27; ? &#x27;이미 지난 단계&#x27; : (st === &#x27;xfer&#x27; ? &#x27;지금 갈아탈 수 있음&#x27; : &#x27;앞으로의 단계&#x27;));
 
-  var metaHtml = '';
-  if (st === 'xfer') {
-    metaHtml = '&lt;div class=&quot;dc-meta&quot;&gt;&lt;span class=&quot;lab&quot;&gt;갈아탈 수 있는 곳&lt;/span&gt;' +
-      '&lt;span class=&quot;big&quot; style=&quot;font-size:21px;&quot;&gt;' + CUR + '번 역에서 바로&lt;/span&gt;&lt;/div&gt;';
+  var metaHtml = &#x27;&#x27;;
+  if (st === &#x27;xfer&#x27;) {
+    metaHtml = &#x27;&lt;div class=&quot;dc-meta&quot;&gt;&lt;span class=&quot;lab&quot;&gt;갈아탈 수 있는 곳&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;big&quot; style=&quot;font-size:20px;&quot;&gt;&#x27; + CUR + &#x27;번 역에서 바로&lt;/span&gt;&lt;/div&gt;&#x27;;
+  } else if (d.period) {
+    metaHtml = &#x27;&lt;div class=&quot;dc-meta &#x27; + (st === &#x27;now&#x27; ? &#x27;now&#x27; : (st === &#x27;past&#x27; ? &#x27;past&#x27; : &#x27;&#x27;)) + &#x27;&quot;&gt;&#x27; +
+      &#x27;&lt;span class=&quot;lab&quot;&gt;예상 기간&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;big&quot;&gt;&#x27; + PER[d.period].txt + &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;warn&quot;&gt;예상 · 변동 가능&lt;/span&gt;&lt;/div&gt;&#x27;;
   } else {
     var n = Number(k);
-    var extra = '';
-    if (n === CUR &amp;&amp; DDAY &gt; 0) extra += '&lt;span class=&quot;dd&quot;&gt;D-' + DDAY + '일&lt;/span&gt;';
-    if (n &gt;= 6) extra += '&lt;span class=&quot;warn&quot;&gt;예상일 · 변동 가능&lt;/span&gt;';
-    var suff = (n === 4) ? ' ' + DEC_HHMM : (n === 5 ? ' 24:00' : '');
-    metaHtml = '&lt;div class=&quot;dc-meta ' + (st === 'now' ? 'now' : (st === 'past' ? 'past' : '')) + '&quot;&gt;' +
-      '&lt;span class=&quot;lab&quot;&gt;' + (n === 4 || n === 5 ? '마감일' : (n === 3 ? '낙찰일' : '예상일')) + '&lt;/span&gt;' +
-      '&lt;span class=&quot;big&quot;&gt;' + F(D[n]) + '&lt;span style=&quot;font-size:15px;font-weight:700;color:var(--muted);margin-left:6px;&quot;&gt;(' + DateU.dow(D[n]) + ')' + suff + '&lt;/span&gt;&lt;/span&gt;' +
-      extra + '&lt;/div&gt;';
+    var extra = &#x27;&#x27;;
+    if (n === CUR &amp;&amp; DDAY(n) &gt; 0) extra += &#x27;&lt;span class=&quot;dd&quot;&gt;D-&#x27; + DDAY(n) + &#x27;일&lt;/span&gt;&#x27;;
+    if (n &gt;= 6) extra += &#x27;&lt;span class=&quot;warn&quot;&gt;예상일 · 변동 가능&lt;/span&gt;&#x27;;
+    var suff = (n === 4) ? &#x27; &#x27; + DEC_HHMM : (n === 5 ? &#x27; 24:00&#x27; : &#x27;&#x27;);
+    var cls = st === &#x27;now&#x27; ? &#x27;now&#x27; : (st === &#x27;past&#x27; ? &#x27;past&#x27; : (n === 5 ? &#x27;fee&#x27; : &#x27;&#x27;));
+    metaHtml = &#x27;&lt;div class=&quot;dc-meta &#x27; + cls + &#x27;&quot;&gt;&#x27; +
+      &#x27;&lt;span class=&quot;lab&quot;&gt;&#x27; + (n === 4 || n === 5 ? &#x27;마감일&#x27; : (n === 3 ? &#x27;낙찰일&#x27; : &#x27;예상일&#x27;)) + &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;big&quot;&gt;&#x27; + F(D[n]) + &#x27;&lt;span style=&quot;font-size:14.5px;font-weight:700;color:var(--muted);margin-left:6px;&quot;&gt;(&#x27; + DateU.dow(D[n]) + &#x27;)&#x27; + suff + &#x27;&lt;/span&gt;&lt;/span&gt;&#x27; +
+      extra + &#x27;&lt;/div&gt;&#x27;;
   }
 
-  var body = '';
+  var body = &#x27;&#x27;;
   if (d.pdf === 4) body = pdfCard4();
   else if (d.pdf === 5) body = pdfCard5();
-  else body = d.body.map(function (p) { return '&lt;p&gt;' + p + '&lt;/p&gt;'; }).join('');
+  else body = d.body.map(function (p) { return &#x27;&lt;p&gt;&#x27; + p + &#x27;&lt;/p&gt;&#x27;; }).join(&#x27;&#x27;);
 
-  var steps = d.steps ? stepsHtml() : '';
+  var steps = d.pay ? paySteps() : &#x27;&#x27;;
   var note = d.note
-    ? '&lt;div class=&quot;dc-note' + (d.video ? ' warn' : '') + '&quot;&gt;&lt;span class=&quot;k&quot;&gt;' + d.note.k + '&lt;/span&gt;&lt;b&gt;' + d.note.v + '&lt;/b&gt;&lt;/div&gt;'
-    : '';
+    ? &#x27;&lt;div class=&quot;dc-note&#x27; + (d.video ? &#x27; warn&#x27; : &#x27;&#x27;) + &#x27;&quot;&gt;&lt;span class=&quot;k&quot;&gt;&#x27; + d.note.k + &#x27;&lt;/span&gt;&lt;b&gt;&#x27; + d.note.v + &#x27;&lt;/b&gt;&lt;/div&gt;&#x27;
+    : &#x27;&#x27;;
   var vid = d.video
-    ? '&lt;button type=&quot;button&quot; class=&quot;replay&quot; onclick=&quot;vidOpen()&quot;&gt;🎬 강제집행 현장 재연 보기 (예정)&lt;/button&gt;'
-    : '';
-  var jump = (k === '4' || k === '5')
-    ? '&lt;button type=&quot;button&quot; class=&quot;qa-jump&quot; onclick=&quot;goQATab(\'' + k + '\')&quot;&gt;▸ ' + k + '번 역 관련 질문 보기&lt;/button&gt;'
-    : '';
+    ? &#x27;&lt;button type=&quot;button&quot; class=&quot;replay&quot; onclick=&quot;vidOpen()&quot;&gt;🎬 강제집행 현장 재연 보기 (예정)&lt;/button&gt;&#x27;
+    : &#x27;&#x27;;
+  var jump = (k === &#x27;4&#x27; || k === &#x27;5&#x27;)
+    ? &#x27;&lt;button type=&quot;button&quot; class=&quot;qa-jump&quot; onclick=&quot;goQATab(\&#x27;&#x27; + k + &#x27;\&#x27;)&quot;&gt;▸ &#x27; + k + &#x27;번 역 관련 질문 보기&lt;/button&gt;&#x27;
+    : &#x27;&#x27;;
 
-  return '' +
-    '&lt;div class=&quot;dc-head&quot;&gt;' +
-      '&lt;span class=&quot;dc-badge' + badgeCls + '&quot;&gt;' + d.no + '&lt;/span&gt;' +
-      '&lt;h3&gt;' + d.name + '&lt;/h3&gt;' +
-      '&lt;span class=&quot;dc-chip ' + st + '&quot;&gt;' + chipTxt + '&lt;/span&gt;' +
-    '&lt;/div&gt;' +
+  return &#x27;&#x27; +
+    &#x27;&lt;div class=&quot;dc-head&quot;&gt;&#x27; +
+      &#x27;&lt;span class=&quot;dc-badge&#x27; + badgeCls + &#x27;&quot;&gt;&#x27; + d.no + &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;h3&gt;&#x27; + d.name + &#x27;&lt;/h3&gt;&#x27; +
+      &#x27;&lt;span class=&quot;dc-chip &#x27; + st + &#x27;&quot;&gt;&#x27; + chipTxt + &#x27;&lt;/span&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27; +
     metaHtml +
-    '&lt;div class=&quot;dc-body&quot;&gt;' + body + '&lt;/div&gt;' +
+    &#x27;&lt;div class=&quot;dc-body&quot;&gt;&#x27; + body + &#x27;&lt;/div&gt;&#x27; +
     steps + note +
-    '&lt;div class=&quot;dc-foot&quot;&gt;' +
-      '&lt;span class=&quot;say&quot;&gt;구체적인 대응 방법과 서류 준비는 전화 상담에서 안내드립니다.&lt;/span&gt;' +
-      '&lt;span style=&quot;display:flex;gap:8px;flex-wrap:wrap;&quot;&gt;' + jump + vid + '&lt;/span&gt;' +
-    '&lt;/div&gt;';
+    &#x27;&lt;div class=&quot;dc-foot&quot;&gt;&#x27; +
+      &#x27;&lt;span class=&quot;say&quot;&gt;구체적인 대응 방법과 서류 준비는 전화 상담에서 안내드립니다.&lt;/span&gt;&#x27; +
+      jump + vid +
+    &#x27;&lt;/div&gt;&#x27;;
+}
+
+function DDAY(k) {
+  var d = PER[k] ? PER[k].from : D[k];
+  return Math.round((d - TODAY) / 86400000);
+}
+
+/* 2차 역을 누르면 — 공탁금 없음 → 낙찰대금의 10% 롤링 카운터 (0부터 약 1초, 점점 느려지며 정지) */
+var COUNT_TOKEN = 0;
+function runCounter() {
+  var box = document.getElementById(&#x27;bond-count&#x27;);
+  var out = document.getElementById(&#x27;bond-now&#x27;);
+  if (!box || !out) return;
+  var my = ++COUNT_TOKEN;
+  var to = MONEY10, t0 = null, DUR = 1150;
+  box.classList.remove(&#x27;done&#x27;);
+  out.textContent = &#x27;0원&#x27;;
+  function step(ts) {
+    if (my !== COUNT_TOKEN) return;
+    if (t0 === null) t0 = ts;
+    var p = Math.min(1, (ts - t0) / DUR);
+    var e = 1 - Math.pow(1 - p, 3);          /* 빠르게 올라가 점점 느려지며 정지 */
+    var v = Math.round(to * e);
+    out.textContent = M(v) + &#x27;원&#x27;;
+    if (p &lt; 1) requestAnimationFrame(step);
+    else {   /* 굴림이 끝난 뒤 최종값만 병기 표기로 바꾼다 (굴리는 동안은 원 단위 숫자) */
+      out.innerHTML = &#x27;&lt;span class=&quot;cnow-main&quot;&gt;&#x27; + BOND_BIG + &#x27;&lt;/span&gt;&lt;span class=&quot;cnow-sub&quot;&gt;(&#x27; + BOND_SMALL + &#x27;)&lt;/span&gt;&#x27;;
+      box.classList.add(&#x27;done&#x27;);
+    }
+  }
+  requestAnimationFrame(step);
 }
 
 window.pick = function (k) {
   if (!DATA[k]) return;
+  COUNT_TOKEN++;
   detail.innerHTML = card(k);
-  document.querySelectorAll('.stn').forEach(function (b) {
-    b.setAttribute('aria-pressed', b.getAttribute('data-k') === String(k) ? 'true' : 'false');
+  if (k === &#x27;5&#x27;) setTimeout(runCounter, 120);
+  document.querySelectorAll(&#x27;.stn&#x27;).forEach(function (b) {
+    b.setAttribute(&#x27;aria-pressed&#x27;, b.getAttribute(&#x27;data-k&#x27;) === String(k) ? &#x27;true&#x27; : &#x27;false&#x27;);
   });
-  var xp = document.querySelector('.xpanel');
-  if (xp) xp.setAttribute('aria-pressed', k === 'xfer' ? 'true' : 'false');
-  var pill = document.getElementById('xf-pill');
-  if (pill) pill.setAttribute('aria-pressed', k === 'xfer' ? 'true' : 'false');
-  /* 환승 선택 — 5~12번 역은 흐려지고 LED 흐름이 멈춘다 */
-  var srows = document.getElementById('srows');
-  if (srows) srows.classList.toggle('xfer', k === 'xfer');
-  var badge = document.getElementById('map-badge');
+  var xp = document.querySelector(&#x27;.xpanel&#x27;);
+  if (xp) xp.setAttribute(&#x27;aria-pressed&#x27;, k === &#x27;xfer&#x27; ? &#x27;true&#x27; : &#x27;false&#x27;);
+  var badge = document.getElementById(&#x27;map-badge&#x27;);
   if (badge) {
-    badge.classList.toggle('xfer', k === 'xfer');
-    badge.textContent = (k === 'xfer') ? '🔄 환승 — 경매 정지 · 빚 정리' : '지금 내리실 역 · ' + CUR + '번';
+    badge.classList.toggle(&#x27;xfer&#x27;, k === &#x27;xfer&#x27;);
+    badge.textContent = (k === &#x27;xfer&#x27;) ? &#x27;🔄 환승 — 경매 정지 · 빚 정리&#x27; : &#x27;지금 내리실 역 · &#x27; + CUR + &#x27;번&#x27;;
   }
 };
 detail.innerHTML = card(String(CUR));
+if (String(CUR) === &#x27;5&#x27;) setTimeout(runCounter, 200);
 
-document.querySelectorAll('.stn').forEach(function (b) {
-  b.addEventListener('click', function () { pick(b.getAttribute('data-k')); });
+document.querySelectorAll(&#x27;.stn&#x27;).forEach(function (b) {
+  b.addEventListener(&#x27;click&#x27;, function () { pick(b.getAttribute(&#x27;data-k&#x27;)); });
 });
 
-window.vidOpen = function () { document.getElementById('vid-bg').classList.add('on'); };
-window.vidClose = function () { document.getElementById('vid-bg').classList.remove('on'); };
-document.getElementById('vid-bg').addEventListener('click', function (e) { if (e.target === this) vidClose(); });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') vidClose(); });
+window.vidOpen = function () { document.getElementById(&#x27;vid-bg&#x27;).classList.add(&#x27;on&#x27;); };
+window.vidClose = function () { document.getElementById(&#x27;vid-bg&#x27;).classList.remove(&#x27;on&#x27;); };
+document.getElementById(&#x27;vid-bg&#x27;).addEventListener(&#x27;click&#x27;, function (e) { if (e.target === this) vidClose(); });
+document.addEventListener(&#x27;keydown&#x27;, function (e) { if (e.key === &#x27;Escape&#x27;) vidClose(); });
 window.callOffice = function () {
-  var n = document.getElementById('call-notice');
-  if (n) n.classList.toggle('on');
+  var n = document.getElementById(&#x27;call-notice&#x27;);
+  if (n) n.classList.toggle(&#x27;on&#x27;);
 };
 
 /* =====================================================================
-   4) Ⅳ. 자주묻는 질문 — 34문항 중 핵심 · 아코디언 · 역별 탭 · 키워드 검색
-      · 답변 원칙: 법조문·판례 인용 없음 / 구체적 공략법 비공개 / 장단점·되는 경우와 안 되는 경우
+   4) Ⅳ. 자주묻는 질문 — 아코디언 · 역별 탭 · 키워드 검색
+      · 답변 원칙: 법조문·판례 인용 없음 / 구체적 공략법 비공개 / 되는 경우와 안 되는 경우
    ===================================================================== */
 var QA = [
   /* ---------- 공통 ---------- */
-  { id: 'home1', t: 'c', q: '정말 지금이라도 제 집을 되찾을 방법이 있나요?',
-    a: ['있습니다. 다만 남은 기간과 사유에 따라 방법이 달라집니다. 낙찰 뒤에도 법원이 정한 기간 안에 이의를 제기할 수 있는 절차가 있고, 그 기간이 지나면 선택지가 크게 줄어듭니다.',
-        '지금 어느 단계인지는 위 노선도에서 빨간 원이 서 있는 역과 그 날짜를 보시면 바로 확인하실 수 있습니다.'] },
-  { id: 'late', t: 'c', q: '낙찰된 지 며칠 지났는데, 아직 늦지 않았나요?',
-    a: ['낙찰일로부터 7일 안에 하는 1차 이의신청(4번 역)은 &lt;b&gt;공탁금 없이 무료&lt;/b&gt;로 할 수 있어, 이 기간 안이면 아직 방법이 있습니다.',
-        '그 뒤 2차(5번 역)는 공탁금이 필요하고 준비할 것도 늘어납니다. 남은 날짜가 하루 이틀이라면 전화로 먼저 확인해 보세요.'] },
-  { id: 'nofund', t: '1', q: '공탁금(낙찰가의 10%)이 없는데, 돈 없이도 신청할 수 있나요?',
-    a: ['1차 이의신청(4번 역)은 공탁금이 들지 않습니다. 무료로 낼 수 있는 마지막 기회입니다.',
-        '2차(5번 역)부터는 낙찰대금의 10%를 공탁금으로 맡기셔야 합니다. 이 사건 기준으로는 &lt;b&gt;' + M(Math.round(CASE.bidPrice * 0.1)) + '원&lt;/b&gt;이고, 여기에 인지대·송달료가 더해집니다.'] },
-  { id: 'reject', t: 'c', q: '신청이 기각되면 낸 보증금 10%는 그대로 날리게 되나요?',
-    a: ['결론이 어떻게 나느냐에 따라 달라집니다. 받아들여지면 돌려받는 것이 원칙이고, 받아들여지지 않으면 돌려받지 못하는 경우가 있습니다.',
-        '1차는 공탁금이 없으므로 이 부담이 없습니다. 내 사건이 어느 쪽에 해당하는지는 서류를 봐야 정확히 알 수 있습니다.'] },
-  { id: 'fee', t: 'c', q: '변호사 비용은 총 얼마인가요? 지금 당장 돈이 없는데 분할이나 후불도 되나요?',
-    a: ['사건마다 금액과 시기가 달라서 이 화면에서 정해 드릴 수 없습니다.',
-        '상담에서 사건 내용을 확인한 뒤 총 비용과 납부 방법을 한 번에 안내드립니다. 상담만으로는 비용이 들지 않습니다.'] },
-  { id: 'stop', t: 'c', q: '이걸 하면 경매가 아예 취소되나요, 아니면 시간만 끄는 건가요?',
-    a: ['두 가지 결과가 다 가능합니다. 1차가 받아들여지면 그 낙찰은 무효가 되고 약 2~3개월 뒤 다시 매각이 진행됩니다.',
-        '받아들여지지 않으면 2차로 넘어가고, 2차는 일정 기간 경매 진행이 멈추는 효과가 있어 그동안 시간을 벌 수 있습니다.'] },
-  { id: 'dividend', t: 'c', q: '집을 못 되찾더라도, 빚을 줄이거나 저한테 남는 돈(배당금)이 생기게 할 수 있나요?',
-    a: ['가능성이 있습니다. 배당(12번 역)에서 &lt;b&gt;내가 받을 돈이 있는지&lt;/b&gt;, 채권자의 채권이 부풀려져 있지 않은지를 따져 볼 수 있습니다.',
-        '다만 배당기일 전후 정해진 기간 안에 해야 하므로 미리 확인하셔야 합니다.'] },
-  { id: 'real', t: 'c', q: '우편물 보낸 곳이 진짜 변호사 사무실 맞나요? 혹시 사기 아닌가요?',
-    a: ['법률사무소 문곡에서 보낸 안내입니다. 확실하지 않으시면 이 화면에 안내된 번호로 직접 전화해 확인하시면 됩니다.',
-        '어떤 경우에도 계좌번호나 비밀번호를 문자로 요구하지 않습니다.'] },
-  { id: 'howknow', t: 'c', q: '제 이름과 주소, 집이 경매로 넘어간 것을 어떻게 아셨나요?',
-    a: ['법원 경매정보는 누구나 볼 수 있는 공개된 정보입니다. 그 가운데 소유자·채무자께 도움이 될 수 있는 사건을 추려 안내드리고 있습니다.'] },
-  { id: 'nowdo', t: 'c', q: '그럼 지금 당장 제가 뭘 준비해서 어디로 가야 하나요?',
-    a: ['먼저 이 화면에서 내 역과 남은 날짜를 확인하시고, 전화로 상담받으시는 것이 가장 빠릅니다.',
-        '준비할 서류는 사건에 따라 다르므로 상담에서 하나씩 알려드립니다.'] },
-  { id: 'share', t: 'c', q: '배우자(가족)와 공동명의인데, 제 지분만 경매로 넘어가면 어떻게 되나요?',
-    a: ['지분만 경매로 넘어가면 집 전체가 아니라 그 지분의 새 주인이 생기는 것이어서, 남은 지분과의 관계에서 협의가 필요해집니다.',
-        '내 지분이 전부 넘어가는지 일부만 넘어가는지에 따라 대응이 달라집니다.'] },
-  { id: 'tenant', t: 'c', q: '세입자가 살고 있는데, 보증금을 제가 나중에 물어줘야 하나요?',
-    a: ['세입자의 보증금을 소유자가 물어주는지는 세입자의 대항력과 확정일자에 따라 달라집니다.',
-        '등기부와 임대차 관계를 함께 봐야 정확히 알 수 있습니다.'] },
-  { id: 'debt', t: 'c', q: '경매로 넘어가고도 빚이 남으면, 제 월급이나 다른 통장까지 압류되나요?',
-    a: ['남은 빚에 대해서는 채권자가 별도의 절차로 압류할 수 있습니다. 경매가 끝났다고 빚이 모두 정리되는 것은 아닙니다.',
-        '남는 빚을 어떻게 정리할지 함께 상담하시는 것이 좋습니다.'] },
-  { id: 'rehab', t: 'c', q: '이미 개인회생이나 파산을 진행 중(또는 준비 중)인데, 경매를 멈출 수 있나요?',
-    a: ['개인회생·파산 신청은 경매를 멈추는 가장 확실한 방법 가운데 하나입니다(노선도 4번 역 아래 환승선).',
-        '다만 이미 낙찰된 사건에서 어느 시점까지 멈출 수 있는지는 진행 상태에 따라 다릅니다.'] },
-  { id: 'bank', t: 'c', q: '은행(채권자)한테 직접 사정해서 일부만 갚으면 경매가 취하되나요?',
-    a: ['채권자가 동의하면 취하로 정리될 수 있지만, 일부 변제만으로는 어렵습니다.',
-        '채권자와 협의가 되는지, 대금 납부 전인지에 따라 결과가 달라집니다.'] },
-  { id: 'family', t: 'c', q: '경매 사실을 가족에게 숨기고 싶은데, 법원 우편물이 자꾸 집으로 오나요?',
-    a: ['법원 우편물은 등기된 주소로 계속 발송됩니다. 우편물을 받을 주소를 바꾸는 방법이 있지만 사건 진행에 영향을 줄 수 있어 상담이 필요합니다.'] },
-  { id: 'move', t: 'c', q: '집을 당장 못 비워주면 강제로 쫓겨나나요? 낙찰자한테 이사비라도 받을 수 있나요?',
-    a: ['정해진 기한까지 비우지 않으면 강제집행이 진행될 수 있습니다(9·10번 역).',
-        '낙찰자와 이사 시기·이사비를 협의하는 경우가 많지만, 협의가 안 되면 강제집행으로 갑니다.'] },
-  { id: 'callfee', t: 'c', q: '전화 상담만 받아도 돈이 드나요? 지방에 사는데 꼭 사무실까지 찾아가야 하나요?',
-    a: ['전화 상담은 비용이 들지 않습니다.',
-        '서류 제출과 진행은 전화·팩스·등기로도 가능한 경우가 많아 지방에서도 진행하실 수 있습니다.'] },
-  { id: 'credit', t: 'c', q: '경매로 넘어가면 제 신용등급이나 직장·사업에도 바로 문제가 생기나요?',
-    a: ['경매 자체가 곧바로 신용등급을 떨어뜨리지는 않지만, 남은 빚과 이후의 연체·압류가 신용에 영향을 줍니다.',
-        '직장에 경매 사실이 따로 통보되지는 않습니다.'] },
-  { id: 'internet', t: 'c', q: '인터넷에서는 \'이미 낙찰됐으면 절대 못 막는다\'고 하던데, 정말 가능성이 있는 건가요?',
-    a: ['아닙니다. 낙찰 뒤에도 정해진 기간 안에 이의를 제기할 수 있는 절차가 있고, 실제로 매각이 취소된 사례도 있습니다.',
-        '다만 기간이 지나면 방법이 크게 줄어듭니다.'] },
+  { id: &#x27;home1&#x27;, t: &#x27;c&#x27;, q: &#x27;정말 지금이라도 제 집을 되찾을 방법이 있나요?&#x27;,
+    a: [&#x27;있습니다. 다만 남은 기간과 사유에 따라 방법이 달라집니다. 낙찰 뒤에도 법원이 정한 기간 안에 이의를 제기할 수 있는 절차가 있고, 그 기간이 지나면 선택지가 크게 줄어듭니다.&#x27;,
+        &#x27;지금 어느 단계인지는 위 노선도에서 빨간 원이 서 있는 역과 그 날짜를 보시면 바로 확인하실 수 있습니다.&#x27;] },
+  { id: &#x27;late&#x27;, t: &#x27;c&#x27;, q: &#x27;낙찰된 지 며칠 지났는데, 아직 늦지 않았나요?&#x27;,
+    a: [&#x27;낙찰일로부터 7일 안에 하는 1차 이의신청(4번 역)은 &lt;b&gt;공탁금 없이 무료&lt;/b&gt;로 할 수 있어, 이 기간 안이면 아직 방법이 있습니다.&#x27;,
+        &#x27;그 뒤 2차(5번 역)는 공탁금이 필요하고 준비할 것도 늘어납니다. 남은 날짜가 하루 이틀이라면 전화로 먼저 확인해 보세요.&#x27;] },
+  { id: &#x27;nofund&#x27;, t: &#x27;1&#x27;, q: &#x27;공탁금(낙찰가의 10%)이 없는데, 돈 없이도 신청할 수 있나요?&#x27;,
+    a: [&#x27;1차 이의신청(4번 역)은 공탁금이 들지 않습니다. 무료로 낼 수 있는 마지막 기회입니다.&#x27;,
+        &#x27;2차(5번 역)부터는 낙찰대금의 10%를 공탁금으로 맡기셔야 합니다. 이 사건 기준으로는 &lt;b&gt;&#x27; + M(Math.round(CASE.bidPrice * 0.1)) + &#x27;원&lt;/b&gt;이고, 여기에 인지대·송달료가 더해집니다.&#x27;] },
+  { id: &#x27;reject&#x27;, t: &#x27;c&#x27;, q: &#x27;신청이 기각되면 낸 보증금 10%는 그대로 날리게 되나요?&#x27;,
+    a: [&#x27;결론이 어떻게 나느냐에 따라 달라집니다. 받아들여지면 돌려받는 것이 원칙이고, 받아들여지지 않으면 돌려받지 못하는 경우가 있습니다.&#x27;,
+        &#x27;1차는 공탁금이 없으므로 이 부담이 없습니다. 내 사건이 어느 쪽에 해당하는지는 서류를 봐야 정확히 알 수 있습니다.&#x27;] },
+  { id: &#x27;fee&#x27;, t: &#x27;c&#x27;, q: &#x27;변호사 비용은 총 얼마인가요? 지금 당장 돈이 없는데 분할이나 후불도 되나요?&#x27;,
+    a: [&#x27;사건마다 금액과 시기가 달라서 이 화면에서 정해 드릴 수 없습니다.&#x27;,
+        &#x27;상담에서 사건 내용을 확인한 뒤 총 비용과 납부 방법을 한 번에 안내드립니다. 상담만으로는 비용이 들지 않습니다.&#x27;] },
+  { id: &#x27;stop&#x27;, t: &#x27;c&#x27;, q: &#x27;이걸 하면 경매가 아예 취소되나요, 아니면 시간만 끄는 건가요?&#x27;,
+    a: [&#x27;두 가지 결과가 다 가능합니다. 1차가 받아들여지면 그 낙찰은 무효가 되고 약 2~3개월 뒤 다시 매각이 진행됩니다.&#x27;,
+        &#x27;받아들여지지 않으면 2차로 넘어가고, 2차는 일정 기간 경매 진행이 멈추는 효과가 있어 그동안 시간을 벌 수 있습니다.&#x27;] },
+  { id: &#x27;dividend&#x27;, t: &#x27;c&#x27;, q: &#x27;집을 못 되찾더라도, 빚을 줄이거나 저한테 남는 돈(배당금)이 생기게 할 수 있나요?&#x27;,
+    a: [&#x27;가능성이 있습니다. 배당(9~11번 역)에서 &lt;b&gt;내가 받을 돈이 있는지&lt;/b&gt;, 채권자의 채권이 부풀려져 있지 않은지를 따져 볼 수 있습니다.&#x27;,
+        &#x27;다만 배당기일 전후 정해진 기간 안에 해야 하므로 미리 확인하셔야 합니다.&#x27;] },
+  { id: &#x27;real&#x27;, t: &#x27;c&#x27;, q: &#x27;우편물 보낸 곳이 진짜 변호사 사무실 맞나요? 혹시 사기 아닌가요?&#x27;,
+    a: [&#x27;법률사무소 문곡에서 보낸 안내입니다. 확실하지 않으시면 이 화면에 안내된 번호로 직접 전화해 확인하시면 됩니다.&#x27;,
+        &#x27;어떤 경우에도 계좌번호나 비밀번호를 문자로 요구하지 않습니다.&#x27;] },
+  { id: &#x27;howknow&#x27;, t: &#x27;c&#x27;, q: &#x27;제 이름과 주소, 집이 경매로 넘어간 것을 어떻게 아셨나요?&#x27;,
+    a: [&#x27;법원 경매정보는 누구나 볼 수 있는 공개된 정보입니다. 그 가운데 소유자·채무자께 도움이 될 수 있는 사건을 추려 안내드리고 있습니다.&#x27;] },
+  { id: &#x27;nowdo&#x27;, t: &#x27;c&#x27;, q: &#x27;그럼 지금 당장 제가 뭘 준비해서 어디로 가야 하나요?&#x27;,
+    a: [&#x27;먼저 이 화면에서 내 역과 남은 날짜를 확인하시고, 전화로 상담받으시는 것이 가장 빠릅니다.&#x27;,
+        &#x27;준비할 서류는 사건에 따라 다르므로 상담에서 하나씩 알려드립니다.&#x27;] },
+  { id: &#x27;share&#x27;, t: &#x27;c&#x27;, q: &#x27;배우자(가족)와 공동명의인데, 제 지분만 경매로 넘어가면 어떻게 되나요?&#x27;,
+    a: [&#x27;지분만 경매로 넘어가면 집 전체가 아니라 그 지분의 새 주인이 생기는 것이어서, 남은 지분과의 관계에서 협의가 필요해집니다.&#x27;,
+        &#x27;내 지분이 전부 넘어가는지 일부만 넘어가는지에 따라 대응이 달라집니다.&#x27;] },
+  { id: &#x27;tenant&#x27;, t: &#x27;c&#x27;, q: &#x27;세입자가 살고 있는데, 보증금을 제가 나중에 물어줘야 하나요?&#x27;,
+    a: [&#x27;세입자의 보증금을 소유자가 물어주는지는 세입자의 대항력과 확정일자에 따라 달라집니다.&#x27;,
+        &#x27;등기부와 임대차 관계를 함께 봐야 정확히 알 수 있습니다.&#x27;] },
+  { id: &#x27;debt&#x27;, t: &#x27;c&#x27;, q: &#x27;경매로 넘어가고도 빚이 남으면, 제 월급이나 다른 통장까지 압류되나요?&#x27;,
+    a: [&#x27;남은 빚에 대해서는 채권자가 별도의 절차로 압류할 수 있습니다. 경매가 끝났다고 빚이 모두 정리되는 것은 아닙니다.&#x27;,
+        &#x27;남는 빚을 어떻게 정리할지 함께 상담하시는 것이 좋습니다.&#x27;] },
+  { id: &#x27;rehab&#x27;, t: &#x27;c&#x27;, q: &#x27;이미 개인회생이나 파산을 진행 중(또는 준비 중)인데, 경매를 멈출 수 있나요?&#x27;,
+    a: [&#x27;개인회생·파산 신청은 경매를 멈추는 가장 확실한 방법 가운데 하나입니다(아래 개인회생·파산 환승역).&#x27;,
+        &#x27;다만 이미 낙찰된 사건에서 어느 시점까지 멈출 수 있는지는 진행 상태에 따라 다릅니다.&#x27;] },
+  { id: &#x27;bank&#x27;, t: &#x27;c&#x27;, q: &#x27;은행(채권자)한테 직접 사정해서 일부만 갚으면 경매가 취하되나요?&#x27;,
+    a: [&#x27;채권자가 동의하면 취하로 정리될 수 있지만, 일부 변제만으로는 어렵습니다.&#x27;,
+        &#x27;채권자와 협의가 되는지, 대금 납부 전인지에 따라 결과가 달라집니다.&#x27;] },
+  { id: &#x27;family&#x27;, t: &#x27;c&#x27;, q: &#x27;경매 사실을 가족에게 숨기고 싶은데, 법원 우편물이 자꾸 집으로 오나요?&#x27;,
+    a: [&#x27;법원 우편물은 등기된 주소로 계속 발송됩니다. 우편물을 받을 주소를 바꾸는 방법이 있지만 사건 진행에 영향을 줄 수 있어 상담이 필요합니다.&#x27;] },
+  { id: &#x27;move&#x27;, t: &#x27;c&#x27;, q: &#x27;집을 당장 못 비워주면 강제로 쫓겨나나요? 낙찰자한테 이사비라도 받을 수 있나요?&#x27;,
+    a: [&#x27;정해진 기한까지 비우지 않으면 강제집행이 진행될 수 있습니다(12·13번 역).&#x27;,
+        &#x27;낙찰자와 이사 시기·이사비를 협의하는 경우가 많지만, 협의가 안 되면 강제집행으로 갑니다.&#x27;] },
+  { id: &#x27;callfee&#x27;, t: &#x27;c&#x27;, q: &#x27;전화 상담만 받아도 돈이 드나요? 지방에 사는데 꼭 사무실까지 찾아가야 하나요?&#x27;,
+    a: [&#x27;전화 상담은 비용이 들지 않습니다.&#x27;,
+        &#x27;서류 제출과 진행은 전화·팩스·등기로도 가능한 경우가 많아 지방에서도 진행하실 수 있습니다.&#x27;] },
+  { id: &#x27;credit&#x27;, t: &#x27;c&#x27;, q: &#x27;경매로 넘어가면 제 신용등급이나 직장·사업에도 바로 문제가 생기나요?&#x27;,
+    a: [&#x27;경매 자체가 곧바로 신용등급을 떨어뜨리지는 않지만, 남은 빚과 이후의 연체·압류가 신용에 영향을 줍니다.&#x27;,
+        &#x27;직장에 경매 사실이 따로 통보되지는 않습니다.&#x27;] },
+  { id: &#x27;internet&#x27;, t: &#x27;c&#x27;, q: &#x27;인터넷에서는 \&#x27;이미 낙찰됐으면 절대 못 막는다\&#x27;고 하던데, 정말 가능성이 있는 건가요?&#x27;,
+    a: [&#x27;아닙니다. 낙찰 뒤에도 정해진 기간 안에 이의를 제기할 수 있는 절차가 있고, 실제로 매각이 취소된 사례도 있습니다.&#x27;,
+        &#x27;다만 기간이 지나면 방법이 크게 줄어듭니다.&#x27;] },
 
   /* ---------- 4번 · 1차 이의신청 ---------- */
-  { id: 'd12', t: '1', q: '1차(4번 역)랑 2차(5번 역)가 뭐가 다른가요? 저는 지금 어느 쪽에 해당하나요?',
-    a: ['1차는 낙찰일부터 7일 안에, &lt;b&gt;공탁금 없이 무료&lt;/b&gt;로 하는 이의신청입니다. 2차는 그 결과에 다투어 &lt;b&gt;공탁금을 맡기고&lt;/b&gt; 하는 이의신청입니다.',
-        '오늘 날짜와 위 노선도의 4·5번 역 날짜를 비교하시면 어느 쪽인지 바로 아실 수 있습니다.'] },
-  { id: 'free1', t: '1', q: '1차 신청은 공탁금(10%)이 정말 한 푼도 안 드나요? 왜 돈 없이도 되는 거죠?',
-    a: ['네, 1차는 공탁금이 들지 않습니다. 낙찰 자체를 다투는 단계라 담보를 맡기지 않아도 되기 때문입니다.',
-        '다만 기간이 짧고, 신청 사유를 어떻게 적느냐에 결과가 갈립니다.'] },
-  { id: 'amount', t: '1', q: '2차 보증금 10%는 낙찰가 기준인가요, 감정가 기준인가요? 정확히 얼마예요?',
-    a: ['&lt;b&gt;낙찰대금의 10%&lt;/b&gt;입니다. 이 사건은 낙찰대금이 ' + M(CASE.bidPrice) + '원이므로 &lt;b&gt;' + M(Math.round(CASE.bidPrice * 0.1)) + '원&lt;/b&gt;입니다.',
-        '여기에 인지대·송달료가 더해집니다. 금액은 사건마다 다르니 위 Ⅰ. 물건기본 정보의 낙찰일과 함께 확인하세요.'] },
-  { id: 'who', t: '1', q: '저는 집 주인(소유자)이 아니라 돈 빌린 채무자(또는 보증인)인데도 1·2차 이의신청을 할 수 있나요?',
-    a: ['채무자도 할 수 있습니다. 다만 지위에 따라 할 수 있는 범위와 유리한 주장이 달라집니다.',
-        '소유자인지 채무자인지에 따라 준비할 서류와 설명 방식이 달라지므로 상담에서 확인하셔야 합니다.'] },
-  { id: 'again', t: '1', q: '1차가 기각되면(불허가가 안 되면), 바로 2차를 또 할 수 있나요?',
-    a: ['할 수 있습니다. 1차 결과가 나온 뒤 정해진 기간(확정 전까지) 안에 2차를 하게 되고, 이때부터 공탁금이 필요합니다.'] },
-  { id: 'weekend', t: '1', q: '기한이 일주일이라는데 주말·공휴일도 7일에 들어가나요?',
-    a: ['네, 주말과 공휴일도 기간에 포함됩니다. 마지막 날이 공휴일이면 다음 평일까지 가능한 경우가 있지만, 그 계산에 기대지 마시고 미리 준비하시는 것이 안전합니다.',
-        '4번 역 날짜가 지나면 1차는 할 수 없습니다.'] },
-  { id: 'notice', t: '1', q: '법원에서 경매 기일 통지서를 한 번도 못 받았는데, 이것도 1·2차 이의신청 사유가 되나요?',
-    a: ['송달이 제대로 되지 않았다는 점은 다퉈 볼 수 있는 사유가 됩니다.',
-        '다만 실제로 송달이 유효했는지는 기록을 봐야 알 수 있습니다.'] },
-  { id: 'appraisal', t: '1', q: '감정가가 너무 낮거나 집 구조(증축·창고·대지권)가 빠져 있는데, 이걸로 이의신청이 통하나요?',
-    a: ['감정이나 현황 조사에 문제가 있었다면 다퉈 볼 여지가 있습니다.',
-        '지금 단계에서 인정될 수 있는 사유인지는 사건 기록을 봐야 정확히 판단할 수 있습니다.'] },
+  { id: &#x27;d12&#x27;, t: &#x27;1&#x27;, q: &#x27;1차(4번 역)랑 2차(5번 역)가 뭐가 다른가요? 저는 지금 어느 쪽에 해당하나요?&#x27;,
+    a: [&#x27;1차는 낙찰일부터 7일 안에, &lt;b&gt;공탁금 없이 무료&lt;/b&gt;로 하는 이의신청입니다. 2차는 그 결과에 다투어 &lt;b&gt;공탁금을 맡기고&lt;/b&gt; 하는 이의신청입니다.&#x27;,
+        &#x27;오늘 날짜와 위 노선도의 4·5번 역 날짜를 비교하시면 어느 쪽인지 바로 아실 수 있습니다.&#x27;] },
+  { id: &#x27;free1&#x27;, t: &#x27;1&#x27;, q: &#x27;1차 신청은 공탁금(10%)이 정말 한 푼도 안 드나요? 왜 돈 없이도 되는 거죠?&#x27;,
+    a: [&#x27;네, 1차는 공탁금이 들지 않습니다. 낙찰 자체를 다투는 단계라 담보를 맡기지 않아도 되기 때문입니다.&#x27;,
+        &#x27;다만 기간이 짧고, 신청 사유를 어떻게 적느냐에 결과가 갈립니다.&#x27;] },
+  { id: &#x27;amount&#x27;, t: &#x27;1&#x27;, q: &#x27;2차 보증금 10%는 낙찰가 기준인가요, 감정가 기준인가요? 정확히 얼마예요?&#x27;,
+    a: [&#x27;&lt;b&gt;낙찰대금의 10%&lt;/b&gt;입니다. 이 사건은 낙찰대금이 &#x27; + M(CASE.bidPrice) + &#x27;원이므로 &lt;b&gt;&#x27; + M(Math.round(CASE.bidPrice * 0.1)) + &#x27;원&lt;/b&gt;입니다.&#x27;,
+        &#x27;여기에 인지대·송달료가 더해집니다. 금액은 사건마다 다르니 위 Ⅰ. 물건기본 정보의 낙찰일과 함께 확인하세요.&#x27;] },
+  { id: &#x27;who&#x27;, t: &#x27;1&#x27;, q: &#x27;저는 집 주인(소유자)이 아니라 돈 빌린 채무자(또는 보증인)인데도 1·2차 이의신청을 할 수 있나요?&#x27;,
+    a: [&#x27;채무자도 할 수 있습니다. 다만 지위에 따라 할 수 있는 범위와 유리한 주장이 달라집니다.&#x27;,
+        &#x27;소유자인지 채무자인지에 따라 준비할 서류와 설명 방식이 달라지므로 상담에서 확인하셔야 합니다.&#x27;] },
+  { id: &#x27;again&#x27;, t: &#x27;1&#x27;, q: &#x27;1차가 기각되면(불허가가 안 되면), 바로 2차를 또 할 수 있나요?&#x27;,
+    a: [&#x27;할 수 있습니다. 1차 결과가 나온 뒤 정해진 기간(확정 전까지) 안에 2차를 하게 되고, 이때부터 공탁금이 필요합니다.&#x27;] },
+  { id: &#x27;weekend&#x27;, t: &#x27;1&#x27;, q: &#x27;기한이 일주일이라는데 주말·공휴일도 7일에 들어가나요?&#x27;,
+    a: [&#x27;네, 주말과 공휴일도 기간에 포함됩니다. 마지막 날이 공휴일이면 다음 평일까지 가능한 경우가 있지만, 그 계산에 기대지 마시고 미리 준비하시는 것이 안전합니다.&#x27;,
+        &#x27;4번 역 날짜가 지나면 1차는 할 수 없습니다.&#x27;] },
+  { id: &#x27;notice&#x27;, t: &#x27;1&#x27;, q: &#x27;법원에서 경매 기일 통지서를 한 번도 못 받았는데, 이것도 1·2차 이의신청 사유가 되나요?&#x27;,
+    a: [&#x27;송달이 제대로 되지 않았다는 점은 다퉈 볼 수 있는 사유가 됩니다.&#x27;,
+        &#x27;다만 실제로 송달이 유효했는지는 기록을 봐야 알 수 있습니다.&#x27;] },
+  { id: &#x27;appraisal&#x27;, t: &#x27;1&#x27;, q: &#x27;감정가가 너무 낮거나 집 구조(증축·창고·대지권)가 빠져 있는데, 이걸로 이의신청이 통하나요?&#x27;,
+    a: [&#x27;감정이나 현황 조사에 문제가 있었다면 다퉈 볼 여지가 있습니다.&#x27;,
+        &#x27;지금 단계에서 인정될 수 있는 사유인지는 사건 기록을 봐야 정확히 판단할 수 있습니다.&#x27;] },
 
   /* ---------- 5번 · 2차 이의신청 ---------- */
-  { id: 'bond', t: '2', q: '2차 즉시항고 보증금 10%를 현금 대신 보증보험증권이나 가족 명의로 낼 수도 있나요?',
-    a: ['현금 대신 다른 방법으로 맡기는 것이 가능한 경우가 있습니다.',
-        '다만 사건과 법원의 처리에 따라 달라지므로, 준비 전에 먼저 확인하셔야 합니다.'] },
-  { id: 'others', t: '2', q: '이미 다른 사람(공유자·선순위자 등)이 이의를 제기해 놓은 상태인데, 저도 따로 또 신청해야 하나요?',
-    a: ['다른 사람이 낸 것과 내 몫은 따로 봅니다. 내가 받을 돈이나 내 거주 문제를 위해서는 직접 하셔야 하는 경우가 많습니다.'] },
-  { id: 'refund2', t: '2', q: '2차 공탁금(낙찰대금의 10%)은 돌려받을 수 있나요?',
-    a: ['돌려받기도 하고 돌려받지 못하기도 합니다. 결론이 어떻게 나는지, 어떤 사유로 냈는지에 따라 다릅니다.',
-        '이 사건의 공탁금은 &lt;b&gt;' + M(Math.round(CASE.bidPrice * 0.1)) + '원&lt;/b&gt;입니다. 내 사건이 어느 쪽이 될지는 기록을 봐야 알 수 있어, 전화 상담에서 확인해 드립니다.'] },
-  { id: 'stay', t: '2', q: '2차를 하면 경매가 멈춘다는데, 집에서 언제까지 살 수 있나요?',
-    a: ['2차를 하면 경매 진행이 일정 기간 멈추므로, 그동안은 계속 거주하실 수 있습니다.',
-        '기간은 사건에 따라 다르고, 그 뒤에는 7번 이후 단계로 넘어갑니다. 회생·채무변제를 준비할 시간을 버는 것이 2차의 가장 큰 이유입니다.'] },
+  { id: &#x27;bond&#x27;, t: &#x27;2&#x27;, q: &#x27;2차 즉시항고 보증금 10%를 현금 대신 보증보험증권이나 가족 명의로 낼 수도 있나요?&#x27;,
+    a: [&#x27;현금 대신 다른 방법으로 맡기는 것이 가능한 경우가 있습니다.&#x27;,
+        &#x27;다만 사건과 법원의 처리에 따라 달라지므로, 준비 전에 먼저 확인하셔야 합니다.&#x27;] },
+  { id: &#x27;others&#x27;, t: &#x27;2&#x27;, q: &#x27;이미 다른 사람(공유자·선순위자 등)이 이의를 제기해 놓은 상태인데, 저도 따로 또 신청해야 하나요?&#x27;,
+    a: [&#x27;다른 사람이 낸 것과 내 몫은 따로 봅니다. 내가 받을 돈이나 내 거주 문제를 위해서는 직접 하셔야 하는 경우가 많습니다.&#x27;] },
+  { id: &#x27;refund2&#x27;, t: &#x27;2&#x27;, q: &#x27;2차 공탁금(낙찰대금의 10%)은 돌려받을 수 있나요?&#x27;,
+    a: [&#x27;돌려받기도 하고 돌려받지 못하기도 합니다. 결론이 어떻게 나는지, 어떤 사유로 냈는지에 따라 다릅니다.&#x27;,
+        &#x27;이 사건의 공탁금은 &lt;b&gt;&#x27; + M(Math.round(CASE.bidPrice * 0.1)) + &#x27;원&lt;/b&gt;입니다. 내 사건이 어느 쪽이 될지는 기록을 봐야 알 수 있어, 전화 상담에서 확인해 드립니다.&#x27;] },
+  { id: &#x27;stay&#x27;, t: &#x27;2&#x27;, q: &#x27;2차를 하면 경매가 멈춘다는데, 집에서 언제까지 살 수 있나요?&#x27;,
+    a: [&#x27;2차를 하면 경매 진행이 일정 기간 멈추므로, 그동안은 계속 거주하실 수 있습니다.&#x27;,
+        &#x27;기간은 사건에 따라 다르고, 그 뒤에는 7번 이후 단계로 넘어갑니다. 회생·채무변제를 준비할 시간을 버는 것이 2차의 가장 큰 이유입니다.&#x27;] },
 
   /* ---------- 현장 실무 ---------- */
-  { id: 'env', t: 'f', q: '[현장 실무] 서류를 봉투에 넣어서 제출해야 하나요, 넣지 않고 내야 하나요?',
-    a: ['접수 창구에서 바로 펼쳐 볼 수 있게 정리해 가시는 것이 좋습니다.',
-        '사건과 접수 방식에 따라 다를 수 있어 접수 전에 한 번 확인해 드립니다.'] },
-  { id: 'staple', t: 'f', q: '[현장 실무] 서류 양이 많은데, 스테이플러로 찍어야 하나요, 안 찍어야 하나요?',
-    a: ['찍지 않고 넘겨 주는 쪽이 일반적입니다. 다만 접수처에 따라 다를 수 있어 미리 확인하시는 것이 안전합니다.'] },
-  { id: 'color', t: 'f', q: '[현장 실무] 서류를 컬러로 인쇄해야 하나요, 흑백도 되나요?',
-    a: ['흑백으로 내도 접수됩니다. 다만 도면·사진처럼 색이 중요한 부분이 있으면 컬러가 낫습니다.'] },
-  { id: 'whosubmit', t: 'f', q: '[현장 실무] 서류 제출은 누가 하나요? 변호사님이 접수해 주시나요?',
-    a: ['접수는 원칙적으로 당사자(의뢰인)께서 직접 하시고, 서류 준비와 작성은 저희가 도와드립니다.',
-        '방문이 어려우면 다른 방법을 함께 찾아봅니다.'] }
+  { id: &#x27;env&#x27;, t: &#x27;f&#x27;, q: &#x27;[현장 실무] 서류를 봉투에 넣어서 제출해야 하나요, 넣지 않고 내야 하나요?&#x27;,
+    a: [&#x27;접수 창구에서 바로 펼쳐 볼 수 있게 정리해 가시는 것이 좋습니다.&#x27;,
+        &#x27;사건과 접수 방식에 따라 다를 수 있어 접수 전에 한 번 확인해 드립니다.&#x27;] },
+  { id: &#x27;staple&#x27;, t: &#x27;f&#x27;, q: &#x27;[현장 실무] 서류 양이 많은데, 스테이플러로 찍어야 하나요, 안 찍어야 하나요?&#x27;,
+    a: [&#x27;찍지 않고 넘겨 주는 쪽이 일반적입니다. 다만 접수처에 따라 다를 수 있어 미리 확인하시는 것이 안전합니다.&#x27;] },
+  { id: &#x27;color&#x27;, t: &#x27;f&#x27;, q: &#x27;[현장 실무] 서류를 컬러로 인쇄해야 하나요, 흑백도 되나요?&#x27;,
+    a: [&#x27;흑백으로 내도 접수됩니다. 다만 도면·사진처럼 색이 중요한 부분이 있으면 컬러가 낫습니다.&#x27;] },
+  { id: &#x27;whosubmit&#x27;, t: &#x27;f&#x27;, q: &#x27;[현장 실무] 서류 제출은 누가 하나요? 변호사님이 접수해 주시나요?&#x27;,
+    a: [&#x27;접수는 원칙적으로 당사자(의뢰인)께서 직접 하시고, 서류 준비와 작성은 저희가 도와드립니다.&#x27;,
+        &#x27;방문이 어려우면 다른 방법을 함께 찾아봅니다.&#x27;] }
 ];
 
-var QS = { tab: 'all', kw: '' };
-var qaList = document.getElementById('qa-list');
+var QS = { tab: &#x27;all&#x27;, kw: &#x27;&#x27; };
+var qaList = document.getElementById(&#x27;qa-list&#x27;);
 
 function qaMatches(it) {
-  if (QS.tab === '1' &amp;&amp; !(it.t === '1' || it.t === 'f')) return false;
-  if (QS.tab === '2' &amp;&amp; !(it.t === '2' || it.t === 'f')) return false;
+  if (QS.tab === &#x27;1&#x27; &amp;&amp; !(it.t === &#x27;1&#x27; || it.t === &#x27;f&#x27;)) return false;
+  if (QS.tab === &#x27;2&#x27; &amp;&amp; !(it.t === &#x27;2&#x27; || it.t === &#x27;f&#x27;)) return false;
   if (!QS.kw) return true;
-  var hay = (it.q + ' ' + it.a.join(' ')).replace(/\s+/g, ' ').toLowerCase();
+  var hay = (it.q + &#x27; &#x27; + it.a.join(&#x27; &#x27;)).replace(/\s+/g, &#x27; &#x27;).toLowerCase();
   return QS.kw.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) &gt;= 0; });
 }
 
 function tagHtml(t) {
-  if (t === '1') return '&lt;span class=&quot;qtag t1&quot;&gt;1차&lt;/span&gt;';
-  if (t === '2') return '&lt;span class=&quot;qtag t2&quot;&gt;2차&lt;/span&gt;';
-  if (t === 'f') return '&lt;span class=&quot;qtag tf&quot;&gt;현장&lt;/span&gt;';
-  return '&lt;span class=&quot;qtag tc&quot;&gt;공통&lt;/span&gt;';
+  if (t === &#x27;1&#x27;) return &#x27;&lt;span class=&quot;qtag t1&quot;&gt;1차&lt;/span&gt;&#x27;;
+  if (t === &#x27;2&#x27;) return &#x27;&lt;span class=&quot;qtag t2&quot;&gt;2차&lt;/span&gt;&#x27;;
+  if (t === &#x27;f&#x27;) return &#x27;&lt;span class=&quot;qtag tf&quot;&gt;현장&lt;/span&gt;&#x27;;
+  return &#x27;&lt;span class=&quot;qtag tc&quot;&gt;공통&lt;/span&gt;&#x27;;
 }
 
 function renderQA() {
   var list = QA.filter(qaMatches);
   if (!list.length) {
-    qaList.innerHTML = '&lt;div class=&quot;qa-empty&quot;&gt;검색 결과가 없습니다. 다른 말로 찾아보시거나 [전체(자주 묻는 질문)]을 눌러 주세요.&lt;/div&gt;';
+    qaList.innerHTML = &#x27;&lt;div class=&quot;qa-empty&quot;&gt;검색 결과가 없습니다. 다른 말로 찾아보시거나 [전체]을 눌러 주세요.&lt;/div&gt;&#x27;;
     return;
   }
   qaList.innerHTML = list.map(function (it) {
-    return '&lt;div class=&quot;qa-item&quot; data-id=&quot;' + it.id + '&quot; data-t=&quot;' + it.t + '&quot;&gt;' +
-      '&lt;button type=&quot;button&quot; class=&quot;qa-q&quot; aria-expanded=&quot;false&quot;&gt;' +
-        '&lt;span class=&quot;qmark&quot; aria-hidden=&quot;true&quot;&gt;Q.&lt;/span&gt;' +
-        '&lt;span class=&quot;qt&quot;&gt;' + it.q + '&lt;/span&gt;' +
+    return &#x27;&lt;div class=&quot;qa-item&quot; data-id=&quot;&#x27; + it.id + &#x27;&quot; data-t=&quot;&#x27; + it.t + &#x27;&quot;&gt;&#x27; +
+      &#x27;&lt;button type=&quot;button&quot; class=&quot;qa-q&quot; aria-expanded=&quot;false&quot;&gt;&#x27; +
+        &#x27;&lt;span class=&quot;qmark&quot; aria-hidden=&quot;true&quot;&gt;Q.&lt;/span&gt;&#x27; +
+        &#x27;&lt;span class=&quot;qt&quot;&gt;&#x27; + it.q + &#x27;&lt;/span&gt;&#x27; +
         tagHtml(it.t) +
-        '&lt;span class=&quot;caret&quot; aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt;' +
-      '&lt;/button&gt;' +
-      '&lt;div class=&quot;qa-a&quot;&gt;' + it.a.map(function (p) { return '&lt;p&gt;' + p + '&lt;/p&gt;'; }).join('') +
-        '&lt;p class=&quot;more&quot;&gt;더 구체적인 판단은 사건 서류를 봐야 하므로, 전화 상담에서 안내드립니다.&lt;/p&gt;' +
-      '&lt;/div&gt;' +
-    '&lt;/div&gt;';
-  }).join('');
+        &#x27;&lt;span class=&quot;caret&quot; aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt;&#x27; +
+        &#x27;&lt;span class=&quot;qsp&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&#x27; +
+      &#x27;&lt;/button&gt;&#x27; +
+      &#x27;&lt;div class=&quot;qa-a&quot;&gt;&#x27; + it.a.map(function (p) { return &#x27;&lt;p&gt;&#x27; + p + &#x27;&lt;/p&gt;&#x27;; }).join(&#x27;&#x27;) +
+        &#x27;&lt;p class=&quot;more&quot;&gt;더 구체적인 판단은 사건 서류를 봐야 하므로, 전화 상담에서 안내드립니다.&lt;/p&gt;&#x27; +
+      &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27;;
+  }).join(&#x27;&#x27;);
 }
 
 function bindQA() {
-  qaList.querySelectorAll('.qa-item').forEach(function (item) {
-    var btn = item.querySelector('.qa-q');
-    btn.addEventListener('click', function () {
-      var open = item.classList.contains('open');
-      qaList.querySelectorAll('.qa-item.open').forEach(function (o) {
-        o.classList.remove('open');
-        o.querySelector('.qa-q').setAttribute('aria-expanded', 'false');
+  qaList.querySelectorAll(&#x27;.qa-item&#x27;).forEach(function (item) {
+    var btn = item.querySelector(&#x27;.qa-q&#x27;);
+    btn.addEventListener(&#x27;click&#x27;, function () {
+      var open = item.classList.contains(&#x27;open&#x27;);
+      qaList.querySelectorAll(&#x27;.qa-item.open&#x27;).forEach(function (o) {
+        o.classList.remove(&#x27;open&#x27;);
+        o.querySelector(&#x27;.qa-q&#x27;).setAttribute(&#x27;aria-expanded&#x27;, &#x27;false&#x27;);
       });
       if (!open) {
-        item.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
+        item.classList.add(&#x27;open&#x27;);
+        btn.setAttribute(&#x27;aria-expanded&#x27;, &#x27;true&#x27;);
       }
     });
   });
@@ -24786,344 +24836,69 @@ function bindQA() {
 function countTabs() {
   var n = { all: QA.length, 1: 0, 2: 0 };
   QA.forEach(function (it) {
-    if (it.t === '1' || it.t === 'f') n[1]++;
-    if (it.t === '2' || it.t === 'f') n[2]++;
+    if (it.t === &#x27;1&#x27; || it.t === &#x27;f&#x27;) n[1]++;
+    if (it.t === &#x27;2&#x27; || it.t === &#x27;f&#x27;) n[2]++;
   });
   Object.keys(n).forEach(function (k) {
-    var el = document.querySelector('[data-cnt=&quot;' + k + '&quot;]');
-    if (el) el.textContent = '(' + n[k] + ')';
+    var el = document.querySelector(&#x27;[data-cnt=&quot;&#x27; + k + &#x27;&quot;]&#x27;);
+    if (el) el.textContent = &#x27;(&#x27; + n[k] + &#x27;)&#x27;;
   });
 }
 
 function setTab(tab) {
   QS.tab = tab;
-  document.querySelectorAll('.qa-tab').forEach(function (b) {
-    b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false');
+  document.querySelectorAll(&#x27;.qa-tab&#x27;).forEach(function (b) {
+    b.setAttribute(&#x27;aria-selected&#x27;, b.getAttribute(&#x27;data-tab&#x27;) === tab ? &#x27;true&#x27; : &#x27;false&#x27;);
   });
   renderQA(); bindQA();
 }
 
 function syncSearch() {
-  var input = document.getElementById('qa-search');
-  var wrap = document.getElementById('qa-search-wrap');
-  QS.kw = (input.value || '').trim();
-  wrap.classList.toggle('has', QS.kw.length &gt; 0);
+  var input = document.getElementById(&#x27;qa-search&#x27;);
+  var wrap = document.getElementById(&#x27;qa-search-wrap&#x27;);
+  QS.kw = (input.value || &#x27;&#x27;).trim();
+  wrap.classList.toggle(&#x27;has&#x27;, QS.kw.length &gt; 0);
   renderQA(); bindQA();
 }
 
-document.querySelectorAll('.qa-tab').forEach(function (b) {
-  b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+document.querySelectorAll(&#x27;.qa-tab&#x27;).forEach(function (b) {
+  b.addEventListener(&#x27;click&#x27;, function () { setTab(b.getAttribute(&#x27;data-tab&#x27;)); });
 });
-document.getElementById('qa-search').addEventListener('input', syncSearch);
-document.getElementById('qa-clear').addEventListener('click', function () {
-  var input = document.getElementById('qa-search');
-  input.value = '';
+document.getElementById(&#x27;qa-search&#x27;).addEventListener(&#x27;input&#x27;, syncSearch);
+document.getElementById(&#x27;qa-clear&#x27;).addEventListener(&#x27;click&#x27;, function () {
+  var input = document.getElementById(&#x27;qa-search&#x27;);
+  input.value = &#x27;&#x27;;
   syncSearch();
   input.focus();
 });
 
 window.goQA = function (id) {
-  var input = document.getElementById('qa-search');
-  input.value = '';
-  QS.kw = '';
-  document.getElementById('qa-search-wrap').classList.remove('has');
-  setTab('all');
-  var item = qaList.querySelector('.qa-item[data-id=&quot;' + id + '&quot;]');
+  var input = document.getElementById(&#x27;qa-search&#x27;);
+  input.value = &#x27;&#x27;;
+  QS.kw = &#x27;&#x27;;
+  document.getElementById(&#x27;qa-search-wrap&#x27;).classList.remove(&#x27;has&#x27;);
+  setTab(&#x27;all&#x27;);
+  var item = qaList.querySelector(&#x27;.qa-item[data-id=&quot;&#x27; + id + &#x27;&quot;]&#x27;);
   if (!item) return;
-  qaList.querySelectorAll('.qa-item.open').forEach(function (o) {
-    o.classList.remove('open');
-    o.querySelector('.qa-q').setAttribute('aria-expanded', 'false');
+  qaList.querySelectorAll(&#x27;.qa-item.open&#x27;).forEach(function (o) {
+    o.classList.remove(&#x27;open&#x27;);
+    o.querySelector(&#x27;.qa-q&#x27;).setAttribute(&#x27;aria-expanded&#x27;, &#x27;false&#x27;);
   });
-  item.classList.add('open');
-  item.querySelector('.qa-q').setAttribute('aria-expanded', 'true');
-  item.classList.add('flash');
-  setTimeout(function () { item.classList.remove('flash'); }, 1700);
-  item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  item.classList.add(&#x27;open&#x27;);
+  item.querySelector(&#x27;.qa-q&#x27;).setAttribute(&#x27;aria-expanded&#x27;, &#x27;true&#x27;);
+  item.classList.add(&#x27;flash&#x27;);
+  setTimeout(function () { item.classList.remove(&#x27;flash&#x27;); }, 1700);
+  item.scrollIntoView({ behavior: &#x27;smooth&#x27;, block: &#x27;center&#x27; });
 };
 
 window.goQATab = function (k) {
   setTab(String(k));
-  document.getElementById('sec4').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById(&#x27;sec4&#x27;).scrollIntoView({ behavior: &#x27;smooth&#x27;, block: &#x27;start&#x27; });
 };
 
 countTabs();
 renderQA();
 bindQA();
-
-/* =====================================================================
-   5) 메모장 (공통 + 이 페이지 · 구글 시트 · 음성입력)
-   ===================================================================== */
-(function () {
-  'use strict';
-
-  var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
-  var PAGE = '소유자 노선도 v3';
-  var S = { items: [], busy: false, err: '', timer: null, rec: null, which: null, base: '' };
-
-  function byId(id) { return document.getElementById(id); }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&amp;/g, '&amp;amp;').replace(/&lt;/g, '&amp;lt;').replace(/&gt;/g, '&amp;gt;');
-  }
-  function two(n) { return ('0' + n).slice(-2); }
-
-  function pageKey(p) {
-    var raw = String(p == null ? '' : p).trim();
-    var s = raw.replace(/\s+/g, '');
-    if (!s || /^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s)) return '공통';
-    if (s === PAGE.replace(/\s+/g, '')) return PAGE;
-    if (/^소유자노선도(샘플)?(v3|3)?$/.test(s)) return PAGE;   /* v1·v2 때 적은 메모도 이 화면 목록에 이어 보인다 */
-    return raw;
-  }
-
-  function norm(it) {
-    if (it == null) return null;
-    if (typeof it === 'string') return { page: '공통', memo: it, time: '' };
-    if (Object.prototype.toString.call(it) === '[object Array]') {
-      return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || '') };
-    }
-    var page = it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : '');
-    var memo = it.memo != null ? it.memo
-      : (it['메모'] != null ? it['메모']
-        : (it.content != null ? it.content : (it.text != null ? it.text : (it['내용'] != null ? it['내용'] : ''))));
-    var time = it.time != null ? it.time
-      : (it['시간'] != null ? it['시간']
-        : (it.date != null ? it.date : (it.at != null ? it.at : (it.timestamp != null ? it.timestamp : ''))));
-    return { page: String(page), memo: String(memo), time: String(time) };
-  }
-
-  function timeText(t) {
-    var s = String(t || '').trim();
-    if (!s) return '';
-    var d = new Date(s);
-    if (!isNaN(d.getTime())) return two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
-    return s.length &gt; 20 ? s.slice(0, 20) : s;
-  }
-
-  function setState(t) { var el = byId('memo-state'); if (el) el.textContent = t; }
-  function taEl(w) { return byId(w === 'common' ? 'ta-common' : 'ta-page'); }
-  function hintEl(w) { return byId(w === 'common' ? 'hint-common' : 'hint-page'); }
-  function setHint(w, t) { var el = hintEl(w); if (el) el.textContent = t || ''; }
-
-  function draw(w, list) {
-    var box = byId(w === 'common' ? 'list-common' : 'list-page');
-    if (!box) return;
-    if (!list.length) {
-      box.innerHTML = '&lt;div class=&quot;memo-empty&quot;&gt;' + (S.err ? '아직 불러오지 못했습니다. [↻ 새로고침]을 눌러 주세요.' : '저장된 메모가 없습니다.') + '&lt;/div&gt;';
-      return;
-    }
-    box.innerHTML = list.slice().reverse().map(function (x) {
-      var t = timeText(x.time);
-      return '&lt;div class=&quot;memo-item&quot;&gt;' +
-        (t ? '&lt;span class=&quot;t&quot;&gt;' + esc(t) + '&lt;/span&gt;' : '') +
-        '&lt;div class=&quot;m&quot;&gt;' + esc(x.memo) + '&lt;/div&gt;&lt;/div&gt;';
-    }).join('');
-  }
-
-  function render() {
-    var common = [], mine = [];
-    (S.items || []).forEach(function (x) {
-      var k = pageKey(x.page);
-      if (k === '공통') common.push(x);
-      else if (k === PAGE) mine.push(x);
-    });
-    draw('common', common);
-    draw('page', mine);
-  }
-
-  function load() {
-    return fetch(MEMO_URL, { method: 'GET', cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(function (t) {
-        var j = null;
-        try { j = JSON.parse(t); } catch (e) { throw new Error('시트 응답을 읽지 못했습니다'); }
-        if (!j || j.ok === false) throw new Error('시트 응답 오류');
-        var arr = j.items || j.list || j.rows || [];
-        S.items = (arr || []).map(norm).filter(function (x) { return x &amp;&amp; x.memo; });
-        S.err = '';
-        var d = new Date();
-        render();
-        setState('불러옴 ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ' · ' + S.items.length + '건');
-        return S.items;
-      })
-      .catch(function (e) {
-        S.err = (e &amp;&amp; e.message) ? e.message : '연결 실패';
-        setState('시트 연결 실패 — ' + S.err);
-        render();
-        throw e;
-      });
-  }
-
-  function post(payload) {
-    var body = JSON.stringify(payload);
-    return fetch(MEMO_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: body,
-      redirect: 'follow'
-    }).then(function (r) {
-      return r.text().then(function (t) { return { status: r.status, text: t }; });
-    }).then(function (o) {
-      var j = null;
-      try { j = JSON.parse(o.text); } catch (e) { }
-      if (j &amp;&amp; j.ok === false) throw new Error('시트가 저장을 거부했습니다');
-      return j || { ok: true };
-    }).catch(function () {
-      return fetch(MEMO_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: body
-      }).then(function () { return { ok: null, fallback: true }; });
-    });
-  }
-
-  function save(w) {
-    if (S.busy) return;
-    var page = (w === 'common') ? '공통' : PAGE;
-    var ta = taEl(w);
-    var memo = (ta &amp;&amp; ta.value ? ta.value : '').trim();
-    if (!memo) {
-      setHint(w, '적은 내용이 없습니다. 한 줄이라도 적어 주세요.');
-      if (ta) ta.focus();
-      return;
-    }
-    S.busy = true;
-    var btn = byId(w === 'common' ? 'save-common' : 'save-page');
-    if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
-    setHint(w, '저장 중…');
-    post({ page: page, memo: memo }).then(function () {
-      if (ta) ta.value = '';
-      stopVoice();
-      setHint(w, '저장 요청을 보냈습니다. 목록을 다시 불러오는 중…');
-      return load().then(function (list) {
-        var found = (list || []).some(function (x) {
-          return String(x.memo).trim() === memo &amp;&amp; pageKey(x.page) === pageKey(page);
-        });
-        if (found) setHint(w, '저장했습니다. (' + page + ')');
-        else setHint(w, '⚠️ 저장 요청은 보냈지만 목록에서 확인되지 않았습니다. 잠시 뒤 [↻ 새로고침]을 눌러 확인해 주세요.');
-      }).catch(function () {
-        S.items.push({ page: page, memo: memo, time: new Date().toISOString() });
-        render();
-        setHint(w, '저장 요청을 보냈습니다. (시트 목록은 아직 확인하지 못했습니다 — [↻ 새로고침])');
-      });
-    }).catch(function (e) {
-      setHint(w, '저장하지 못했습니다 — ' + ((e &amp;&amp; e.message) || '연결 오류') + ' · 잠시 뒤 다시 눌러 주세요.');
-    }).then(function () {
-      S.busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = '저장'; }
-    });
-  }
-
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-
-  function setVoiceBtn(w, on) {
-    var b = byId(w === 'common' ? 'voice-common' : 'voice-page');
-    if (!b) return;
-    b.classList.toggle('on', !!on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.textContent = on ? '⏹ 음성입력 중지' : '🎙️ 음성입력';
-  }
-  function stopVoice() {
-    if (S.rec) { try { S.rec.stop(); } catch (e) { } }
-    if (S.which) setVoiceBtn(S.which, false);
-    S.rec = null; S.which = null; S.base = '';
-  }
-  function voiceToggle(w) {
-    if (!SR) {
-      setHint(w, '이 브라우저는 음성인식을 지원하지 않습니다. PC 크롬에서 열면 마이크로 말해 적을 수 있고, 지금은 타자로 적어 주세요.');
-      return;
-    }
-    if (S.which === w) { stopVoice(); setHint(w, '음성입력을 멈췄습니다.'); return; }
-    stopVoice();
-    var ta = taEl(w);
-    var rec = new SR();
-    rec.lang = 'ko-KR';
-    rec.continuous = true;
-    rec.interimResults = true;
-    S.rec = rec; S.which = w;
-    S.base = (ta &amp;&amp; ta.value ? ta.value : '');
-    if (S.base &amp;&amp; !/\s$/.test(S.base)) S.base += ' ';
-    var started = false;
-    var watchdog = null;
-    rec.onstart = function () {
-      started = true;
-      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
-      setVoiceBtn(w, true);
-      setHint(w, '듣고 있습니다. 말씀하세요. (다시 누르면 멈춥니다)');
-    };
-    rec.onresult = function (ev) {
-      var fin = '', itm = '';
-      for (var i = ev.resultIndex; i &lt; ev.results.length; i++) {
-        var r = ev.results[i];
-        if (r.isFinal) fin += r[0].transcript; else itm += r[0].transcript;
-      }
-      if (fin) S.base += fin;
-      if (ta) { ta.value = S.base + itm; ta.scrollTop = ta.scrollHeight; }
-    };
-    rec.onerror = function (ev) {
-      var m = {
-        'not-allowed': '마이크 권한이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꿔 주세요.',
-        'service-not-allowed': '마이크 권한이 막혀 있습니다. 크롬 설정에서 이 사이트의 마이크를 허용해 주세요.',
-        'no-speech': '말소리가 들리지 않았습니다. 마이크 가까이에서 다시 말해 주세요.',
-        'audio-capture': '마이크를 찾지 못했습니다. 마이크 연결을 확인해 주세요.',
-        'network': '음성인식 서버에 연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'
-      }[ev.error] || ('음성인식 오류: ' + ev.error);
-      setHint(w, m);
-    };
-    rec.onend = function () {
-      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
-      if (S.which === w) { setVoiceBtn(w, false); S.rec = null; S.which = null; }
-    };
-    try { rec.start(); } catch (e) {
-      setHint(w, '음성인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
-    }
-    watchdog = setTimeout(function () {
-      if (started || S.which !== w) return;
-      setHint(w, '음성인식이 시작되지 않았습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용을 확인하고 다시 눌러 주세요.');
-      try { rec.stop(); } catch (e) { }
-    }, 5000);
-  }
-
-  function openMemo() {
-    var bg = byId('memo-bg');
-    if (!bg) return;
-    bg.hidden = false;
-    bg.classList.add('on');
-    document.body.classList.add('memo-open');
-    setHint('common', ''); setHint('page', '');
-    render();
-    setState('불러오는 중…');
-    load().catch(function () { });
-    if (S.timer) clearInterval(S.timer);
-    S.timer = setInterval(function () {
-      var b = byId('memo-bg');
-      if (b &amp;&amp; b.classList.contains('on')) load().catch(function () { });
-    }, 20000);
-    setTimeout(function () {
-      if (window.innerWidth &gt; 860) { var ta = byId('ta-page'); if (ta) ta.focus(); }
-    }, 90);
-  }
-  function closeMemo() {
-    var bg = byId('memo-bg');
-    if (bg) { bg.hidden = true; bg.classList.remove('on'); }
-    document.body.classList.remove('memo-open');
-    if (S.timer) { clearInterval(S.timer); S.timer = null; }
-    stopVoice();
-  }
-
-  document.addEventListener('click', function (e) { if (e.target &amp;&amp; e.target.id === 'memo-bg') closeMemo(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    var m = byId('memo-bg');
-    if (m &amp;&amp; m.classList.contains('on')) closeMemo();
-  });
-
-  window.memoOpen = openMemo;
-  window.memoClose = closeMemo;
-  window.memoSave = save;
-  window.memoVoice = voiceToggle;
-  window.memoLoad = function () { load().catch(function () { }); };
-})();
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
@@ -25236,7 +25011,7 @@ bindQA();
   var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
   var PAGE_OF = {
     registry_sample_screen: '등기부등본 보기',
-    owner_sample_screen: '소유자 노선도 v3',
+    owner_sample_screen: '소유자·채무자 화면 v4',
     search_screen: '1페이지',
     login_screen: '2페이지',
     result_screen: '3페이지',
@@ -25348,7 +25123,7 @@ bindQA();
     if (/^[1-5]$/.test(s)) return s + '페이지';
     if (/^3-?4$/.test(s)) return '3페이지';
     if (/^등기부등본(보기|분석표|요약)?$/.test(s)) return '등기부등본 보기';
-    if (/^소유자노선도(v3|3)?$/.test(s)) return '소유자 노선도 v3';
+    if (/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v[34]|[34])?$/.test(s)) return '소유자·채무자 화면 v4';
     return raw;
   }
 
