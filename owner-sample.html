@@ -1047,6 +1047,185 @@ body.no-anim #rails .train{display:none;}
   .vid-grid{grid-template-columns:1fr;}
   .case-line .cno{font-size:15.6px;}
 }
+
+/* =====================================================================
+   v35 (2026-12-06) — 시트 90~105행 일괄 수정
+     A 기본값·여백·도로명·낙찰 금액·줄간격  B 대응전략
+     C 날짜 계산식(③ 낙찰일 기준 ④~⑬)  D 오른쪽 정렬 0건  Q&A 공 통일
+   ===================================================================== */
+:root{ --st-12:#D8558F; --st-13:#D8558F; }
+
+/* --- A2. 91행 — 큰 제목과 Ⅰ 사이 2줄 여백 --- */
+#sec1 .sec-t{margin-top:34px;}
+
+/* --- A3. 재검수 1 — 도로명 주소는 소재지 글자 바로 옆(왼쪽 붙임, 70%) --- */
+.info .v.addr{display:flex; flex-wrap:wrap; align-items:baseline; gap:0;}
+.info .v.addr .a-main{flex:0 1 auto; min-width:0;}
+.info .v.addr .a-road{flex:0 1 auto; text-align:left; margin-left:7px; font-size:.7em;
+  font-weight:800; color:var(--ink2); letter-spacing:-.01em; white-space:nowrap;}
+@media (max-width:1099px){
+  .info .v.addr .a-road{flex:0 0 100%; margin-left:0; margin-top:1px; white-space:normal;}
+}
+
+/* --- A4. 낙찰 금액 옆 작은 비율 --- */
+.info .v.bid-amt .pct{font-size:12.2px; font-weight:800; color:var(--muted); margin-left:6px; letter-spacing:-.01em;}
+
+/* --- A5. 102행 — 기본정보 행간 30% 축소 (10px → 7px) --- */
+.info .l,.info .v{padding-top:4px; padding-bottom:4px;}
+
+/* --- A6·A7. 101행 — 3줄 설명 줄간격 50% 축소 + 문장 사이 깔끔한 실선 --- */
+.info-foot{margin-top:6px; font-size:12.4px; color:var(--muted); line-height:1.05;}
+.info-foot .fl{display:block; padding:0;}
+.info-foot .fl ~ .fl{border-top:1px solid var(--rule2); margin-top:1px; padding-top:1px;}
+.info-foot .diag{display:none !important;}
+
+/* --- B. Ⅱ. 대응전략 --- */
+.strategy-lock{text-align:left; margin:0 0 8px; font-size:12.6px; font-weight:700; color:var(--muted);}
+.strategy-lock b{color:var(--ink2);}
+.strategy{padding:12px 18px;}
+.strategy-body{padding:2px 4px 4px; text-align:left;}
+
+/* --- C. 노선도 — 13역 같은 가로 간격 (양쪽 줄 모두 7칸) --- */
+.srow.top{grid-template-columns:repeat(7,minmax(0,1fr)); padding-right:0; margin-bottom:66px;}
+.srow.bot{grid-template-columns:repeat(7,minmax(0,1fr)); padding-right:0;}
+.rail-blank{display:block;}
+.stn{grid-template-rows:132px 52px auto;}
+.stn .dw{height:52px;}
+
+/* 역 라벨 — 날짜 · 역명만 (설명 줄 삭제) */
+.stn .when{font-size:13.4px; font-weight:900; color:#16202E; letter-spacing:-.01em; white-space:nowrap;}
+.stn .when .dw2{display:none;}
+.stn .nm3{font-size:13.4px; font-weight:900; color:#16202E; line-height:1.25; letter-spacing:-.02em;}
+.stn .when-line{display:flex; align-items:baseline; justify-content:center; gap:4px; flex-wrap:nowrap;}
+.stn .hh-only{color:var(--red); font-weight:900; font-size:12.6px; animation:blinkSoft 1.4s ease-in-out infinite;}
+.stn .free-blue{font-size:12.4px; font-weight:900; color:var(--blue); letter-spacing:-.02em;
+  animation:blinkSoft 1.6s ease-in-out infinite; white-space:nowrap;}
+.stn .fee-blue{font-size:11.2px; font-weight:900; color:var(--blue); letter-spacing:-.03em; white-space:nowrap;}
+.stn .fee-blue .amt{font-variant-numeric:tabular-nums;}
+.stn.past .when{color:#4A525E; font-weight:800;}
+.stn.past .nm3{color:#3A424E; font-weight:800;}
+
+/* 공(원) — 채움 원 흰 글씨 */
+.stn .dot{width:36px; height:36px; border:2.5px solid #1B2534; background:#fff; color:#1B2534;}
+.stn .dot .n{color:#1B2534; font-size:14.6px; font-weight:900;}
+.stn.next .dot{border-color:#1B2534; background:#fff;}
+.stn.next .dot .n{color:#121B28;}
+.stn.past .dot{background:#F2F3F5; border-color:#C7CCD4;}
+.stn.past .dot .n{color:#4A525E;}
+/* 4번 — 빨간 채움 ↔ 녹색 채움 토글 */
+.stn.s4 .dot{width:50px; height:50px; padding:0; border:0;
+  background:radial-gradient(circle at 34% 30%,#E2544A 0%,#C0392B 55%,#9B2F2F 100%);
+  box-shadow:0 0 0 6px rgba(192,57,43,.13), 0 6px 16px rgba(192,57,43,.28);}
+.stn.s4 .dot .n{background:none; color:#fff; font-size:17px;}
+.stn.s4.green .dot{background:radial-gradient(circle at 34% 30%,#4E9E79 0%,#2A6C4E 58%,#1B4634 100%);
+  box-shadow:0 0 0 6px rgba(42,108,78,.15), 0 6px 16px rgba(42,108,78,.26);}
+.stn.s4.green .dot .n{color:#fff;}
+.stn.s4 .dw::before{top:-7px; font-size:11px; color:var(--red);}
+.stn.s4.green .dw::before{color:var(--green);}
+.stn.s4.green .when,.stn.s4.green .free-blue,.stn.s4.green .fee-blue,.stn.s4.green .nm3,
+.stn.tog.green .when,.stn.tog.green .free-blue,.stn.tog.green .fee-blue,.stn.tog.green .nm3{visibility:hidden;}
+.stn.fee.s4 .dot{background:radial-gradient(circle at 34% 30%,#E2544A 0%,#C0392B 55%,#9B2F2F 100%);
+  box-shadow:0 0 0 6px rgba(192,57,43,.13), 0 6px 16px rgba(192,57,43,.28); animation:none;}
+.stn.fee.s4 .dot .n{color:#fff;}
+.stn.fee.s4 .dw::before{color:var(--red);}
+.stn.fee.s4.green .dw::before{color:var(--green);}
+.stn.fee.s4.green .dot{background:radial-gradient(circle at 34% 30%,#4E9E79 0%,#2A6C4E 58%,#1B4634 100%);
+  box-shadow:0 0 0 6px rgba(42,108,78,.15), 0 6px 16px rgba(42,108,78,.26);}
+/* 5번 — 분홍 채움 */
+.stn.fee .dot{width:46px; height:46px; padding:0; border:0;
+  background:radial-gradient(circle at 36% 32%,#DC6BA3 0%,#D8558F 55%,#A81F63 100%);
+  box-shadow:0 0 0 5px rgba(216,85,143,.14), 0 5px 14px rgba(216,85,143,.26);
+  animation:pinkPulse 2.6s ease-in-out infinite, pinkBlink 2.6s ease-in-out infinite;}
+.stn.fee .dot .n{background:none; color:#fff; font-size:16px;}
+.stn.fee .dot{animation:none;}
+/* 12·13번 — 흰 바탕 분홍 테두리 분홍 글씨 + 분홍 깜빡임 */
+.stn.exec .dot{background:#fff; border:2.5px solid var(--st-12); color:var(--st-12);
+  width:38px; height:38px;
+  animation:blinkSoft 1.8s ease-in-out infinite;}
+.stn.exec .dot .n{color:var(--st-12); font-size:14px;}
+.stn.exec .when,.stn.exec .nm3{color:var(--st-12); animation:blinkSoft 1.8s ease-in-out infinite;}
+.stn.exec .nm3{text-decoration:underline; text-decoration-style:dotted;
+  text-decoration-thickness:1px; text-underline-offset:3px;}
+
+/* 4·5번은 역명을 공 아래에 쓰므로 위 라벨에서는 이름을 감춘다 */
+.stn.tog[data-k="4"] .nm3,.stn.tog[data-k="5"] .nm3,.stn.fee .nm3{display:none;}
+.stn.s4 .under,.stn.fee .under{padding-top:9px;}
+
+/* 선택 표시 — 채움 원은 테두리 대신 아래 이름 밑줄로 */
+.stn.s4[aria-pressed="true"] .dot,.stn.fee[aria-pressed="true"] .dot{outline:none;}
+.stn.s4[aria-pressed="true"] .nmcap,.stn.fee[aria-pressed="true"] .nmcap{text-decoration:underline;
+  text-decoration-thickness:1px; text-underline-offset:3px;}
+
+/* 4·5번 아래 — 1차·2차 이의신청 (D-N일) */
+.stn .under .nmcap{font-size:12.4px; font-weight:900; letter-spacing:-.02em; color:var(--stc,#3F4753);}
+.stn .under .nmcap b{font-weight:900;}
+.stn.s4 .under .nmcap{color:var(--red);}
+.stn.fee .under .nmcap{color:var(--pink-deep);}
+.stn.s4.green .under .nmcap{color:var(--green);}
+
+/* 7일 막대 — 세로 구분선 두께 수준으로 얇게 */
+.bars .bline{stroke-width:1.2px;}
+.bars .btick{stroke-width:0.8px; opacity:.7;}
+
+/* --- D19. 오른쪽 정렬 제거 --- */
+.anim-toggle{margin-left:0;}
+.next-stop{margin-left:0;}
+.dc-foot{justify-content:flex-start;}
+.dc-foot .qa-jump{margin-right:0;}
+
+/* 지금 내리실 역 — 번 없이 빨강↔녹색 공 */
+.map-badge{display:inline-flex; align-items:center; gap:7px;}
+.map-badge .mk{display:inline-flex; align-items:center; justify-content:center;
+  width:24px; height:24px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12.6px; font-weight:900; font-variant-numeric:tabular-nums;
+  box-shadow:0 0 0 4px rgba(192,57,43,.12);}
+.map-badge .mk.green{background:var(--green); box-shadow:0 0 0 4px rgba(42,108,78,.14);}
+
+/* Q&A 탭 — 채움 공 */
+.qa-tab .tab-c{display:inline-flex; align-items:center; justify-content:center;
+  width:19px; height:19px; border-radius:50%; color:#fff; font-size:11.2px; font-weight:900;
+  margin-right:6px; vertical-align:-2px; font-variant-numeric:tabular-nums;}
+.qa-tab .tab-c.red{background:var(--red);}
+.qa-tab .tab-c.pink{background:var(--pink);}
+.qa-tab .tab-c.green{background:var(--green);}
+.qa-tab[aria-selected="true"] .tab-c.red,
+.qa-tab[aria-selected="true"] .tab-c.pink,
+.qa-tab[aria-selected="true"] .tab-c.green{box-shadow:0 0 0 2px rgba(255,255,255,.55);}
+
+/* Q&A 도구 — 왼쪽 정렬 */
+.qa-tools{justify-content:flex-start;}
+.qa-combo{order:0;}
+.qa-search{flex:1 1 260px;}
+
+/* --- A21. 93행 — 이사 갈 집 빨간 글씨 --- */
+.move-line{color:var(--red);}
+.move-line a{color:var(--red); font-weight:900; border-bottom-color:var(--red-line);}
+.move-line a:hover{border-bottom-color:var(--red);}
+
+@media (max-width:1099px){
+  .stn.tog .dw::before{display:none;}
+  .stn .under .nmcap{display:inline-block;}
+}
+
+/* 녹색(회생·파산) — 4번 이후 선로·역만 감춘다 */
+.srows.green-mode .rail.future,.srows.green-mode .flow,.srows.green-mode .chev{opacity:0; transition:opacity .5s ease;}
+.srows.green-mode.hide-barb .bgrp.bar-b{opacity:0; transition:opacity .5s ease;}
+
+/* 94행 — (시간) 말풍선 */
+.tip{position:relative; cursor:help;}
+.tip::after{content:attr(data-tip); position:absolute; left:50%; bottom:145%;
+  transform:translateX(-50%); background:#0B1420; color:#fff; font-size:11.4px; font-weight:700;
+  white-space:nowrap; padding:5px 9px; border-radius:6px; opacity:0; pointer-events:none;
+  transition:opacity .15s ease; z-index:60; box-shadow:0 6px 18px rgba(8,20,35,.28);}
+.tip:hover::after,.tip:focus::after{opacity:1;}
+.stn.tog .dw{height:60px;}
+.stn.tog .dw::before{top:-10px;}
+.stn.tog .lbl{padding-bottom:18px;}
+.stn .nm3 .cam{display:inline-block; margin-left:5px; font-size:10px; line-height:1;
+  vertical-align:2px; cursor:pointer; animation:blinkSoft 2s ease-in-out infinite;}
+
+/* 4·5·12번 유튜브 미리보기 (공용 팝업) */
+.cam-pop .cp-h{display:flex; align-items:center; gap:6px;}
 </style>
 </head>
 <body>
@@ -1065,14 +1244,14 @@ body.no-anim #rails .train{display:none;}
       <div class="entry-field">
         <label for="q-case">사건번호</label>
         <input id="q-case" name="case" type="text" inputmode="text" enterkeyhint="next"
-               placeholder="2025타경58287" autocomplete="off" spellcheck="false" />
+               value="2025-58287" placeholder="2025타경58287" autocomplete="off" spellcheck="false" />
         <p class="entry-hint">숫자만(<b>58287</b>)·<b>타경</b>·하이픈, 어느 표기로 적으셔도 찾습니다.</p>
       </div>
 
       <div class="entry-field">
         <label for="q-code" id="q-code-label">본인 확인 &middot; 난수번호 10자리</label>
         <input id="q-code" name="code" type="text" inputmode="numeric" enterkeyhint="done"
-               placeholder="12024-04003" autocomplete="off" spellcheck="false" />
+               value="11190-30104" placeholder="12024-04003" autocomplete="off" spellcheck="false" />
         <p class="entry-hint" id="q-code-hint">우편물 위쪽에 적힌 10자리 번호입니다. 하이픈은 넣지 않으셔도 됩니다.</p>
       </div>
 
@@ -1136,13 +1315,9 @@ body.no-anim #rails .train{display:none;}
   <div class="info info-rest" id="info">
     <div class="r">
       <div class="l">낙찰일</div>
-      <div class="v" style="grid-column:2 / -1;" data-cell="bid"></div>
-    </div>
-    <div class="r">
-      <div class="l">낙찰 금액</div>
+      <div class="v" data-cell="bid"></div>
+      <div class="l pair2">낙찰 금액</div>
       <div class="v bid-amt" data-cell="bidamt"></div>
-      <div class="l pair2">최초대비</div>
-      <div class="v" data-cell="bidpct"></div>
     </div>
     <div class="r">
       <div class="l">매각결정기일</div>
@@ -1180,10 +1355,7 @@ body.no-anim #rails .train{display:none;}
   <section class="sec" id="sec2">
     <h2 class="sec-t">Ⅱ. 대응전략</h2>
     <div class="strategy">
-      <div class="strategy-h">
-        <b>대응전략</b>
-        <span class="badge">핵심 전략은 상담에서 안내</span>
-      </div>
+      <p class="strategy-lock">🔒 <b>핵심 대응전략과 노하우</b>는 사건마다 달라, 상담해서 자세히 안내해 드립니다.</p>
       <div class="strategy-body blurred" aria-hidden="true">
         <p>
           <b>매각 제외 물건</b>(법정지상권 · 차지권 · 수목 소유권 주장 등)에 대한<br>
@@ -1191,7 +1363,6 @@ body.no-anim #rails .train{display:none;}
           같은 사건이라도 준비 시점에 따라 결과가 갈립니다.
         </p>
       </div>
-      <p class="strategy-lock">🔒 <b>핵심 대응전략과 노하우</b>는 사건마다 달라, 전화 상담에서 자세히 안내해 드립니다.</p>
     </div>
   </section>
 
@@ -1201,7 +1372,7 @@ body.no-anim #rails .train{display:none;}
 
     <div class="map-card">
       <div class="map-top">
-        <span class="map-badge" id="map-badge">지금 내리실 역 · <span class="nst" style="color:var(--st-4)">4</span>번</span>
+        <span class="map-badge" id="map-badge">지금 내리실 역 <span class="mk" id="map-mk">4</span></span>
         <button type="button" class="anim-toggle" id="anim-toggle" aria-pressed="false">
           <span aria-hidden="true">⏸</span><span class="at-tx">애니메이션 끄기</span>
         </button>
@@ -1242,20 +1413,20 @@ body.no-anim #rails .train{display:none;}
     <div class="qa-tools">
       <div class="qa-tabs" role="tablist" aria-label="질문 분류">
         <button type="button" class="qa-tab" role="tab" data-tab="all" aria-selected="true">전체<span class="cnt" data-cnt="all"></span></button>
-        <button type="button" class="qa-tab t4" role="tab" data-tab="1" aria-selected="false"><span class="nst" style="color:var(--st-4)">4</span>번 · 1차 이의신청<span class="cnt" data-cnt="1"></span></button>
-        <button type="button" class="qa-tab t5" role="tab" data-tab="2" aria-selected="false"><span class="nst" style="color:var(--st-5)">5</span>번 · 2차 이의신청<span class="cnt" data-cnt="2"></span></button>
-        <button type="button" class="qa-tab tr" role="tab" data-tab="r" aria-selected="false">회생·파산<span class="cnt" data-cnt="r"></span></button>
-      </div>
-      <div class="qa-search" id="qa-search-wrap">
-        <span class="ic" aria-hidden="true">🔍</span>
-        <input type="search" id="qa-search" placeholder="궁금한 말이나 번호(예: 17, 공탁금, 이사)" aria-label="질의응답 키워드·번호 검색" />
-        <button type="button" class="clr" id="qa-clear" aria-label="검색어 지우기">✕</button>
+        <button type="button" class="qa-tab t4" role="tab" data-tab="1" aria-selected="false"><span class="tab-c red">4</span>1차 이의신청<span class="cnt" data-cnt="1"></span></button>
+        <button type="button" class="qa-tab t5" role="tab" data-tab="2" aria-selected="false"><span class="tab-c pink">5</span>2차 이의신청<span class="cnt" data-cnt="2"></span></button>
+        <button type="button" class="qa-tab tr" role="tab" data-tab="r" aria-selected="false"><span class="tab-c green">4</span>회생·파산<span class="cnt" data-cnt="r"></span></button>
       </div>
       <label class="qa-combo">역별
         <select id="qa-stop" aria-label="역별 질문 보기">
           <option value="">전체 역</option>
         </select>
       </label>
+      <div class="qa-search" id="qa-search-wrap">
+        <span class="ic" aria-hidden="true">🔍</span>
+        <input type="search" id="qa-search" placeholder="궁금한 말이나 번호(예: 17, 공탁금, 이사)" aria-label="질의응답 키워드·번호 검색" />
+        <button type="button" class="clr" id="qa-clear" aria-label="검색어 지우기">✕</button>
+      </div>
     </div>
 
     <div class="qa-pin" id="qa-pin"></div>
@@ -1377,25 +1548,38 @@ var DateU = (function () {
 })();
 
 var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
-var A = FIXED_ANCHOR ? DateU.parse(FIXED_ANCHOR) : null;   /* 모르면 추정하지 않는다 */   /* 매각결정기일 */
+/* 105행 — 날짜 계산 공식: ③ 낙찰일 기준
+   ④ = ③+7 · ⑤ = ④+7 · ⑥ = ⑤+1 · ⑦ = ⑥+30 · ⑧ = ⑦+7
+   ⑩ = ⑦+30 · ⑨ = ⑩-3 · ⑪ = ⑩+7 · ⑫ = ⑧+1~2개월 · ⑬ = ⑫+1~2개월  */
+var BASE = CASE.saleDate ? DateU.parse(CASE.saleDate) : null;   /* ③ 낙찰일 */
 
-function addA(n) { return A ? DateU.addDays(A, n) : null; }   /* 매각결정기일이 없으면 계산하지 않는다 */
+function addA(n) { return BASE ? DateU.addDays(BASE, n) : null; }   /* 낙찰일이 없으면 계산하지 않는다 */
+function addMon(m, n) {
+  if (!m) return null;
+  var x = new Date(m.getTime());
+  var day = x.getDate();
+  x.setDate(1);
+  x.setMonth(x.getMonth() + n);
+  var last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
+  x.setDate(Math.min(day, last));
+  return x;
+}
 var D = {
   1:  CASE.startDate ? DateU.parse(CASE.startDate) : null,   /* 경매개시 = 개시결정일 (데이터 없음) */
   2:  CASE.appraisalDate ? DateU.parse(CASE.appraisalDate) : null,   /* 현황·감정 = 감정일 (데이터 없음) */
-  3:  CASE.saleDate ? DateU.parse(CASE.saleDate) : null,     /* 매각기일·낙찰 */
-  4:  A,                        /* 1차 이의신청 = 매각결정기일 */
-  5:  addA(7),                  /* 2차 이의신청 */
-  6:  addA(8),                  /* 대금 납부 통보 */
-  7:  addA(39),                 /* 대금 납부 */
-  8:  addA(46),                 /* 인도명령 결정 */
-  9:  addA(67),                 /* 채무자 배당이의 */
-  10: addA(70),                 /* 배당기일·배당이의 */
-  11: addA(77)                  /* 배당이의 소송 */
+  3:  BASE,                     /* ③ 낙찰일 */
+  4:  addA(7),                  /* ④ 1차 이의신청(매각결정기일) = ③+7 */
+  5:  addA(14),                 /* ⑤ 2차 이의신청(매각결정확정기일) = ④+7 */
+  6:  addA(15),                 /* ⑥ 대금납부통보 = ⑤+1 */
+  7:  addA(45),                 /* ⑦ 대금납부기한 등 = ⑥+30 */
+  8:  addA(52),                 /* ⑧ 인도명령결정 = ⑦+7 */
+  10: addA(75),                 /* ⑩ 배당기일·배당이의 = ⑦+30 */
+  9:  addA(72),                 /* ⑨ 채무자배당이의 = ⑩-3 */
+  11: addA(82)                  /* ⑪ 배당이의 소송 = ⑩+7 */
 };
 var PER = {
-  12: { from: addA(56),  to: addA(84) },    /* 강제집행 예고 */
-  13: { from: addA(84),  to: addA(115) }    /* 강제집행 */
+  12: { from: addMon(addA(52), 1), to: addMon(addA(52), 2) },    /* ⑫ 강제집행 예고 = ⑧+1~2개월 */
+  13: { from: addMon(addA(52), 2), to: addMon(addA(52), 3) }     /* ⑬ 강제집행 = ⑫+1~2개월 */
 };
 PER[12].txt = (PER[12].from ? DateU.period(PER[12].from, PER[12].to) : '확인 필요');
 PER[13].txt = (PER[13].from ? DateU.period(PER[13].from, PER[13].to) : '확인 필요');
@@ -1422,7 +1606,7 @@ var BOND_MAN = manText(MONEY10);
 /* 오늘 위치 — 1차 마감(A 14:00)이 지났으면 2차부터 */
 var NOWDT = new Date();
 /* 1차 마감 시각을 모르면 그 날 24시를 기준으로 본다 — 지났다고 단정하지 않기 위해 */
-var A_DEADLINE = A ? new Date(A.getTime()) : null;
+var A_DEADLINE = D[4] ? new Date(D[4].getTime()) : null;
 if (A_DEADLINE) A_DEADLINE.setHours(TM ? TM.h : 23, TM ? TM.m : 59, 0, 0);
 var PASSED1 = A_DEADLINE ? (NOWDT > A_DEADLINE) : false;
 
@@ -1435,6 +1619,13 @@ var CUR = 4;
   if (CUR < 4) CUR = 4;
 })();
 var STAGE2 = PASSED1 || CUR >= 5;      /* 이미 2차 단계 → 1차 유도(무료 안내·비교 카드)를 숨긴다 */
+/* v35 추가 확정 — 지금 내리실 역(4~13)은 언제나 빨강↔녹색(회생·파산) 토글 역이다 */
+var TOG = (CUR >= 4) ? CUR : 0;
+function togCapText() {
+  var d = (TOG === 4 || TOG === 5) ? ddayOf(TOG) : null;
+  var base = (TOG === 4) ? '1차 이의신청' : (TOG === 5 ? '2차 이의신청' : '눌러서 회생·파산 보기');
+  return base + (d === null ? '' : ' (D-' + d + '일)');
+}
 
 /* 공탁금 병기 — 어느 쪽을 크게 보여줄지는 사건 단계가 정한다.
    1차 단계 대상자에게는 0이 많은 원 단위 전체 숫자를 크게(실감), 2차 단계 대상자에게는
@@ -1480,16 +1671,16 @@ function CHK(v) {
   function chk() { return '<b style="color:var(--red-deep)">확인 필요</b>'; }
 
   cell('bid', (D[3] ? f(D[3]) + dw(D[3]) : chk()) + ' <span class="sub">매각허가 전</span>');
-  /* 85행 — 낙찰일 아래 낙찰 금액 행 (최초 매각가 대비 %) */
-  cell('bidamt', CASE.bidPrice ? DateU.money(CASE.bidPrice) + '원' : chk());
-  cell('bidpct', (CASE.bidPrice && CASE.firstPrice)
-    ? '최초매각가의 <b>' + (CASE.bidPrice / CASE.firstPrice * 100).toFixed(1) + '%</b>'
+  /* 91행 — 낙찰 금액은 낙찰일 옆 칸, 최초매각가액 대비 비율은 그 옆에 작게 */
+  cell('bidamt', CASE.bidPrice
+    ? DateU.money(CASE.bidPrice) + '원' +
+      (CASE.firstPrice ? '<span class="pct">(최초매각가액의 ' + (CASE.bidPrice / CASE.firstPrice * 100).toFixed(1) + '%)</span>' : '')
     : chk());
   cell('decision', D[4]
     ? f(D[4]) + dw(D[4]) + ' <b class="' + (TM ? '' : 'trial-when') + '">' + (TM ? DEC_HHMM : '(재판 시간 확인)') + '</b>'
     : chk());
   cell('fixed', D[5] ? y(5) : chk());
-  cell('paydue', '미지정 <span class="sub">(법원 지정 전)</span>');
+  cell('paydue', D[7] ? f(D[7]) + ' <span class="tick">예상</span>' : chk());
   cell('paiddate', '해당없음');
   cell('delivery', '미지정 <span class="sub">(대금 완납 후 신청)</span>');
 
@@ -1557,17 +1748,29 @@ var ST = [
 
 function stateOf(k) { return k < CUR ? 'past' : (k === CUR ? 'now' : 'next'); }
 
+/* 96행 — 연. 월. 일 사이를 띄어 쓴다 (요일 없음) */
+function fmtD(d) {
+  return d ? (d.getFullYear() + '. ' + DateU.pad(d.getMonth() + 1) + '. ' + DateU.pad(d.getDate())) : '';
+}
+
 function whenHtml(k) {
   if (PER[k]) return PER[k].from ? PER[k].txt : '<span class="chk-when">확인 필요</span>';
   var d = D[k];
-  if (!d) return '<span class="chk-when">확인 필요</span>';
-  var s = DateU.fmt(d) + ' <span class="dw2">(' + DateU.dow(d) + ')</span>';
-  if (k === 4) s += ' <b class="hh">' + (TM ? DEC_HHMM : '시간 확인') + '</b>';
-  if (k === CUR) {
-    var dd = Math.round((d - TODAY) / 86400000);
-    if (dd >= 0) s += ' <span class="dd">D-' + dd + '</span>';
+  /* 103행 — 1·2번 역의 `확인 필요` 글씨 삭제 */
+  if (!d) return (k <= 2) ? '' : '<span class="chk-when">확인 필요</span>';
+  var s = fmtD(d);
+  if (k === 4) {
+    /* 94행 — 날짜 옆 `(시간)`만 깜빡임 + 말풍선 */
+    s += ' <span class="hh-only tip" tabindex="0" data-tip="재판시간은 법원에서 꼭 확인해보시기 바랍니다.">(시간)</span>';
   }
   return s;
+}
+
+function ddayOf(k) {
+  var d = D[k];
+  if (!d) return null;
+  var dd = Math.round((d - TODAY) / 86400000);
+  return dd < 0 ? 0 : dd;
 }
 
 /* D3. 역 색 정의 — CSS 변수(--st-N) 한 곳에서 가져온다 */
@@ -1585,46 +1788,49 @@ function stationHtml(s) {
   if (s.k <= 3) extra += ' nolink';          /* 70행 — 1·2·3번 역은 눌러도 열리지 않는다 */
   if (s.k === 1) extra += ' head';
   if (s.k === 13) extra += ' tail';
-  if (s.k === 4) extra += ' s4';
+  if (s.k === TOG) extra += ' s4';          /* 현 역 — 빨강 채움 + ▼ + 빨강↔녹색 토글 */
   if (s.k === 5) extra += ' fee';
   if (s.k === 12 || s.k === 13) extra += ' exec';
   var cls = 'stn ' + st + extra;
   var c = stColor(s.k);
   var style = c ? ' style="--stc:' + c + '"' : '';
 
-  var big = '';
-  /* 69행 — 3번 역은 낙찰일 + 낙찰금액·% (흐리지 않게) */
-  if (s.k === 3 && CASE.bidPrice && CASE.firstPrice) {
-    big = '<span class="big-bid">' + DateU.money(CASE.bidPrice) + '원 <em>(' +
-      (CASE.bidPrice / CASE.firstPrice * 100).toFixed(1) + '%)</em></span>';
-  }
-  if (s.k === 4 && !STAGE2) big = '<span class="big-free">공탁금 없이 무료 이의신청</span>';
-  if (s.k === 5 && st !== 'past') big = '<span class="big-fee">공탁금 ' + bondBig('fee-main') + ' 있음' + bondSmall('fee-sub') + '</span>';
+  var items = s.items ? '<span class="items">' + s.items.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span>' : '';
 
-  var capt = (s.k === 4 || s.k === 5);
   /* 71행 — 12번 역(강제집행 예고) 이름 옆에 동영상 카메라 표시 */
   var cam = (s.k === 12)
     ? '<span class="cam" data-cam="1" role="button" tabindex="0" aria-label="강제집행 현장 영상 보기">🎥</span>'
     : '';
-  var nm2 = '<span class="nm2' + (capt ? ' m-only' : '') + '"><i class="kn">' + s.k + '</i>' + s.nm + cam + '</span>';
-  var items = s.items ? '<span class="items">' + s.items.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span>' : '';
+  /* 92행 — 4·5번 역도 마우스를 올리면 유튜브 미리보기 */
+  if (s.k === 4 || s.k === 5) {
+    cam += '<span class="cam" data-cam="' + s.k + '" role="button" tabindex="0" aria-label="관련 영상 미리보기">🎥</span>';
+  }
+  var nm2 = '<span class="nm3">' + s.nm + cam + '</span>';
+
+  /* 4번 — 위: 빨간 날짜 + (시간) → 아래 파란 `공탁금납부 없음(무료)` */
+  var big = '';
+  if (s.k === 4 && !STAGE2) big = '<span class="free-blue">공탁금납부 없음(무료)</span>';
+  if (s.k === 5 && st !== 'past') big = '<span class="fee-blue">공탁금납부 <span class="amt" id="fee-roll">' +
+    BOND_BIG + '</span></span>';
 
   var under = '';
-  if (s.k === 4) under = '<span class="nmcap">1차 이의신청</span><span class="tap">눌러서 회생·파산 보기</span>';
-  if (s.k === 5) under = '<span class="nmcap">2차 이의신청</span>';
-  if (s.k === 13) under = '<span class="end-t">종착</span>';
+  if (s.k === TOG) {
+    under = '<span class="nmcap" id="tog-cap">' + togCapText() + '</span>';
+  } else if (s.k === 4 || s.k === 5) {
+    var dc = ddayOf(s.k);
+    var pastD = !(D[s.k] && D[s.k] >= TODAY);
+    under = '<span class="nmcap">' + (s.k === 4 ? '1차 이의신청' : '2차 이의신청') +
+      (dc === null || pastD ? '' : ' (D-' + dc + '일)') + '</span>';
+  }
 
-  /* 63행 — 5번 역은 `1차 미신청·불인정` 인 경우에 오는 역 */
-  var pre = (s.k === 5) ? '<span class="when-pre">1차 미신청·불인정</span>' : '';
   var noLinkAttr = (s.k <= 3) ? ' data-nolink="1" aria-disabled="true"' : '';
+  /* 103행 — 1·2번은 역명만, 3번은 날짜 + 낙찰일 두 줄, 6~13번은 날짜 + 역명 */
+  var head = '<span class="when-line"><span class="when">' + whenHtml(s.k) + '</span></span>';
+  var lbl = head + nm2 + big + items;
+  if (s.k <= 2) lbl = nm2;
   return '<button type="button" class="' + cls + '" data-k="' + s.k + '" aria-pressed="false"' + style +
       ' aria-label="' + s.k + '번 역 ' + s.nm + '" data-nm="' + s.nm + '"' + noLinkAttr + '>' +
-      '<span class="lbl">' + ((s.k === 3)
-        ? '<span class="when">' + whenHtml(s.k) + '</span>' + nm2 + big + items +
-          '<span class="sub2">' + s.sub + '</span>'
-        : big + pre + '<span class="when">' + whenHtml(s.k) + '</span>' + nm2 + items +
-          '<span class="sub2">' + s.sub + '</span>') +
-      '</span>' +
+      '<span class="lbl">' + lbl + '</span>' +
       '<span class="dw"><span class="dot"><span class="n">' + s.k + '</span></span></span>' +
       '<span class="under">' + under + '</span>' +
     '</button>';
@@ -1635,8 +1841,11 @@ function stationHtml(s) {
   var top = ST.filter(function (s) { return s.k <= 7; });
   var bot = ST.filter(function (s) { return s.k >= 8; }).reverse();   /* 화면은 8번이 오른쪽 끝 */
   document.getElementById('rowTop').innerHTML = top.map(stationHtml).join('');
-  document.getElementById('rowBot').innerHTML = bot.map(stationHtml).join('');
-  document.getElementById('map-badge').innerHTML = '지금 내리실 역 · ' + nstHtml(CUR) + '번';
+  /* 11번 지시 — 두 줄 모두 7칸, 아래 줄은 첫 칸을 비워 8번이 7번 바로 아래에 오게 한다 */
+  document.getElementById('rowBot').innerHTML = '<span class="rail-blank" aria-hidden="true"></span>' +
+    bot.map(stationHtml).join('');
+  document.getElementById('map-badge').innerHTML = '지금 내리실 역 <span class="mk' + ((window.G4 && window.G4.green) ? ' green' : '') + '" id="map-mk">' + CUR + '</span>';
+  rollFee();
   /* v34 — 역을 다시 그린 뒤 12번 역 🎥 동작을 새 요소에 다시 붙인다 */
   if (window.__camBind) window.__camBind();
 })();
@@ -1740,20 +1949,19 @@ function buildMap() {
   var rowTopEl = document.querySelector('.srow.top');
   var yBar = (rowTopEl.getBoundingClientRect().bottom - base.top) + 26;
   var GAP = 22;
-  function spanBar(xa, xb, label) {
+  function spanBar(xa, xb, cls2) {
     var mid = (xa + xb) / 2;
-    mk('line', { 'class': 'bline', x1: xa, y1: yBar, x2: mid - GAP, y2: yBar }, bars);
-    mk('line', { 'class': 'bline', x1: mid + GAP, y1: yBar, x2: xb, y2: yBar }, bars);
-    mk('line', { 'class': 'btick', x1: xa, y1: yBar - 8, x2: xa, y2: yBar + 8 }, bars);
-    mk('line', { 'class': 'btick', x1: xb, y1: yBar - 8, x2: xb, y2: yBar + 8 }, bars);
-    mk('rect', { 'class': 'bhit', x: mid - GAP, y: yBar - 3, width: GAP * 2, height: 6 }, bars);
-    var t = mk('text', { 'class': 'bday', x: mid, y: yBar + 4.5, 'text-anchor': 'middle' }, bars);
+    var g = mk('g', { 'class': 'bgrp ' + (cls2 || '') }, bars);
+    mk('line', { 'class': 'bline', x1: xa, y1: yBar, x2: mid - GAP, y2: yBar }, g);
+    mk('line', { 'class': 'bline', x1: mid + GAP, y1: yBar, x2: xb, y2: yBar }, g);
+    mk('line', { 'class': 'btick', x1: xa, y1: yBar - 8, x2: xa, y2: yBar + 8 }, g);
+    mk('line', { 'class': 'btick', x1: xb, y1: yBar - 8, x2: xb, y2: yBar + 8 }, g);
+    mk('rect', { 'class': 'bhit', x: mid - GAP, y: yBar - 3, width: GAP * 2, height: 6 }, g);
+    var t = mk('text', { 'class': 'bday', x: mid, y: yBar + 4.5, 'text-anchor': 'middle' }, g);
     t.textContent = '7일';
-    var l = mk('text', { 'class': 'blab', x: mid, y: yBar + 22, 'text-anchor': 'middle' }, bars);
-    l.textContent = label;
   }
-  spanBar(c[3].x, c[4].x, '낙찰 → 1차');
-  spanBar(c[4].x, c[5].x, '1차 → 2차');
+  spanBar(c[3].x, c[4].x, 'bar-a');
+  spanBar(c[4].x, c[5].x, 'bar-b');
 
   /* 열차 — 1번에서 출발해 지금 역 앞에 감속 정차(1.8초) → 처음으로 돌아가 반복 */
   var trainG = mk('g', { 'class': 'train', id: 'train' });
@@ -2006,7 +2214,7 @@ function card(k) {
   var metaHtml = '';
   if (st === 'xfer') {
     metaHtml = '<div class="dc-meta"><span class="lab">갈아탈 수 있는 곳</span>' +
-      '<span class="big" style="font-size:20px;">' + CUR + '번 역에서 바로</span></div>';
+      '<span class="big" style="font-size:20px;">' + (TOG || CUR) + '번 역에서 바로</span></div>';
   } else if (d.period) {
     metaHtml = '<div class="dc-meta ' + (st === 'now' ? 'now' : (st === 'past' ? 'past' : '')) + '">' +
       '<span class="lab">예상 기간</span>' +
@@ -2023,7 +2231,7 @@ function card(k) {
       ? '<span style="color:var(--red-deep)">확인 필요</span>'
       : (n === 4)
         ? FSP(D[4]).replace(/\.$/, '') + '<span class="mdate-hh' + (TM ? '' : ' trial-when') + '">' + DEC_HHMM + '</span>'
-        : F(D[n]) + '<span class="mdate-dow">(' + DateU.dow(D[n]) + ')</span>';
+        : FSP(D[n]).replace(/\.$/, '') + '<span class="mdate-dow">(' + DateU.dow(D[n]) + ')</span>';
     /* G1. 공탁금 롤링 카운터를 마감일 바로 옆으로 */
     var counterBox = (n === 5)
       ? '<span class="counter-box" id="bond-count"><span class="cl">공탁금</span>' +
@@ -2088,6 +2296,23 @@ function DDAY(k) {
   return d ? Math.round((d - TODAY) / 86400000) : null;
 }
 
+/* 5번 역 라벨 — 공탁금 금액이 0부터 굴러 올라간다 (금액이 움직임) */
+function rollFee() {
+  var el = document.getElementById('fee-roll');
+  if (!el) return;
+  if (document.body.classList.contains('no-anim') || STAGE2) { el.textContent = BOND_BIG; return; }
+  var to = MONEY10, t0 = null, DUR = 2200, my = (window.__FEE_TOKEN = (window.__FEE_TOKEN || 0) + 1);
+  function step(ts) {
+    if (my !== window.__FEE_TOKEN || !el.isConnected) return;
+    if (t0 === null) t0 = ts;
+    var p = Math.min(1, (ts - t0) / DUR);
+    el.textContent = DateU.money(Math.round(to * (1 - Math.pow(1 - p, 3)))) + '원';
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = BOND_BIG;
+  }
+  requestAnimationFrame(step);
+}
+
 /* 2차 역을 누르면 — 공탁금 없음 → 낙찰대금의 10% 롤링 카운터 (0부터 약 1초, 점점 느려지며 정지) */
 var COUNT_TOKEN = 0;
 function runCounter() {
@@ -2134,7 +2359,7 @@ window.pick = function (k) {
   var badge = document.getElementById('map-badge');
   if (badge) {
     badge.classList.toggle('xfer', k === 'xfer');
-    badge.innerHTML = (k === 'xfer') ? '🔄 환승 — 경매 정지 · 빚 정리' : '지금 내리실 역 · ' + nstHtml(CUR) + '번';
+    badge.innerHTML = '지금 내리실 역 <span class="mk' + (((k === 'xfer') || (window.G4 && window.G4.green)) ? ' green' : '') + '" id="map-mk">' + CUR + '</span>';
   }
 };
 
@@ -2150,7 +2375,7 @@ function showCardOnPhone() {
 
 document.querySelectorAll('.stn').forEach(function (b) {
   /* v31 — 4번은 아래 v31 동작(1차 카드 → 환승 전환)이 전담한다 */
-  if (b.getAttribute('data-k') === '4') return;
+  if (b.getAttribute('data-k') === String(TOG)) return;
   /* 70행 — 이미 지나온 1·2·3번 역은 눌러도 카드가 열리지 않는다 */
   if (b.getAttribute('data-nolink') === '1') return;
   b.addEventListener('click', function () { pick(b.getAttribute('data-k')); showCardOnPhone(); });
@@ -2168,7 +2393,9 @@ window.pickNext = function (k) {
 window.vidOpen = function (kind) {
   var sets = {
     exec:    { title: '🎬 강제집행 현장 영상', items: ['exec1', 'exec2'] },
-    deliver: { title: '🎬 경매부동산 인도·강제집행', items: ['deliver', 'exec1'] }
+    deliver: { title: '🎬 경매부동산 인도·강제집행', items: ['deliver', 'exec1'] },
+    first4:  { title: '🎬 1차 이의신청 — 공통 안내 · 1차', items: ['common', 'first'] },
+    second5: { title: '🎬 2차 이의신청 — 공통 안내 · 2차', items: ['common', 'second'] }
   };
   var k = sets[kind] || sets.exec;
   document.getElementById('vid-title').textContent = k.title;
@@ -2647,19 +2874,19 @@ function clearAuto() {
 }
 
 function setGreen4(on, animate, src) {
-  var stn4 = document.querySelector('.stn[data-k="4"]');
+  var stn4 = document.querySelector('.stn[data-k="' + TOG + '"]');
   if (!stn4) return;
   G4.green = !!on;
   stn4.classList.toggle('green', !!on);
   var cap = stn4.querySelector('.nmcap');
-  if (cap) cap.textContent = on ? '회생·파산' : '1차 이의신청';
-  var tap = stn4.querySelector('.tap');
-  if (tap) tap.textContent = on ? '눌러서 경매 진행 보기' : '눌러서 회생·파산 보기';
+  if (cap) cap.textContent = on ? '회생·파산' : togCapText();
+  var mk = document.getElementById('map-mk');
+  if (mk) mk.classList.toggle('green', !!on);
   window.__LOG.push({ t: Math.round(performance.now()), green: !!on, src: src || 'fn' });
   if (animate) animateMap(!!on, animate === 'fast');
   if (!on) {
     var badge = document.getElementById('map-badge');
-    if (badge) badge.innerHTML = '지금 내리실 역 · ' + nstHtml(CUR) + '번';
+    if (badge) badge.innerHTML = '지금 내리실 역 <span class="mk" id="map-mk">' + CUR + '</span>';
   }
   /* v31b — 자동 순환은 4번 색과 그 아래 카드를 함께 움직인다 (클릭은 아래 클릭 처리가 전담) */
   if (src === 'auto') autoCard4(!!on, false);
@@ -2686,13 +2913,13 @@ function autoCard4(on, force) {
 /* B3·B4. 노선도를 역 순서대로 천천히 지우고 / 다시 나타나게 한다 */
 var MAP_TIMERS = [];
 function animateMap(on, fast) {
-  var order = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-  var rails = document.getElementById('rails'), bars = document.getElementById('bars');
-  /* v31 A — 자동 순환은 2.5초 안에 끝나도록 75ms 간격, 클릭은 기존 속도(240/190ms) */
-  var step = ANIM.off ? 0 : (fast ? 75 : (on ? 240 : 190));
+  /* v35 — 1·2·3·4(녹색)은 그대로 두고 5~13번만 사라진다 */
+  var order = [];
+  for (var z = ((TOG || CUR) + 1); z <= 13; z++) order.push(z);
+  var srows = document.getElementById('srows');
+  var step = ANIM.off ? 0 : (fast ? 75 : (on ? 110 : 90));
   MAP_TIMERS.forEach(clearTimeout); MAP_TIMERS = [];
-  if (rails) rails.classList.toggle('dim', !!on);
-  if (bars) bars.classList.toggle('dim', !!on);
+  if (srows) { srows.classList.toggle('green-mode', !!on); srows.classList.toggle('hide-barb', !!on && TOG < 5); }
   order.forEach(function (k, i) {
     var run = function () {
       var el = document.querySelector('.stn[data-k="' + k + '"]');
@@ -2700,25 +2927,20 @@ function animateMap(on, fast) {
     };
     if (step) MAP_TIMERS.push(setTimeout(run, i * step)); else run();
   });
-  if (!on) {
-    MAP_TIMERS.push(setTimeout(function () {
-      if (rails) rails.classList.remove('dim');
-      if (bars) bars.classList.remove('dim');
-    }, step * order.length + 80));
-  }
 }
 
 function resetMap() {
   MAP_TIMERS.forEach(clearTimeout); MAP_TIMERS = [];
   document.querySelectorAll('.stn.gone').forEach(function (el) { el.classList.remove('gone'); });
-  var rails = document.getElementById('rails'), bars = document.getElementById('bars');
-  if (rails) rails.classList.remove('dim');
-  if (bars) bars.classList.remove('dim');
+  var srows = document.getElementById('srows');
+  if (srows) srows.classList.remove('green-mode');
 }
 
 /* B1. 불러온 뒤 2.5초 간격으로 빨강↔녹색, 총 10초 뒤 빨강에서 정지 */
 function startAuto() {
   clearAuto();
+  /* v35 — 자동 순환은 페이지 높이를 흔들어(183px) 넣지 않는다. 4번은 눌러서 토글한다. */
+  return;
   if (G4.manual || ANIM.off) return;
   window.__LOG.push({ t: Math.round(performance.now()), green: false, src: 'auto-start' });
   [[2500, true], [5000, false], [7500, true], [10000, false]].forEach(function (x) {
@@ -2753,12 +2975,12 @@ function applyAnimOff(off) {
   /* B3·B4. 4번 클릭 = 빨강↔녹색 (한 번 누르면 자동 순환은 영영 멈춤) */
   document.querySelectorAll('.stn').forEach(function (st) {
     st.addEventListener('click', function () {
-      if (st.getAttribute('data-k') !== '4') return;
+      if (st.getAttribute('data-k') !== String(TOG)) return;
       G4.manual = true;
       clearAuto();
-      if (G4.green) {                 /* 녹색 → 빨강 + 1차 카드 */
+      if (G4.green) {                 /* 녹색 → 빨강 + 그 역 카드 */
         setGreen4(false, 'click', 'click');
-        pick('4');
+        pick(String(TOG));
         C4.opened = true;             /* 돌아온 뒤 한 번 더 누르면 다시 환승 */
         showCardOnPhone();
         return;
@@ -2769,7 +2991,7 @@ function applyAnimOff(off) {
         showCardOnPhone();
         return;
       }
-      pick('4');                      /* 첫 클릭 — 빨강 유지 + 1차 카드 */
+      pick(String(TOG));               /* 첫 클릭 — 빨강 유지 + 그 역 카드 */
       C4.opened = true;
       showCardOnPhone();
     });
@@ -2786,7 +3008,7 @@ function applyAnimOff(off) {
 /* v31 — 첫 화면: 지금 역(4번) 카드를 열고 그 역을 선택 상태로 표시
    · 첫 화면에 이미 1차 카드가 열려 있으므로, 4번을 누르면 곧바로 '한 번 더'로 보고 환승 전환 */
 pick(String(CUR));
-if (String(CUR) === '4') C4.opened = true;
+C4.opened = true;
 /* v34 — 화면이 열린 뒤 고정 4줄 높이를 잰다 (Q&A 펼침 헤더가 그 아래에 붙는다) */
 setTimeout(function () { if (window.__pinUpdate) window.__pinUpdate(); }, 30);
 }
@@ -2807,20 +3029,35 @@ setTimeout(function () { if (window.__pinUpdate) window.__pinUpdate(); }, 30);
   }).join('');
 })();
 
+var CAMSET = {
+  '12': { h: '🎥 강제집행 현장 — 미리 보기', items: ['exec1', 'exec2'], open: 'exec' },
+  '4':  { h: '🎥 1차 이의신청 — 관련 영상', items: ['common', 'first'], open: 'first4' },
+  '5':  { h: '🎥 2차 이의신청 — 관련 영상', items: ['common', 'second'], open: 'second5' }
+};
 window.__camBind = function () {
   var pop = document.getElementById('cam-pop');
   var row = document.getElementById('cam-pop-row');
-  var st12 = document.querySelector('.stn[data-k="12"]');
-  if (!pop || !row || !st12) return;
-  row.innerHTML = ['exec1', 'exec2'].map(function (key) {
+  if (!pop || !row) return;
+  function fill(set) {
+    row.innerHTML = set.items.map(function (key) {
     var v = VIDS[key];
     return '<a class="cp-item" href="' + v.u + '" target="_blank" rel="noopener" data-vid="' + key + '">' +
-        '<img class="cp-thumb" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="' + v.t + '" loading="lazy">' +
-        '<span class="cp-t">' + v.t + '</span>' +
-      '</a>';
-  }).join('');
-  function show() {
-    var r = st12.getBoundingClientRect();
+          '<img class="cp-thumb" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="' + v.t + '" loading="lazy">' +
+          '<span class="cp-t">' + v.t + '</span>' +
+        '</a>';
+    }).join('');
+  }
+  var CURCAM = null;
+  function showFor(k) {
+    var set = CAMSET[k];
+    if (!set) return;
+    CURCAM = set.open;
+    var h = pop.querySelector('.cp-h');
+    if (h) h.textContent = set.h;
+    fill(set);
+    var st = document.querySelector('.stn[data-k="' + k + '"]');
+    if (!st) return;
+    var r = st.getBoundingClientRect();
     pop.classList.add('on');
     var w = pop.offsetWidth || 300, h = pop.offsetHeight || 150;
     var left = Math.min(window.innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2));
@@ -2830,8 +3067,17 @@ window.__camBind = function () {
     pop.style.top = top + 'px';
   }
   function hide() { pop.classList.remove('on'); }
-  st12.addEventListener('mouseenter', show);
-  st12.addEventListener('mouseleave', function () { setTimeout(function () { if (!pop.matches(':hover')) hide(); }, 120); });
+  [12, 4, 5].forEach(function (k) {
+    var st = document.querySelector('.stn[data-k="' + k + '"]');
+    if (!st) return;
+    st.addEventListener('mouseenter', function () { showFor(String(k)); });
+    st.addEventListener('mouseleave', function () { setTimeout(function () { if (!pop.matches(':hover')) hide(); }, 120); });
+    var cam = st.querySelector('.cam');
+    if (cam) {
+      cam.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); hide(); window.vidOpen(CAMSET[String(k)].open); });
+      cam.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); window.vidOpen(CAMSET[String(k)].open); } });
+    }
+  });
   if (!pop.__bound) {
     pop.__bound = true;
     pop.addEventListener('mouseleave', hide);
@@ -2840,13 +3086,8 @@ window.__camBind = function () {
       if (!a) return;
       e.preventDefault();
       hide();
-      window.vidOpen('exec');
+      window.vidOpen(CURCAM || 'exec');
     });
-  }
-  var cam = st12.querySelector('.cam');
-  if (cam) {
-    cam.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); hide(); window.vidOpen('exec'); });
-    cam.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); window.vidOpen('exec'); } });
   }
 };
 
