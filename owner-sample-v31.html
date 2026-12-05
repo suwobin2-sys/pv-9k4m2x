@@ -910,7 +910,7 @@ body.no-anim #rails .train{display:none;}
         노선의 화살표 흐름은 <b>1차 → 2차 → … → 강제집행</b> 순서입니다.
       </p>
 
-      <button type="button" class="xpanel" data-k="xfer" aria-pressed="false" onclick="pick('xfer')">
+      <button type="button" class="xpanel" data-k="xfer" aria-pressed="false" onclick="pick('xfer');showCardOnPhone()">
         <span class="xp-ic" aria-hidden="true">🔄</span>
         <span class="xp-body">
           <span class="xp-t">
@@ -1709,10 +1709,20 @@ window.pick = function (k) {
   }
 };
 
+/* v31 — 폰에서는 역을 누르면 아래 카드가 화면에 오도록 부드럽게 내려 준다
+   (PC 는 노선도와 카드가 한 화면에 보이므로 움직이지 않는다) */
+function showCardOnPhone() {
+  if (window.innerWidth >= 1100) return;
+  setTimeout(function () {
+    var d = document.getElementById('detail');
+    if (d && d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 40);
+}
+
 document.querySelectorAll('.stn').forEach(function (b) {
   /* v31 — 4번은 아래 v31 동작(1차 카드 → 환승 전환)이 전담한다 */
   if (b.getAttribute('data-k') === '4') return;
-  b.addEventListener('click', function () { pick(b.getAttribute('data-k')); });
+  b.addEventListener('click', function () { pick(b.getAttribute('data-k')); showCardOnPhone(); });
 });
 
 /* v31 — 카드 안 `다음 역` 버튼: 스크롤 이동 없이 그 자리에서 카드만 교체 */
@@ -2135,15 +2145,18 @@ function applyAnimOff(off) {
         setGreen4(false, 'click', 'click');
         pick('4');
         C4.opened = true;             /* 돌아온 뒤 한 번 더 누르면 다시 환승 */
+        showCardOnPhone();
         return;
       }
       if (C4.opened) {                /* 1차 카드가 열린 상태에서 한 번 더 → 환승 전환 */
         setGreen4(true, 'click', 'click');
         pick('xfer');
+        showCardOnPhone();
         return;
       }
       pick('4');                      /* 첫 클릭 — 빨강 유지 + 1차 카드 */
       C4.opened = true;
+      showCardOnPhone();
     });
   });
 
