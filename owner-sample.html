@@ -3,36 +3,41 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>내 사건 진행 노선도 · 소유자·채무자 안내 (샘플 v3)</title>
+<title>내 사건 진행 노선도 · 소유자·채무자 화면 (샘플 v4)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
-   소유자·채무자 한 장 화면 v3 — 4단락 (물건기본 정보 · 대응전략 · 진행과정 · 자주묻는 질문)
-   · 2026-12-05 사용자 확정 12개 역 (인도 관련 표현은 '인도명령 신청·결정'으로 통일)
-   · 역 등급 라벨 문구 없음 / 모든 역 날짜에 연도 포함 · 진하게
-   · 작은 열차가 1→2→3번을 지나 4번에 감속 정차(1.8초) → 1번으로 돌아가 끝없이 반복 주행
-   · 4번→종착역 LED 화살표 시차 순 흐름
-   · 명조체 · 옅은 가로줄 · 습관적 바깥 박스/좌우 세로선 금지
-   · 고객 배포용 독립 화면이므로 관리자 메모 UI([📝 메모장] 버튼·패널)는 CSS 로 완전히 감춘다
+   소유자·채무자 화면 v4 — 4단락 (물건기본 정보 · 대응전략 · 진행과정 · 자주묻는 질문)
+   · 2026-12-05 사용자 최종 확정 13개 역 (본선 하나, 시간 순으로 이어짐)
+     경매개시 · 현황·감정 · 매각기일·낙찰 · 1차 이의신청 · 2차 이의신청 ·
+     대금 납부 통보 · 대금 납부 · 인도명령 결정 · 채무자 배당이의 ·
+     배당기일·배당이의 · 배당이의 소송 · 강제집행 예고 · 강제집행(종착)
+   · 타원(역) 안 글씨는 1차·2차 이의신청만 / 나머지 역명·날짜·설명은 전부 타원 바깥
+   · 7일 막대 2개(낙찰→1차 / 1차→2차), 같은 두께, 가운데를 끊고 그 자리에 '7일'
+   · 공탁금 3중 연출 (상시 표시 · 누르면 비교 카드 / 롤링 카운터)
+   · 노선은 흐르는 점선 + 셰브론으로 진행 방향이 즉시 읽히게 (지나간 구간은 정지)
+   · 명조체 · 옅은 가로줄 · 습관적 바깥 박스/좌우 세로선 금지 · 오른쪽 정렬 금지
+   · 고객 배포용 독립 화면이므로 관리자 메모 UI 는 넣지 않는다
    ===================================================================== */
 :root{
   --bg:#F4F3EE; --card:#FFFFFF; --paper:#FFFDF9;
-  --ink:#0F2238; --ink2:#22303F; --muted:#6E7683; --muted2:#98A0AC;
-  --rule:#EAE4D8; --rule2:#DFD8C9; --gold:#8A6E3C;
-  --gray:#C7CDD7; --gray-ink:#8F96A1; --gray-ink2:#B4BAC3;
-  --red:#C0392B; --red-deep:#8C2F39; --red-soft:#FDECEA; --red-line:#F0C9C3; --red-rail:#DDB6BA;
+  --ink:#0B1420; --ink2:#1C2634; --muted:#4C5563; --muted2:#6B7480;
+  --rule:#E7E1D5; --rule2:#DAD3C4; --gold:#8A6E3C;
+  --gray:#C4CAD4; --gray-ink:#6E7682; --gray-ink2:#9AA1AB;
+  --red:#C0392B; --red-deep:#8C2F39; --red-soft:#FDECEA; --red-line:#F0C9C3; --red-rail:#EFC3C8;
+  --pink:#D8558F; --pink-deep:#B3246B; --pink-soft:#FDF1F6; --pink-line:#F2C6D8;
   --green:#2A6C4E; --green-soft:#EDF4EF; --green-line:#BBD6C6;
   --blue:#1F4FA3;
   --serif:"Noto Serif KR","Nanum Myeongjo","Noto Serif CJK KR","함초롬바탕","AppleMyungjo","Batang","바탕",Georgia,serif;
-  --dotRow:58px; --whenH:30px; --nmH:34px; --railW:7px;
+  --railW:7px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html{-webkit-text-size-adjust:100%;}
 body{
   font-family:var(--serif); background:var(--bg); color:var(--ink);
-  font-size:15px; line-height:1.7; letter-spacing:-0.012em;
+  font-size:15px; line-height:1.55; letter-spacing:-0.012em;
   word-break:keep-all; overflow-wrap:break-word;
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
 }
@@ -40,554 +45,520 @@ button{font-family:inherit;}
 .num-t{font-variant-numeric:tabular-nums;}
 
 /* ---------------- 본문 틀 ---------------- */
-.wrap{max-width:1180px; margin:0 auto; padding:22px 24px 72px; position:relative;}
-/* 메모장 — 상단 바 없이 오른쪽 위에 작게 (화면 첫 줄은 Ⅰ. 물건기본 정보) */
-.memo-fab{
-  position:absolute; right:24px; top:20px; z-index:20;
-  appearance:none; background:var(--bg); border:0; border-bottom:1.2px solid #C6BEA9;
-  color:var(--muted); font-size:12.5px; font-weight:700; cursor:pointer;
-  padding:1px 0 2px 10px; white-space:nowrap; letter-spacing:-0.01em;
-}
-.memo-fab:hover{color:var(--ink); border-bottom-color:var(--ink);}
-.memo-fab:focus-visible{outline:2px solid var(--ink); outline-offset:3px;}
-.sec{margin-top:34px;}
-.sec:first-of-type{margin-top:4px;}
+.wrap{max-width:1180px; margin:0 auto; padding:20px 24px 64px; position:relative;}
+.sec{margin-top:28px;}
+.sec:first-of-type{margin-top:2px;}
 .sec-t{
-  display:flex; align-items:center; gap:12px;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
   font-size:18px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;
-  margin-bottom:11px;
+  margin-bottom:9px;
 }
 .sec-t::after{content:""; flex:1 1 auto; height:1px; background:var(--rule2);}
-.sec-note{font-size:12px; font-weight:600; color:var(--muted);}
+/* Ⅲ. 진행과정 — 밑줄(실선) 없음, ※ 옆에 30% 작은 빨간 깜빡임 */
+.sec-t-map::after{display:none;}
+.sec-t-map .mk{color:var(--red); font-size:15px; font-weight:900; margin-left:-4px;}
+.sec-t-map .mk-note{
+  font-size:12.6px; font-weight:700; color:var(--red); letter-spacing:-0.01em;
+  animation:blinkSoft 1.6s ease-in-out infinite;
+}
+@media (max-width:1099px){ .sec-t-map .mk-note{font-size:11.4px;} }
+
+/* 맨 위 안내 (빨간 글씨) */
+.top-note{
+  font-size:14.5px; font-weight:800; color:var(--red); letter-spacing:-0.02em;
+  padding:2px 0 10px; border-bottom:1px solid var(--red-line);
+}
 
 /* ---------------- Ⅰ. 물건기본 정보 ---------------- */
-.case-line{
-  font-size:15.5px; color:var(--ink); line-height:1.6; margin:2px 0 12px;
-}
+.case-line{font-size:15.5px; color:var(--ink); line-height:1.45; margin:0 0 8px;}
 .case-line b{font-weight:900; letter-spacing:0.01em;}
 .case-line .sep{color:var(--muted2); margin:0 6px;}
 .info{border-top:1.6px solid var(--ink);}
 .info .r{
   display:grid; grid-template-columns:94px minmax(0,1fr) 108px minmax(0,1fr);
-  column-gap:16px; border-bottom:1px solid var(--rule);
+  column-gap:14px; border-bottom:1px solid var(--rule);
 }
-.info .r.split{border-bottom:1px solid var(--rule2);}
 .info .l{
   font-size:12.5px; font-weight:700; color:var(--muted);
-  padding:9px 0; align-self:center; white-space:nowrap;
+  padding:4px 0; align-self:center; white-space:nowrap;
 }
 .info .v{
-  font-size:14.5px; color:var(--ink); padding:9px 0; align-self:center;
+  font-size:14.2px; color:var(--ink); padding:4px 0; align-self:center; line-height:1.3;
   font-variant-numeric:tabular-nums;
 }
-.info .v .sub{font-size:12.5px; color:var(--muted); font-weight:400; margin-left:5px;}
+.info .v .sub{font-size:12.2px; color:var(--muted); font-weight:400; margin-left:5px;}
 .info .v.key{font-weight:700; color:var(--red-deep);}
-.info .v .tick{font-size:12.5px; color:var(--gold); font-weight:700; margin-left:5px;}
-.info-foot{margin-top:8px; font-size:12px; color:var(--muted); line-height:1.6;}
+.info .v .tick{font-size:12.2px; color:var(--gold); font-weight:700; margin-left:5px;}
+.info-foot{margin-top:5px; font-size:12px; color:var(--muted); line-height:1.45;}
 .info-foot b{color:var(--ink2);}
 
 /* ---------------- Ⅱ. 대응전략 ---------------- */
 .strategy{
   background:var(--paper); border:1px solid var(--rule); border-radius:10px;
-  padding:16px 20px; min-height:140px;
+  padding:13px 18px; min-height:118px;
   display:flex; flex-direction:column;
 }
-.strategy-h{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
-.strategy-h b{font-size:15.5px; font-weight:900; color:var(--ink);}
+.strategy-h{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;}
+.strategy-h b{font-size:15.2px; font-weight:900; color:var(--ink);}
 .strategy-h .badge{
   font-size:11px; font-weight:700; color:#8A6E3C; background:#F7F1E4;
   border:1px solid #E7DAC0; border-radius:999px; padding:1px 9px;
 }
-.strategy-body{
-  flex:1 1 auto; display:flex; align-items:center; justify-content:center;
-  padding:18px 6px 4px; text-align:center;
-}
-.strategy-body p{font-size:14px; color:#6B6355; line-height:1.75;}
-.strategy-body p b{color:#4E4636; font-weight:700;}
+.strategy-body{flex:1 1 auto; display:flex; align-items:center; justify-content:center; padding:14px 4px 2px; text-align:center;}
+.strategy-body p{font-size:13.6px; color:#5E5748; line-height:1.55;}
+.strategy-body p b{color:#423C2F; font-weight:700;}
 
 /* ---------------- Ⅲ. 진행과정 (노선도) ---------------- */
 .map-card{
   background:var(--card); border:1px solid var(--rule); border-radius:14px;
   box-shadow:0 3px 16px rgba(15,34,56,0.05);
-  padding:16px 22px 14px; overflow:hidden;
+  padding:14px 20px 12px; overflow:hidden;
 }
-.map-top{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:6px;}
-.map-title b{font-size:17px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
-.map-title span{display:block; margin-top:3px; font-size:12px; color:var(--muted);}
+/* 제목 → 상태 배지는 오른쪽 끝이 아니라 제목 바로 옆 */
+.map-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px;}
+.map-title b{font-size:16.5px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
 .map-badge{
-  font-size:11.5px; font-weight:700; color:var(--red-deep);
-  background:var(--red-soft); border:1px solid var(--red-line); border-radius:999px; padding:3px 11px;
+  font-size:11.5px; font-weight:800; color:var(--red-deep);
+  background:var(--red-soft); border:1px solid var(--red-line); border-radius:999px; padding:2px 10px;
 }
 .map-badge.xfer{color:#1F5A40; background:#EAF3EC; border-color:var(--green-line);}
+.map-sub{font-size:11.6px; color:var(--muted); font-weight:700;}
 
 .srows{position:relative; margin-top:10px;}
 .srow{display:grid; position:relative; z-index:2;}
-.srow.top{grid-template-columns:0.74fr 0.74fr 0.74fr 1.52fr 1.36fr; padding-right:46px; margin-bottom:96px;}
-.srow.bot{grid-template-columns:repeat(7,1fr); padding-right:46px;}
+.srow.top{grid-template-columns:0.70fr 0.70fr 0.70fr 1.25fr 1.25fr 1.15fr 1.25fr; padding-right:44px; margin-bottom:76px;}
+.srow.bot{grid-template-columns:repeat(6,1fr); padding-right:44px;}
 
 /* 역 */
 .stn{
   appearance:none; background:none; border:0; cursor:pointer; position:relative; z-index:3;
-  display:grid; justify-items:center; align-items:center; min-width:0; padding:0; color:inherit;
-  grid-template-rows:var(--whenH) var(--dotRow) var(--nmH) auto;
+  display:grid; justify-items:center; align-items:start; min-width:0; padding:0; color:inherit;
+  grid-template-rows:116px 38px auto;
 }
-.stn:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:6px;}
+.stn:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:8px;}
+.stn .lbl{
+  align-self:end; display:flex; flex-direction:column; align-items:center; gap:1px;
+  text-align:center; width:100%; padding-bottom:7px;
+}
 .stn .when{
-  align-self:end; display:flex; align-items:flex-end; justify-content:center; gap:5px;
-  white-space:nowrap; line-height:1; padding-bottom:3px;
-  font-size:15px; font-weight:800; color:var(--ink2); letter-spacing:-0.02em;
-  font-variant-numeric:tabular-nums;
+  font-size:13.4px; font-weight:800; color:var(--ink2); line-height:1.25; white-space:nowrap;
+  font-variant-numeric:tabular-nums; letter-spacing:-0.02em;
 }
+.stn .when .dw2{font-size:11.6px; font-weight:700; color:var(--muted);}
+.stn .when .hh{font-size:13px; font-weight:900; color:var(--red-deep);}
 .stn .when .dd{
-  font-size:11px; font-weight:900; color:#fff; background:var(--red);
-  border-radius:999px; padding:1px 7px; line-height:1.55; letter-spacing:0;
+  font-size:10.5px; font-weight:900; color:#fff; background:var(--red);
+  border-radius:999px; padding:1px 6px; letter-spacing:0; vertical-align:1px;
 }
-.stn .when .hh{font-size:13px; font-weight:900; color:var(--red-deep); letter-spacing:0;}
-.stn .dwrap{position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:100%;}
-.stn .dot{
-  position:relative; z-index:2;
-  width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-  font-size:12.5px; font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap;
-  background:#fff; border:2.5px solid var(--red-deep); color:var(--red-deep);
+.stn .nm2{font-size:13.2px; font-weight:900; color:var(--ink); line-height:1.25; letter-spacing:-0.02em;}
+.stn .nm2 .kn{display:none;}
+.stn .m-only{display:none;}
+.stn .sub2{font-size:10.6px; font-weight:700; color:var(--muted); line-height:1.3;}
+.stn .items{display:grid; grid-template-columns:1fr 1fr; gap:0 5px; margin:2px 0 1px; width:100%; max-width:190px;}
+.stn .items i{font-style:normal; font-size:10.1px; font-weight:700; color:var(--muted); line-height:1.35; text-align:left; white-space:nowrap;}
+.stn .items i::before{content:"· "; color:var(--muted2);}
+.stn .big-free{
+  font-size:15.6px; font-weight:900; color:var(--red); line-height:1.18; letter-spacing:-0.035em;
+  animation:blinkSoft 1.5s ease-in-out infinite; margin-bottom:1px;
+}
+.stn .big-fee{
+  font-size:14.4px; font-weight:900; color:var(--pink-deep); line-height:1.18; letter-spacing:-0.035em;
+  animation:blinkSoft 1.5s ease-in-out infinite; margin-bottom:1px;
+}
+.stn .dw{display:flex; align-items:center; justify-content:center; gap:5px; width:100%; height:38px;}
+.stn .no{
+  flex:0 0 auto; width:17px; height:17px; border-radius:50%; background:#fff;
+  border:1.5px solid var(--rule2); color:var(--muted); font-size:9.6px; font-weight:900;
+  display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums;
+}
+.stn .cap{
+  flex:0 0 auto; width:62px; height:24px; border-radius:999px;
+  border:2.5px solid var(--red-deep); background:#fff;
+  display:flex; align-items:center; justify-content:center;
   transition:transform .16s ease, box-shadow .16s ease;
 }
-.stn .nm{
-  align-self:start; padding-top:8px; font-size:13.5px; font-weight:900; color:var(--ink2);
-  letter-spacing:-0.02em; line-height:1.3; text-align:center; white-space:nowrap;
-}
-.stn .sub{
-  align-self:start; font-size:10.8px; font-weight:700; color:var(--muted); line-height:1.45;
-  text-align:center; padding-top:1px;
-}
-.stn .arrow{display:none;}
+.stn .cap .capt{font-size:11.4px; font-weight:900; color:#fff; white-space:nowrap; letter-spacing:-0.02em;}
+.stn .under{display:block; width:100%; text-align:center; padding-top:4px; min-height:16px;}
+.stn .tap{font-size:10.6px; font-weight:800; color:var(--red); animation:blinkSoft 1.5s ease-in-out infinite;}
+.stn .end-t{font-size:10.8px; font-weight:900; color:var(--red-deep); letter-spacing:0.02em;}
 
-/* 이미 지난 단계 — 점만 회색, 날짜는 진하게 */
-.stn.past .dot{width:24px; height:24px; background:var(--gray); border:0; color:#fff; font-size:11px; font-weight:800;}
-.stn.past .nm{color:#5E6672; font-weight:700;}
-.stn.past .sub{color:var(--gray-ink);}
-.stn.past .when{color:#3B4654; font-size:14px;}
+/* 지나간 역 — 회색은 유지하되 글씨는 읽히게 */
+.stn.past .cap{width:56px; height:22px; background:var(--gray); border-color:transparent;}
+.stn.past .no{border-color:#DDE1E6; color:#848C97;}
+.stn.past .when{color:#3F4753; font-size:12.7px; font-weight:700;}
+.stn.past .nm2{color:#333B47; font-weight:800; font-size:12.7px;}
+.stn.past .sub2{color:#5F6874;}
 
-/* 현재 역 — 빨간 원 + 깜빡이는 역삼각형 */
-.stn.now .dot{
-  width:54px; height:54px; border:0; background:var(--red); color:#fff; font-size:21px;
-  box-shadow:0 0 0 7px rgba(192,57,43,0.15), 0 8px 20px rgba(192,57,43,0.26);
-  animation:vmNow 1.5s ease-in-out infinite;
+/* 지금 내리실 역 — 빨간 타원 */
+.stn.now .cap{
+  width:120px; height:34px; border-color:var(--red); background:var(--red);
+  box-shadow:0 0 0 6px rgba(192,57,43,0.14), 0 6px 16px rgba(192,57,43,0.26);
+  animation:pulseNow 1.6s ease-in-out infinite;
 }
-@keyframes vmNow{
-  0%,100%{box-shadow:0 0 0 6px rgba(192,57,43,0.20), 0 8px 20px rgba(192,57,43,0.24); transform:scale(1);}
-  50%{box-shadow:0 0 0 14px rgba(192,57,43,0.05), 0 10px 24px rgba(192,57,43,0.30); transform:scale(1.04);}
-}
-.stn.now .arrow{
-  display:block; position:absolute; left:50%; bottom:100%; margin-bottom:2px;
-  font-size:12.5px; line-height:1; color:var(--red);
-  animation:vmArrow 1.1s ease-in-out infinite;
-}
-@keyframes vmArrow{
-  0%,100%{transform:translateX(-50%) translateY(-3px); opacity:.5;}
-  50%{transform:translateX(-50%) translateY(2px); opacity:1;}
-}
-.stn.now .when{font-size:17px; font-weight:900; color:var(--red); padding-bottom:27px; gap:8px;}
-.stn.now .nm{font-size:15px; color:var(--red-deep);}
-.stn.now .sub{color:var(--red-deep); opacity:.85; font-weight:800;}
-.stn.next .when{color:var(--ink);}
-.stn.next .nm{color:var(--ink);}
-.stn:hover .dot{transform:scale(1.06);}
-.stn.now:hover .dot{animation-play-state:paused; transform:scale(1.06);}
-.stn[aria-pressed="true"] .nm{text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:5px; text-decoration-color:rgba(192,57,43,0.45);}
+.stn.now .cap .capt{font-size:12.4px;}
+.stn.now .when{font-size:14.4px; font-weight:900; color:var(--red);}
+.stn.now .no{border-color:var(--red-line); color:var(--red-deep);}
 
-/* 선로 · LED · 열차 (SVG) */
+/* 2차 — 분홍 그라데이션 + 깜빡임 (4번 빨강과 구분) */
+.stn.fee .cap{
+  width:120px; height:34px; border:0;
+  background:linear-gradient(115deg,#FAD7E4 0%,#E982B0 42%,#D2467F 100%);
+  background-size:220% 220%; animation:pinkPulse 2.2s ease-in-out infinite;
+  box-shadow:0 4px 14px rgba(216,85,143,0.26);
+}
+.stn.fee .cap .capt{font-size:12.4px;}
+.stn.fee .no{border-color:var(--pink-line); color:var(--pink-deep);}
+.stn.fee .when{color:var(--pink-deep);}
+.stn.fee .sub2{color:#9C5480;}
+
+.stn:hover .cap{transform:scale(1.05);}
+.stn.now:hover .cap{animation-play-state:paused; transform:scale(1.06);}
+.stn[aria-pressed="true"] .nm2{text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; text-decoration-color:rgba(192,57,43,0.45);}
+
+@keyframes blinkSoft{0%,100%{opacity:1;} 50%{opacity:.38;}}
+@keyframes pulseNow{
+  0%,100%{box-shadow:0 0 0 5px rgba(192,57,43,0.16),0 6px 16px rgba(192,57,43,0.24); transform:scale(1);}
+  50%{box-shadow:0 0 0 13px rgba(192,57,43,0.04),0 8px 20px rgba(192,57,43,0.30); transform:scale(1.03);}
+}
+@keyframes pinkPulse{
+  0%,100%{background-position:0% 50%; box-shadow:0 4px 14px rgba(216,85,143,0.22); transform:scale(1);}
+  50%{background-position:100% 50%; box-shadow:0 7px 20px rgba(216,85,143,0.38); transform:scale(1.03);}
+}
+
+/* 선로 · 흐르는 점선 · 셰브론 · 열차 (SVG) */
 .rails{position:absolute; left:0; top:0; z-index:1; pointer-events:none; overflow:visible;}
 .rail{fill:none; stroke-width:var(--railW); stroke-linecap:round;}
 .rail.past{stroke:var(--gray);}
 .rail.future{stroke:var(--red-rail);}
-.led path{fill:none; stroke:var(--red); stroke-width:2.9; stroke-linecap:round; stroke-linejoin:round;}
-.led{opacity:.07; animation:ledRun 3.4s linear infinite; animation-play-state:paused;}
-.rails.go .led{animation-play-state:running;}
-@keyframes ledRun{
-  0%{opacity:.06;} 4%{opacity:1;} 13%{opacity:1;} 20%{opacity:.06;} 100%{opacity:.06;}
-}
+/* 진행 방향이 읽히는 흐르는 점선 (앞으로 흘러감) */
+.flow{fill:none; stroke:var(--red); stroke-width:3.4px; stroke-linecap:round; stroke-dasharray:9 17; animation:march 1.05s linear infinite;}
+@keyframes march{from{stroke-dashoffset:0;} to{stroke-dashoffset:-52;}}
+.chev polygon{fill:var(--red-deep); stroke:#fff; stroke-width:1.5; stroke-linejoin:round;}
+.rails.still .flow{animation:none; stroke-dashoffset:0;}
 .train .beam{opacity:0; transition:opacity .35s ease;}
 .rails.go .train .beam,.train.arrived .beam{opacity:.5;}
 .train .head{fill:#FFD79A;}
-.train.arrived .tinner{animation:trainSettle .7s ease-out 1;}
-@keyframes trainSettle{
-  0%{transform:translateY(0);} 35%{transform:translateY(-1.6px);} 100%{transform:translateY(0);}
-}
-.train .glow{opacity:.85;}
 
-/* 환승 알약 */
-.xf-pill{
-  position:absolute; z-index:4; transform:translateX(-50%);
-  display:inline-flex; align-items:center; gap:6px;
-  background:var(--green); color:#fff; border:0; border-radius:999px;
-  padding:5px 14px; font-size:12.5px; font-weight:700; white-space:nowrap; cursor:pointer;
-  box-shadow:0 3px 10px rgba(42,108,78,0.25);
-}
-.xf-pill:hover{background:#1F5A40;}
-.xf-pill:focus-visible{outline:2px solid var(--green); outline-offset:3px;}
-.xf-pill[aria-pressed="true"]{background:#17452F;}
-.xf-line{position:absolute; z-index:1; width:0; border-left:2px dashed var(--green); opacity:.75;}
+/* 7일 막대 */
+.bars{position:absolute; left:0; top:0; z-index:1; pointer-events:none; overflow:visible;}
+.bars .bline{stroke:var(--red-deep); stroke-width:9px; stroke-linecap:round;}
+.bars .btick{stroke:var(--red-deep); stroke-width:2px; stroke-linecap:round; opacity:.55;}
+.bars .blab{fill:var(--muted); font-size:10.6px; font-weight:800; letter-spacing:-0.02em;}
+.bars .bday{fill:var(--red-deep); font-size:13.5px; font-weight:900; letter-spacing:-0.02em;}
+.bars .bhit{fill:#fff;}
 
-/* 환승을 고르면 5~12번 역은 흐려지고 앞으로의 흐름도 멈춘다 (경매 정지 · 빚 정리) */
-.srows.xfer .stn.next{opacity:.24; filter:saturate(.3);}
-.srows.xfer .stn.next .dot{border-color:#D8D2C6;}
-.srows.xfer .stn.next .when{color:#A9AEB8;}
-.srows.xfer .rail.future{stroke:#E7E0D4;}
-.srows.xfer .rails .led{animation:none !important; opacity:.06 !important;}
-.stn,.rail{transition:opacity .28s ease, filter .28s ease, stroke .28s ease;}
+/* 모바일용 7일 막대 (SVG를 못 쓰는 폭에서) */
+.span-mobile{display:none;}
+.span-mobile .sp{display:flex; align-items:center; gap:8px; margin-top:6px;}
+.span-mobile .sp .sl{font-size:11px; font-weight:800; color:var(--muted); white-space:nowrap;}
+.span-mobile .sp .sb{flex:1 1 auto; height:9px; border-radius:999px; background:var(--red-deep);}
+.span-mobile .sp b{font-size:12.5px; font-weight:900; color:var(--red-deep);}
 
-.map-note{margin:14px 0 0; font-size:11.8px; color:var(--muted); line-height:1.65;}
-.map-note b{color:#9A6A3E;}
+.map-note{margin:12px 0 0; font-size:11.6px; color:var(--muted); line-height:1.55;}
+.map-note b{color:#8A5A2E;}
 
-/* ---------------- 환승역 패널 ---------------- */
+/* 환승 카드 (노선도 아래) */
 .xpanel{
-  display:flex; align-items:center; gap:15px; width:100%; text-align:left;
-  appearance:none; cursor:pointer; margin-top:16px;
+  display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+  appearance:none; cursor:pointer; margin-top:12px;
   background:linear-gradient(180deg,#F7FAF7 0%,#EFF5F0 100%);
-  border:1.5px dashed var(--green-line); border-radius:10px; padding:13px 17px;
+  border:1.5px dashed var(--green-line); border-radius:10px; padding:11px 15px;
   color:var(--ink); transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
 }
 .xpanel:hover{border-color:var(--green); box-shadow:0 4px 16px rgba(42,108,78,0.11);}
 .xpanel:focus-visible{outline:2px solid var(--ink); outline-offset:3px;}
 .xpanel[aria-pressed="true"]{border-style:solid; border-color:var(--green); background:#EAF3EC;}
 .xpanel .xp-ic{
-  flex:0 0 auto; width:46px; height:46px; border-radius:50%;
+  flex:0 0 auto; width:42px; height:42px; border-radius:50%;
   background:#fff; border:2px solid var(--green-line); display:flex; align-items:center; justify-content:center;
-  font-size:21px; color:var(--green); font-weight:700;
+  font-size:19px; color:var(--green); font-weight:700;
 }
 .xpanel .xp-body{min-width:0; flex:1 1 auto;}
-.xpanel .xp-t{display:flex; align-items:center; gap:9px; flex-wrap:wrap;}
-.xpanel .xp-t b{font-size:15px; color:var(--ink);}
-.xpanel .xp-t .badge{font-size:11px; font-weight:700; color:#fff; background:var(--green); border-radius:999px; padding:2px 9px;}
-.xpanel .xp-p{font-size:12.5px; color:#5E6B62; margin-top:2px; line-height:1.55;}
-.xpanel .xp-go{flex:0 0 auto; font-size:12.5px; font-weight:700; color:var(--green); border-bottom:1px solid var(--green-line); padding-bottom:1px;}
+.xpanel .xp-t{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.xpanel .xp-t b{font-size:14.6px; color:var(--ink);}
+.xpanel .xp-t .badge{font-size:10.8px; font-weight:700; color:#fff; background:var(--green); border-radius:999px; padding:1px 8px;}
+.xpanel .xp-p{font-size:12.2px; color:#4F5B53; margin-top:1px; line-height:1.45;}
 
 /* ---------------- 설명 카드 ---------------- */
 .detail{
   background:var(--card); border:1px solid var(--rule); border-radius:14px;
-  padding:20px 22px 18px; margin-top:16px; min-height:230px;
+  padding:16px 20px 14px; margin-top:14px; min-height:210px;
   box-shadow:0 2px 10px rgba(15,34,56,0.04);
 }
-.dc-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.dc-head{display:flex; align-items:center; gap:9px; flex-wrap:wrap;}
 .dc-badge{
-  flex:0 0 auto; width:34px; height:34px; border-radius:50%;
+  flex:0 0 auto; width:30px; height:30px; border-radius:50%;
   display:flex; align-items:center; justify-content:center;
-  font-size:15px; font-weight:900; background:var(--gray); color:#fff; font-variant-numeric:tabular-nums;
+  font-size:13.5px; font-weight:900; background:var(--gray); color:#fff; font-variant-numeric:tabular-nums;
 }
-.dc-badge.now{background:var(--red); box-shadow:0 0 0 5px rgba(192,57,43,0.13);}
+.dc-badge.now{background:var(--red); box-shadow:0 0 0 4px rgba(192,57,43,0.13);}
 .dc-badge.next{background:#fff; border:2px solid var(--red-deep); color:var(--red-deep);}
-.dc-badge.xfer{background:#fff; border:2px dashed var(--green-line); color:var(--green); font-size:17px;}
-.dc-head h3{font-size:19px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
-.dc-chip{font-size:11.5px; font-weight:700; border-radius:999px; padding:2px 10px;}
-.dc-chip.past{background:#F0F1F3; color:#7C8390; border:1px solid #E2E4E8;}
+.dc-badge.fee{background:var(--pink); color:#fff;}
+.dc-badge.xfer{background:#fff; border:2px dashed var(--green-line); color:var(--green); font-size:15px;}
+.dc-head h3{font-size:18px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
+.dc-chip{font-size:11.2px; font-weight:700; border-radius:999px; padding:2px 9px;}
+.dc-chip.past{background:#EFF0F2; color:#5A626E; border:1px solid #DFE2E6;}
 .dc-chip.now{background:var(--red); color:#fff;}
 .dc-chip.next{background:var(--red-soft); color:var(--red-deep); border:1px solid var(--red-line);}
+.dc-chip.fee{background:var(--pink-soft); color:var(--pink-deep); border:1px solid var(--pink-line);}
 .dc-chip.xfer{background:var(--green-soft); color:var(--green); border:1px solid var(--green-line);}
 
-.dc-meta{
-  display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
-  margin:14px 0 0; padding-bottom:13px; border-bottom:1px solid var(--rule);
-}
-.dc-meta .lab{font-size:11.5px; font-weight:800; color:var(--muted); letter-spacing:0.02em;}
-.dc-meta .big{
-  font-size:28px; font-weight:900; line-height:1.15; letter-spacing:-0.035em;
-  font-variant-numeric:tabular-nums; color:var(--ink);
-}
+.dc-meta{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:10px 0 0; padding-bottom:9px; border-bottom:1px solid var(--rule);}
+.dc-meta .lab{font-size:11.2px; font-weight:800; color:var(--muted); letter-spacing:0.02em;}
+.dc-meta .big{font-size:26px; font-weight:900; line-height:1.12; letter-spacing:-0.035em; font-variant-numeric:tabular-nums; color:var(--ink);}
 .dc-meta.now .big{color:var(--red);}
-.dc-meta.past .big{color:#6E7683; font-size:23px;}
-.dc-meta .dow{font-size:14px; font-weight:700; color:var(--muted);}
-.dc-meta .warn{font-size:11.5px; font-weight:700; color:#9A6A3E; background:#FBF3E8; border:1px solid #EBD9BF; border-radius:999px; padding:2px 9px;}
-.dc-meta .dd{font-size:12px; font-weight:900; color:#fff; background:var(--red); border-radius:999px; padding:2px 10px;}
+.dc-meta.fee .big{color:var(--pink-deep);}
+.dc-meta.past .big{color:#525A66; font-size:22px;}
+.dc-meta .dow{font-size:13.5px; font-weight:700; color:var(--muted);}
+.dc-meta .warn{font-size:11.2px; font-weight:700; color:#8A5A2E; background:#FBF3E8; border:1px solid #EBD9BF; border-radius:999px; padding:1px 8px;}
+.dc-meta .dd{font-size:11.5px; font-weight:900; color:#fff; background:var(--red); border-radius:999px; padding:1px 9px;}
 
-.dc-body{padding-top:13px;}
-.dc-body p{font-size:14.5px; line-height:1.8; color:#2A3442; margin-bottom:8px;}
+.dc-body{padding-top:10px;}
+.dc-body p{font-size:14.2px; line-height:1.48; color:#20293A; margin-bottom:4px;}
 .dc-body p:last-child{margin-bottom:0;}
 .dc-body b{color:var(--ink);}
 
+/* 공탁금 비교 카드 (1차 클릭) */
+.cmp{display:flex; align-items:stretch; gap:9px; flex-wrap:wrap; margin:10px 0 4px;}
+.cmp-card{flex:1 1 220px; border-radius:10px; padding:10px 13px; border:1.5px solid; display:flex; flex-direction:column; gap:1px;}
+.cmp-card b{font-size:14.6px; font-weight:900; letter-spacing:-0.02em;}
+.cmp-card span{font-size:12.2px; font-weight:700;}
+.cmp-card.first{border-color:#CFE2D6; background:#F2F7F3;} .cmp-card.first b{color:#1F5A40;} .cmp-card.first span{color:#3F6B55;}
+.cmp-card.second{border-color:var(--pink-line); background:var(--pink-soft);} .cmp-card.second b{color:var(--pink-deep);} .cmp-card.second span{color:#9C5480;}
+.cmp-vs{align-self:center; font-size:15px; font-weight:900; color:var(--muted2);}
+
+/* 롤링 카운터 (2차 클릭) */
+.counter{
+  display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;
+  margin:10px 0 4px; padding:11px 14px; border-radius:10px;
+  background:var(--pink-soft); border:1px solid var(--pink-line);
+}
+.counter .cl{font-size:11.5px; font-weight:800; color:#A8618A;}
+.counter .from{font-size:14.5px; font-weight:800; color:#8A94A3;}
+.counter .arw{font-size:13px; color:#C08AA8;}
+.counter .cnow{font-size:25px; font-weight:900; color:#8A94A3; font-variant-numeric:tabular-nums; letter-spacing:-0.03em; transition:color .35s ease;}
+.counter.done .cnow{color:var(--pink-deep);}
+
 /* PDF 원문 카드 (④·⑤) */
-.pdfbox{border-top:1px solid var(--rule); padding-top:14px; margin-top:4px;}
-.pdfbox p{font-size:14.5px; line-height:1.85; color:#2A3442;}
+.pdfbox{border-top:1px solid var(--rule); padding-top:11px; margin-top:3px;}
+.pdfbox p{font-size:14.2px; line-height:1.52; color:#20293A;}
 .pdfbox .hl-money{color:var(--red-deep); font-weight:900; font-variant-numeric:tabular-nums;}
-.outcome{margin-top:14px; padding:12px 14px; border-radius:9px;}
+.outcome{margin-top:10px; padding:9px 12px; border-radius:9px;}
 .outcome.ok{background:#F2F7F3; border:1px solid #CFE2D6;}
 .outcome.no{background:#FDF4F2; border:1px solid var(--red-line);}
-.outcome .oh{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
-.outcome .oh b{font-size:14.5px; font-weight:900;}
+.outcome .oh{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:3px;}
+.outcome .oh b{font-size:14.2px; font-weight:900;}
 .outcome.ok .oh b{color:#1F5A40;}
 .outcome.no .oh b{color:#8C2F39;}
-.outcome .oh span{font-size:12px; font-weight:700; color:var(--muted);}
-.outcome p{font-size:14px; line-height:1.8; color:#2A3442;}
+.outcome .oh span{font-size:11.6px; font-weight:700; color:var(--muted);}
+.outcome p{font-size:13.8px; line-height:1.48; color:#20293A;}
 .outcome p b{color:var(--ink);}
 
-.money-strip{
-  display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
-  margin-top:15px; padding:11px 14px; border-radius:9px;
-  background:#FBF6EC; border:1px solid #EDDFC4;
-}
-.money-strip .k{font-size:11.5px; font-weight:800; color:var(--gold); white-space:nowrap;}
-.money-strip .v{font-size:19px; font-weight:900; color:#7A3B22; font-variant-numeric:tabular-nums; letter-spacing:-0.02em;}
-.money-strip .d{font-size:12.5px; color:#6B5B43; font-weight:600;}
+.money-strip{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin-top:11px; padding:9px 13px; border-radius:9px; background:#FBF6EC; border:1px solid #EDDFC4;}
+.money-strip .k{font-size:11.2px; font-weight:800; color:var(--gold); white-space:nowrap;}
+.money-strip .v{font-size:18px; font-weight:900; color:#7A3B22; font-variant-numeric:tabular-nums; letter-spacing:-0.02em;}
+.money-strip .d{font-size:12.2px; color:#5F5138; font-weight:600;}
 
 .refund-link{
   appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
-  margin-top:13px; padding:8px 14px; border-radius:8px;
+  margin-top:10px; padding:7px 13px; border-radius:8px;
   border:1px solid var(--red-line); background:#fff; color:var(--red-deep);
-  font-size:13.5px; font-weight:800;
+  font-size:13.2px; font-weight:800;
 }
 .refund-link:hover{background:var(--red-soft);}
 .refund-link:focus-visible{outline:2px solid var(--red-deep); outline-offset:2px;}
 
-/* 배당 3단계 */
-.steps{margin:13px 0 2px; border-top:1px solid var(--rule);}
-.step{display:grid; grid-template-columns:96px 1fr; gap:4px 14px; padding:11px 0; border-bottom:1px solid var(--rule);}
-.step .sd{grid-row:span 2; font-size:18px; font-weight:900; color:var(--red-deep); font-variant-numeric:tabular-nums; letter-spacing:-0.03em; line-height:1.2;}
-.step .sd small{display:block; font-size:10.5px; font-weight:700; color:var(--muted); margin-top:3px; letter-spacing:0.01em;}
-.step .sl{font-size:13px; font-weight:900; color:var(--ink);}
-.step p{font-size:14px; line-height:1.7; color:#2A3442;}
+/* 대금납부 4개 항목 · 배당 3단계 */
+.steps{margin:6px 0 2px; border-top:1px solid var(--rule);}
+.step{display:grid; grid-template-columns:92px 1fr; gap:1px 12px; padding:5px 0; border-bottom:1px solid var(--rule);}
+.step .sd{grid-row:span 2; font-size:13.5px; font-weight:900; color:var(--red-deep); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; line-height:1.3;}
+.step .sd small{display:block; font-size:10.2px; font-weight:700; color:var(--muted); margin-top:1px; letter-spacing:0.01em;}
+.step .sl{font-size:12.8px; font-weight:900; color:var(--ink);}
+.step p{font-size:13.6px; line-height:1.45; color:#20293A;}
 
-.dc-note{
-  display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
-  margin-top:13px; padding:10px 12px; background:var(--paper); border-radius:6px;
-  font-size:13.5px; color:#4A4234; line-height:1.7;
-}
-.dc-note .k{font-size:11.5px; font-weight:800; color:var(--gold); white-space:nowrap;}
+.dc-note{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-top:10px; padding:8px 11px; background:var(--paper); border-radius:6px; font-size:13.2px; color:#3E382C; line-height:1.55;}
+.dc-note .k{font-size:11.2px; font-weight:800; color:var(--gold); white-space:nowrap;}
 .dc-note b{color:var(--ink); font-variant-numeric:tabular-nums;}
-.dc-note.warn{background:#FDF6EC; color:#6B4A1E;}
-.dc-foot{
-  margin-top:15px; padding-top:12px; border-top:1px solid var(--rule);
-  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
-}
-.dc-foot .say{font-size:13px; color:var(--muted);}
+.dc-note.warn{background:#FDF6EC; color:#5E4318;}
+.dc-foot{margin-top:11px; padding-top:9px; border-top:1px solid var(--rule); display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.dc-foot .say{font-size:12.6px; color:var(--muted);}
 .replay{
   appearance:none; cursor:pointer; border:1px solid #C9BE9F; background:#fff; color:var(--ink);
-  border-radius:8px; padding:8px 14px; font-size:13px; font-weight:700; white-space:nowrap;
+  border-radius:8px; padding:7px 13px; font-size:12.8px; font-weight:700; white-space:nowrap;
 }
 .replay:hover{border-color:var(--ink); background:var(--paper);}
 .qa-jump{
   appearance:none; cursor:pointer; border:1px solid var(--rule2); background:#fff; color:var(--ink);
-  border-radius:8px; padding:8px 14px; font-size:13px; font-weight:700; white-space:nowrap;
+  border-radius:8px; padding:7px 13px; font-size:12.8px; font-weight:700; white-space:nowrap;
 }
 .qa-jump:hover{border-color:var(--ink); background:var(--paper);}
 
 /* ---------------- Ⅳ. 자주묻는 질문 ---------------- */
-.qa-tools{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;}
+.qa-tools{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:10px;}
 .qa-search{
   display:flex; align-items:center; gap:8px; flex:1 1 300px; min-width:0;
   border:1.5px solid var(--rule2); background:#fff; border-radius:9px; padding:0 12px;
 }
 .qa-search:focus-within{border-color:var(--ink); box-shadow:0 0 0 2px rgba(15,34,56,0.07);}
 .qa-search .ic{font-size:15px; color:var(--muted); flex:0 0 auto;}
-.qa-search input{
-  appearance:none; border:0; outline:none; background:none; width:100%;
-  font-family:inherit; font-size:14.5px; color:var(--ink); padding:10px 0;
-}
-.qa-search input::placeholder{color:#A6ACB6;}
-.qa-search input::-webkit-search-cancel-button,
-.qa-search input::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none;}
-.qa-search .clr{
-  appearance:none; border:0; background:none; cursor:pointer; color:var(--muted);
-  font-size:15px; line-height:1; padding:4px 2px; display:none;
-}
+.qa-search input{appearance:none; border:0; outline:none; background:none; width:100%; font-family:inherit; font-size:14.2px; color:var(--ink); padding:9px 0;}
+.qa-search input::placeholder{color:#939AA5;}
+.qa-search input::-webkit-search-cancel-button,.qa-search input::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none;}
+.qa-search .clr{appearance:none; border:0; background:none; cursor:pointer; color:var(--muted); font-size:15px; line-height:1; padding:4px 2px; display:none;}
 .qa-search.has .clr{display:block;}
-.qa-tabs{display:flex; flex-wrap:wrap; gap:7px;}
+.qa-tabs{display:flex; flex-wrap:wrap; gap:6px;}
 .qa-tab{
   appearance:none; cursor:pointer; border:1px solid var(--rule2); background:#fff; color:var(--ink2);
-  border-radius:999px; padding:8px 15px; font-size:13.2px; font-weight:700; line-height:1.3;
+  border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700; line-height:1.3;
 }
 .qa-tab:hover{border-color:var(--ink2);}
 .qa-tab[aria-selected="true"]{background:var(--ink); border-color:var(--ink); color:#fff;}
-.qa-tab .cnt{font-size:11px; font-weight:700; opacity:.72; margin-left:4px;}
+.qa-tab .cnt{font-size:10.8px; font-weight:700; opacity:.72; margin-left:4px;}
 
 .qa-list{border-top:1.6px solid var(--ink);}
 .qa-item{border-bottom:1px solid var(--rule);}
-.qa-q{
-  appearance:none; width:100%; text-align:left; cursor:pointer; background:none; border:0;
-  display:flex; align-items:flex-start; gap:10px; padding:13px 2px; color:inherit;
-}
+.qa-q{appearance:none; width:100%; text-align:left; cursor:pointer; background:none; border:0; display:flex; align-items:flex-start; gap:9px; padding:11px 2px; color:inherit;}
 .qa-q:focus-visible{outline:2px solid var(--ink); outline-offset:3px;}
-.qa-q .qmark{flex:0 0 auto; font-size:14px; font-weight:900; color:var(--gold); line-height:1.6;}
-.qa-q .qt{flex:1 1 auto; font-size:14.6px; font-weight:700; color:var(--ink); line-height:1.55;}
-.qa-q .qtag{
-  flex:0 0 auto; font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 8px; margin-top:2px;
-  border:1px solid var(--rule2); color:var(--muted); white-space:nowrap;
-}
+.qa-q .qmark{flex:0 0 auto; font-size:13.6px; font-weight:900; color:var(--gold); line-height:1.55;}
+.qa-q .qt{flex:0 1 auto; font-size:14.2px; font-weight:700; color:var(--ink); line-height:1.5;}
+.qa-q .qsp{flex:1 1 auto; min-width:0;}
+.qa-q .qtag{flex:0 0 auto; font-size:10.4px; font-weight:800; border-radius:999px; padding:1px 8px; margin-top:3px; border:1px solid var(--rule2); color:var(--muted); white-space:nowrap;}
 .qtag.t1{color:#8C2F39; border-color:var(--red-line); background:var(--red-soft);}
 .qtag.t2{color:#7A4A12; border-color:#EBD9BF; background:#FBF3E8;}
 .qtag.tc{color:#4C5563; border-color:#DDE1E6; background:#F4F6F8;}
 .qtag.tf{color:#1F5A40; border-color:var(--green-line); background:var(--green-soft);}
-.qa-q .caret{flex:0 0 auto; font-size:12px; color:var(--muted2); margin-top:4px; transition:transform .18s ease;}
+.qa-q .caret{flex:0 0 auto; font-size:10.5px; color:var(--muted2); margin-top:5px; transition:transform .18s ease;}
 .qa-item.open .qa-q .caret{transform:rotate(180deg);}
-.qa-a{display:none; padding:0 2px 16px 26px;}
+.qa-a{display:none; padding:0 2px 14px 24px;}
 .qa-item.open .qa-a{display:block;}
-.qa-a p{font-size:14.2px; line-height:1.85; color:#2E3846;}
-.qa-a p + p{margin-top:8px;}
+.qa-a p{font-size:13.8px; line-height:1.72; color:#252E3C;}
+.qa-a p + p{margin-top:6px;}
 .qa-a b{color:var(--ink);}
-.qa-a .more{margin-top:9px; font-size:12.8px; color:var(--muted);}
-.qa-empty{padding:26px 4px; font-size:14px; color:var(--muted); text-align:center;}
+.qa-a .more{margin-top:7px; font-size:12.4px; color:var(--muted);}
+.qa-empty{padding:24px 4px; font-size:13.6px; color:var(--muted); text-align:center;}
 .qa-item.flash{animation:qaFlash 1.6s ease-out 1;}
 @keyframes qaFlash{0%{background:#FBF3E8;} 100%{background:transparent;}}
 
 /* ---------------- 상담 버튼 ---------------- */
-.cta{margin-top:24px; text-align:center;}
+.cta{margin-top:20px; text-align:center;}
 .cta button{
   appearance:none; cursor:pointer; border:0; border-radius:10px;
-  background:var(--ink); color:#fff; font-size:17px; font-weight:700;
-  padding:17px 26px; width:100%; max-width:520px; letter-spacing:-0.01em;
+  background:var(--ink); color:#fff; font-size:16.5px; font-weight:700;
+  padding:15px 24px; width:100%; max-width:520px; letter-spacing:-0.01em;
   box-shadow:0 6px 20px rgba(15,34,56,0.18); transition:background .15s ease, transform .1s ease;
 }
 .cta button:hover{background:#1B3654;}
 .cta button:active{transform:translateY(1px);}
-.cta .hint{font-size:12.5px; color:var(--muted); margin-top:8px;}
-.notice{
-  margin:12px auto 0; max-width:520px; font-size:13px; color:#7E2C22;
-  background:#FDF3F1; border:1px solid var(--red-line); border-radius:8px; padding:10px 12px; display:none;
-}
+.cta .hint{font-size:12.2px; color:var(--muted); margin-top:6px;}
+.notice{margin:10px auto 0; max-width:520px; font-size:12.8px; color:#7E2C22; background:#FDF3F1; border:1px solid var(--red-line); border-radius:8px; padding:9px 12px; display:none;}
 .notice.on{display:block;}
 
-/* ---------------- 바닥 안내 ---------------- */
-.foot-note{margin-top:26px; padding-top:14px; border-top:1px solid var(--rule2); font-size:12px; color:#8A8478; line-height:1.75;}
+/* 맨 마지막 — 이사 갈 집 (작은 한 줄) */
+.move-line{margin-top:22px; padding-top:12px; border-top:1px solid var(--rule2); font-size:12.6px; color:var(--muted);}
+.move-line a{color:var(--ink2); font-weight:700; text-decoration:none; border-bottom:1px solid var(--rule2); padding-bottom:1px;}
+.move-line a:hover{border-bottom-color:var(--ink);}
 
-/* ===================== 메모장 모달 ===================== */
-.memo-bg{position:fixed; inset:0; z-index:90; padding:18px; background:rgba(15,34,56,0.55); display:none; align-items:center; justify-content:center;}
-.memo-bg.on{display:flex;}
-.memo-bg[hidden]{display:none !important;}
-.memo{
-  background:#fff; width:100%; max-width:1060px; max-height:calc(100vh - 36px);
-  display:flex; flex-direction:column; overflow:hidden;
-  border-radius:14px; border-top:3px solid var(--ink); box-shadow:0 24px 64px rgba(0,0,0,0.30);
-}
-.memo-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:13px 18px 11px; border-bottom:1px solid #E6E2D8; background:#FBF9F4;}
-.memo-ttl{display:flex; flex-direction:column; gap:3px; min-width:0;}
-.memo-ttl b{font-size:17px; color:var(--ink);}
-.memo-ttl span{font-size:12px; color:var(--muted);}
-.memo-hr{display:flex; align-items:center; gap:10px; flex:0 0 auto;}
-.memo-state{font-size:11.5px; color:var(--muted);}
-.memo-x{appearance:none; background:none; border:1px solid #DCD5C7; border-radius:8px; width:30px; height:30px; font-size:14px; color:var(--ink); cursor:pointer;}
-.memo-x:hover{border-color:var(--ink);}
-.memo-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:14px 18px 6px; overflow:auto;}
-.pane{display:flex; flex-direction:column; min-width:0;}
-.pane-h{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
-.pane-h b{font-size:15px; color:var(--ink);}
-.pane-h span{font-size:11.5px; color:var(--muted);}
-.memo-list{min-height:96px; max-height:34vh; overflow:auto; background:#FBF9F4; border-radius:8px; padding:7px 10px;}
-.memo-item{padding:5px 0; border-bottom:1px dashed #E3DCCD;}
-.memo-item:last-child{border-bottom:0;}
-.memo-item .t{display:block; font-size:10.5px; color:#7A8494; font-variant-numeric:tabular-nums;}
-.memo-item .m{font-size:13px; color:var(--ink); line-height:1.5; white-space:pre-wrap; word-break:break-word;}
-.memo-empty{font-size:12.5px; color:#8A94A3; padding:22px 2px; text-align:center;}
-.memo-lbl{display:block; margin:9px 0 4px; font-size:11.5px; color:var(--muted);}
-.memo-ta{width:100%; min-height:74px; padding:8px 10px; border:1px solid #DCD5C7; border-radius:8px; font-size:13.5px; line-height:1.55; color:var(--ink); background:#fff; resize:vertical;}
-.memo-ta:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 2px rgba(15,34,56,0.10);}
-.memo-btns{display:flex; align-items:center; gap:8px; margin-top:7px;}
-.memo-voice{appearance:none; display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:7px 12px; border:1px solid #DCD5C7; border-radius:8px; background:#fff; color:var(--ink); font-size:13px; font-weight:700; cursor:pointer;}
-.memo-voice:hover{border-color:var(--ink);}
-.memo-voice.on{background:#B91C1C; border-color:#B91C1C; color:#fff;}
-.memo-save{appearance:none; margin-left:auto; min-height:36px; padding:7px 20px; border:1px solid var(--ink); border-radius:8px; background:var(--ink); color:#fff; font-size:13.5px; font-weight:700; cursor:pointer;}
-.memo-save:hover{background:#1B3654;}
-.memo-save[disabled]{opacity:0.55; cursor:default;}
-.memo-hint{min-height:15px; margin-top:5px; font-size:11.5px; color:#9E6B00;}
-.memo-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 18px 12px; border-top:1px solid #E6E2D8; font-size:11.5px; color:var(--muted);}
-.memo-refresh{appearance:none; border:1px solid #DCD5C7; background:#fff; border-radius:8px; padding:5px 12px; font-size:12px; color:var(--ink); cursor:pointer;}
-.memo-refresh:hover{border-color:var(--ink);}
-body.memo-open{overflow:hidden;}
+.foot-note{margin-top:12px; font-size:11.8px; color:#6F6A5F; line-height:1.6;}
 
 /* ===================== 영상 자리 모달 ===================== */
 .vid-bg{position:fixed; inset:0; z-index:95; padding:18px; background:rgba(15,34,56,0.62); display:none; align-items:center; justify-content:center;}
 .vid-bg.on{display:flex;}
 .vid{background:#fff; width:100%; max-width:720px; border-radius:14px; overflow:hidden; border-top:3px solid var(--ink); box-shadow:0 24px 64px rgba(0,0,0,0.35);}
-.vid-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; border-bottom:1px solid #E6E2D8; background:#FBF9F4;}
-.vid-head b{font-size:16px; color:var(--ink);}
-.vid-body{padding:16px;}
+.vid-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 16px; border-bottom:1px solid #E6E2D8; background:#FBF9F4;}
+.vid-head b{font-size:15.5px; color:var(--ink);}
+.vid-x{appearance:none; background:none; border:1px solid #DCD5C7; border-radius:8px; width:28px; height:28px; font-size:13px; color:var(--ink); cursor:pointer;}
+.vid-body{padding:15px;}
 .vid-box{width:100%; aspect-ratio:16/9; background:#12212F; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#C9D3DF;}
-.vid-box .big{font-size:34px;}
-.vid-box .t{font-size:13px;}
-.vid-note{margin-top:10px; font-size:12.5px; color:var(--muted); line-height:1.6;}
+.vid-box .big{font-size:32px;}
+.vid-box .t{font-size:12.6px;}
+.vid-note{margin-top:9px; font-size:12.2px; color:var(--muted); line-height:1.55;}
 
 /* ===================== 반응형 ===================== */
-@media (max-width:1024px){
-  .stn .nm{font-size:12.6px;}
-  .stn .sub{font-size:10.3px;}
-  .stn .when{font-size:13.6px;}
+@media (max-width:1240px){
+  .stn .nm2{font-size:12.4px;}
+  .stn .sub2{font-size:10.2px;}
+  .stn .when{font-size:12.6px;}
+  .stn .big-free{font-size:14.2px;}
+  .stn .big-fee{font-size:13.2px;}
 }
-@media (max-width:899px){
-  .wrap{padding:18px 14px 56px;}
-  .memo-fab{top:16px; right:14px; font-size:12px;}
-  .sec{margin-top:26px;}
-  .sec-t{font-size:16.5px;}
-  .info .r{grid-template-columns:84px minmax(0,1fr); column-gap:10px;}
-  .info .l{font-size:12px;}
-  .info .v{font-size:13.5px;}
-  .map-card{padding:14px 12px 12px;}
+@media (max-width:1099px){
+  .wrap{padding:16px 14px 52px;}
+  .sec{margin-top:24px;}
+  .sec-t{font-size:16.2px;}
+  .top-note{font-size:13px;}
+  .info .r{grid-template-columns:82px minmax(0,1fr); column-gap:9px;}
+  .info .l{font-size:11.6px;}
+  .info .v{font-size:13.2px;}
+  .info .r .pair2{display:none;}
+  .info .r .v:nth-child(4){grid-column:2;}
+  .map-card{padding:12px 12px 10px;}
   .srow.top,.srow.bot{display:flex !important; flex-direction:column; padding-right:0; margin-bottom:0;}
+  .qa-q .qsp{display:none;}
   .srow.bot{flex-direction:column-reverse;}
-  .rails,.xf-pill,.xf-line{display:none !important;}
+  .rails,.bars{display:none !important;}
+  .span-mobile{display:block; margin-top:10px;}
   .stn{
     display:grid; width:100%; text-align:left;
-    grid-template-columns:50px minmax(0,1fr);
-    grid-template-areas:"dot when" "dot nm" "dot sub";
-    grid-template-rows:auto auto auto;
-    column-gap:12px; row-gap:0; padding:11px 0; align-items:center; justify-items:start;
+    grid-template-columns:72px minmax(0,1fr); grid-template-rows:auto;
+    grid-template-areas:"dw lbl" "dw under";
+    column-gap:10px; row-gap:0; padding:10px 0; align-items:center; justify-items:start;
     border-bottom:1px solid var(--rule);
   }
-  .stn .when{grid-area:when; justify-self:end; align-self:start; font-size:14.5px; padding:2px 0 0;}
-  .stn .dwrap{grid-area:dot; width:50px; height:50px; align-self:center;}
-  .stn .nm{grid-area:nm; text-align:left; white-space:normal; padding-top:3px; font-size:14px;}
-  .stn .sub{grid-area:sub; text-align:left; font-size:11px; padding-top:1px;}
-  .stn .dot{width:26px; height:26px; font-size:12px;}
-  .stn.now .dot{width:48px; height:48px; font-size:19px;}
-  .stn.now .when{font-size:16px;}
-  .stn.now .nm{font-size:14.6px;}
-  .stn .arrow{display:none !important;}
-  .stn::before{
-    content:""; position:absolute; left:21.5px; top:0; bottom:0; width:7px;
-    background:var(--gray); border-radius:4px; z-index:0;
-  }
+  .stn .lbl{grid-area:lbl; align-items:flex-start; text-align:left; padding-bottom:0; gap:0; width:auto;}
+  .stn .dw{grid-area:dw; width:72px; height:auto; align-self:center; flex-direction:column; gap:4px;}
+  .stn .under{grid-area:under; text-align:left; padding-top:2px;}
+  .stn .when{font-size:12.8px;}
+  .stn .nm2{font-size:13.2px;}
+  .stn .sub2{font-size:10.8px;}
+  .stn .items{max-width:none; margin-top:1px;}
+  .stn .items i{font-size:9.9px;}
+  .stn .big-free{font-size:14.4px;}
+  .stn .big-fee{font-size:13.6px;}
+  .stn .cap{width:44px; height:20px;}
+  .stn.past .cap{width:38px; height:18px;}
+  .stn.now .cap,.stn.fee .cap{width:56px; height:26px; padding:0 4px;}
+  .stn.now .cap .capt,.stn.fee .cap .capt{display:none;}
+  .stn .m-only{display:block;}
+  .stn .nm2 .kn{display:inline-block; font-style:normal; font-size:9.6px; font-weight:900; color:var(--muted); margin-right:4px;}
+  .stn .no{display:none;}
+  .stn::before{content:""; position:absolute; left:33px; top:0; bottom:0; width:6px; background:var(--gray); border-radius:4px; z-index:0;}
   .stn.next::before{background:var(--red-rail);}
   .stn.head::before{top:50%; border-radius:4px 4px 0 0;}
   .stn.tail::before{bottom:50%; border-radius:0 0 4px 4px;}
-  .detail{padding:16px 15px; min-height:0;}
-  .dc-head h3{font-size:17px;}
-  .dc-meta .big{font-size:24px;}
-  .dc-body p,.pdfbox p,.outcome p,.qa-a p{font-size:13.8px;}
-  .money-strip .v{font-size:17px;}
-  .step{grid-template-columns:78px 1fr;}
-  .step .sd{font-size:16px;}
-  .xpanel{padding:12px 13px; gap:6px 11px; display:grid; grid-template-columns:40px 1fr; grid-template-areas:"ic t" "p p"; align-items:center;}
-  .xpanel .xp-ic{grid-area:ic; width:40px; height:40px; font-size:18px;}
-  .xpanel .xp-body{display:contents;}
-  .xpanel .xp-t{grid-area:t; gap:3px 7px; align-items:baseline;}
-  .xpanel .xp-p{grid-area:p; margin-top:4px; font-size:12.2px;}
-  .xpanel .xp-go{display:none;}
+  .stn.now::before{background:linear-gradient(180deg,var(--gray) 0%,var(--red-rail) 60%);}
+  .detail{padding:14px 13px; min-height:0;}
+  .dc-head h3{font-size:16.5px;}
+  .dc-meta .big{font-size:23px;}
+  .dc-body p,.pdfbox p,.outcome p{font-size:13.4px;}
+  .money-strip .v{font-size:16px;}
+  .step{grid-template-columns:76px 1fr;}
+  .step .sd{font-size:12.4px;}
+  .step p{font-size:13.2px;}
+  .xpanel{padding:11px 12px; gap:5px 10px;}
+  .xpanel .xp-ic{width:38px; height:38px; font-size:17px;}
+  .xpanel .xp-p{font-size:11.8px;}
   .qa-tools{flex-direction:column; align-items:stretch;}
   .qa-search{flex:1 1 auto;}
-  .qa-tab{font-size:12.4px; padding:7px 12px;}
-  .qa-q .qt{font-size:14px;}
-  .cta button{font-size:15.5px; padding:15px 18px;}
-  .memo-grid{grid-template-columns:1fr; gap:12px; padding:11px 13px 6px;}
-  .memo{max-height:calc(100vh - 16px);}
-  .memo-bg{padding:8px;}
-  .memo-head{padding:10px 13px 8px;}
-  .memo-ttl b{font-size:15.5px;}
-  .memo-ttl span{display:none;}
-  .memo-list{min-height:60px; max-height:17vh;}
-  .memo-ta{min-height:56px;}
-  .memo-foot{padding:7px 13px 9px; font-size:11px; flex-wrap:wrap;}
+  .qa-tab{font-size:12.2px; padding:6px 11px;}
+  .qa-q .qt{font-size:13.8px;}
+  .cta button{font-size:15.2px; padding:14px 16px;}
+  .cmp{flex-direction:column;}
+  .cmp-card{flex:0 0 auto;}
+  .cmp-vs{display:none;}
+  .counter .cnow{font-size:21px;}
 }
 @media (prefers-reduced-motion:reduce){
-  .stn.now .dot,.stn.now .arrow,.led,.train.arrived .tinner{animation:none !important;}
+  .stn.now .cap,.stn.fee .cap,.stn .big-free,.stn .big-fee,.stn .tap,.sec-t-map .mk-note{animation:none !important;}
+  .flow{animation:none !important;}
+  .chev{display:none;}
 }
-
-/* 고객에게 그대로 보내는 독립 화면 — 관리자용 메모 UI(버튼·패널)는 화면에도 포커스에도 드러나지 않는다.
-   (메모는 메인 사이트 v25 의 [작업중 > 🚇 소유자 노선도 v3] 화면에서 계속 쓰신다) */
-.memo-fab,.memo-bg{display:none !important;}
 </style>
 </head>
 <body>
 
-<main class="wrap">
+<main class="wrap" aria-label="소유자·채무자 화면 — 내 사건 진행 노선도">
 
-  <button type="button" class="memo-fab" id="memo-btn" aria-haspopup="dialog" aria-controls="memo-bg"
-          title="이 페이지 수정 메모 (공통 + 이 페이지 · 음성입력)" onclick="memoOpen()">📝 메모장</button>
+  <p class="top-note" role="note">이 화면의 날짜와 내용은 실제 사건 진행과 다를 수 있습니다.</p>
 
   <!-- ============ Ⅰ. 물건기본 정보 ============ -->
   <section class="sec" id="sec1">
@@ -596,7 +567,7 @@ body.memo-open{overflow:hidden;}
     <p class="case-line" id="case-line"></p>
 
     <div class="info" id="info">
-      <div class="r split">
+      <div class="r">
         <div class="l">소재지</div>
         <div class="v" style="grid-column:2 / -1;">경상남도 거제시 양정동 79-5 <span class="sub">(단독주택 · 토지·건물 일괄매각)</span></div>
       </div>
@@ -606,7 +577,7 @@ body.memo-open{overflow:hidden;}
         <div class="l pair2">토지면적</div>
         <div class="v">264.5㎡ <span class="sub">(80.0평) · 대</span></div>
       </div>
-      <div class="r split">
+      <div class="r">
         <div class="l">최초매각가</div>
         <div class="v">320,510,000원</div>
         <div class="l pair2">최저매각가</div>
@@ -640,7 +611,6 @@ body.memo-open{overflow:hidden;}
 
     <p class="info-foot">
       <b>매각결정확정</b>은 매각결정기일부터 <b>7일째 되는 날</b>입니다. <b>인도명령사건</b>은 대금 완납 뒤 낙찰자가 신청하는 별도 사건번호입니다.
-      다음입찰일은 매각이 허가되지 않을 경우 다시 잡히는 기일(예상)입니다.
       <b>매각결정기일 시각은 법원·사건마다 다르며</b>(09:00·10:00·14:00·16:00 등), 1차 이의신청은 그 시각 이전까지입니다.
     </p>
   </section>
@@ -664,27 +634,30 @@ body.memo-open{overflow:hidden;}
 
   <!-- ============ Ⅲ. 진행과정 ============ -->
   <section class="sec" id="sec3">
-    <h2 class="sec-t">Ⅲ. [진행과정]</h2>
+    <h2 class="sec-t sec-t-map">Ⅲ. 진행과정<span class="mk" aria-hidden="true">※</span><span class="mk-note">날짜·내용은 실제와 다를 수 있습니다</span></h2>
 
     <div class="map-card">
       <div class="map-top">
-        <div class="map-title">
-          <b>내 사건 진행 노선도</b>
-          <span id="map-sub">1번부터 12번까지 · 지금 내리실 역은 4번입니다</span>
-        </div>
+        <div class="map-title"><b>내 사건 진행 노선도</b></div>
         <span class="map-badge" id="map-badge">지금 내리실 역 · 4번</span>
+        <span class="map-sub" id="map-sub"></span>
       </div>
 
       <div class="srows" id="srows">
-        <div class="srow top" id="rowTop"><!-- JS --></div>
-        <div class="srow bot" id="rowBot"><!-- JS --></div>
+        <div class="srow top" id="rowTop"></div>
+        <div class="srow bot" id="rowBot"></div>
         <svg class="rails" id="rails" aria-hidden="true"></svg>
-        <button type="button" class="xf-pill" id="xf-pill" onclick="pick('xfer')" aria-pressed="false">🔄 개인회생 · 파산 환승선</button>
-        <span class="xf-line" id="xf-line" aria-hidden="true"></span>
+        <svg class="bars" id="bars" aria-hidden="true"></svg>
+      </div>
+
+      <div class="span-mobile" aria-hidden="true">
+        <div class="sp"><span class="sl">낙찰 → 1차</span><span class="sb"></span><b>7일</b><span class="sb"></span></div>
+        <div class="sp"><span class="sl">1차 → 2차</span><span class="sb"></span><b>7일</b><span class="sb"></span></div>
       </div>
 
       <p class="map-note">
-        ※ <b>6~12번</b> 역의 날짜는 사정에 따라 달라질 수 있는 <b>예상일</b>입니다. <b>4·5번</b> 역은 그 날이 지나면 방법이 달라지는 <b>마감일</b>입니다.
+        ※ <b>6번 이후</b> 역의 날짜는 사정에 따라 달라질 수 있는 <b>예상일</b>입니다. <b>4·5번</b> 역은 그 날이 지나면 방법이 달라지는 <b>마감일</b>입니다.
+        노선의 화살표 흐름은 <b>1차 → 2차 → … → 강제집행</b> 순서입니다.
       </p>
 
       <button type="button" class="xpanel" data-k="xfer" aria-pressed="false" onclick="pick('xfer')">
@@ -694,29 +667,28 @@ body.memo-open{overflow:hidden;}
             <b>개인회생 · 파산 환승역</b>
             <span class="badge">4번 역에서 지금 갈아탈 수 있음</span>
           </span>
-          <span class="xp-p">경매를 멈추고 빚을 정리하는 방법입니다. 갈아타면 5번부터 12번까지는 가지 않아도 됩니다.</span>
+          <span class="xp-p">경매를 멈추고 빚을 정리하는 방법입니다. 갈아타면 2차 이후 단계는 가지 않아도 됩니다.</span>
         </span>
-        <span class="xp-go">설명 보기 ›</span>
       </button>
     </div>
 
-    <section class="detail" id="detail" aria-live="polite"><!-- JS --></section>
+    <section class="detail" id="detail" aria-live="polite"></section>
   </section>
 
   <!-- ============ Ⅳ. 자주묻는 질문 ============ -->
   <section class="sec" id="sec4">
-    <h2 class="sec-t">Ⅳ. [자주묻는 질문]</h2>
+    <h2 class="sec-t">Ⅳ. 자주묻는 질문</h2>
 
     <div class="qa-tools">
+      <div class="qa-tabs" role="tablist" aria-label="역별 질문 분류">
+        <button type="button" class="qa-tab" role="tab" data-tab="all" aria-selected="true">전체<span class="cnt" data-cnt="all"></span></button>
+        <button type="button" class="qa-tab" role="tab" data-tab="1" aria-selected="false">4번 · 1차 이의신청<span class="cnt" data-cnt="1"></span></button>
+        <button type="button" class="qa-tab" role="tab" data-tab="2" aria-selected="false">5번 · 2차 이의신청<span class="cnt" data-cnt="2"></span></button>
+      </div>
       <div class="qa-search" id="qa-search-wrap">
         <span class="ic" aria-hidden="true">🔍</span>
         <input type="search" id="qa-search" placeholder="궁금한 말을 적어 보세요 (예: 공탁금, 기한, 이사)" aria-label="자주 묻는 질문 키워드 검색" />
         <button type="button" class="clr" id="qa-clear" aria-label="검색어 지우기">✕</button>
-      </div>
-      <div class="qa-tabs" role="tablist" aria-label="역별 질문 분류">
-        <button type="button" class="qa-tab" role="tab" data-tab="all" aria-selected="true">전체(자주 묻는 질문)<span class="cnt" data-cnt="all"></span></button>
-        <button type="button" class="qa-tab" role="tab" data-tab="1" aria-selected="false">4번 · 1차 이의신청<span class="cnt" data-cnt="1"></span></button>
-        <button type="button" class="qa-tab" role="tab" data-tab="2" aria-selected="false">5번 · 2차 이의신청<span class="cnt" data-cnt="2"></span></button>
       </div>
     </div>
 
@@ -729,65 +701,20 @@ body.memo-open{overflow:hidden;}
     </div>
   </section>
 
+  <p class="move-line">이사 갈 집을 찾으시나요? <a id="move-link" href="#" target="_blank" rel="noopener">이 근처 보증금 낮은 월세 보기 →</a></p>
+
   <p class="foot-note">
-    이 화면은 소유자·채무자 안내용 <b>샘플</b>입니다. 날짜는 오늘을 기준으로 규칙에 따라 계산한 예시이며, <b>예상</b>으로 표시한 날짜는 사정에 따라 달라질 수 있습니다.
+    이 화면은 소유자·채무자 안내용 <b>샘플</b>입니다. 날짜는 사건 기록을 기준으로 규칙에 따라 계산한 예시이며, <b>예상</b>으로 표시한 날짜는 사정에 따라 달라질 수 있습니다.
     실제 사건의 기일·금액은 법원 기록에 따릅니다. 구체적인 대응 방법과 서류 준비는 전화 상담에서 안내드립니다.
   </p>
 </main>
-
-<!-- ===================== 메모장 ===================== -->
-<div class="memo-bg" id="memo-bg" hidden>
-  <div class="memo" role="dialog" aria-modal="true" aria-labelledby="memo-title">
-    <div class="memo-head">
-      <div class="memo-ttl">
-        <b id="memo-title">📝 메모장</b>
-        <span>① 공통 메모장은 모든 페이지에, ② 이 페이지 메모장은 이 화면에만 보입니다.</span>
-      </div>
-      <div class="memo-hr">
-        <span class="memo-state" id="memo-state">불러오는 중…</span>
-        <button type="button" class="memo-x" onclick="memoClose()" aria-label="메모장 닫기">✕</button>
-      </div>
-    </div>
-
-    <div class="memo-grid">
-      <section class="pane">
-        <div class="pane-h"><b>① 공통 메모장</b><span>페이지=공통 · 어느 페이지에서 적어도 전 페이지에 같이 보입니다</span></div>
-        <div class="memo-list" id="list-common" aria-live="polite"><div class="memo-empty">불러오는 중…</div></div>
-        <label class="memo-lbl" for="ta-common">공통으로 남길 메모</label>
-        <textarea class="memo-ta" id="ta-common" rows="3" placeholder="예) 모든 페이지에서 표의 상하 여백을 조금 더 줄여 주세요"></textarea>
-        <div class="memo-btns">
-          <button type="button" class="memo-voice" id="voice-common" onclick="memoVoice('common')" aria-pressed="false">🎙️ 음성입력</button>
-          <button type="button" class="memo-save" id="save-common" onclick="memoSave('common')">저장</button>
-        </div>
-        <div class="memo-hint" id="hint-common"></div>
-      </section>
-
-      <section class="pane">
-        <div class="pane-h"><b>② 이 페이지 메모장</b><span id="page-name">현재 페이지: 소유자 노선도 v3</span></div>
-        <div class="memo-list" id="list-page" aria-live="polite"><div class="memo-empty">불러오는 중…</div></div>
-        <label class="memo-lbl" for="ta-page">이 화면만 고칠 내용</label>
-        <textarea class="memo-ta" id="ta-page" rows="3" placeholder="예) 열차가 4번에 서는 위치를 조금 더 왼쪽으로, 배당 설명은 세 줄로 줄여 주세요"></textarea>
-        <div class="memo-btns">
-          <button type="button" class="memo-voice" id="voice-page" onclick="memoVoice('page')" aria-pressed="false">🎙️ 음성입력</button>
-          <button type="button" class="memo-save" id="save-page" onclick="memoSave('page')">저장</button>
-        </div>
-        <div class="memo-hint" id="hint-page"></div>
-      </section>
-    </div>
-
-    <div class="memo-foot">
-      <span>[저장]을 누르면 구글 시트에 바로 기록되고, 창을 열어 둔 동안 20초마다 최신 목록을 다시 불러옵니다.</span>
-      <button type="button" class="memo-refresh" onclick="memoLoad()">↻ 새로고침</button>
-    </div>
-  </div>
-</div>
 
 <!-- ===================== 강제집행 재연 (자리) ===================== -->
 <div class="vid-bg" id="vid-bg">
   <div class="vid" role="dialog" aria-modal="true" aria-labelledby="vid-title">
     <div class="vid-head">
       <b id="vid-title">🎬 강제집행 현장 재연</b>
-      <button type="button" class="memo-x" onclick="vidClose()" aria-label="닫기">✕</button>
+      <button type="button" class="vid-x" onclick="vidClose()" aria-label="닫기">✕</button>
     </div>
     <div class="vid-body">
       <div class="vid-box">
@@ -802,11 +729,12 @@ body.memo-open{overflow:hidden;}
 <script>
 /* =====================================================================
    0) 사건 데이터 · 날짜 규칙
-      · 매각결정기일(A) → 매각결정확정 = A + 7일 (즉시항고 기간)
-      · 1차 이의신청 마감 = 매각결정기일 (그날은 사건 데이터의 기일 시각까지) / 2차 마감 = 매각결정확정일 24시
-      · 대금납부기한 = A + 46일(법원이 정한 날 · PDF 원안의 간격 그대로, 주말이면 다음 평일)
-      · 다음입찰일 = 매각결정확정 + 91일(매각불허가 시 약 3개월 뒤 재매각 · 예상)
-      · 오늘을 기준으로 A를 잡아, 샘플을 언제 열어도 '지금 내리실 역'이 지난 날짜가 되지 않게 한다
+      · 매각결정기일(A) = 2026-12-07 14:00 (확정된 샘플 사건 기준)
+      · 1차 이의신청 마감 = A 그날 14:00 / 2차 마감 = A+7 24시
+      · 2차 이후 날짜는 사용자가 워드로 확정한 날짜(모두 2027년)에 맞춘 간격이다.
+          통보 A+8 (12.15) · 대금납부 A+39 (2027.01.15) · 인도명령 결정 A+46 (01.22)
+          채무자 배당이의 A+67 (02.12) · 배당기일 A+70 (02.15) · 배당이의 소송 A+77 (02.22)
+          강제집행 예고 A+56~84 (2027. 02.~03.) · 강제집행 A+84~115 (2027. 03.~04.)
    ===================================================================== */
 var CASE = {
   court: '창원지방법원 통영지원',
@@ -817,10 +745,12 @@ var CASE = {
   firstPrice: 320510000,     /* 최초매각가 = 감정가 */
   minPrice: 224360000,       /* 1회 유찰 후 최저매각가 (70%) */
   bidPrice: 248000000,       /* 낙찰대금 */
-  decisionTime: { h: 14, m: 0 }  /* 매각결정기일 시각 — 법원·사건마다 다름 (09:00·10:00·14:00·16:00 등) */
+  decisionTime: { h: 14, m: 0 },  /* 매각결정기일 시각 — 사건 데이터에서 가져온다 */
+  addr: '경상남도 거제시 양정동 79-5',
+  lat: 34.8720651, lng: 128.6527738
 };
 
-var FIXED_ANCHOR = null;      /* 고정 날짜로 쓸 때만 'YYYY-MM-DD' (예: '2026-12-24') */
+var FIXED_ANCHOR = '2026-12-07';   /* 확정 샘플의 매각결정기일 (사건 데이터로 대체되는 자리) */
 
 var DateU = (function () {
   'use strict';
@@ -831,40 +761,64 @@ var DateU = (function () {
   function dow(d) { return DOW.charAt(d.getDay()); }
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function workday(d) {            /* 토·일이면 다음 평일로 */
+  function workday(d) {
     var x = new Date(d.getTime());
     while (x.getDay() === 0 || x.getDay() === 6) x = addDays(x, 1);
     return x;
   }
   function money(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  return { pad: pad, fmt: fmt, fmtSp: fmtSp, dow: dow, addDays: addDays, parse: parse, workday: workday, money: money };
+  /* 기간 표기: 2027. 02. ~ 03. (같은 해) */
+  function period(a, b) {
+    var s = a.getFullYear() + '. ' + pad(a.getMonth() + 1) + '.';
+    var e = (a.getFullYear() === b.getFullYear() ? pad(b.getMonth() + 1) : b.getFullYear() + '. ' + pad(b.getMonth() + 1)) + '.';
+    return s + ' ~ ' + e;
+  }
+  return { pad: pad, fmt: fmt, fmtSp: fmtSp, dow: dow, addDays: addDays, parse: parse, workday: workday, money: money, period: period };
 })();
 
 var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 var A = FIXED_ANCHOR ? DateU.parse(FIXED_ANCHOR) : DateU.addDays(TODAY, 5);   /* 매각결정기일 */
 
 var D = {
-  1:  DateU.addDays(A, -163),
-  2:  DateU.addDays(A, -111),
-  3:  DateU.addDays(A, -7),
-  4:  A,
-  5:  DateU.addDays(A, 7),                      /* 매각결정확정 = 매각결정기일 + 7 */
-  6:  DateU.workday(DateU.addDays(A, 12)),      /* 대금 납부 통보 */
-  7:  DateU.workday(DateU.addDays(A, 46)),      /* 잔금 납부 = 대금납부기한 */
-  8:  DateU.workday(DateU.addDays(A, 56)),      /* 인도명령 신청·결정 */
-  9:  DateU.workday(DateU.addDays(A, 70)),      /* 계고장 부착 */
-  10: DateU.workday(DateU.addDays(A, 77)),      /* 강제집행 */
-  11: DateU.workday(DateU.addDays(A, 84)),      /* 집을 비움 */
-  12: DateU.workday(DateU.addDays(A, 91))       /* 배당 확인 */
+  1:  DateU.addDays(A, -163),   /* 경매개시 */
+  2:  DateU.addDays(A, -111),   /* 현황·감정 */
+  3:  DateU.addDays(A, -7),     /* 매각기일·낙찰 */
+  4:  A,                        /* 1차 이의신청 */
+  5:  DateU.addDays(A, 7),      /* 2차 이의신청 */
+  6:  DateU.addDays(A, 8),      /* 대금 납부 통보 */
+  7:  DateU.addDays(A, 39),     /* 대금 납부 */
+  8:  DateU.addDays(A, 46),     /* 인도명령 결정 */
+  9:  DateU.addDays(A, 67),     /* 채무자 배당이의 */
+  10: DateU.addDays(A, 70),     /* 배당기일·배당이의 */
+  11: DateU.addDays(A, 77)      /* 배당이의 소송 */
 };
-var DDAY = Math.round((A - TODAY) / 86400000);
+var PER = {
+  12: { from: DateU.addDays(A, 56),  to: DateU.addDays(A, 84) },    /* 강제집행 예고 : 2027. 02. ~ 03. */
+  13: { from: DateU.addDays(A, 84),  to: DateU.addDays(A, 115) }    /* 강제집행 : 2027. 03. ~ 04. */
+};
+PER[12].txt = DateU.period(PER[12].from, PER[12].to);
+PER[13].txt = DateU.period(PER[13].from, PER[13].to);
+
+var TM = CASE.decisionTime;
+var DEC_HHMM = DateU.pad(TM.h) + ':' + DateU.pad(TM.m);
+var DEC_KO = TM.m === 0 ? (TM.h + '시') : (TM.h + '시 ' + TM.m + '분');
+var T2 = '24시';
 var MONEY10 = Math.round(CASE.bidPrice * 0.1);          /* 2차 공탁금 = 낙찰대금의 10% */
 
-/* 이의신청 마감 시각 — 매각결정기일 시각은 사건 데이터에서 가져온다 (하드코딩 금지) */
-var TM = CASE.decisionTime;
-var DEC_HHMM = DateU.pad(TM.h) + ':' + DateU.pad(TM.m);                       /* 예: 14:00 */
-var DEC_KO = TM.m === 0 ? (TM.h + '시') : (TM.h + '시 ' + TM.m + '분');       /* 예: 14시 */
-var T2 = '24시';
+/* 오늘 위치 — 1차 마감(A 14:00)이 지났으면 2차부터 */
+var NOWDT = new Date();
+var A_DEADLINE = new Date(A.getTime()); A_DEADLINE.setHours(TM.h, TM.m, 0, 0);
+var PASSED1 = NOWDT > A_DEADLINE;
+
+var CUR = 4;
+(function () {
+  for (var k = 1; k <= 11; k++) { if (D[k] >= TODAY) { CUR = k; break; } }
+  if (TODAY > PER[12].from) CUR = 12;
+  if (TODAY >= PER[13].from) CUR = 13;
+  if (PASSED1 && CUR < 5) CUR = 5;
+  if (CUR < 4) CUR = 4;
+})();
+var STAGE2 = PASSED1 || CUR >= 5;      /* 이미 2차 단계 → 1차 유도(무료 안내·비교 카드)를 숨긴다 */
 
 /* =====================================================================
    1) Ⅰ. 물건기본 정보 채우기
@@ -880,188 +834,216 @@ var T2 = '24시';
     var el = document.querySelector('[data-cell="' + k + '"]');
     if (el) el.innerHTML = html;
   }
-  var y = function (k) { return f(D[k]) + ' <span class="sub">(' + DateU.dow(D[k]) + ')</span>'; };
+  function y(k) { return f(D[k]) + ' <span class="sub">(' + DateU.dow(D[k]) + ')</span>'; }
 
   cell('bid', y(3));
   cell('decision', f(D[4]) + ' <span class="sub">(' + DateU.dow(D[4]) + ')</span> <b>' + DEC_HHMM + '</b>');
-  cell('fixed', f(D[5]) + ' <span class="sub">(' + DateU.dow(D[5]) + ')</span>');
-  cell('paydue', f(D[7]) + ' <span class="sub">(' + DateU.dow(D[7]) + ')</span>');
+  cell('fixed', y(5));
+  cell('paydue', y(7));
 
-  /* 다음입찰일 = 매각결정확정(5) + 91일 */
   var nb = DateU.workday(DateU.addDays(D[5], 91));
   cell('nextbid', f(nb) + ' <span class="sub">(' + DateU.dow(nb) + ')</span> <span class="tick">예상</span>');
 })();
 
+/* 이사 갈 집 — 보증금 상한 = 낙찰대금 × 30% (최소 500만 · 최대 1억) */
+(function () {
+  var cap = Math.min(100000000, Math.max(5000000, Math.round(CASE.bidPrice * 0.3)));
+  var url = 'https://fin.land.naver.com/map?center=' + CASE.lng + '-' + CASE.lat +
+            '&zoom=15&tradeTypes=B2&warrantyPrice=0-' + cap;
+  var a = document.getElementById('move-link');
+  if (a) a.href = url;
+})();
+
 /* =====================================================================
-   2) Ⅲ. 노선도 — 12개 역 · 선로 · LED · 작은 열차
+   2) Ⅲ. 노선도 — 13개 역 (본선 하나) · 선로 · 흐르는 점선 · 셰브론 · 열차
    ===================================================================== */
 var ST = [
   { k: 1,  nm: '경매개시',        sub: '법원이 경매를 시작' },
   { k: 2,  nm: '현황·감정',       sub: '감정가를 정한 날' },
   { k: 3,  nm: '매각기일·낙찰',   sub: '새 주인이 정해짐' },
-  { k: 4,  nm: '1차 이의신청',    sub: '공탁금 없이' },
-  { k: 5,  nm: '2차 이의신청',    sub: '공탁금 10% · 24시까지' },
+  { k: 4,  nm: '1차 이의신청',    sub: '공탁금 납부 없음(무료)' },
+  { k: 5,  nm: '2차 이의신청',    sub: '공탁금 납부 있음(유료)' },
   { k: 6,  nm: '대금 납부 통보',  sub: '법원이 납부 안내' },
-  { k: 7,  nm: '잔금 납부',       sub: '낙찰자가 대금 완납' },
-  { k: 8,  nm: '인도명령 신청·결정', sub: '집을 비워 달라는 신청' },
-  { k: 9,  nm: '계고장 부착',     sub: '대문에 안내문 부착' },
-  { k: 10, nm: '강제집행',        sub: '집행일이 정해짐' },
-  { k: 11, nm: '집을 비움',       sub: '실제로 나가게 되는 날' },
-  { k: 12, nm: '배당 확인',       sub: '배당표 확인 3단계' }
+  { k: 7,  nm: '대금 납부',       sub: '낙찰자가 대금을 완납',
+    items: ['대금납부기한', '대금납부', '소유권 이전', '인도명령 신청'] },
+  { k: 8,  nm: '인도명령 결정',   sub: '집을 비워 달라는 결정' },
+  { k: 9,  nm: '채무자 배당이의', sub: '배당표를 미리 확인' },
+  { k: 10, nm: '배당기일·배당이의', sub: '배당기일에 다툼' },
+  { k: 11, nm: '배당이의 소송',   sub: '기일 후 7일 안에' },
+  { k: 12, nm: '강제집행 예고',   sub: '집행 예고문이 붙음' },
+  { k: 13, nm: '강제집행',        sub: '실제로 집을 비움' }
 ];
-
-var CUR = 4;          /* 지금 내리실 역 — A가 오늘+5일이므로 언제 열어도 4번 */
-(function () {
-  'use strict';
-  /* 오늘 날짜가 더 진행됐다면 현재 역을 앞으로 옮긴다 */
-  for (var k = 4; k <= 12; k++) { if (D[k] >= TODAY) { CUR = k; break; } }
-  if (CUR < 4) CUR = 4;
-  if (CUR > 12) CUR = 12;
-})();
 
 function stateOf(k) { return k < CUR ? 'past' : (k === CUR ? 'now' : 'next'); }
 
+function whenHtml(k) {
+  if (PER[k]) return PER[k].txt;
+  var d = D[k];
+  var s = DateU.fmt(d) + ' <span class="dw2">(' + DateU.dow(d) + ')</span>';
+  if (k === 4) s += ' <b class="hh">' + DEC_HHMM + '</b>';
+  if (k === CUR) {
+    var dd = Math.round((d - TODAY) / 86400000);
+    if (dd >= 0) s += ' <span class="dd">D-' + dd + '</span>';
+  }
+  return s;
+}
+
 function stationHtml(s) {
   var st = stateOf(s.k);
-  var cls = 'stn ' + st + (s.k === 1 ? ' head' : '') + (s.k === 12 ? ' tail' : '');
-  var dd = (s.k === CUR && DDAY > 0) ? '<span class="dd">D-' + DDAY + '</span>' : '';
-  var hh = (s.k === 4) ? '<span class="hh">' + DEC_HHMM + '</span>' : '';
-  var sub = (s.k === 4) ? '공탁금 없이 · ' + DEC_HHMM + '까지' : s.sub;
-  var arrow = (s.k === CUR) ? '<span class="arrow" aria-hidden="true">▼</span>' : '';
-  return '<button type="button" class="' + cls + '" data-k="' + s.k + '" aria-pressed="false">' +
-      '<span class="when">' + DateU.fmt(D[s.k]) + hh + dd + '</span>' +
-      '<span class="dwrap">' + arrow + '<span class="dot">' + s.k + '</span></span>' +
-      '<span class="nm">' + s.nm + '</span>' +
-      '<span class="sub">' + sub + '</span>' +
+  var extra = '';
+  if (s.k === 1) extra += ' head';
+  if (s.k === 13) extra += ' tail';
+  var cls = 'stn ' + st + extra + (s.k === 5 ? ' fee' : '');
+
+  var big = '';
+  if (s.k === 4 && !STAGE2) big = '<span class="big-free">공탁금 없이 무료 이의신청</span>';
+  if (s.k === 5 && st !== 'past') big = '<span class="big-fee">공탁금 ' + DateU.money(MONEY10) + '원 있음</span>';
+
+  var capt = (s.k === 4) ? '1차 이의신청' : ((s.k === 5) ? '2차 이의신청' : '');
+  var nm2 = '<span class="nm2' + (capt ? ' m-only' : '') + '"><i class="kn">' + s.k + '</i>' + s.nm + '</span>';
+  var items = s.items ? '<span class="items">' + s.items.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span>' : '';
+
+  var under = '';
+  if (s.k === 4 && st === 'now' && !STAGE2) under = '<span class="tap">▼ 눌러서 설명 보기</span>';
+  if (s.k === 13) under = '<span class="end-t">종착</span>';
+
+  return '<button type="button" class="' + cls + '" data-k="' + s.k + '" aria-pressed="false"' +
+      ' aria-label="' + s.k + '번 역 ' + s.nm + '" data-nm="' + s.nm + '">' +
+      '<span class="lbl">' + big +
+        '<span class="when">' + whenHtml(s.k) + '</span>' + nm2 + items +
+        '<span class="sub2">' + s.sub + '</span>' +
+      '</span>' +
+      '<span class="dw"><span class="no">' + s.k + '</span><span class="cap">' +
+        (capt ? '<span class="capt">' + capt + '</span>' : '') + '</span></span>' +
+      '<span class="under">' + under + '</span>' +
     '</button>';
 }
 
 (function renderStations() {
   'use strict';
-  var top = ST.filter(function (s) { return s.k <= 5; });
-  var bot = ST.filter(function (s) { return s.k >= 6; }).reverse();   /* 화면은 6번이 오른쪽 끝 */
+  var top = ST.filter(function (s) { return s.k <= 7; });
+  var bot = ST.filter(function (s) { return s.k >= 8; }).reverse();   /* 화면은 8번이 오른쪽 끝 */
   document.getElementById('rowTop').innerHTML = top.map(stationHtml).join('');
   document.getElementById('rowBot').innerHTML = bot.map(stationHtml).join('');
-  document.getElementById('map-sub').textContent = '1번부터 12번까지 · 지금 내리실 역은 ' + CUR + '번입니다';
+  document.getElementById('map-sub').textContent = '지난 역 ' + (CUR - 1) + '개 · 앞으로 ' + (13 - CUR) + '개 역';
   document.getElementById('map-badge').textContent = '지금 내리실 역 · ' + CUR + '번';
 })();
 
-/* ---- 선로 · LED · 열차 ---- */
 var MAP = { ready: false, token: 0 };
 
 function buildMap() {
   var srows = document.getElementById('srows');
   var svg = document.getElementById('rails');
-  var pill = document.getElementById('xf-pill');
-  var xfl = document.getElementById('xf-line');
+  var bars = document.getElementById('bars');
   if (!srows || !svg) return;
 
-  var wide = window.innerWidth >= 900;
-  var W = srows.getBoundingClientRect().width;
-  var H = srows.getBoundingClientRect().height;
+  var wide = window.innerWidth >= 1100;
   svg.innerHTML = '';
-  if (!wide) { svg.style.display = 'none'; if (pill) pill.style.display = 'none'; if (xfl) xfl.style.display = 'none'; return; }
+  bars.innerHTML = '';
+  if (!wide) { svg.style.display = 'none'; bars.style.display = 'none'; return; }
   svg.style.display = 'block';
-  if (pill) pill.style.display = '';
-  if (xfl) xfl.style.display = '';
+  bars.style.display = 'block';
 
   var base = srows.getBoundingClientRect();
+  var W = base.width, H = base.height;
   var c = {};
   document.querySelectorAll('.stn').forEach(function (el) {
-    var d = el.querySelector('.dot').getBoundingClientRect();
+    var d = el.querySelector('.cap').getBoundingClientRect();
     c[el.getAttribute('data-k')] = {
       x: d.left - base.left + d.width / 2,
       y: d.top - base.top + d.height / 2
     };
   });
-  if (!c[1] || !c[12]) return;
+  if (!c[1] || !c[13]) return;
 
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   svg.setAttribute('width', W);
   svg.setAttribute('height', H);
-  var NS = 'http://www.w3.org/2000/svg';
+  bars.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  bars.setAttribute('width', W);
+  bars.setAttribute('height', H);
 
-  function mk(tag, attrs) {
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(tag, attrs, parent) {
     var el = document.createElementNS(NS, tag);
     for (var k in attrs) el.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(el);
     return el;
   }
   function segCls(a, b) { return (b <= CUR) ? 'past' : 'future'; }
 
-  /* 1~5 : 한 줄 직선 */
-  for (var k = 1; k <= 4; k++) {
-    var a = c[k], b = c[k + 1];
-    svg.appendChild(mk('path', {
-      'class': 'rail ' + segCls(k, k + 1),
-      d: 'M ' + a.x + ' ' + a.y + ' L ' + b.x + ' ' + b.y
-    }));
+  /* 1 ~ 7 : 윗줄 직선 (왼 → 오른) */
+  for (var k = 1; k <= 6; k++) {
+    mk('path', { 'class': 'rail ' + segCls(k, k + 1),
+      d: 'M ' + c[k].x + ' ' + c[k].y + ' L ' + c[k + 1].x + ' ' + c[k + 1].y });
   }
 
-  /* 5 → 6 : 오른쪽으로 도는 S자 */
-  var y5 = c[5].y, y6 = c[6].y, x5 = c[5].x, x6 = c[6].x;
-  var xr = W - 20, rr = Math.min(30, Math.max(14, (y6 - y5) / 4));
-  var dS = 'M ' + x5 + ' ' + y5 +
+  /* 7 → 8 : 오른쪽으로 도는 S자 */
+  var xr = W - 20, rr = Math.min(34, Math.max(14, Math.abs(c[8].y - c[7].y) / 4));
+  var dS = 'M ' + c[7].x + ' ' + c[7].y +
            ' H ' + (xr - rr) +
-           ' Q ' + xr + ' ' + y5 + ' ' + xr + ' ' + (y5 + rr) +
-           ' V ' + (y6 - rr) +
-           ' Q ' + xr + ' ' + y6 + ' ' + (xr - rr) + ' ' + y6 +
-           ' H ' + x6;
-  var sPath = mk('path', { 'class': 'rail ' + segCls(5, 6), d: dS });
-  svg.appendChild(sPath);
+           ' Q ' + xr + ' ' + c[7].y + ' ' + xr + ' ' + (c[7].y + rr) +
+           ' V ' + (c[8].y - rr) +
+           ' Q ' + xr + ' ' + c[8].y + ' ' + (xr - rr) + ' ' + c[8].y +
+           ' H ' + c[8].x;
+  mk('path', { 'class': 'rail ' + segCls(7, 8), d: dS });
 
-  /* 6 ~ 12 : 아랫줄 (오른쪽 → 왼쪽) */
-  for (var m = 6; m <= 11; m++) {
-    var p = c[m], q = c[m + 1];
-    svg.appendChild(mk('path', {
-      'class': 'rail ' + segCls(m, m + 1),
-      d: 'M ' + p.x + ' ' + p.y + ' L ' + q.x + ' ' + q.y
-    }));
+  /* 8 ~ 13 : 아랫줄 직선 (오른 → 왼) */
+  for (var m = 8; m <= 12; m++) {
+    mk('path', { 'class': 'rail ' + segCls(m, m + 1),
+      d: 'M ' + c[m].x + ' ' + c[m].y + ' L ' + c[m + 1].x + ' ' + c[m + 1].y });
   }
 
-  /* LED 화살표 — 현재 역부터 종착역(12번)까지 시차 순으로 켜진다 */
-  var order = 0;
-  var measurer = mk('path', { d: dS });
-  svg.appendChild(measurer);
-  var total = measurer.getTotalLength();
-  function pointAt(pathEl, t) {
-    if (!pathEl) return null;
-    var L = pathEl.getTotalLength();
-    var p1 = pathEl.getPointAtLength(Math.max(0, L * t - 1));
-    var p2 = pathEl.getPointAtLength(Math.min(L, L * t + 1));
-    return { x: p1.x, y: p1.y, a: Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI };
-  }
-  function addLed(x, y, ang, i) {
-    var g = mk('g', {
-      'class': 'led',
-      transform: 'translate(' + x + ' ' + y + ') rotate(' + ang + ')'
-    });
-    g.style.animationDelay = (i * 0.155).toFixed(2) + 's';
-    g.appendChild(mk('path', { d: 'M -4.2 -5.2 L 3.4 0 L -4.2 5.2' }));
-    svg.appendChild(g);
-  }
-  function lineLeds(a, b, i0) {
-    var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-    [0.34, 0.68].forEach(function (t, j) {
-      addLed(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, ang, i0 + j);
-    });
-    return i0 + 2;
+  /* 경로 문자열 — 역 순서(진행 방향)대로 만든다 */
+  function routeD(from, to) {
+    var d = 'M ' + c[from].x + ' ' + c[from].y;
+    for (var k2 = from; k2 < to; k2++) {
+      if (k2 === 7) d += ' ' + dS.replace(/^M\s*[\d.]+\s*[\d.]+/, '');
+      else d += ' L ' + c[k2 + 1].x + ' ' + c[k2 + 1].y;
+    }
+    return d;
   }
 
-  for (var s2 = CUR; s2 <= 11; s2++) {
-    if (s2 === 5) {
-      [0.22, 0.5, 0.78].forEach(function (t, j) {
-        var pt = pointAt(sPath, t);
-        addLed(pt.x, pt.y, pt.a, order + j);
-      });
-      order += 3;
-    } else {
-      order = lineLeds(c[s2], c[s2 + 1], order);
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 지나간 구간은 흐름을 멈추고 약하게 — 앞으로 갈 구간만 흐르는 점선 + 셰브론 */
+  if (CUR < 13) {
+    var flowD = routeD(CUR, 13);
+    mk('path', { 'class': 'flow', id: 'flowPath', d: flowD });
+    if (!reduced) {
+      for (var q = 0; q < 3; q++) {
+        var g = mk('g', { 'class': 'chev' });
+        g.appendChild(mk('polygon', { points: '0,-6.2 7,0 0,6.2' }, g));
+        var am = mk('animateMotion', {
+          dur: '6.2s', repeatCount: 'indefinite', rotate: 'auto', begin: (-2.05 * q) + 's'
+        }, g);
+        var mp = mk('mpath', {}, am);
+        mp.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#flowPath');
+        mp.setAttribute('href', '#flowPath');
+      }
     }
   }
-  svg.removeChild(measurer);
 
-  /* 열차 — 1번 출발 → 2·3번 통과 → 4번(현재 역) 앞에 감속 정차 1.8초 → 1번으로 돌아가 다시 출발
-     · 한 번 달리고 서 있지 않고, 같은 주행을 끝없이 반복한다 (infinite loop) */
+  /* 7일 막대 — 낙찰(3) → 1차(4), 1차(4) → 2차(5). 두 막대 같은 두께, 가운데를 끊고 그 자리에 '7일' */
+  var rowTopEl = document.querySelector('.srow.top');
+  var yBar = (rowTopEl.getBoundingClientRect().bottom - base.top) + 26;
+  var GAP = 22;
+  function spanBar(xa, xb, label) {
+    var mid = (xa + xb) / 2;
+    mk('line', { 'class': 'bline', x1: xa, y1: yBar, x2: mid - GAP, y2: yBar }, bars);
+    mk('line', { 'class': 'bline', x1: mid + GAP, y1: yBar, x2: xb, y2: yBar }, bars);
+    mk('line', { 'class': 'btick', x1: xa, y1: yBar - 8, x2: xa, y2: yBar + 8 }, bars);
+    mk('line', { 'class': 'btick', x1: xb, y1: yBar - 8, x2: xb, y2: yBar + 8 }, bars);
+    mk('rect', { 'class': 'bhit', x: mid - GAP, y: yBar - 3, width: GAP * 2, height: 6 }, bars);
+    var t = mk('text', { 'class': 'bday', x: mid, y: yBar + 4.5, 'text-anchor': 'middle' }, bars);
+    t.textContent = '7일';
+    var l = mk('text', { 'class': 'blab', x: mid, y: yBar + 22, 'text-anchor': 'middle' }, bars);
+    l.textContent = label;
+  }
+  spanBar(c[3].x, c[4].x, '낙찰 → 1차');
+  spanBar(c[4].x, c[5].x, '1차 → 2차');
+
+  /* 열차 — 1번에서 출발해 지금 역 앞에 감속 정차(1.8초) → 처음으로 돌아가 반복 */
   var trainG = mk('g', { 'class': 'train', id: 'train' });
   trainG.innerHTML =
     '<g class="tinner">' +
@@ -1075,95 +1057,68 @@ function buildMap() {
     '</g>';
   svg.appendChild(trainG);
 
-  var train = trainG;
-  var stopX = c[4].x - 58;
-  var startX = Math.max(-10, c[1].x - 58);
-  var railY = c[1].y;
   var TOKEN = ++MAP.token;
+  var measure = mk('path', { d: routeD(1, CUR > 1 ? CUR : 2) });
+  var L = measure.getTotalLength ? measure.getTotalLength() : 0;
+  svg.removeChild(measure);
 
-  MAP.train = train;
-  MAP.place = function (x) { train.setAttribute('transform', 'translate(' + x + ' ' + railY + ')'); };
-  MAP.svg = svg;
-  MAP.stopX = stopX; MAP.startX = startX;
+  /* 정차 지점 — 지금 역 타원의 왼쪽 앞 */
+  var stopLen = Math.max(0, L - 117);
+  function placeAt(len) {
+    if (!measure.isConnected && measure.getTotalLength) { /* noop */ }
+    var p = measure.getPointAtLength(Math.min(L, Math.max(0, len)));
+    var p2 = measure.getPointAtLength(Math.min(L, Math.max(0, len) + 1));
+    var ang = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+    trainG.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') rotate(' + ang.toFixed(1) + ')');
+  }
+  /* 측정용 path 를 다시 붙여 두고(화면에는 안 보임) 위치 계산에 쓴다 */
+  measure.setAttribute('fill', 'none'); measure.setAttribute('stroke', 'none');
+  svg.appendChild(measure);
 
-  svg.classList.remove('go');
-  train.classList.remove('arrived');
-  train.style.opacity = '';
   MAP.ready = false;
+  svg.classList.remove('go');
+  trainG.classList.remove('arrived');
 
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) {
-    /* 움직임 최소화 설정이면 반복 주행 없이 4번에 서 있는 한 장면만 */
-    MAP.place(stopX);
+  if (reduced || !L || CUR <= 1) {
+    placeAt(stopLen);
     svg.classList.add('go');
     MAP.ready = true;
     return;
   }
 
-  /* 한 바퀴 타임라인 (ms)
-     출발 대기 → 주행 → 4번 정차(1.8초) → 사라짐 → 1번에서 나타남 → 출발 대기 … 무한 반복 */
-  var D_LEAD = 420, D_RUN = 2500, D_STOP = 1800, D_FADE = 340, D_HOLD = 420;
-  var T_ARRIVE = D_LEAD + D_RUN;
-  var T_FADE_OUT = T_ARRIVE + D_STOP;
-  var T_FADE_IN = T_FADE_OUT + D_FADE;
+  var D_LEAD = 420, D_RUN = 2600, D_STOP = 1800, D_FADE = 320, D_HOLD = 420;
+  var T_ARRIVE = D_LEAD + D_RUN, T_FADE_OUT = T_ARRIVE + D_STOP, T_FADE_IN = T_FADE_OUT + D_FADE;
   var CYCLE = T_FADE_IN + D_FADE + D_HOLD;
-
-  function easeRun(p) {   /* 천천히 출발 → 중간에 속도를 내고 → 4번 앞에서 부드럽게 감속 */
-    return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-  }
+  function easeRun(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
 
   function frame(ts) {
-    if (TOKEN !== MAP.token || !train.isConnected || !svg.isConnected) return;
+    if (TOKEN !== MAP.token || !trainG.isConnected || !svg.isConnected) return;
     if (frame.t0 === undefined) frame.t0 = ts;
     var t = (ts - frame.t0) % CYCLE;
-
-    if (t < D_LEAD) {                        /* 1번에서 출발 대기 */
-      MAP.place(startX);
-      train.style.opacity = '1';
-    } else if (t < T_ARRIVE) {               /* 1 → 2 → 3 → 4 주행 */
-      if (train.classList.contains('arrived')) train.classList.remove('arrived');
-      MAP.place(startX + (stopX - startX) * easeRun((t - D_LEAD) / D_RUN));
-      train.style.opacity = '1';
-    } else if (t < T_FADE_OUT) {             /* 4번 앞에 정차 (1.8초) */
-      MAP.place(stopX);
-      train.style.opacity = '1';
-      if (!train.classList.contains('arrived')) train.classList.add('arrived');
+    if (t < D_LEAD) {
+      placeAt(0); trainG.style.opacity = '1';
+    } else if (t < T_ARRIVE) {
+      if (trainG.classList.contains('arrived')) trainG.classList.remove('arrived');
+      placeAt(stopLen * easeRun((t - D_LEAD) / D_RUN)); trainG.style.opacity = '1';
+    } else if (t < T_FADE_OUT) {
+      placeAt(stopLen);
+      if (!trainG.classList.contains('arrived')) trainG.classList.add('arrived');
       if (!MAP.ready) {
         MAP.ready = true;
-        setTimeout(function () { if (TOKEN === MAP.token && svg.isConnected) svg.classList.add('go'); }, 420);
+        setTimeout(function () { if (TOKEN === MAP.token && svg.isConnected) svg.classList.add('go'); }, 380);
       }
-    } else if (t < T_FADE_IN) {              /* 정차 자리에서 사뿐히 사라짐 */
-      MAP.place(stopX);
-      train.style.opacity = String(Math.max(0, 1 - (t - T_FADE_OUT) / D_FADE));
-    } else if (t < T_FADE_IN + D_FADE) {     /* 1번 자리에서 다시 나타남 (되돌아가는 모습 대신) */
-      if (train.classList.contains('arrived')) train.classList.remove('arrived');
-      MAP.place(startX);
-      train.style.opacity = String(Math.min(1, (t - T_FADE_IN) / D_FADE));
-    } else {                                 /* 다음 출발을 기다림 */
-      MAP.place(startX);
-      train.style.opacity = '1';
+    } else if (t < T_FADE_IN) {
+      placeAt(stopLen); trainG.style.opacity = String(Math.max(0, 1 - (t - T_FADE_OUT) / D_FADE));
+    } else if (t < T_FADE_IN + D_FADE) {
+      if (trainG.classList.contains('arrived')) trainG.classList.remove('arrived');
+      placeAt(0); trainG.style.opacity = String(Math.min(1, (t - T_FADE_IN) / D_FADE));
+    } else {
+      placeAt(0); trainG.style.opacity = '1';
     }
     requestAnimationFrame(frame);
   }
-
-  MAP.place(startX);          /* 첫 프레임 전에 1번 자리에 세워 둔다 (0,0 에서 튀지 않게) */
+  placeAt(0);
   requestAnimationFrame(frame);
-
-  /* 환승선 — 4번 역 아래에서 알약까지 점선 */
-  var st4 = document.querySelector('.stn[data-k="4"]');
-  if (st4 && pill && xfl) {
-    var r4 = st4.getBoundingClientRect();
-    var topRow = document.querySelector('.srow.top').getBoundingClientRect();
-    var botRow = document.querySelector('.srow.bot').getBoundingClientRect();
-    var yMid = (topRow.bottom - base.top + botRow.top - base.top) / 2;
-    var x4 = c[4].x;
-    var yFrom = r4.bottom - base.top + 8;
-    pill.style.left = x4 + 'px';
-    pill.style.top = (yMid - 14) + 'px';
-    xfl.style.left = x4 + 'px';
-    xfl.style.top = yFrom + 'px';
-    xfl.style.height = Math.max(8, (yMid - 14) - yFrom) + 'px';
-  }
 }
 
 window.addEventListener('resize', function () {
@@ -1174,10 +1129,79 @@ window.addEventListener('load', buildMap);
 if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { setTimeout(buildMap, 30); }); }
 buildMap();
 setTimeout(buildMap, 400);
+
 /* =====================================================================
-   3) 역 설명 카드 (④·⑤는 PDF 원문 그대로 + 실제 금액)
+   3) 역 설명 카드
    ===================================================================== */
 var F = DateU.fmt, FSP = DateU.fmtSp, M = DateU.money;
+
+function compareCards() {
+  return '<div class="cmp">' +
+      '<div class="cmp-card first"><b>1차 · 공탁금 0원</b><span>지금 바로 할 수 있습니다</span></div>' +
+      '<span class="cmp-vs" aria-hidden="true">↔</span>' +
+      '<div class="cmp-card second"><b>2차 · 공탁금 ' + M(MONEY10) + '원</b><span>7일 뒤, 공탁금을 맡기고</span></div>' +
+    '</div>';
+}
+
+function pdfCard4() {
+  return '' +
+    '<div class="pdfbox">' +
+      '<p>' + FSP(D[4]) + ' ' + DEC_KO + ' 이전까지 법원에 <b>공탁금 납부 없이 \'무료\'로</b> 1차 이의신청이 가능합니다.<br>' +
+      '법원에 이의신청을 하면, 법원이 <b>' + FSP(D[4]) + ' ' + DEC_KO + '에 재판</b>을 하고</p>' +
+    '</div>' +
+    '<div class="outcome ok">' +
+      '<div class="oh"><b>[법원이 이의신청을 인정해주면]</b><span>(최고가매각불허가)</span></div>' +
+      '<p>' + FSP(D[3]) + ' 낙찰된 것은 <b>무효 처리</b>가 되고 약 2~3개월 후에 매각이 다시 진행됩니다. ' +
+      '그러므로 채무자가 아닌 소유자 등은 입찰에 참여도 할 수 있습니다.</p>' +
+    '</div>' +
+    '<div class="outcome no">' +
+      '<div class="oh"><b>[법원이 이의신청을 인정해주지 않으면]</b><span>(최고가매각허가)</span></div>' +
+      '<p>' + FSP(D[5]) + '까지 <span class="hl-money">공탁금 ' + M(MONEY10) + '원</span>(낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
+      '마지막 2차 이의신청을 하면, 경매진행이 무조건 일정기간 동안 정지되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
+      '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
+    '</div>' +
+    '<div class="money-strip">' +
+      '<span class="k">2차 공탁금</span>' +
+      '<span class="v">' + M(MONEY10) + '원</span>' +
+      '<span class="d">낙찰금액 ' + M(CASE.bidPrice) + '원의 10% (+ 인지대·송달료)</span>' +
+    '</div>' +
+    (STAGE2 ? '' : compareCards());
+}
+
+function pdfCard5() {
+  return '' +
+    '<div class="pdfbox">' +
+      '<p>' + FSP(D[5]) + ' ' + T2 + '까지 <span class="hl-money">공탁금 ' + M(MONEY10) + '원</span>(낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
+      '마지막 2차 이의신청이 가능합니다.<br>' +
+      '마지막 2차 이의신청을 하면, 경매진행이 <b>\'무조건\' 일정기간 동안 정지</b>되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
+      '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
+      '<p style="margin-top:6px;">특히 <b>회생신청이나 채무변제</b> 등을 위한 <b>시간을 확보</b>하기 위해서는 최상의 방법입니다.</p>' +
+      '<p style="margin-top:6px;">공탁금(낙찰대금의 10%)은 <b>돌려주기도, 돌려주지 않기도</b> 하니, 자세한 내용은 아래를 클릭해 보시기 바랍니다.</p>' +
+    '</div>' +
+    '<div class="counter" id="bond-count">' +
+      '<span class="cl">2차 공탁금</span>' +
+      '<span class="from">없음</span><span class="arw" aria-hidden="true">→</span>' +
+      '<span class="cnow" id="bond-now">0원</span>' +
+      '<span class="d" style="font-size:12px;color:#9C5480;font-weight:700;">낙찰대금의 10%</span>' +
+    '</div>' +
+    '<button type="button" class="refund-link" onclick="goQA(\'refund2\')">☞ 공탁금 반환 안내 보기 (자주 묻는 질문으로 이동)</button>';
+}
+
+/* 대금 납부 역 — 같은 역 안 4개 항목 */
+function paySteps() {
+  var d = F(D[7]);
+  return '<div class="steps">' +
+    '<div class="step"><span class="sd">' + d + '<small>대금납부기한</small></span>' +
+      '<span class="sl">대금납부기한</span><p>법원이 정한 이 날까지 낙찰자가 대금을 내야 합니다. 이 기한이 지나면 낙찰이 취소되고 다시 매각될 수 있습니다.</p></div>' +
+    '<div class="step"><span class="sd">' + d + '<small>대금납부</small></span>' +
+      '<span class="sl">대금납부</span><p>낙찰자가 대금을 완납하는 날입니다. 이 날까지가 취하·변제로 정리할 수 있는 마지막 한계선입니다.</p></div>' +
+    '<div class="step"><span class="sd">' + d + '<small>소유권 이전</small></span>' +
+      '<span class="sl">소유권 이전</span><p>대금이 완납되면 소유권이 낙찰자에게 넘어갑니다. 이때부터 집을 되찾는 일은 사실상 어려워집니다.</p></div>' +
+    '<div class="step"><span class="sd">' + d + '<small>인도명령 신청</small></span>' +
+      '<span class="sl">인도명령 신청</span><p>낙찰자가 대금을 낸 뒤 법원에 “집을 비워 달라”고 신청하는 단계입니다. 다음 역(8번)에서 결정이 납니다.</p></div>' +
+  '</div>';
+}
+
 var DATA = {
   1: {
     no: '1', name: '경매개시',
@@ -1211,127 +1235,72 @@ var DATA = {
     note: { k: '대금납부기한', v: F(D[7]) + ' (' + DateU.dow(D[7]) + ') · 예상' }
   },
   7: {
-    no: '7', name: '잔금 납부',
+    no: '7', name: '대금 납부',
     body: [
-      '낙찰자가 대금을 모두 내는 날입니다. 잔금이 완납되면 소유권이 낙찰자에게 넘어갑니다.',
-      '이 날이 지나면 집을 되찾는 일은 사실상 어려워지고, 남는 것은 이사와 빚 정리 문제입니다.'
+      '낙찰자가 대금을 완납하고 소유권이 넘어가는 구간입니다. 이 역 안에 <b>대금납부기한 · 대금납부 · 소유권 이전 · 인도명령 신청</b> 네 가지가 함께 있습니다.'
     ],
-    note: { k: '이 날까지', v: '취하·변제로 정리할 수 있는 마지막 한계선' }
+    pay: true
   },
   8: {
-    no: '8', name: '인도명령 신청·결정',
+    no: '8', name: '인도명령 결정',
     body: [
-      '낙찰자가 대금을 완납한 뒤, 법원에 "집을 비워 달라"고 신청하는 단계입니다. 법원이 결정을 내리면 정해진 기한까지 집을 비우셔야 합니다.',
-      '신청과 결정 사이에 이사·협의를 할 수 있는 여지가 남아 있습니다.'
+      '낙찰자의 신청에 대해 법원이 “집을 비워 달라”는 결정을 내리는 단계입니다. 결정이 나면 정해진 기한까지 집을 비우셔야 합니다.',
+      '결정과 실제 집행 사이에 이사·협의를 할 수 있는 여지가 남아 있습니다. 여기서 협의가 되지 않으면 다음 역(12·13번)으로 넘어갑니다.'
     ],
     note: { k: '인도명령사건', v: '2026타인 **** (별도 사건번호)' }
   },
   9: {
-    no: '9', name: '계고장 부착',
+    no: '9', name: '채무자 배당이의',
     body: [
-      '집 대문에 "나가 달라"는 안내문이 붙는 단계입니다.',
-      '이때부터 실제 강제집행 일정이 잡히고, 협의할 수 있는 시간이 며칠 단위로 줄어듭니다.'
-    ]
+      '낙찰자가 낸 돈을 채권자들에게 나누는 절차가 시작되는 구간입니다. 배당기일 <b>3일 전</b>부터 법원에 <b>배당표</b>(누가 얼마씩 받는지 적힌 표)가 비치됩니다.',
+      '미리 확인하시고, 잘못 계산된 부분이 있으면 그때 정리해 두셔야 합니다. 채무자도 이의를 낼 수 있습니다.'
+    ],
+    note: { k: '기일 3일 전', v: F(D[9]) + '부터 배당표 확인 가능 (예상)' }
   },
   10: {
-    no: '10', name: '강제집행',
+    no: '10', name: '배당기일·배당이의',
     body: [
-      '법원 집행관이 실제로 집을 비우게 하는 단계입니다. 집행일이 정해지면 그날 짐이 밖으로 나오게 됩니다.',
+      '배당기일 당일에 배당표가 확정됩니다. 잘못 계산된 부분이 있으면 <b>배당기일이 끝나기 전까지</b> 다퉈 볼 수 있습니다.',
+      '직접 나가지 못하면 그날까지 서면으로 내도 됩니다. 이 날을 넘기면 다툴 수 있는 문이 크게 좁아집니다.'
+    ],
+    note: { k: '배당기일', v: F(D[10]) + ' (' + DateU.dow(D[10]) + ') · 예상' }
+  },
+  11: {
+    no: '11', name: '배당이의 소송',
+    body: [
+      '배당기일에서 다툼이 정리되지 않으면, 기일 후 <b>7일 안에</b> 법원에 소를 내야 합니다.',
+      '그때까지는 문제가 된 돈이 묶입니다. 이 기간을 넘기면 배당이 확정되어, 그 뒤에는 되돌려 받는 방법밖에 없어 훨씬 어려워집니다.'
+    ],
+    note: { k: '기일 후 7일', v: F(D[11]) + '까지 (예상)' }
+  },
+  12: {
+    no: '12', name: '강제집행 예고',
+    period: 12,
+    body: [
+      '인도명령 결정 이후에도 집을 비우지 않으면, 법원 집행관이 대문에 “나가 달라”는 예고문을 붙이고 실제 집행일을 잡는 구간입니다.',
+      '이때부터 협의할 수 있는 시간이 며칠 단위로 줄어듭니다. 이사비·이사 시기는 이 구간에서 협의하는 경우가 많습니다.'
+    ],
+    note: { k: '이 기간은', v: '사정에 따라 달라지는 예상 기간입니다' }
+  },
+  13: {
+    no: '13', name: '강제집행',
+    period: 13,
+    body: [
+      '법원 집행관이 실제로 집을 비우게 하는 종착역입니다. 집행일이 정해지면 그날 짐이 밖으로 나오게 됩니다.',
       '여기까지 오면 선택지가 거의 남지 않습니다.'
     ],
     video: true,
-    note: { k: '이 날짜는', v: '사정에 따라 달라지는 예상일입니다' }
-  },
-  11: {
-    no: '11', name: '집을 비움',
-    body: [
-      '실제로 집에서 나가게 되는 마지막 단계입니다.',
-      '지금 4번 역에서 결정하지 않으면, 결국 이 역까지 오게 됩니다.'
-    ]
-  },
-  12: {
-    no: '12', name: '배당 확인',
-    body: [
-      '낙찰자가 낸 돈을 채권자들에게 나눠 주는 절차입니다. 소유자·채무자에게는 <b>내가 받을 돈이 있는지</b>, <b>남의 채권이 부풀려져 있지 않은지</b>를 따져 볼 수 있는 자리입니다.',
-      '기회는 세 번뿐입니다. 날짜로 보시면 이렇습니다.'
-    ],
-    steps: true,
-    note: { k: '7일을 넘기면', v: '배당이 확정되어 돈이 나가고, 그 뒤에는 별도 소송으로 되돌려 받는 방법밖에 없어 훨씬 어려워집니다' }
+    note: { k: '이 기간은', v: '사정에 따라 달라지는 예상 기간입니다' }
   },
   xfer: {
     no: '🔄', name: '개인회생 · 파산 환승역', xfer: true,
     body: [
       '경매를 멈추고 빚을 정리하는 방법입니다. <b>개인회생</b>은 법원이 정한 범위에서 빚을 갚아 나가면서 경매를 멈추는 절차이고, <b>파산</b>은 갚을 수 없는 빚을 정리하는 절차입니다.',
-      '갈아타면 5번부터 12번까지는 가지 않아도 됩니다. 어느 쪽이 맞는지는 소득·재산·빚의 종류에 따라 달라지므로 상담에서 확인하셔야 합니다.'
+      '갈아타면 2차 이후 단계는 가지 않아도 됩니다. 어느 쪽이 맞는지는 소득·재산·빚의 종류에 따라 달라지므로 상담에서 확인하셔야 합니다.'
     ],
     note: { k: '환승 시점', v: '5~9번 역에서도 갈아탈 수 있지만, 시간이 지날수록 선택지가 줄어듭니다' }
   }
 };
-
-function stepsHtml() {
-  var a = D[12], before = DateU.addDays(a, -3), after = DateU.addDays(a, 7);
-  function f(d) { return F(d); }
-  return '' +
-    '<div class="steps">' +
-      '<div class="step">' +
-        '<span class="sd">' + f(before) + '<small>기일 3일 전</small></span>' +
-        '<span class="sl">배당표 미리 보기</span>' +
-        '<p>법원에 <b>배당표</b>(누가 얼마씩 받는지 적힌 표)가 이날부터 비치됩니다. 미리 확인하시고, 서면으로 낼 내용이 있으면 그때 정리해 두세요.</p>' +
-      '</div>' +
-      '<div class="step">' +
-        '<span class="sd">' + f(a) + '<small>배당기일 당일</small></span>' +
-        '<span class="sl">그 자리에서 다툼</span>' +
-        '<p>잘못 계산된 부분이 있으면 배당기일이 끝나기 전까지 다퉈 볼 수 있습니다. 직접 나가지 못하면 그날까지 서면으로 내도 됩니다.</p>' +
-      '</div>' +
-      '<div class="step">' +
-        '<span class="sd">' + f(after) + '<small>기일 후 7일</small></span>' +
-        '<span class="sl">계속 다투려면 이 안에</span>' +
-        '<p>다툼을 이어가려면 이 7일 안에 법원에 소를 내야 하고, 그때까지는 그 돈이 묶입니다.</p>' +
-      '</div>' +
-    '</div>';
-}
-
-function pdfCard4() {
-  return '' +
-    '<div class="pdfbox">' +
-      '<p>' + FSP(D[4]) + ' ' + DEC_KO + ' 이전까지 법원에 <b>공탁금 납부 없이 \'무료\'로</b> 1차 이의신청이 가능합니다.<br>' +
-      '법원에 이의신청을 하면, 법원이 <b>' + FSP(D[4]) + ' ' + DEC_KO + '에 재판</b>을 하고</p>' +
-    '</div>' +
-    '<div class="outcome ok">' +
-      '<div class="oh"><b>[법원이 이의신청을 인정해주면]</b><span>(최고가매각불허가)</span></div>' +
-      '<p>' + FSP(D[3]) + ' 낙찰된 것은 <b>무효 처리</b>가 되고 약 2~3개월 후에 매각이 다시 진행됩니다. ' +
-      '그러므로 채무자가 아닌 소유자 등은 입찰에 참여도 할 수 있습니다.</p>' +
-    '</div>' +
-    '<div class="outcome no">' +
-      '<div class="oh"><b>[법원이 이의신청을 인정해주지 않으면]</b><span>(최고가매각허가)</span></div>' +
-      '<p>' + FSP(D[5]) + '까지 <span class="hl-money">공탁금 ' + M(MONEY10) + '원</span>(낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
-      '마지막 2차 이의신청을 하면, 경매진행이 무조건 일정기간 동안 정지되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
-      '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
-    '</div>' +
-    '<div class="money-strip">' +
-      '<span class="k">2차 공탁금</span>' +
-      '<span class="v">' + M(MONEY10) + '원</span>' +
-      '<span class="d">낙찰금액 ' + M(CASE.bidPrice) + '원의 10% (+ 인지대·송달료)</span>' +
-    '</div>';
-}
-
-function pdfCard5() {
-  return '' +
-    '<div class="pdfbox">' +
-      '<p>' + FSP(D[5]) + ' ' + T2 + '까지 <span class="hl-money">공탁금 ' + M(MONEY10) + '원</span>(낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
-      '마지막 2차 이의신청이 가능합니다.<br>' +
-      '마지막 2차 이의신청을 하면, 경매진행이 <b>\'무조건\' 일정기간 동안 정지</b>되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
-      '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
-      '<p style="margin-top:10px;">특히 <b>회생신청이나 채무변제</b> 등을 위한 <b>시간을 확보</b>하기 위해서는 최상의 방법입니다.</p>' +
-      '<p style="margin-top:10px;">공탁금(낙찰대금의 10%)은 <b>돌려주기도, 돌려주지 않기도</b> 하니, 자세한 내용은 아래를 클릭해 보시기 바랍니다.</p>' +
-    '</div>' +
-    '<div class="money-strip">' +
-      '<span class="k">2차 공탁금</span>' +
-      '<span class="v">' + M(MONEY10) + '원</span>' +
-      '<span class="d">낙찰금액 ' + M(CASE.bidPrice) + '원의 10% (+ 인지대·송달료)</span>' +
-    '</div>' +
-    '<button type="button" class="refund-link" onclick="goQA(\'refund2\')">☞ 공탁금 반환 안내 보기 (자주 묻는 질문으로 이동)</button>';
-}
 
 var detail = document.getElementById('detail');
 
@@ -1339,22 +1308,28 @@ function card(k) {
   var d = DATA[k];
   if (!d) return '';
   var st = (k === 'xfer') ? 'xfer' : stateOf(Number(k));
-  var badgeCls = st === 'now' ? ' now' : (st === 'xfer' ? ' xfer' : (st === 'past' ? '' : ' next'));
+  var badgeCls = st === 'now' ? ' now' : (st === 'xfer' ? ' xfer' : (st === 'past' ? '' : (k === '5' ? ' fee' : ' next')));
   var chipTxt = st === 'now' ? '지금 내리실 역' : (st === 'past' ? '이미 지난 단계' : (st === 'xfer' ? '지금 갈아탈 수 있음' : '앞으로의 단계'));
 
   var metaHtml = '';
   if (st === 'xfer') {
     metaHtml = '<div class="dc-meta"><span class="lab">갈아탈 수 있는 곳</span>' +
-      '<span class="big" style="font-size:21px;">' + CUR + '번 역에서 바로</span></div>';
+      '<span class="big" style="font-size:20px;">' + CUR + '번 역에서 바로</span></div>';
+  } else if (d.period) {
+    metaHtml = '<div class="dc-meta ' + (st === 'now' ? 'now' : (st === 'past' ? 'past' : '')) + '">' +
+      '<span class="lab">예상 기간</span>' +
+      '<span class="big">' + PER[d.period].txt + '</span>' +
+      '<span class="warn">예상 · 변동 가능</span></div>';
   } else {
     var n = Number(k);
     var extra = '';
-    if (n === CUR && DDAY > 0) extra += '<span class="dd">D-' + DDAY + '일</span>';
+    if (n === CUR && DDAY(n) > 0) extra += '<span class="dd">D-' + DDAY(n) + '일</span>';
     if (n >= 6) extra += '<span class="warn">예상일 · 변동 가능</span>';
     var suff = (n === 4) ? ' ' + DEC_HHMM : (n === 5 ? ' 24:00' : '');
-    metaHtml = '<div class="dc-meta ' + (st === 'now' ? 'now' : (st === 'past' ? 'past' : '')) + '">' +
+    var cls = st === 'now' ? 'now' : (st === 'past' ? 'past' : (n === 5 ? 'fee' : ''));
+    metaHtml = '<div class="dc-meta ' + cls + '">' +
       '<span class="lab">' + (n === 4 || n === 5 ? '마감일' : (n === 3 ? '낙찰일' : '예상일')) + '</span>' +
-      '<span class="big">' + F(D[n]) + '<span style="font-size:15px;font-weight:700;color:var(--muted);margin-left:6px;">(' + DateU.dow(D[n]) + ')' + suff + '</span></span>' +
+      '<span class="big">' + F(D[n]) + '<span style="font-size:14.5px;font-weight:700;color:var(--muted);margin-left:6px;">(' + DateU.dow(D[n]) + ')' + suff + '</span></span>' +
       extra + '</div>';
   }
 
@@ -1363,7 +1338,7 @@ function card(k) {
   else if (d.pdf === 5) body = pdfCard5();
   else body = d.body.map(function (p) { return '<p>' + p + '</p>'; }).join('');
 
-  var steps = d.steps ? stepsHtml() : '';
+  var steps = d.pay ? paySteps() : '';
   var note = d.note
     ? '<div class="dc-note' + (d.video ? ' warn' : '') + '"><span class="k">' + d.note.k + '</span><b>' + d.note.v + '</b></div>'
     : '';
@@ -1385,23 +1360,48 @@ function card(k) {
     steps + note +
     '<div class="dc-foot">' +
       '<span class="say">구체적인 대응 방법과 서류 준비는 전화 상담에서 안내드립니다.</span>' +
-      '<span style="display:flex;gap:8px;flex-wrap:wrap;">' + jump + vid + '</span>' +
+      jump + vid +
     '</div>';
+}
+
+function DDAY(k) {
+  var d = PER[k] ? PER[k].from : D[k];
+  return Math.round((d - TODAY) / 86400000);
+}
+
+/* 2차 역을 누르면 — 공탁금 없음 → 낙찰대금의 10% 롤링 카운터 (0부터 약 1초, 점점 느려지며 정지) */
+var COUNT_TOKEN = 0;
+function runCounter() {
+  var box = document.getElementById('bond-count');
+  var out = document.getElementById('bond-now');
+  if (!box || !out) return;
+  var my = ++COUNT_TOKEN;
+  var to = MONEY10, t0 = null, DUR = 1150;
+  box.classList.remove('done');
+  out.textContent = '0원';
+  function step(ts) {
+    if (my !== COUNT_TOKEN) return;
+    if (t0 === null) t0 = ts;
+    var p = Math.min(1, (ts - t0) / DUR);
+    var e = 1 - Math.pow(1 - p, 3);          /* 빠르게 올라가 점점 느려지며 정지 */
+    var v = Math.round(to * e);
+    out.textContent = M(v) + '원';
+    if (p < 1) requestAnimationFrame(step);
+    else { out.textContent = M(to) + '원'; box.classList.add('done'); }
+  }
+  requestAnimationFrame(step);
 }
 
 window.pick = function (k) {
   if (!DATA[k]) return;
+  COUNT_TOKEN++;
   detail.innerHTML = card(k);
+  if (k === '5') setTimeout(runCounter, 120);
   document.querySelectorAll('.stn').forEach(function (b) {
     b.setAttribute('aria-pressed', b.getAttribute('data-k') === String(k) ? 'true' : 'false');
   });
   var xp = document.querySelector('.xpanel');
   if (xp) xp.setAttribute('aria-pressed', k === 'xfer' ? 'true' : 'false');
-  var pill = document.getElementById('xf-pill');
-  if (pill) pill.setAttribute('aria-pressed', k === 'xfer' ? 'true' : 'false');
-  /* 환승 선택 — 5~12번 역은 흐려지고 LED 흐름이 멈춘다 */
-  var srows = document.getElementById('srows');
-  if (srows) srows.classList.toggle('xfer', k === 'xfer');
   var badge = document.getElementById('map-badge');
   if (badge) {
     badge.classList.toggle('xfer', k === 'xfer');
@@ -1409,6 +1409,7 @@ window.pick = function (k) {
   }
 };
 detail.innerHTML = card(String(CUR));
+if (String(CUR) === '5') setTimeout(runCounter, 200);
 
 document.querySelectorAll('.stn').forEach(function (b) {
   b.addEventListener('click', function () { pick(b.getAttribute('data-k')); });
@@ -1424,8 +1425,8 @@ window.callOffice = function () {
 };
 
 /* =====================================================================
-   4) Ⅳ. 자주묻는 질문 — 34문항 중 핵심 · 아코디언 · 역별 탭 · 키워드 검색
-      · 답변 원칙: 법조문·판례 인용 없음 / 구체적 공략법 비공개 / 장단점·되는 경우와 안 되는 경우
+   4) Ⅳ. 자주묻는 질문 — 아코디언 · 역별 탭 · 키워드 검색
+      · 답변 원칙: 법조문·판례 인용 없음 / 구체적 공략법 비공개 / 되는 경우와 안 되는 경우
    ===================================================================== */
 var QA = [
   /* ---------- 공통 ---------- */
@@ -1448,7 +1449,7 @@ var QA = [
     a: ['두 가지 결과가 다 가능합니다. 1차가 받아들여지면 그 낙찰은 무효가 되고 약 2~3개월 뒤 다시 매각이 진행됩니다.',
         '받아들여지지 않으면 2차로 넘어가고, 2차는 일정 기간 경매 진행이 멈추는 효과가 있어 그동안 시간을 벌 수 있습니다.'] },
   { id: 'dividend', t: 'c', q: '집을 못 되찾더라도, 빚을 줄이거나 저한테 남는 돈(배당금)이 생기게 할 수 있나요?',
-    a: ['가능성이 있습니다. 배당(12번 역)에서 <b>내가 받을 돈이 있는지</b>, 채권자의 채권이 부풀려져 있지 않은지를 따져 볼 수 있습니다.',
+    a: ['가능성이 있습니다. 배당(9~11번 역)에서 <b>내가 받을 돈이 있는지</b>, 채권자의 채권이 부풀려져 있지 않은지를 따져 볼 수 있습니다.',
         '다만 배당기일 전후 정해진 기간 안에 해야 하므로 미리 확인하셔야 합니다.'] },
   { id: 'real', t: 'c', q: '우편물 보낸 곳이 진짜 변호사 사무실 맞나요? 혹시 사기 아닌가요?',
     a: ['법률사무소 문곡에서 보낸 안내입니다. 확실하지 않으시면 이 화면에 안내된 번호로 직접 전화해 확인하시면 됩니다.',
@@ -1468,7 +1469,7 @@ var QA = [
     a: ['남은 빚에 대해서는 채권자가 별도의 절차로 압류할 수 있습니다. 경매가 끝났다고 빚이 모두 정리되는 것은 아닙니다.',
         '남는 빚을 어떻게 정리할지 함께 상담하시는 것이 좋습니다.'] },
   { id: 'rehab', t: 'c', q: '이미 개인회생이나 파산을 진행 중(또는 준비 중)인데, 경매를 멈출 수 있나요?',
-    a: ['개인회생·파산 신청은 경매를 멈추는 가장 확실한 방법 가운데 하나입니다(노선도 4번 역 아래 환승선).',
+    a: ['개인회생·파산 신청은 경매를 멈추는 가장 확실한 방법 가운데 하나입니다(아래 개인회생·파산 환승역).',
         '다만 이미 낙찰된 사건에서 어느 시점까지 멈출 수 있는지는 진행 상태에 따라 다릅니다.'] },
   { id: 'bank', t: 'c', q: '은행(채권자)한테 직접 사정해서 일부만 갚으면 경매가 취하되나요?',
     a: ['채권자가 동의하면 취하로 정리될 수 있지만, 일부 변제만으로는 어렵습니다.',
@@ -1476,7 +1477,7 @@ var QA = [
   { id: 'family', t: 'c', q: '경매 사실을 가족에게 숨기고 싶은데, 법원 우편물이 자꾸 집으로 오나요?',
     a: ['법원 우편물은 등기된 주소로 계속 발송됩니다. 우편물을 받을 주소를 바꾸는 방법이 있지만 사건 진행에 영향을 줄 수 있어 상담이 필요합니다.'] },
   { id: 'move', t: 'c', q: '집을 당장 못 비워주면 강제로 쫓겨나나요? 낙찰자한테 이사비라도 받을 수 있나요?',
-    a: ['정해진 기한까지 비우지 않으면 강제집행이 진행될 수 있습니다(9·10번 역).',
+    a: ['정해진 기한까지 비우지 않으면 강제집행이 진행될 수 있습니다(12·13번 역).',
         '낙찰자와 이사 시기·이사비를 협의하는 경우가 많지만, 협의가 안 되면 강제집행으로 갑니다.'] },
   { id: 'callfee', t: 'c', q: '전화 상담만 받아도 돈이 드나요? 지방에 사는데 꼭 사무실까지 찾아가야 하나요?',
     a: ['전화 상담은 비용이 들지 않습니다.',
@@ -1560,7 +1561,7 @@ function tagHtml(t) {
 function renderQA() {
   var list = QA.filter(qaMatches);
   if (!list.length) {
-    qaList.innerHTML = '<div class="qa-empty">검색 결과가 없습니다. 다른 말로 찾아보시거나 [전체(자주 묻는 질문)]을 눌러 주세요.</div>';
+    qaList.innerHTML = '<div class="qa-empty">검색 결과가 없습니다. 다른 말로 찾아보시거나 [전체]을 눌러 주세요.</div>';
     return;
   }
   qaList.innerHTML = list.map(function (it) {
@@ -1570,6 +1571,7 @@ function renderQA() {
         '<span class="qt">' + it.q + '</span>' +
         tagHtml(it.t) +
         '<span class="caret" aria-hidden="true">▼</span>' +
+        '<span class="qsp" aria-hidden="true"></span>' +
       '</button>' +
       '<div class="qa-a">' + it.a.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
         '<p class="more">더 구체적인 판단은 사건 서류를 봐야 하므로, 전화 상담에서 안내드립니다.</p>' +
@@ -1661,281 +1663,6 @@ window.goQATab = function (k) {
 countTabs();
 renderQA();
 bindQA();
-
-/* =====================================================================
-   5) 메모장 (공통 + 이 페이지 · 구글 시트 · 음성입력)
-   ===================================================================== */
-(function () {
-  'use strict';
-
-  var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
-  var PAGE = '소유자 노선도 v3';
-  var S = { items: [], busy: false, err: '', timer: null, rec: null, which: null, base: '' };
-
-  function byId(id) { return document.getElementById(id); }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-  function two(n) { return ('0' + n).slice(-2); }
-
-  function pageKey(p) {
-    var raw = String(p == null ? '' : p).trim();
-    var s = raw.replace(/\s+/g, '');
-    if (!s || /^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s)) return '공통';
-    if (s === PAGE.replace(/\s+/g, '')) return PAGE;
-    if (/^소유자노선도(샘플)?(v3|3)?$/.test(s)) return PAGE;   /* v1·v2 때 적은 메모도 이 화면 목록에 이어 보인다 */
-    return raw;
-  }
-
-  function norm(it) {
-    if (it == null) return null;
-    if (typeof it === 'string') return { page: '공통', memo: it, time: '' };
-    if (Object.prototype.toString.call(it) === '[object Array]') {
-      return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || '') };
-    }
-    var page = it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : '');
-    var memo = it.memo != null ? it.memo
-      : (it['메모'] != null ? it['메모']
-        : (it.content != null ? it.content : (it.text != null ? it.text : (it['내용'] != null ? it['내용'] : ''))));
-    var time = it.time != null ? it.time
-      : (it['시간'] != null ? it['시간']
-        : (it.date != null ? it.date : (it.at != null ? it.at : (it.timestamp != null ? it.timestamp : ''))));
-    return { page: String(page), memo: String(memo), time: String(time) };
-  }
-
-  function timeText(t) {
-    var s = String(t || '').trim();
-    if (!s) return '';
-    var d = new Date(s);
-    if (!isNaN(d.getTime())) return two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
-    return s.length > 20 ? s.slice(0, 20) : s;
-  }
-
-  function setState(t) { var el = byId('memo-state'); if (el) el.textContent = t; }
-  function taEl(w) { return byId(w === 'common' ? 'ta-common' : 'ta-page'); }
-  function hintEl(w) { return byId(w === 'common' ? 'hint-common' : 'hint-page'); }
-  function setHint(w, t) { var el = hintEl(w); if (el) el.textContent = t || ''; }
-
-  function draw(w, list) {
-    var box = byId(w === 'common' ? 'list-common' : 'list-page');
-    if (!box) return;
-    if (!list.length) {
-      box.innerHTML = '<div class="memo-empty">' + (S.err ? '아직 불러오지 못했습니다. [↻ 새로고침]을 눌러 주세요.' : '저장된 메모가 없습니다.') + '</div>';
-      return;
-    }
-    box.innerHTML = list.slice().reverse().map(function (x) {
-      var t = timeText(x.time);
-      return '<div class="memo-item">' +
-        (t ? '<span class="t">' + esc(t) + '</span>' : '') +
-        '<div class="m">' + esc(x.memo) + '</div></div>';
-    }).join('');
-  }
-
-  function render() {
-    var common = [], mine = [];
-    (S.items || []).forEach(function (x) {
-      var k = pageKey(x.page);
-      if (k === '공통') common.push(x);
-      else if (k === PAGE) mine.push(x);
-    });
-    draw('common', common);
-    draw('page', mine);
-  }
-
-  function load() {
-    return fetch(MEMO_URL, { method: 'GET', cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(function (t) {
-        var j = null;
-        try { j = JSON.parse(t); } catch (e) { throw new Error('시트 응답을 읽지 못했습니다'); }
-        if (!j || j.ok === false) throw new Error('시트 응답 오류');
-        var arr = j.items || j.list || j.rows || [];
-        S.items = (arr || []).map(norm).filter(function (x) { return x && x.memo; });
-        S.err = '';
-        var d = new Date();
-        render();
-        setState('불러옴 ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ' · ' + S.items.length + '건');
-        return S.items;
-      })
-      .catch(function (e) {
-        S.err = (e && e.message) ? e.message : '연결 실패';
-        setState('시트 연결 실패 — ' + S.err);
-        render();
-        throw e;
-      });
-  }
-
-  function post(payload) {
-    var body = JSON.stringify(payload);
-    return fetch(MEMO_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: body,
-      redirect: 'follow'
-    }).then(function (r) {
-      return r.text().then(function (t) { return { status: r.status, text: t }; });
-    }).then(function (o) {
-      var j = null;
-      try { j = JSON.parse(o.text); } catch (e) { }
-      if (j && j.ok === false) throw new Error('시트가 저장을 거부했습니다');
-      return j || { ok: true };
-    }).catch(function () {
-      return fetch(MEMO_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: body
-      }).then(function () { return { ok: null, fallback: true }; });
-    });
-  }
-
-  function save(w) {
-    if (S.busy) return;
-    var page = (w === 'common') ? '공통' : PAGE;
-    var ta = taEl(w);
-    var memo = (ta && ta.value ? ta.value : '').trim();
-    if (!memo) {
-      setHint(w, '적은 내용이 없습니다. 한 줄이라도 적어 주세요.');
-      if (ta) ta.focus();
-      return;
-    }
-    S.busy = true;
-    var btn = byId(w === 'common' ? 'save-common' : 'save-page');
-    if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
-    setHint(w, '저장 중…');
-    post({ page: page, memo: memo }).then(function () {
-      if (ta) ta.value = '';
-      stopVoice();
-      setHint(w, '저장 요청을 보냈습니다. 목록을 다시 불러오는 중…');
-      return load().then(function (list) {
-        var found = (list || []).some(function (x) {
-          return String(x.memo).trim() === memo && pageKey(x.page) === pageKey(page);
-        });
-        if (found) setHint(w, '저장했습니다. (' + page + ')');
-        else setHint(w, '⚠️ 저장 요청은 보냈지만 목록에서 확인되지 않았습니다. 잠시 뒤 [↻ 새로고침]을 눌러 확인해 주세요.');
-      }).catch(function () {
-        S.items.push({ page: page, memo: memo, time: new Date().toISOString() });
-        render();
-        setHint(w, '저장 요청을 보냈습니다. (시트 목록은 아직 확인하지 못했습니다 — [↻ 새로고침])');
-      });
-    }).catch(function (e) {
-      setHint(w, '저장하지 못했습니다 — ' + ((e && e.message) || '연결 오류') + ' · 잠시 뒤 다시 눌러 주세요.');
-    }).then(function () {
-      S.busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = '저장'; }
-    });
-  }
-
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-
-  function setVoiceBtn(w, on) {
-    var b = byId(w === 'common' ? 'voice-common' : 'voice-page');
-    if (!b) return;
-    b.classList.toggle('on', !!on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.textContent = on ? '⏹ 음성입력 중지' : '🎙️ 음성입력';
-  }
-  function stopVoice() {
-    if (S.rec) { try { S.rec.stop(); } catch (e) { } }
-    if (S.which) setVoiceBtn(S.which, false);
-    S.rec = null; S.which = null; S.base = '';
-  }
-  function voiceToggle(w) {
-    if (!SR) {
-      setHint(w, '이 브라우저는 음성인식을 지원하지 않습니다. PC 크롬에서 열면 마이크로 말해 적을 수 있고, 지금은 타자로 적어 주세요.');
-      return;
-    }
-    if (S.which === w) { stopVoice(); setHint(w, '음성입력을 멈췄습니다.'); return; }
-    stopVoice();
-    var ta = taEl(w);
-    var rec = new SR();
-    rec.lang = 'ko-KR';
-    rec.continuous = true;
-    rec.interimResults = true;
-    S.rec = rec; S.which = w;
-    S.base = (ta && ta.value ? ta.value : '');
-    if (S.base && !/\s$/.test(S.base)) S.base += ' ';
-    var started = false;
-    var watchdog = null;
-    rec.onstart = function () {
-      started = true;
-      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
-      setVoiceBtn(w, true);
-      setHint(w, '듣고 있습니다. 말씀하세요. (다시 누르면 멈춥니다)');
-    };
-    rec.onresult = function (ev) {
-      var fin = '', itm = '';
-      for (var i = ev.resultIndex; i < ev.results.length; i++) {
-        var r = ev.results[i];
-        if (r.isFinal) fin += r[0].transcript; else itm += r[0].transcript;
-      }
-      if (fin) S.base += fin;
-      if (ta) { ta.value = S.base + itm; ta.scrollTop = ta.scrollHeight; }
-    };
-    rec.onerror = function (ev) {
-      var m = {
-        'not-allowed': '마이크 권한이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꿔 주세요.',
-        'service-not-allowed': '마이크 권한이 막혀 있습니다. 크롬 설정에서 이 사이트의 마이크를 허용해 주세요.',
-        'no-speech': '말소리가 들리지 않았습니다. 마이크 가까이에서 다시 말해 주세요.',
-        'audio-capture': '마이크를 찾지 못했습니다. 마이크 연결을 확인해 주세요.',
-        'network': '음성인식 서버에 연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'
-      }[ev.error] || ('음성인식 오류: ' + ev.error);
-      setHint(w, m);
-    };
-    rec.onend = function () {
-      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
-      if (S.which === w) { setVoiceBtn(w, false); S.rec = null; S.which = null; }
-    };
-    try { rec.start(); } catch (e) {
-      setHint(w, '음성인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
-    }
-    watchdog = setTimeout(function () {
-      if (started || S.which !== w) return;
-      setHint(w, '음성인식이 시작되지 않았습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용을 확인하고 다시 눌러 주세요.');
-      try { rec.stop(); } catch (e) { }
-    }, 5000);
-  }
-
-  function openMemo() {
-    var bg = byId('memo-bg');
-    if (!bg) return;
-    bg.hidden = false;
-    bg.classList.add('on');
-    document.body.classList.add('memo-open');
-    setHint('common', ''); setHint('page', '');
-    render();
-    setState('불러오는 중…');
-    load().catch(function () { });
-    if (S.timer) clearInterval(S.timer);
-    S.timer = setInterval(function () {
-      var b = byId('memo-bg');
-      if (b && b.classList.contains('on')) load().catch(function () { });
-    }, 20000);
-    setTimeout(function () {
-      if (window.innerWidth > 860) { var ta = byId('ta-page'); if (ta) ta.focus(); }
-    }, 90);
-  }
-  function closeMemo() {
-    var bg = byId('memo-bg');
-    if (bg) { bg.hidden = true; bg.classList.remove('on'); }
-    document.body.classList.remove('memo-open');
-    if (S.timer) { clearInterval(S.timer); S.timer = null; }
-    stopVoice();
-  }
-
-  document.addEventListener('click', function (e) { if (e.target && e.target.id === 'memo-bg') closeMemo(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    var m = byId('memo-bg');
-    if (m && m.classList.contains('on')) closeMemo();
-  });
-
-  window.memoOpen = openMemo;
-  window.memoClose = closeMemo;
-  window.memoSave = save;
-  window.memoVoice = voiceToggle;
-  window.memoLoad = function () { load().catch(function () { }); };
-})();
 </script>
 </body>
 </html>
