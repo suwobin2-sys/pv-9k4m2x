@@ -27294,10 +27294,18 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   window.addEventListener('message', function (e) {
     try {
       if (!e || !e.data || !memoWin || e.source !== memoWin) return;
-      /* v33 — 새 창의 페이지 선택칸에서 고른 페이지: 본 화면의 400ms 동기화가 그 선택을 덮어쓰지 않게 기억한다 */
-      if (e.data.type === 'pickle-memo-pick') { winShownName = String(e.data.page || ''); return; }
+      /* v33 — 새 창의 페이지 선택칸에서 고른 페이지: 본 화면 페이지가 실제로 바뀔 때까지 그 선택을 지킨다 */
+      if (e.data.type === 'pickle-memo-pick') {
+        winPinnedName = String(e.data.page || '');
+        winPinBase = winShownName;
+        return;
+      }
       if (e.data.type !== 'pickle-memo-ready') return;
       var nm = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '';
+      if (!nm) return;
+      winShownName = nm;
+      winPinBase = nm;
+      winPinnedName = '';
       pushPageToWin(nm);
     } catch (err) { }
   });
@@ -27326,6 +27334,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
       return;
     }
     memoWin = win;
+    winShownName = ''; winPinnedName = ''; winPinBase = '';   /* 새 창은 본 화면 페이지에서 시작한다 */
     /* v33 68 — 새 창을 열면 이 페이지의 기존 메모장 패널은 자동으로 닫는다 (창이 두 개로 겹치지 않게) */
     try { if (window.v22MemoClose) window.v22MemoClose(); } catch (e) { }
     if (!blobUrl) {
@@ -27368,10 +27377,15 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
 
   /* v33 212 — [⇗ 새 창으로]로 패널을 닫은 뒤에도 새 창은 본 화면 페이지를 따라가야 한다 */
   var winShownName = '';
+  var winPinnedName = '', winPinBase = '';
   function syncWinPage(force) {
     if (!memoWin || memoWin.closed) return;
     var nm = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '';
     if (!nm) return;
+    if (winPinnedName) {
+      if (nm === winPinBase) return;          /* 본 화면 페이지가 그대로면 새 창에서 고른 페이지를 지킨다 */
+      winPinnedName = ''; winPinBase = '';    /* 본 화면 페이지가 실제로 바뀌면 새 창도 따라간다 */
+    }
     if (force || nm !== winShownName) {
       winShownName = nm;
       pushPageToWin(nm);
