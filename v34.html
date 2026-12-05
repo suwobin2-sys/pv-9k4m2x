@@ -5503,6 +5503,7 @@ body.v22-memo-open { overflow: hidden; }
 <style>
 /* =========================================================================
    v26 CSS (2026-12-05) — 메모장 개선 197 · 198 · 199번
+   214 : [↗ 새 창으로] 창에 페이지 선택칸(지금 화면 따라가기 · 소유자·채무자 화면 v34 · 등기부등본 보기 · 1~5페이지 · DM 머지) 복구 — 고르면 ② 목록·저장 페이지가 바로 바뀐다
    197 : 창·입력칸 확대 · 헤더/버튼 한 줄 인라인 · 뒷배경 가림막 제거 · 드래그 이동 · [↗ 새 창으로]
    198 : ① 공통 메모장 = 아주 옅은 노랑(#FFFDF0/#FDE68A)
          ② 이 페이지 메모장 = 옅은 회색(#F8FAFC/#CBD5E1)
@@ -27573,6 +27574,10 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     '.p-common .ph b{color:#BE123C}',
     '.p-page .ph b{color:#111827}',
     '.ph span{font-size:11.5px;color:#5F6B7A}',
+    '.psel{font-size:12px;font-weight:800;color:#0F2238;background:#FFF;border:1px solid #C9BE9F;',
+    'border-radius:6px;padding:3px 7px;max-width:230px;cursor:pointer}',
+    '.psel:hover{border-color:#0F2238}',
+    '.psel:focus{outline:none;box-shadow:0 0 0 2px rgba(15,34,56,.14)}',
     '.list{flex:1 1 auto;min-height:80px;overflow:auto;border-radius:8px;padding:7px 10px;border:1px solid #E8E3D6;background:#FFF}',
     '.p-common .list{background:#FFF1F2;border-color:#FDA4AF}',
     '.p-page .list{background:#F1F5F9;border-color:#CBD5E1}',
@@ -27644,7 +27649,18 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     '<div class="hint" id="h-common"></div>',
     '</section>',
     '<section class="pane p-page">',
-    '<div class="ph"><b>② 이 페이지 메모장</b><span id="pn"></span></div>',
+    '<div class="ph"><b>② 이 페이지 메모장</b><span id="pn"></span>',
+    '<select class="psel" id="pgsel" title="이 메모장을 저장할 페이지 — 기본은 새 창을 연 화면이고, 고르면 그 페이지 메모를 바로 보여 줍니다">',
+    '<option value="">지금 화면 따라가기</option>',
+    '<option value="소유자·채무자 화면 v34">소유자·채무자 화면 v34</option>',
+    '<option value="등기부등본 보기">등기부등본 보기</option>',
+    '<option value="1페이지">1페이지</option>',
+    '<option value="2페이지">2페이지</option>',
+    '<option value="3페이지">3페이지</option>',
+    '<option value="4페이지">4페이지</option>',
+    '<option value="5페이지">5페이지</option>',
+    '<option value="DM 머지">DM 머지</option>',
+    '</select></div>',
     '<div class="list" id="l-page"></div>',
     '<div class="row"><label for="t-page">이 페이지만 고칠 내용</label>',
     '<button type="button" class="pho" id="ph-page" title="화면 캡처를 Ctrl+V로 붙여넣거나 이 버튼으로 사진 파일을 고릅니다">📷 사진</button>',
@@ -27668,7 +27684,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
 
   var WIN_JS = [
     '(function(){',
-    'var U=__U__, PAGE=__PG__;',
+    'var U=__U__, PAGE=__PG__, OPENPAGE=__PG__;',
     'var items=[],busy=false,err="",timer=null;',
     'function $(id){return document.getElementById(id);}',
     'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}',
@@ -27686,7 +27702,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     'box.innerHTML=list.slice().reverse().map(function(x){var t=timeText(x.time);',
     'return \'<div class="item">\'+(t?\'<span class="t">\'+esc(t)+"</span>":"")+\'<div class="m">\'+esc(x.memo)+"</div></div>";}).join("");}',
     'function render(){var common=[],mine=[];(items||[]).forEach(function(x){var k=pageKey(x.page);if(k==="공통")common.push(x);else if(k===PAGE)mine.push(x);});',
-    'draw("common",common);draw("page",mine);var pn=$("pn");if(pn)pn.textContent="현재 페이지: "+PAGE+" · 페이지="+PAGE;}',
+    'draw("common",common);draw("page",mine);var pn=$("pn");if(pn)pn.textContent="현재 페이지: "+PAGE;}',
     'function setState(t){var el=$("st");if(el)el.textContent=t;}',
     'function load(){return fetch(U,{method:"GET",cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();})',
     '.then(function(t){var j=null;try{j=JSON.parse(t);}catch(e){throw new Error("시트 응답을 읽지 못했습니다");}',
@@ -27745,11 +27761,25 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     'document.getElementById("s-common").addEventListener("click",function(){save("common");});',
     'document.getElementById("s-page").addEventListener("click",function(){save("page");});',
     'document.getElementById("rf").addEventListener("click",function(){load().catch(function(){});});',
+    '/* v34 — 새 창 페이지 선택칸: 지금 페이지를 보여 주고, 고르면 그 페이지 메모를 바로 보여 준다 */',
+    'var PGOPTS=["","소유자·채무자 화면 v34","등기부등본 보기","1페이지","2페이지","3페이지","4페이지","5페이지","DM 머지"];',
+    'function pgLabel(v){return v===""?"지금 화면 따라가기":v;}',
+    'function pgSync(sel){var s=$("pgsel");if(!s)return;var v=String(sel==null?PAGE:sel);var list=PGOPTS.slice();if(v&&list.indexOf(v)<0)list.push(v);',
+    's.innerHTML="";for(var i=0;i<list.length;i++){var o=document.createElement("option");o.value=list[i];o.textContent=pgLabel(list[i]);if(list[i]===v)o.selected=true;s.appendChild(o);}s.value=v;}',
+    'function openerPage(){try{if(window.opener&&!window.opener.closed&&window.opener.v26Memo&&window.opener.v26Memo.pageName)return String(window.opener.v26Memo.pageName()||"");}catch(e){}return "";}',
+    'function pgSet(n){PAGE=n;var pg=$("pg");if(pg)pg.textContent=PAGE;var pn=$("pn");if(pn)pn.textContent="현재 페이지: "+PAGE;document.title="📝 메모장 — "+PAGE;render();',
+    'var h0=$("h-page");if(h0&&(h0.textContent||"").indexOf("📌")===0)h0.textContent="📌 저장 페이지: "+PAGE;}',
+    'function pgPick(v){var n=String(v==null?"":v).trim();if(!n)n=openerPage()||OPENPAGE;if(!n){pgSync();return;}',
+    'pgSet(n);pgSync(n);hint("page","📌 저장 페이지: "+PAGE);',
+    'try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:"pickle-memo-pick",page:PAGE},"*");}catch(e){}}',
     'document.getElementById("pg").textContent=PAGE;',
+    'var pn0=$("pn");if(pn0)pn0.textContent="현재 페이지: "+PAGE;',
+    'document.getElementById("pgsel").addEventListener("change",function(){pgPick(this.value);});',
+    'pgSync();',
     'document.title="📝 메모장 — "+PAGE;',
     'load().catch(function(){});timer=setInterval(function(){load().catch(function(){});},20000);',
     '/* v33 212 — 본 화면에서 페이지가 바뀌면 새 창의 페이지 표시와 목록도 따라 바뀐다 */',
-    'function setPage(p){var n=String(p==null?"":p).trim();if(!n||n===PAGE)return;PAGE=n;var pg=$("pg");if(pg)pg.textContent=PAGE;document.title="📝 메모장 — "+PAGE;render();}',
+    'function setPage(p){var n=String(p==null?"":p).trim();if(!n)return;if(n!==PAGE)pgSet(n);pgSync(n);}',
     'window.addEventListener("message",function(e){if(!window.opener||e.source!==window.opener)return;var d=e.data||{};if(d&&d.type==="pickle-memo-page")setPage(d.page);});',
     'try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:"pickle-memo-ready"},"*");}catch(e){}',
     'window.addEventListener("beforeunload",function(){if(timer)clearInterval(timer);});',
@@ -27779,9 +27809,20 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   }
   window.addEventListener('message', function (e) {
     try {
-      if (!e || !e.data || e.data.type !== 'pickle-memo-ready') return;
-      if (!memoWin || e.source !== memoWin) return;
+      if (!e || !e.data || !memoWin || e.source !== memoWin) return;
+      /* v34 — 새 창의 페이지 선택칸에서 고른 페이지: 본 화면 페이지가 실제로 바뀔 때까지 그 선택을 지킨다 */
+      if (e.data.type === 'pickle-memo-pick') {
+        var nmNow = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '';
+        winPinnedName = String(e.data.page || '');
+        winPinBase = winShownName || nmNow;
+        return;
+      }
+      if (e.data.type !== 'pickle-memo-ready') return;
       var nm = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '';
+      if (!nm) return;
+      winShownName = nm;
+      winPinBase = nm;
+      winPinnedName = '';
       pushPageToWin(nm);
     } catch (err) { }
   });
@@ -27810,6 +27851,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
       return;
     }
     memoWin = win;
+    winShownName = ''; winPinnedName = ''; winPinBase = '';   /* 새 창은 본 화면 페이지에서 시작한다 */
     /* v33 68 — 새 창을 열면 이 페이지의 기존 메모장 패널은 자동으로 닫는다 (창이 두 개로 겹치지 않게) */
     try { if (window.v22MemoClose) window.v22MemoClose(); } catch (e) { }
     if (!blobUrl) {
@@ -27852,10 +27894,15 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
 
   /* v33 212 — [⇗ 새 창으로]로 패널을 닫은 뒤에도 새 창은 본 화면 페이지를 따라가야 한다 */
   var winShownName = '';
+  var winPinnedName = '', winPinBase = '';
   function syncWinPage(force) {
     if (!memoWin || memoWin.closed) return;
     var nm = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '';
     if (!nm) return;
+    if (winPinnedName) {
+      if (nm === winPinBase) return;          /* 본 화면 페이지가 그대로면 새 창에서 고른 페이지를 지킨다 */
+      winPinnedName = ''; winPinBase = '';    /* 본 화면 페이지가 실제로 바뀌면 새 창도 따라간다 */
+    }
     if (force || nm !== winShownName) {
       winShownName = nm;
       pushPageToWin(nm);
