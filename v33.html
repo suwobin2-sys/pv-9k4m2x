@@ -26076,7 +26076,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     if (/^[1-5]$/.test(s)) return s + '페이지';
     if (/^3-?4$/.test(s)) return '3페이지';
     if (/^등기부등본(보기|분석표|요약)?$/.test(s)) return '등기부등본 보기';
-    if (/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v3[0-9]?|[34])?$/.test(s)) return '소유자·채무자 화면 v33';
+    if (/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v3[0-9]?|v4|[34])?$/.test(s)) return '소유자·채무자 화면 v33';
     return raw;
   }
 
@@ -27142,7 +27142,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     'function $(id){return document.getElementById(id);}',
     'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}',
     'function two(n){return ("0"+n).slice(-2);}',
-    'function pageKey(p){var s=String(p==null?"":p).replace(/\\s+/g,"");if(!s||/^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s))return "공통";s=s.replace(/페이지$/,"");if(/^[1-5]$/.test(s))return s+"페이지";if(/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v3[0-9]?|[34])?$/.test(s))return "소유자·채무자 화면 v33";return String(p==null?"":p).trim();}',
+    'function pageKey(p){var s=String(p==null?"":p).replace(/\\s+/g,"");if(!s||/^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s))return "공통";s=s.replace(/페이지$/,"");if(/^[1-5]$/.test(s))return s+"페이지";if(/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v3[0-9]?|v4|[34])?$/.test(s))return "소유자·채무자 화면 v33";return String(p==null?"":p).trim();}',
     'function norm(it){if(it==null)return null;if(typeof it==="string")return {page:"공통",memo:it,time:""};',
     'if(Object.prototype.toString.call(it)==="[object Array]")return {page:String(it[0]||""),memo:String(it[1]||""),time:String(it[2]||"")};',
     'var page=it.page!=null?it.page:(it["페이지"]!=null?it["페이지"]:"");',
