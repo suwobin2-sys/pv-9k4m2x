@@ -5732,6 +5732,14 @@ body.v22-memo-open { overflow: visible !important; }
 #v22-memo-bg .p-common .v22-pic-btn { border-color: #FDA4AF; }
 #v22-memo-bg .v22-pic { display: block; height: 54px; width: auto; max-width: 190px; object-fit: cover; background: #FFF; }
 #v22-memo-bg .v22-item .v22-pic-note { display: block; font-size: 10.5px; color: #7A8494; margin-top: 2px; }
+/* v28 — 목록에 사진이 안 실려 온 카드: 누르면 시트에서 받아 크게 연다 */
+#v22-memo-bg .v22-pic-btn.v22-pic-load {
+  display: inline-block; padding: 4px 10px; line-height: 1.4;
+  font-size: 11.5px; font-weight: 800; color: #0F2238; background: #FBF9F4;
+  border: 1px solid #C9BE9F; border-radius: 6px; cursor: pointer;
+}
+#v22-memo-bg .p-common .v22-pic-btn.v22-pic-load { background: #FFF1F2; border-color: #FB7185; color: #9F1239; }
+#v22-memo-bg .v22-pic-btn.v22-pic-load[disabled] { opacity: .6; cursor: default; }
 
 /* ---------- 195 크게 보기(라이트박스) ---------- */
 #v27-lb {
@@ -27007,7 +27015,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     </div>
 
     <div class="v22-memo-foot">
-      <span>[저장]을 누르면 구글 시트에 바로 기록됩니다 (사진은 구글 드라이브에 저장되고 목록에 미리보기가 뜹니다) · 열어 둔 동안 20초마다 최신 목록을 다시 불러옵니다 · 상단을 끌면 창이 움직이고 [↗ 새 창으로]로 따로 띄울 수 있습니다</span>
+      <span>[저장]을 누르면 구글 시트에 바로 기록됩니다 (사진은 시트에 함께 저장되고 목록에 미리보기가 뜹니다) · 열어 둔 동안 20초마다 최신 목록을 다시 불러옵니다 · 상단을 끌면 창이 움직이고 [↗ 새 창으로]로 따로 띄울 수 있습니다</span>
       <button type="button" class="v22-refresh" onclick="v22MemoLoad()">↻ 새로고침</button>
     </div>
   </div>
@@ -27184,9 +27192,9 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
 
   function norm(it) {
     if (it == null) return null;
-    if (typeof it === 'string') return { page: '공통', memo: it, time: '', image: '' };
+    if (typeof it === 'string') return { page: '공통', memo: it, time: '', image: '', row: 0, photo: false };
     if (Object.prototype.toString.call(it) === '[object Array]') {
-      return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || ''), image: String(it[3] || '') };
+      return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || ''), image: String(it[3] || ''), row: 0, photo: false };
     }
     var page = it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : '');
     var memo = it.memo != null ? it.memo
@@ -27198,7 +27206,10 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     var image = it.image != null ? it.image
       : (it['이미지'] != null ? it['이미지']
         : (it.imageUrl != null ? it.imageUrl : (it['사진'] != null ? it['사진'] : '')));   /* v27 195 */
-    return { page: String(page), memo: String(memo), time: String(time), image: String(image) };
+    /* v28: row = 시트 행 번호(사진을 그때그때 받아 오는 데 쓴다) · photo = 사진은 있는데 목록에 안 실려 온 경우 */
+    var row = it.row != null ? (parseInt(it.row, 10) || 0) : 0;
+    var photo = !!it.photo || (it.hasImage != null ? !!it.hasImage : false);
+    return { page: String(page), memo: String(memo), time: String(time), image: String(image), row: row, photo: photo };
   }
 
   function timeText(t) {
@@ -27224,11 +27235,16 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     box.innerHTML = list.slice().reverse().map(function (x) {
       var t = timeText(x.time);
       var u = String(x.image == null ? '' : x.image).trim();     /* v27 195: 사진이 있으면 카드 안에 미리보기 */
+      var nm = esc(String(x.memo || '첨부 사진').slice(0, 40));
       var pic = u ? ('<button type="button" class="v22-pic-btn" data-img="' + esc(u) +
-        '" data-name="' + esc(String(x.memo || '첨부 사진').slice(0, 40)) +
+        '" data-name="' + nm +
         '" onclick="v22Lightbox(this)" title="눌러서 크게 보기"><img class="v22-pic" src="' + esc(u) +
         '" alt="첨부 사진 미리보기" loading="lazy" onerror="v22PicFallback(this)"></button>' +
-        '<span class="v22-pic-note">📷 눌러서 크게 보기</span>') : '';
+        '<span class="v22-pic-note">📷 눌러서 크게 보기</span>')
+        : (x.photo ? ('<button type="button" class="v22-pic-btn v22-pic-load" data-row="' + esc(String(x.row || '')) +
+          '" data-name="' + nm + '" onclick="v22PicLoad(this)" title="시트에 저장된 사진을 불러와 크게 봅니다">' +
+          '<span class="v22-pic-load-tx">📷 사진 보기</span></button>' +
+          '<span class="v22-pic-note">📷 눌러서 크게 보기</span>') : '');
       return '<div class="v22-item">' +
         (t ? '<span class="t">' + esc(t) + '</span>' : '') +
         '<div class="m">' + esc(x.memo) + '</div>' + pic + '</div>';
@@ -27278,11 +27294,21 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   }
 
   /* ---------- 구글 시트: 저장(POST) ----------
-     Apps Script 는 application/json 에서 preflight(OPTIONS) 로 CORS 가 막히므로
-     text/plain;charset=utf-8 (simple request, preflight 없음) 으로 JSON 문자열을 보낸다.
-     그래도 막히면 mode:'no-cors' 로 한 번 더 보내고, 저장 후 GET 으로 목록을 다시 받아 확인한다. */
+     v28 (2026-12-06) — 실패를 성공으로 넘기지 않는다.
+     · Apps Script 가 오류를 내면 JSON 이 아니라 HTML 오류 페이지를 200 으로 돌려준다.
+       예전 코드는 그것도 '성공'으로 보고 [저장]을 비웠다(적은 글이 사라짐).
+       이제는 응답이 JSON 이고 ok:true 일 때만 성공으로 본다.
+     · 브라우저가 응답을 못 읽는 경우(CORS)에만 no-cors 로 한 번 더 보내고, 그때는 결과를 목록으로 확인한다. */
   function post(payload) {
     var body = JSON.stringify(payload);
+    function resendNoCors() {
+      return fetch(MEMO_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body
+      }).then(function () { return { ok: null, unverified: true }; });
+    }
     return fetch(MEMO_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -27290,18 +27316,23 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
       redirect: 'follow'
     }).then(function (r) {
       return r.text().then(function (t) { return { status: r.status, text: t }; });
+    }, function () {
+      return null;                                  /* 네트워크 자체가 막힘 → no-cors 로 한 번 더 */
     }).then(function (o) {
+      if (!o) return resendNoCors();
+      if (!o.status || o.status >= 400) throw new Error('시트 응답 HTTP ' + o.status);
       var j = null;
       try { j = JSON.parse(o.text); } catch (e) { }
-      if (j && j.ok === false) throw new Error('시트가 저장을 거부했습니다');
-      return j || { ok: true };
-    }).catch(function (e) {
-      return fetch(MEMO_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: body
-      }).then(function () { return { ok: null, fallback: true }; });
+      if (!j) {
+        /* Apps Script 오류 페이지의 사유만 짧게 뽑아 보여 준다(전문은 개발자 도구 콘솔에 남긴다) */
+        var m = String(o.text || '').match(/Exception:[^<]{0,300}/);
+        var msg = m ? m[0].replace(/\s+/g, ' ').split('Required permissions')[0].trim() : '시트가 저장을 받지 못했습니다(응답 형식 오류)';
+        if (msg.length > 120) msg = msg.slice(0, 120) + '…';
+        try { console.warn('[메모장] 시트 저장 응답 전문:', String(o.text || '').slice(0, 600)); } catch (e2) { }
+        throw new Error(msg);
+      }
+      if (j.ok === false) throw new Error(j.error ? ('시트: ' + j.error) : '시트가 저장을 거부했습니다');
+      return j;
     });
   }
 
@@ -27317,6 +27348,9 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
       return;
     }
     if (!memo && im) memo = '📷 사진';                /* 사진만 보낼 때도 시트 메모 칸이 비지 않게 */
+    /* v28 — 확인되기 전에는 [저장]을 비우지 않는다(실패해도 적은 글이 남게) */
+    var beforeRow = 0;
+    (S.items || []).forEach(function (x) { var r = parseInt(x.row, 10) || 0; if (r > beforeRow) beforeRow = r; });
     S.busy = true;
     var btn = byId(w === 'common' ? 'v22-save-common' : 'v22-save-page');
     if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
@@ -27324,28 +27358,35 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     var payload = { page: page, memo: memo };
     if (im) {
       payload.imageBase64 = String(im.dataUrl).split(',')[1] || '';
-      payload.imageMime = im.mime || 'image/png';
+      payload.imageMime = im.mime || 'image/jpeg';
       payload.imageName = im.name || '사진';
     }
     post(payload).then(function () {
-      if (ta) ta.value = '';
-      if (im) clearImage(imgKey(w), true);
-      stopVoice();
-      setHint(w, (im ? '사진과 함께 저장 요청을 보냈습니다. ' : '저장 요청을 보냈습니다. ') + '목록을 다시 불러오는 중…');
       return load().then(function (list) {
         /* 저장이 정말 시트에 들어갔는지 목록에서 확인한다(폴백 no-cors 는 응답을 읽을 수 없으므로) */
-        var found = (list || []).some(function (x) {
-          return String(x.memo).trim() === memo && pageKey(x.page) === pageKey(page);
+        var hit = null;
+        (list || []).forEach(function (x) {
+          if (String(x.memo).trim() !== memo) return;
+          if (pageKey(x.page) !== pageKey(page)) return;
+          var r = parseInt(x.row, 10) || 0;
+          if (r && r <= beforeRow) return;          /* 예전에 같은 글이 있어도 이번 저장으로 본다 */
+          hit = x;
         });
-        if (found) setHint(w, '저장했습니다. (' + page + (im ? ' · 사진 1장' : '') + ')');
-        else setHint(w, '⚠️ 저장 요청은 보냈지만 목록에서 확인되지 않았습니다. 잠시 뒤 [↻ 새로고침]을 눌러 확인해 주세요.');
-      }).catch(function () {
-        S.items.push({ page: page, memo: memo, time: new Date().toISOString(), image: '' });
-        render();
-        setHint(w, '저장 요청을 보냈습니다. (시트 목록은 아직 확인하지 못했습니다 — [↻ 새로고침])');
+        if (!hit) {
+          setHint(w, '⚠️ 저장하지 못했습니다 — 시트 목록에서 확인되지 않습니다. 적은 내용과 사진은 그대로 두었습니다. 내용을 복사해 두시고 잠시 뒤 [저장]을 다시 눌러 주세요.');
+          return;
+        }
+        var imgOk = !im || !!(String(hit.image || '').trim() || hit.photo);
+        if (ta) ta.value = '';
+        if (im && imgOk) clearImage(imgKey(w), true);
+        stopVoice();
+        if (imgOk) setHint(w, '저장했습니다. (' + page + (im ? ' · 사진 1장' : '') + ')');
+        else setHint(w, '⚠️ 글은 저장했지만 사진은 시트에 들어가지 않았습니다 — 시트 프로그램(Code.gs)이 예전 버전일 수 있습니다. 사진만 다시 보내시려면 [저장]을 한 번 더 눌러 주세요.');
+      }, function () {
+        setHint(w, '저장 요청은 보냈지만 목록을 확인하지 못했습니다 — 잠시 뒤 [↻ 새로고침]으로 확인해 주세요. 적은 내용은 그대로 두었습니다.');
       });
     }).catch(function (e) {
-      setHint(w, '저장하지 못했습니다 — ' + ((e && e.message) || '연결 오류') + ' · 잠시 뒤 다시 눌러 주세요.');
+      setHint(w, '⚠️ 저장하지 못했습니다 — ' + ((e && e.message) || '연결 오류') + ' · 적은 내용과 사진은 그대로 두었습니다. 잠시 뒤 [저장]을 다시 눌러 주세요.');
     }).then(function () {
       S.busy = false;
       if (btn) { btn.disabled = false; btn.textContent = '저장'; }
@@ -27511,9 +27552,16 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
      · 큰 사진은 캔버스로 최대 가로 1400px / 2.5MB 이하 JPEG 로 줄여 Apps Script 용량 제한을 피한다
      · 붙이면 입력칸 위에 작은 미리보기 + [✕ 취소], [저장] 때 { page, memo, imageBase64, imageMime, imageName } 로 함께 보낸다
      · 목록 카드의 사진은 눌러서 큰 이미지(라이트박스)로 본다 */
+  /* v28 (2026-12-06) 사진 저장 오류 수정 —
+     구글 시트는 한 칸에 50,000자까지만 넣을 수 있다. 사진은 시트 E열에 data URL 로 저장하므로,
+     DataURL 글자 수를 40,000자(목표 38,000자) 이하로 줄여서 보낸다.
+     · 글자 수를 넘기면 통째로 실패하므로, 넘칠 때는 가로 크기·화질을 단계별로 낮춰 다시 압축한다.
+     · 끝까지 안 줄면 보내지 않고 [📷 사진] 단계에서 미리 알린다(저장 실패로 메모까지 잃지 않게). */
   var IMG_MAX_W = 1400, IMG_MAX_H = 1400;
-  var IMG_KEEP_BYTES = 700 * 1024;      /* 이보다 작고 1400px 이하면 원본 그대로(글자 캡처가 흐려지지 않게) */
-  var IMG_MAX_BYTES = 2500 * 1024;      /* 압축 후 목표(Apps Script 로 보낼 수 있는 크기) */
+  var IMG_MAX_CHARS = 40000;            /* 시트 한 칸 50,000자 — 절대 넘지 않게 하는 상한 */
+  var IMG_SAFE_CHARS = 38000;           /* 실제 목표(여유 2,000자) */
+  var IMG_KEEP_CHARS = 20000;           /* 이보다 작은 PNG 캡처는 다시 압축하지 않고 원본 그대로 */
+  var IMG_LADDER = [[1, 0.80], [0.85, 0.72], [0.72, 0.65], [0.60, 0.60], [0.50, 0.55], [0.42, 0.50], [0.35, 0.45]];
 
   function imgKey(w) { return w === 'common' ? 'common' : 'page'; }
   function kbText(n) {
@@ -27527,7 +27575,50 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600' : '';
   }
 
-  /* 파일 → data URL (필요하면 캔버스로 축소·압축) */
+  /* 파일 → data URL (시트 한 칸 50,000자 안으로 반드시 줄인다)
+     · 요즘 브라우저가 다 읽는 WebP 로 먼저 저장한다(같은 용량에서 JPEG 보다 훨씬 선명).
+       WebP 를 못 만드는 브라우저에서만 JPEG 로 저장한다.
+     · 화질을 낮추는 것보다 가로 크기를 줄이는 편이 글자를 읽기 쉽다 — 배율을 이분 탐색해
+       38,000자 안에 들어가는 가장 큰 크기를 찾고, 그 크기에서 화질을 한 단계 올려 본다. */
+  var IMG_TYPE = (function () {
+    try {
+      var c = document.createElement('canvas'); c.width = 1; c.height = 1;
+      return /^data:image\/webp/.test(c.toDataURL('image/webp')) ? 'image/webp' : 'image/jpeg';
+    } catch (e) { return 'image/jpeg'; }
+  })();
+
+  function encodeAt(img, w0, h0, scale, q) {
+    var cw = Math.max(1, Math.round(w0 * scale));
+    var ch = Math.max(1, Math.round(h0 * scale));
+    var cv = document.createElement('canvas');
+    cv.width = cw; cv.height = ch;
+    var ctx = cv.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, cw, ch);            /* 투명 PNG → JPEG 로 바꿀 때 검게 나오지 않게 */
+    ctx.drawImage(img, 0, 0, cw, ch);
+    var data = '';
+    try { data = cv.toDataURL(IMG_TYPE, q); } catch (e) { data = ''; }
+    if (!data) return null;
+    return { dataUrl: data, mime: IMG_TYPE, w: cw, h: ch, chars: data.length, resized: true };
+  }
+
+  function fitImage(img, w0, h0, safeChars) {
+    var fit = Math.min(IMG_MAX_W / w0, IMG_MAX_H / h0, 1);
+    var best = encodeAt(img, w0, h0, fit, 0.78);
+    if (best && best.chars <= safeChars) return best;
+    var lo = 0.12, hi = 1.0, okBest = null, mid, i, cur;
+    for (i = 0; i < 6; i++) {
+      mid = (lo + hi) / 2;
+      cur = encodeAt(img, w0, h0, fit * mid, 0.62);
+      if (cur && cur.chars <= safeChars) { okBest = cur; lo = mid; } else { hi = mid; }
+    }
+    if (!okBest) return best || encodeAt(img, w0, h0, fit * 0.12, 0.5);
+    var up = encodeAt(img, w0, h0, okBest.w / w0, 0.78);      /* 찾은 크기에서 화질을 한 단계 올려 본다 */
+    if (up && up.chars <= safeChars) return up;
+    return okBest;
+  }
+
   function readImageFile(file) {
     return new Promise(function (resolve, reject) {
       var fr = new FileReader();
@@ -27541,35 +27632,15 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
           var h0 = img.naturalHeight || img.height || 0;
           var mime0 = file.type || 'image/png';
           if (!w0 || !h0) { reject(new Error('사진 크기를 읽지 못했습니다')); return; }
-          var keep = (w0 <= IMG_MAX_W && h0 <= IMG_MAX_H && file.size <= IMG_KEEP_BYTES &&
-            (mime0 === 'image/png' || mime0 === 'image/jpeg'));
-          if (keep) {
-            resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, bytes: file.size, resized: false });
+          /* 작은 캡처(PNG·JPEG)는 그대로 — 글자가 또렷하게 남는다 */
+          if (raw.length <= IMG_KEEP_CHARS && (mime0 === 'image/png' || mime0 === 'image/jpeg')) {
+            resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, chars: raw.length, resized: false });
             return;
           }
-          var scale = Math.min(1, IMG_MAX_W / w0, IMG_MAX_H / h0);
-          var tries = 0;
-          (function encode() {
-            var cw = Math.max(1, Math.round(w0 * scale));
-            var ch = Math.max(1, Math.round(h0 * scale));
-            var cv = document.createElement('canvas');
-            cv.width = cw; cv.height = ch;
-            var ctx = cv.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, cw, ch);          /* 투명 PNG → JPEG 로 바꿀 때 검게 나오지 않게 */
-            ctx.drawImage(img, 0, 0, cw, ch);
-            var data = '';
-            try { data = cv.toDataURL('image/jpeg', 0.85); } catch (err) { data = ''; }
-            if (!data) {                          /* 캔버스를 못 쓰면 원본 그대로(용량 경고는 아래에서) */
-              resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, bytes: file.size, resized: false });
-              return;
-            }
-            var bytes = Math.round((data.split(',')[1] || '').length * 3 / 4);
-            if (bytes > IMG_MAX_BYTES && tries < 4 && scale > 0.25) {
-              tries++; scale *= 0.75; encode(); return;
-            }
-            resolve({ dataUrl: data, mime: 'image/jpeg', w: cw, h: ch, bytes: bytes, resized: true });
-          })();
+          var o = fitImage(img, w0, h0, IMG_SAFE_CHARS);
+          if (!o) { resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, chars: raw.length, resized: false }); return; }
+          if (o.chars > IMG_MAX_CHARS) o.tooBig = true;          /* 끝까지 줄여도 4만 자 초과 */
+          resolve(o);
         };
         img.src = raw;
       };
@@ -27585,7 +27656,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     if (!box) return;
     if (!o) { box.hidden = true; if (im) im.removeAttribute('src'); if (tx) tx.textContent = ''; return; }
     if (im) im.src = o.dataUrl;
-    if (tx) tx.textContent = '📷 ' + (o.name || '사진') + ' · ' + o.w + '×' + o.h + ' · ' + kbText(o.bytes) + (o.resized ? ' (자동 압축)' : '');
+    if (tx) tx.textContent = '📷 ' + (o.name || '사진') + ' · ' + o.w + '×' + o.h + ' · ' + String(o.chars || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '자' + (o.resized ? ' (자동 압축)' : '');
     box.hidden = false;
   }
 
@@ -27603,10 +27674,15 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     }
     setHint(w, '사진을 준비하는 중…');
     readImageFile(file).then(function (o) {
+      if (o && o.tooBig) {
+        S.img[k] = null; showThumb(k);
+        setHint(w, '⚠️ 이 사진은 아무리 줄여도 시트 한 칸(5만 자)에 들어가지 않습니다. 화면에서 필요한 부분만 잘라 캡처해 주시거나, 더 작은 사진으로 다시 붙여 주세요.');
+        return;
+      }
       o.name = String(name || file.name || '사진').slice(0, 120);
       S.img[k] = o;
       showThumb(k);
-      setHint(w, '📷 사진 1장이 첨부되었습니다 (' + o.w + '×' + o.h + ' · ' + kbText(o.bytes) +
+      setHint(w, '📷 사진 1장이 첨부되었습니다 (' + o.w + '×' + o.h + ' · ' + String(o.chars || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '자' +
         (o.resized ? ' · 자동 압축' : '') + ') — [저장]을 누르면 메모와 함께 저장됩니다.');
     }).catch(function (e) {
       setHint(w, '사진을 붙이지 못했습니다 — ' + ((e && e.message) || '읽기 오류'));
@@ -27677,6 +27753,30 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     var u = im.getAttribute('src') || '';
     var alt = thumbUrl(u);
     if (alt && alt !== u) im.src = alt;
+  };
+  /* v28 — 목록에 사진이 안 실려 온 카드는 누를 때 시트에서 그 행의 사진만 받아 온다 */
+  window.v22PicLoad = function (btn) {
+    if (!btn || btn.disabled) return;
+    var row = btn.getAttribute('data-row') || '';
+    var tx = btn.querySelector('.v22-pic-load-tx');
+    var old = tx ? tx.textContent : '';
+    if (!row) { if (tx) tx.textContent = '⚠️ 사진 정보가 없습니다'; return; }
+    btn.disabled = true;
+    if (tx) tx.textContent = '사진 불러오는 중…';
+    fetch(MEMO_URL + '?image=' + encodeURIComponent(row), { method: 'GET', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        var u = String((j && j.image) || '').trim();
+        if (!u) throw new Error('사진이 비어 있습니다');
+        btn.setAttribute('data-img', u);
+        btn.disabled = false;
+        if (tx) tx.textContent = old;
+        window.v22Lightbox(btn);
+      })
+      .catch(function () {
+        btn.disabled = false;
+        if (tx) tx.textContent = '⚠️ 사진을 불러오지 못했습니다 — 다시 눌러 주세요';
+      });
   };
   window.v22Lightbox = function (btn) {
     var url = '', nm = '';
@@ -28242,7 +28342,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     '<div class="hint" id="h-page"></div>',
     '</section>',
     '</div>',
-    '<div id="foot"><span>[저장]을 누르면 구글 시트에 바로 기록됩니다 (사진은 드라이브에 저장 · 목록에 미리보기) · 20초마다 최신 목록을 다시 불러옵니다</span></div>',
+    '<div id="foot"><span>[저장]을 누르면 구글 시트에 바로 기록됩니다 (사진은 시트에 함께 저장 · 목록에 미리보기) · 20초마다 최신 목록을 다시 불러옵니다</span></div>',
     '<input type="file" id="f-common" accept="image/*" hidden>',
     '<input type="file" id="f-page" accept="image/*" hidden>',
     '<div class="lb" id="lb" hidden><div class="lbx"><img id="lbi" alt="첨부한 사진 크게 보기">',
@@ -28356,7 +28456,8 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     '/*__V27_EXTRA__*/',
     '})();'
   ].join('\n');
-  WIN_JS = WIN_JS.split('/*__V27_EXTRA__*/').join(WIN_EXTRA);
+  var WIN_EXTRA2 = "/* ===== v28 (2026-12-06): [↗ 새 창으로] 메모장 — 사진 저장 오류 수정 =====\n   본 화면과 같은 규칙으로 바꾼다.\n   ① 사진은 시트 한 칸(50,000자)을 넘지 않게 DataURL 40,000자 이하로 단계별 압축한다\n   ② 저장 실패(Apps Script 오류 페이지)를 성공으로 넘기지 않고, [저장]을 비우지 않는다\n   ③ 목록에 사진이 안 실려 온 카드는 누를 때 시트에서 그 행의 사진만 받아 온다 */\nvar IMG_MAX_CHARS2 = 40000, IMG_SAFE_CHARS2 = 38000, IMG_KEEP_CHARS2 = 20000;\nvar IMG_TYPE2 = (function () {\n  try {\n    var c = document.createElement('canvas'); c.width = 1; c.height = 1;\n    return /^data:image\\/webp/.test(c.toDataURL('image/webp')) ? 'image/webp' : 'image/jpeg';\n  } catch (e) { return 'image/jpeg'; }\n})();\n\nfunction charsT(n) {\n  n = Number(n) || 0;\n  return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');\n}\n\nfunction encAt(g, w0, h0, scale, q) {\n  var cw = Math.max(1, Math.round(w0 * scale)), ch = Math.max(1, Math.round(h0 * scale));\n  var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;\n  var x = cv.getContext('2d');\n  if (!x) return null;\n  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, cw, ch);\n  x.drawImage(g, 0, 0, cw, ch);\n  var data = '';\n  try { data = cv.toDataURL(IMG_TYPE2, q); } catch (e) { data = ''; }\n  if (!data) return null;\n  return { dataUrl: data, mime: IMG_TYPE2, w: cw, h: ch, chars: data.length, resized: true };\n}\n\nfunction fitImg(g, w0, h0, safe) {\n  var fit = Math.min(1400 / w0, 1400 / h0, 1);\n  var best = encAt(g, w0, h0, fit, 0.78);\n  if (best && best.chars <= safe) return best;\n  var lo = 0.12, hi = 1.0, okBest = null, mid, i, cur;\n  for (i = 0; i < 6; i++) {\n    mid = (lo + hi) / 2;\n    cur = encAt(g, w0, h0, fit * mid, 0.62);\n    if (cur && cur.chars <= safe) { okBest = cur; lo = mid; } else { hi = mid; }\n  }\n  if (!okBest) return best || encAt(g, w0, h0, fit * 0.12, 0.5);\n  var up = encAt(g, w0, h0, okBest.w / w0, 0.78);\n  if (up && up.chars <= safe) return up;\n  return okBest;\n}\n\nreadImg = function (file) {\n  return new Promise(function (resolve, reject) {\n    var fr = new FileReader();\n    fr.onerror = function () { reject(new Error('사진을 읽지 못했습니다')); };\n    fr.onload = function () {\n      var raw = String(fr.result || ''), g = new Image();\n      g.onerror = function () { reject(new Error('사진 형식을 읽지 못했습니다')); };\n      g.onload = function () {\n        var w0 = g.naturalWidth || g.width || 0, h0 = g.naturalHeight || g.height || 0;\n        var mime0 = file.type || 'image/png';\n        if (!w0 || !h0) { reject(new Error('사진 크기를 읽지 못했습니다')); return; }\n        if (raw.length <= IMG_KEEP_CHARS2 && (mime0 === 'image/png' || mime0 === 'image/jpeg')) {\n          resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, chars: raw.length, resized: false });\n          return;\n        }\n        var o = fitImg(g, w0, h0, IMG_SAFE_CHARS2);\n        if (!o) { resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, chars: raw.length, resized: false }); return; }\n        if (o.chars > IMG_MAX_CHARS2) o.tooBig = true;\n        resolve(o);\n      };\n      g.src = raw;\n    };\n    fr.readAsDataURL(file);\n  });\n};\n\nattach = function (w, file, name) {\n  var k = kOf(w);\n  if (!file || !/^image\\//.test(file.type || '')) { hint(w, '사진 파일만 붙일 수 있습니다 (화면 캡처·PNG·JPG 등).'); return; }\n  hint(w, '사진을 준비하는 중…');\n  readImg(file).then(function (o) {\n    if (o && o.tooBig) {\n      IMGW[k] = null; showTh(k);\n      hint(w, '⚠️ 이 사진은 아무리 줄여도 시트 한 칸(5만 자)에 들어가지 않습니다. 화면에서 필요한 부분만 잘라 캡처해 주시거나, 더 작은 사진으로 다시 붙여 주세요.');\n      return;\n    }\n    o.name = String(name || file.name || '사진').slice(0, 120);\n    IMGW[k] = o;\n    showTh(k);\n    hint(w, '📷 사진 1장이 첨부되었습니다 (' + o.w + '×' + o.h + ' · ' + charsT(o.chars) + '자' + (o.resized ? ' · 자동 압축' : '') + ') — [저장]을 누르면 메모와 함께 저장됩니다.');\n  }).catch(function (e) { hint(w, '사진을 붙이지 못했습니다 — ' + ((e && e.message) || '읽기 오류')); });\n};\n\nshowTh = function (k) {\n  var box = $('th-' + k), im = $('thi-' + k), tx = $('tht-' + k), o = IMGW[k];\n  if (!box) return;\n  if (!o) { box.hidden = true; if (im) im.removeAttribute('src'); if (tx) tx.textContent = ''; return; }\n  if (im) im.src = o.dataUrl;\n  if (tx) tx.textContent = '📷 ' + (o.name || '사진') + ' · ' + o.w + '×' + o.h + ' · ' + charsT(o.chars) + '자' + (o.resized ? ' (자동 압축)' : '');\n  box.hidden = false;\n};\n\n/* ② post — 응답이 JSON 이고 ok:true 일 때만 성공 */\npost = function (payload) {\n  var body = JSON.stringify(payload);\n  function again() {\n    return fetch(U, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })\n      .then(function () { return { ok: null, unverified: true }; });\n  }\n  return fetch(U, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' })\n    .then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); },\n      function () { return null; })\n    .then(function (o) {\n      if (!o) return again();\n      if (!o.status || o.status >= 400) throw new Error('시트 응답 HTTP ' + o.status);\n      var j = null;\n      try { j = JSON.parse(o.text); } catch (e) { }\n      if (!j) {\n        var m = String(o.text || '').match(/Exception:[^<]{0,300}/);\n        var msg = m ? m[0].replace(/\\s+/g, ' ').split('Required permissions')[0].trim() : '시트가 저장을 받지 못했습니다(응답 형식 오류)';\n        if (msg.length > 120) msg = msg.slice(0, 120) + '…';\n        try { console.warn('[메모장] 시트 저장 응답 전문:', String(o.text || '').slice(0, 600)); } catch (e2) { }\n        throw new Error(msg);\n      }\n      if (j.ok === false) throw new Error(j.error ? ('시트: ' + j.error) : '시트가 저장을 거부했습니다');\n      return j;\n    });\n};\n\n/* ③ norm — 행 번호·사진 유무 */\nnorm = function (it) {\n  if (it == null) return null;\n  if (typeof it === 'string') return { page: '공통', memo: it, time: '', image: '', row: 0, photo: false };\n  if (Object.prototype.toString.call(it) === '[object Array]') return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || ''), image: String(it[3] || ''), row: 0, photo: false };\n  var page = it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : '');\n  var memo = it.memo != null ? it.memo : (it['메모'] != null ? it['메모'] : (it.content != null ? it.content : (it.text != null ? it.text : (it['내용'] != null ? it['내용'] : ''))));\n  var time = it.time != null ? it.time : (it['시간'] != null ? it['시간'] : (it.date != null ? it.date : (it.at != null ? it.at : (it.timestamp != null ? it.timestamp : ''))));\n  var image = it.image != null ? it.image : (it['이미지'] != null ? it['이미지'] : (it.imageUrl != null ? it.imageUrl : (it['사진'] != null ? it['사진'] : '')));\n  var row = it.row != null ? (parseInt(it.row, 10) || 0) : 0;\n  var photo = !!it.photo || (it.hasImage != null ? !!it.hasImage : false);\n  return { page: String(page), memo: String(memo), time: String(time), image: String(image), row: row, photo: photo };\n};\n\nfunction openRowImg(row, nm, btn) {\n  if (!row) { if (btn && btn.firstChild) btn.firstChild.textContent = '⚠️ 사진 정보가 없습니다'; return; }\n  if (btn && btn.disabled) return;\n  if (btn) btn.disabled = true;\n  var tx = btn ? btn.querySelector('span') : null, old = tx ? tx.textContent : '';\n  if (tx) tx.textContent = '사진 불러오는 중…';\n  fetch(U + '?image=' + encodeURIComponent(row), { method: 'GET', cache: 'no-store' })\n    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })\n    .then(function (j) {\n      var u = String((j && j.image) || '').trim();\n      if (!u) throw new Error('사진이 비어 있습니다');\n      if (btn) btn.disabled = false;\n      if (tx) tx.textContent = old;\n      openLb(u, nm);\n    })\n    .catch(function () {\n      if (btn) btn.disabled = false;\n      if (tx) tx.textContent = '⚠️ 사진을 불러오지 못했습니다 — 다시 눌러 주세요';\n    });\n}\n\ndraw = function (w, list) {\n  var box = $(w === 'common' ? 'l-common' : 'l-page');\n  if (!box) return;\n  if (!list.length) {\n    box.innerHTML = '<div class=\"empty\">' + (err ? '아직 불러오지 못했습니다. [↻ 새로고침]을 눌러 주세요.' : '저장된 메모가 없습니다.') + '</div>';\n    return;\n  }\n  box.innerHTML = list.slice().reverse().map(function (x) {\n    var t = timeText(x.time), u = String(x.image || '').trim(), nm = esc(String(x.memo || '첨부 사진').slice(0, 40)), pic = '';\n    if (u) {\n      pic = '<button type=\"button\" class=\"picb\" data-img=\"' + esc(u) + '\" data-name=\"' + nm + '\"><img class=\"pic\" src=\"' + esc(u) + '\" alt=\"첨부 사진 미리보기\" loading=\"lazy\" onerror=\"window.__v27fb(this)\"></button>' +\n        '<span class=\"picn\">📷 눌러서 크게 보기</span>';\n    } else if (x.photo) {\n      pic = '<button type=\"button\" class=\"picb\" data-row=\"' + esc(String(x.row || '')) + '\" data-name=\"' + nm + '\" style=\"padding:4px 10px;line-height:1.4;cursor:pointer;text-align:left\">' +\n        '<span style=\"font-size:11.5px;font-weight:800;color:#0F2238\">📷 사진 보기</span></button>' +\n        '<span class=\"picn\">📷 눌러서 크게 보기</span>';\n    }\n    return '<div class=\"item\">' + (t ? '<span class=\"t\">' + esc(t) + '</span>' : '') +\n      '<div class=\"m\">' + esc(x.memo) + '</div>' + pic + '</div>';\n  }).join('');\n  Array.prototype.forEach.call(box.querySelectorAll('.picb'), function (b) {\n    b.addEventListener('click', function () {\n      var u = b.getAttribute('data-img') || '';\n      if (u) openLb(u, b.getAttribute('data-name') || '');\n      else openRowImg(b.getAttribute('data-row') || '', b.getAttribute('data-name') || '', b);\n    });\n  });\n};\n\n/* ① save — 확인 전에는 비우지 않는다 */\nsave = function (w) {\n  if (busy) return;\n  var page = (w === 'common') ? '공통' : PAGE;\n  var ta = $(w === 'common' ? 't-common' : 't-page');\n  var memo = (ta && ta.value ? ta.value : '').trim();\n  var im = IMGW[kOf(w)];\n  if (!memo && !im) { hint(w, '적은 내용이 없습니다. 한 줄이라도 적거나 [📷 사진]으로 사진을 붙여 주세요.'); if (ta) ta.focus(); return; }\n  if (!memo && im) memo = '📷 사진';\n  var beforeRow = 0;\n  (items || []).forEach(function (x) { var r = parseInt(x.row, 10) || 0; if (r > beforeRow) beforeRow = r; });\n  busy = true;\n  var btn = $(w === 'common' ? 's-common' : 's-page');\n  if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }\n  hint(w, im ? '사진을 함께 보내는 중…' : '저장 중…');\n  var payload = { page: page, memo: memo };\n  if (im) {\n    payload.imageBase64 = String(im.dataUrl).split(',')[1] || '';\n    payload.imageMime = im.mime || 'image/jpeg';\n    payload.imageName = im.name || '사진';\n  }\n  post(payload).then(function () {\n    return load().then(function (list) {\n      var hit = null;\n      (list || []).forEach(function (x) {\n        if (String(x.memo).trim() !== memo) return;\n        if (pageKey(x.page) !== pageKey(page)) return;\n        var r = parseInt(x.row, 10) || 0;\n        if (r && r <= beforeRow) return;\n        hit = x;\n      });\n      if (!hit) {\n        hint(w, '⚠️ 저장하지 못했습니다 — 시트 목록에서 확인되지 않습니다. 적은 내용과 사진은 그대로 두었습니다. 내용을 복사해 두시고 잠시 뒤 [저장]을 다시 눌러 주세요.');\n        return;\n      }\n      var imgOk = !im || !!(String(hit.image || '').trim() || hit.photo);\n      if (ta) ta.value = '';\n      if (im && imgOk) clearImg(kOf(w), true);\n      stopVoice();\n      if (imgOk) hint(w, '저장했습니다. (' + page + (im ? ' · 사진 1장' : '') + ')');\n      else hint(w, '⚠️ 글은 저장했지만 사진은 시트에 들어가지 않았습니다 — 시트 프로그램(Code.gs)이 예전 버전일 수 있습니다. 사진만 다시 보내시려면 [저장]을 한 번 더 눌러 주세요.');\n    }, function () {\n      hint(w, '저장 요청은 보냈지만 목록을 확인하지 못했습니다 — 잠시 뒤 [↻ 새로고침]으로 확인해 주세요. 적은 내용은 그대로 두었습니다.');\n    });\n  }).catch(function (e) {\n    hint(w, '⚠️ 저장하지 못했습니다 — ' + ((e && e.message) || '연결 오류') + ' · 적은 내용과 사진은 그대로 두었습니다. 잠시 뒤 [저장]을 다시 눌러 주세요.');\n  }).then(function () {\n    busy = false;\n    if (btn) { btn.disabled = false; btn.textContent = '저장'; }\n  });\n};\n";
+  WIN_JS = WIN_JS.split('/*__V27_EXTRA__*/').join(WIN_EXTRA + '\n' + WIN_EXTRA2);
 
   function buildMemoWinDoc(page) {
     var pgJson = JSON.stringify(String(page || '1페이지'));
