@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v37 (2026-12-06 · 소유자·채무자 화면 v37)</title>
+<title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v38 (2026-12-06 · 소유자·채무자 화면 v38)</title>
 <style>
   :root {
     --bg: #F4F3EE;
@@ -5503,7 +5503,7 @@ body.v22-memo-open { overflow: hidden; }
 <style>
 /* =========================================================================
    v26 CSS (2026-12-05) — 메모장 개선 197 · 198 · 199번
-   214 : [↗ 새 창으로] 창에 페이지 선택칸(지금 화면 따라가기 · 소유자·채무자 화면 v37 · 등기부등본 보기 · 1~5페이지 · DM 머지) 복구 — 고르면 ② 목록·저장 페이지가 바로 바뀐다
+   214 : [↗ 새 창으로] 창에 페이지 선택칸(지금 화면 따라가기 · 소유자·채무자 화면 v38 · 등기부등본 보기 · 1~5페이지 · DM 머지) 복구 — 고르면 ② 목록·저장 페이지가 바로 바뀐다
    197 : 창·입력칸 확대 · 헤더/버튼 한 줄 인라인 · 뒷배경 가림막 제거 · 드래그 이동 · [↗ 새 창으로]
    198 : ① 공통 메모장 = 아주 옅은 노랑(#FFFDF0/#FDE68A)
          ② 이 페이지 메모장 = 옅은 회색(#F8FAFC/#CBD5E1)
@@ -5808,7 +5808,7 @@ body.v22-memo-open { overflow: visible !important; }
           <button type="button" class="v19-p-tab" data-nav="print_screen" onclick="v19Go('print_screen')">4. 출력 리포트</button>
           <button type="button" class="v19-p-tab" data-nav="mypage_screen" onclick="v19Go('mypage_screen')">5. 마이페이지·관리자</button>
           <button type="button" class="v19-p-tab" id="v21-registry-open" data-nav="registry_sample_screen" onclick="v21RegistryOpen()">📑 등기부등본 보기</button>
-          <button type="button" class="v19-p-tab" id="v24-owner-open" data-nav="owner_sample_screen" onclick="v24OwnerOpen()" title="소유자·채무자 화면 v37 (독립 화면 · 샘플)">🚇 소유자·채무자 화면 v37</button>
+          <button type="button" class="v19-p-tab" id="v24-owner-open" data-nav="owner_sample_screen" onclick="v24OwnerOpen()" title="소유자·채무자 화면 v38 (독립 화면 · 샘플)">🚇 소유자·채무자 화면 v38</button>
         </div>
 
         <div class="v19-p-sec">이동 · 테스트</div>
@@ -5844,7 +5844,7 @@ body.v22-memo-open { overflow: visible !important; }
           <button type="button" class="v19-p-btn" id="v20-tl-admin" onclick="v20TestLogin('admin')">조상길 (관리자)</button>
         </div>
 
-        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v37 (2026-12-06)</b></div>
+        <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v38 (2026-12-06)</b></div>
       </div>
     </div>
     <button class="btn sm primary v19-login" id="btn-top-login" onclick="v8TopLogin()">[로그인]</button>
@@ -22908,7 +22908,7 @@ function removeBatchCase(uid, ev) {
   function version19() {
     /* v19: 버전은 우측 상단 '작업중' 패널 안에만 표시한다 (v18 뱃지 제거) */
     var v = document.getElementById('v19-ver');
-    if (v) { v.textContent = 'v37 (2026-12-06)'; v.title = '현재 화면 버전 v37 (2026-12-06)'; }
+    if (v) { v.textContent = 'v38 (2026-12-06)'; v.title = '현재 화면 버전 v38 (2026-12-06)'; }
   }
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { try { closeTenAll(); } catch (e) { } } });
 
@@ -23179,7 +23179,7 @@ function removeBatchCase(uid, ev) {
      · srcdoc iframe 안에서만 샘플의 CSS·JS 가 돈다 → 기존 1~5페이지와 충돌 0건
      · 샘플 HTML(downloads/소유자_노선도_샘플_v5.html)을
        통째로 넣고, 겹치는 [📝 메모장] 버튼 하나만 CSS 로 감췄다
-       (본 페이지 우측 상단 메모장이 이 화면에서 '소유자·채무자 화면 v37' 로 기록한다)
+       (본 페이지 우측 상단 메모장이 이 화면에서 '소유자·채무자 화면 v38' 로 기록한다)
      · 2026-12-05 2차 수정 — 작은 열차가 1→2→3번을 지나 4번 앞에 1.8초 정지한 뒤
        1번으로 돌아가 끝없이 반복 주행(무한 루프). 고객용 owner-sample.html 은 메모 UI 완전 숨김
        v28b — iframe 안 내용만 v4b 로 교체(공탁금 금액 병기 표기). 1~5페이지 코드는 v28 그대로
@@ -23188,11 +23188,12 @@ function removeBatchCase(uid, ev) {
              버전 표기 4곳(제목·작업중 배지·메뉴 라벨·페이지 제목)과 메모장 페이지 이름을 v33 으로 통일. 1~5페이지 코드는 v32 그대로
        v34 — iframe 안 내용만 v34(시트 85~89행 + 유튜브 6개 + 19:34 미통과 전건)로 교체. 버전 표기·메모장 페이지 이름 v34. 1~5페이지 코드는 그대로
        v37 — iframe 안 내용만 v37(고유번호 용어 통일)로 교체. 버전 표기·메모장 페이지 이름 v37. 샘플에 관리자 메모 UI 가 없어 감출 버튼 0개. 1~5페이지 코드는 그대로
+       v38 — iframe 안 내용만 v38(노선도 전면 개편: 슬라이드 바 1~13 · 당구공 3색/2색 · 말풍선 · 주황 카드 · 낙찰 전 사건)로 교체. 버전 표기·메모장 페이지 이름 v38. 1~5페이지 코드는 그대로
      =================================================================== -->
-<section id="owner_sample_screen" aria-label="소유자·채무자 화면 v37 (독립 화면)"
+<section id="owner_sample_screen" aria-label="소유자·채무자 화면 v38 (독립 화면)"
          style="display:none; margin:0; padding:0;">
   <iframe id="owner_sample_frame"
-          title="내 사건 진행 노선도 · 소유자·채무자 화면 (v37 · 사건 조회)"
+          title="내 사건 진행 노선도 · 소유자·채무자 화면 (v38 · 사건 조회)"
           scrolling="yes"
           style="display:block; width:100%; margin:0; padding:0; border:0; background:#F4F3EE; height:calc(100vh - 68px); min-height:640px;"
           srcdoc="&lt;!DOCTYPE html&gt;
@@ -23200,7 +23201,7 @@ function removeBatchCase(uid, ev) {
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot; /&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
-&lt;title&gt;내 사건 진행 노선도 · 소유자·채무자 화면 (v35 · 사건 조회)&lt;/title&gt;
+&lt;title&gt;내 사건 진행 노선도 · 소유자·채무자 화면 (v37 · 사건 조회)&lt;/title&gt;
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
 &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
@@ -24423,6 +24424,93 @@ body.no-anim #rails .train{display:none;}
 
 /* 4·5·12번 유튜브 미리보기 (공용 팝업) */
 .cam-pop .cp-h{display:flex; align-items:center; gap:6px;}
+
+/* =====================================================================
+   v38 (2026-12-06) — 노선도만: 슬라이드 바 · 당구공 3색/2색 · 말풍선 · 주황 카드
+   ===================================================================== */
+/* 현재 역 — 이웃 역 라벨보다 위에 그린다(말풍선이 가리지 않게) */
+.stn.cur{z-index:20;}
+.stn.cur .dw{position:relative;}
+
+/* 당구공 트레이 — 현재 역 아래. 절대 배치라 클릭해도 행 높이가 흔들리지 않는다 */
+.stn .under{position:relative; min-height:56px; padding-top:0;}
+.stn.cur .under{padding-top:0;}
+.stn.cur .under .nmcap{margin-top:38px; display:inline-block; font-size:12.2px;}
+.balltray{position:absolute; left:50%; top:4px; transform:translateX(-50%);
+  display:flex; gap:4px; z-index:6;}
+.pb{appearance:none; border:0; background:none; cursor:pointer;
+  display:inline-flex; flex-direction:column; align-items:center; gap:1px;
+  padding:1px 2px; border-radius:8px;}
+.pb:focus-visible{outline:2px solid var(--ink); outline-offset:1px;}
+.pb-dot{width:21px; height:21px; border-radius:50%; display:block;
+  box-shadow:inset -2px -2px 4px rgba(0,0,0,.28), inset 2px 2px 3px rgba(255,255,255,.5), 0 1px 2px rgba(15,34,56,.3);}
+.pb-red .pb-dot{background:radial-gradient(circle at 35% 30%,#E2544A 0%,#C0392B 58%,#93292A 100%);}
+.pb-green .pb-dot{background:radial-gradient(circle at 35% 30%,#4E9E79 0%,#2A6C4E 58%,#173F2E 100%);}
+.pb-orange .pb-dot{background:radial-gradient(circle at 35% 30%,#F4B36B 0%,#D97A20 58%,#9E5612 100%);}
+.pb-lb{font-size:9.6px; line-height:1.15; font-weight:800; color:var(--muted);
+  white-space:nowrap; letter-spacing:-.04em;}
+.pb.on .pb-dot{box-shadow:0 0 0 2px #fff, 0 0 0 4px rgba(11,20,32,.22),
+  inset -2px -2px 4px rgba(0,0,0,.28);}
+.pb.on .pb-lb{color:var(--ink); font-weight:900; text-decoration:underline; text-underline-offset:2px;}
+.pb.seq .pb-dot{animation:seqGlow 1.1s ease-in-out infinite;}
+@keyframes seqGlow{0%,100%{box-shadow:0 0 0 0 rgba(11,20,32,0);}
+  50%{box-shadow:0 0 0 5px rgba(11,20,32,.16);}}
+
+/* 지나간 역은 당구공도 회색 — 5번(분홍)·12·13번(연한 분홍)도 포함 */
+.stn.past .dot, .stn.past.fee .dot, .stn.past.exec .dot{width:36px; height:36px; padding:0;
+  background:#F2F3F5; border:2.5px solid #C7CCD4; box-shadow:none; animation:none;}
+.stn.past .dot .n, .stn.past.fee .dot .n, .stn.past.exec .dot .n{background:none; color:#4A525E; font-size:14.6px;}
+.stn.past.fee .when, .stn.past.exec .when{color:#4A525E; animation:none;}
+.stn.past.fee .nm3, .stn.past.exec .nm3{color:#3A424E; animation:none; text-decoration:none;}
+
+/* 현재 역 캡션 — 선택 표시는 당구공이 하므로 밑줄은 긋지 않는다 */
+.stn.cur[aria-pressed=&quot;true&quot;] .nmcap{text-decoration:none;}
+
+/* 현재 역의 공 — 고른 색으로 채운다 (주황 / 12·13번 역도 빨강) */
+.stn.s4.orange .dot{background:radial-gradient(circle at 34% 30%,#F4B36B 0%,#D97A20 58%,#9E5612 100%);
+  box-shadow:0 0 0 6px rgba(217,122,32,.15), 0 6px 16px rgba(217,122,32,.26);}
+.stn.s4.orange .dot .n{color:#fff;}
+.stn.s4.orange .dw::before{color:#B4610F;}
+.stn.s4.orange .under .nmcap{color:#B4610F;}
+.stn.cur.exec .dot{width:50px; height:50px; border:0;
+  background:radial-gradient(circle at 34% 30%,#E2544A 0%,#C0392B 58%,#93292A 100%);
+  animation:none; box-shadow:0 0 0 6px rgba(192,57,43,.13), 0 6px 16px rgba(192,57,43,.28);}
+.stn.cur.exec .dot .n{color:#fff; font-size:15px;}
+.stn.cur.exec.green .dot{background:radial-gradient(circle at 34% 30%,#4E9E79 0%,#2A6C4E 58%,#1B4634 100%);}
+.stn.cur.exec.orange .dot{background:radial-gradient(circle at 34% 30%,#F4B36B 0%,#D97A20 58%,#9E5612 100%);}
+.map-badge .mk.orange{background:#D97A20; box-shadow:0 0 0 4px rgba(217,122,32,.15);}
+
+/* 말풍선 — 당구공 위 */
+.ballbub{position:absolute; left:50%; bottom:calc(100% + 9px); transform:translateX(-50%);
+  width:max-content; max-width:300px; background:#fff; border:1.5px solid var(--ink2);
+  border-radius:10px; padding:8px 11px 7px; box-shadow:0 10px 24px rgba(8,20,35,.18);
+  z-index:80; font-size:12.4px; line-height:1.42; text-align:left; white-space:normal;}
+.ballbub b{display:block; font-size:13px; font-weight:900; color:var(--ink);}
+.ballbub .bb-sub{display:block; margin-top:1px; font-size:11.6px; font-weight:800; color:#B4610F;}
+.ballbub .bb-go{display:block; margin-top:3px; font-size:11.2px; font-weight:800; color:var(--blue);}
+.ballbub::after{content:&quot;&quot;; position:absolute; left:50%; bottom:-7px; width:12px; height:12px;
+  transform:translateX(-50%) rotate(45deg); background:#fff;
+  border-right:1.5px solid var(--ink2); border-bottom:1.5px solid var(--ink2);}
+
+/* 주황 카드 */
+.dc-badge.orange{background:#D97A20; color:#fff;}
+.dc-chip.orange{background:#FDF3E8; color:#9E5612; border:1px solid #F0D3B2;}
+.dc-meta.orange .big{color:#9E5612;}
+.oc-sec{margin-top:11px; padding-top:9px; border-top:1px solid var(--rule);}
+.oc-sec:first-child{margin-top:0; padding-top:0; border-top:0;}
+.oc-h{display:flex; align-items:center; gap:6px; font-size:13.8px; font-weight:900; color:var(--ink);}
+.oc-n{display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px;
+  border-radius:50%; background:#D97A20; color:#fff; font-size:11.4px; font-weight:900;}
+.oc-sec p{margin-top:5px; font-size:13.2px; line-height:1.6; color:var(--ink2);}
+
+@media (max-width:1099px){
+  .stn .under{min-height:0; padding-top:2px;}
+  .balltray{position:static; transform:none; justify-content:flex-start; margin:3px 0 2px;}
+  .stn.cur .under .nmcap{margin-top:0;}
+  .stn.cur .dw{position:static;}
+  .ballbub{left:84px; right:6px; top:0; bottom:auto; transform:none; max-width:none; font-size:11.6px;}
+  .ballbub b{font-size:12px;}
+}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -24807,8 +24895,16 @@ var A_DEADLINE = D[4] ? new Date(D[4].getTime()) : null;
 if (A_DEADLINE) A_DEADLINE.setHours(TM ? TM.h : 23, TM ? TM.m : 59, 0, 0);
 var PASSED1 = A_DEADLINE ? (NOWDT &gt; A_DEADLINE) : false;
 
+var PREBID = !(CASE.bidPrice &gt; 0);   /* v38 — 낙찰 전(경매개시) 사건 */
 var CUR = 4;
 (function () {
+  if (PREBID) {
+    /* 낙찰 전: 오늘까지 지나온 마지막 역. 개시결정일·감정일이 없으면 1번에서 연다 */
+    CUR = 1;
+    if (D[2] &amp;&amp; TODAY &gt;= D[2]) CUR = 2;
+    if (D[3] &amp;&amp; TODAY &gt;= D[3]) CUR = 3;
+    return;
+  }
   for (var k = 1; k &lt;= 11; k++) { if (D[k] &amp;&amp; D[k] &gt;= TODAY) { CUR = k; break; } }
   if (PER[12].from &amp;&amp; TODAY &gt; PER[12].from) CUR = 12;
   if (PER[13].from &amp;&amp; TODAY &gt;= PER[13].from) CUR = 13;
@@ -24816,21 +24912,32 @@ var CUR = 4;
   if (CUR &lt; 4) CUR = 4;
 })();
 var STAGE2 = PASSED1 || CUR &gt;= 5;      /* 이미 2차 단계 → 1차 유도(무료 안내·비교 카드)를 숨긴다 */
-/* v35 추가 확정 — 지금 내리실 역(4~13)은 언제나 빨강↔녹색(회생·파산) 토글 역이다 */
-var TOG = (CUR &gt;= 4) ? CUR : 0;
+/* v38 — 현재 역(TOG)은 슬라이드 바가 1~13번 어디로든 옮긴다 */
+var TOG = CUR;
+var BSEL = &#x27;red&#x27;;                       /* 선택한 당구공: red · green · orange */
+var BUB = { on: false, mode: &#x27;red&#x27; };   /* 당구공 위 말풍선 */
+var BALL = {
+  red:    { short: &#x27;현재 단계&#x27;,     label: &#x27;현재 단계 안내 카드 보기&#x27; },
+  green:  { short: &#x27;회생·파산&#x27;,     label: &#x27;회생·파산 — 경매 정지 · 빚 정리&#x27; },
+  orange: { short: &#x27;채무변제·매매&#x27;, label: &#x27;채무 변제 · 매매 · 임대차&#x27; }
+};
+/* 1~6번(대금 납부 전)은 3색, 7~13번(대금 납부 후)은 빨강·녹색 2색만 */
+function ballsFor(k) { return (k &gt;= 1 &amp;&amp; k &lt;= 6) ? [&#x27;red&#x27;, &#x27;green&#x27;, &#x27;orange&#x27;] : [&#x27;red&#x27;, &#x27;green&#x27;]; }
 function togCapText() {
-  var d = (TOG === 4 || TOG === 5) ? ddayOf(TOG) : null;
-  var base = (TOG === 4) ? &#x27;1차 이의신청&#x27; : (TOG === 5 ? &#x27;2차 이의신청&#x27; : &#x27;눌러서 회생·파산 보기&#x27;);
-  return base + (d === null ? &#x27;&#x27; : &#x27; (D-&#x27; + d + &#x27;일)&#x27;);
+  if (BSEL === &#x27;green&#x27;) return &#x27;회생·파산&#x27;;
+  if (BSEL === &#x27;orange&#x27;) return &#x27;채무변제 · 매매 · 임대차&#x27;;
+  var d = ddayOf(CUR);
+  var nm = (ST[CUR - 1] &amp;&amp; ST[CUR - 1].nm) || (CUR + &#x27;번 역&#x27;);
+  return nm + (d === null || d &lt;= 0 ? &#x27;&#x27; : &#x27; (D-&#x27; + d + &#x27;일)&#x27;);
 }
 
 /* 공탁금 병기 — 어느 쪽을 크게 보여줄지는 사건 단계가 정한다.
    1차 단계 대상자에게는 0이 많은 원 단위 전체 숫자를 크게(실감), 2차 단계 대상자에게는
    만 원 단위를 크게(부담 완화). 보조 표기는 주 표기 바로 옆에 작게 붙인다. */
-var BOND_BIG = STAGE2 ? BOND_MAN : BOND_WON;
-var BOND_SMALL = STAGE2 ? BOND_WON : BOND_MAN;
+var BOND_BIG = (CASE.bidPrice &gt; 0) ? (STAGE2 ? BOND_MAN : BOND_WON) : &#x27;낙찰 후 확정&#x27;;
+var BOND_SMALL = (CASE.bidPrice &gt; 0) ? (STAGE2 ? BOND_WON : BOND_MAN) : &#x27;&#x27;;
 function bondBig(cls) { return &#x27;&lt;span class=&quot;&#x27; + cls + &#x27;&quot;&gt;&#x27; + BOND_BIG + &#x27;&lt;/span&gt;&#x27;; }
-function bondSmall(cls) { return &#x27;&lt;span class=&quot;&#x27; + cls + &#x27;&quot;&gt;(&#x27; + BOND_SMALL + &#x27;)&lt;/span&gt;&#x27;; }
+function bondSmall(cls) { return BOND_SMALL ? &#x27;&lt;span class=&quot;&#x27; + cls + &#x27;&quot;&gt;(&#x27; + BOND_SMALL + &#x27;)&lt;/span&gt;&#x27; : &#x27;&#x27;; }
 
 /* =====================================================================
    1) Ⅰ. 물건기본 정보 채우기
@@ -24979,13 +25086,44 @@ function nstHtml(k) {
 }
 
 /* A. 역 마커 = 동그라미, 번호는 동그라미 안에 (타원·바깥 번호 없음) */
+/* v38 — 당구공 트레이: 현재 역(1~13) 아래에 그 역에서 고를 수 있는 공만 놓는다 */
+function ballTrayHtml() {
+  var list = ballsFor(CUR);
+  return &#x27;&lt;span class=&quot;balltray&quot; role=&quot;group&quot; aria-label=&quot;&#x27; + CUR + &#x27;번 역 당구공 선택&quot;&gt;&#x27; +
+    list.map(function (b) {
+      var on = (b === BSEL);
+      return &#x27;&lt;button type=&quot;button&quot; class=&quot;pb pb-&#x27; + b + (on ? &#x27; on&#x27; : &#x27;&#x27;) + &#x27;&quot; data-ball=&quot;&#x27; + b + &#x27;&quot;&#x27; +
+        &#x27; aria-pressed=&quot;&#x27; + on + &#x27;&quot; aria-label=&quot;&#x27; + BALL[b].label + &#x27;&quot;&gt;&#x27; +
+        &#x27;&lt;span class=&quot;pb-dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&#x27; +
+        &#x27;&lt;span class=&quot;pb-lb&quot;&gt;&#x27; + BALL[b].short + &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;/button&gt;&#x27;;
+    }).join(&#x27;&#x27;) + &#x27;&lt;/span&gt;&#x27;;
+}
+
+/* v38 — 당구공 위 말풍선: 핵심 한 줄 + «자세한 내용은 아래 카드를 확인하세요» */
+function bubbleLines(mode) {
+  if (mode === &#x27;green&#x27;) {
+    return (CUR &lt;= 6)
+      ? &#x27;&lt;b&gt;회생·파산으로 경매를 멈추고 빚을 정리할 수 있습니다&lt;/b&gt;&#x27;
+      : &#x27;&lt;b&gt;회생·파산으로 남은 채무를 정리할 수 있습니다&lt;/b&gt;&lt;span class=&quot;bb-sub&quot;&gt;경매·인도명령은 멈추지 않습니다&lt;/span&gt;&#x27;;
+  }
+  if (mode === &#x27;orange&#x27;) {
+    return &#x27;&lt;b&gt;지금이라도 채무 변제 · 매매 · 임대차를 할 수 있습니다&lt;/b&gt;&#x27;;
+  }
+  return &#x27;&lt;b&gt;지금은 「&#x27; + ((ST[CUR - 1] &amp;&amp; ST[CUR - 1].nm) || (CUR + &#x27;번 역&#x27;)) + &#x27;」 단계입니다&lt;/b&gt;&#x27;;
+}
+function ballBubbleHtml() {
+  if (!BUB.on) return &#x27;&#x27;;
+  return &#x27;&lt;span class=&quot;ballbub&quot; id=&quot;ball-bub&quot; role=&quot;status&quot;&gt;&#x27; + bubbleLines(BUB.mode) +
+    &#x27;&lt;span class=&quot;bb-go&quot;&gt;자세한 내용은 아래 카드를 확인하세요&lt;/span&gt;&lt;/span&gt;&#x27;;
+}
+
 function stationHtml(s) {
   var st = stateOf(s.k);
   var extra = &#x27;&#x27;;
-  if (s.k &lt;= 3) extra += &#x27; nolink&#x27;;          /* 70행 — 1·2·3번 역은 눌러도 열리지 않는다 */
   if (s.k === 1) extra += &#x27; head&#x27;;
   if (s.k === 13) extra += &#x27; tail&#x27;;
-  if (s.k === TOG) extra += &#x27; s4&#x27;;          /* 현 역 — 빨강 채움 + ▼ + 빨강↔녹색 토글 */
+  if (s.k === CUR) extra += &#x27; s4 cur&#x27; + (BSEL === &#x27;green&#x27; ? &#x27; green&#x27; : (BSEL === &#x27;orange&#x27; ? &#x27; orange&#x27; : &#x27;&#x27;));
   if (s.k === 5) extra += &#x27; fee&#x27;;
   if (s.k === 12 || s.k === 13) extra += &#x27; exec&#x27;;
   var cls = &#x27;stn &#x27; + st + extra;
@@ -25011,8 +25149,8 @@ function stationHtml(s) {
     BOND_BIG + &#x27;&lt;/span&gt;&lt;/span&gt;&#x27;;
 
   var under = &#x27;&#x27;;
-  if (s.k === TOG) {
-    under = &#x27;&lt;span class=&quot;nmcap&quot; id=&quot;tog-cap&quot;&gt;&#x27; + togCapText() + &#x27;&lt;/span&gt;&#x27;;
+  if (s.k === CUR) {
+    under = ballTrayHtml() + &#x27;&lt;span class=&quot;nmcap&quot; id=&quot;tog-cap&quot;&gt;&#x27; + togCapText() + &#x27;&lt;/span&gt;&#x27;;
   } else if (s.k === 4 || s.k === 5) {
     var dc = ddayOf(s.k);
     var pastD = !(D[s.k] &amp;&amp; D[s.k] &gt;= TODAY);
@@ -25020,32 +25158,32 @@ function stationHtml(s) {
       (dc === null || pastD ? &#x27;&#x27; : &#x27; (D-&#x27; + dc + &#x27;일)&#x27;) + &#x27;&lt;/span&gt;&#x27;;
   }
 
-  var noLinkAttr = (s.k &lt;= 3) ? &#x27; data-nolink=&quot;1&quot; aria-disabled=&quot;true&quot;&#x27; : &#x27;&#x27;;
   /* 103행 — 1·2번은 역명만, 3번은 날짜 + 낙찰일 두 줄, 6~13번은 날짜 + 역명 */
   var head = &#x27;&lt;span class=&quot;when-line&quot;&gt;&lt;span class=&quot;when&quot;&gt;&#x27; + whenHtml(s.k) + &#x27;&lt;/span&gt;&lt;/span&gt;&#x27;;
   var lbl = head + nm2 + big + items;
   if (s.k &lt;= 2) lbl = nm2;
-  return &#x27;&lt;button type=&quot;button&quot; class=&quot;&#x27; + cls + &#x27;&quot; data-k=&quot;&#x27; + s.k + &#x27;&quot; aria-pressed=&quot;false&quot;&#x27; + style +
-      &#x27; aria-label=&quot;&#x27; + s.k + &#x27;번 역 &#x27; + s.nm + &#x27;&quot; data-nm=&quot;&#x27; + s.nm + &#x27;&quot;&#x27; + noLinkAttr + &#x27;&gt;&#x27; +
+  /* v38 — 역은 div[role=button]: 안쪽 당구공 버튼과 겹치지 않게 한다 (1~3번도 이제 눌러서 연다) */
+  return &#x27;&lt;div role=&quot;button&quot; tabindex=&quot;0&quot; class=&quot;&#x27; + cls + &#x27;&quot; data-k=&quot;&#x27; + s.k + &#x27;&quot; aria-pressed=&quot;false&quot;&#x27; + style +
+      &#x27; aria-label=&quot;&#x27; + s.k + &#x27;번 역 &#x27; + s.nm + &#x27;&quot; data-nm=&quot;&#x27; + s.nm + &#x27;&quot;&gt;&#x27; +
       &#x27;&lt;span class=&quot;lbl&quot;&gt;&#x27; + lbl + &#x27;&lt;/span&gt;&#x27; +
-      &#x27;&lt;span class=&quot;dw&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;span class=&quot;n&quot;&gt;&#x27; + s.k + &#x27;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;dw&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;span class=&quot;n&quot;&gt;&#x27; + s.k + &#x27;&lt;/span&gt;&lt;/span&gt;&#x27; + ballBubbleHtml() + &#x27;&lt;/span&gt;&#x27; +
       &#x27;&lt;span class=&quot;under&quot;&gt;&#x27; + under + &#x27;&lt;/span&gt;&#x27; +
-    &#x27;&lt;/button&gt;&#x27;;
+    &#x27;&lt;/div&gt;&#x27;;
 }
 
-(function renderStations() {
-  &#x27;use strict&#x27;;
+function renderStations() {
   var top = ST.filter(function (s) { return s.k &lt;= 7; });
   var bot = ST.filter(function (s) { return s.k &gt;= 8; }).reverse();   /* 화면은 8번이 오른쪽 끝 */
   document.getElementById(&#x27;rowTop&#x27;).innerHTML = top.map(stationHtml).join(&#x27;&#x27;);
   /* 11번 지시 — 두 줄 모두 7칸, 아래 줄은 첫 칸을 비워 8번이 7번 바로 아래에 오게 한다 */
   document.getElementById(&#x27;rowBot&#x27;).innerHTML = &#x27;&lt;span class=&quot;rail-blank&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&#x27; +
     bot.map(stationHtml).join(&#x27;&#x27;);
-  document.getElementById(&#x27;map-badge&#x27;).innerHTML = &#x27;지금 내리실 역 &lt;span class=&quot;mk&#x27; + ((window.G4 &amp;&amp; window.G4.green) ? &#x27; green&#x27; : &#x27;&#x27;) + &#x27;&quot; id=&quot;map-mk&quot;&gt;&#x27; + CUR + &#x27;&lt;/span&gt;&#x27;;
-  rollFee();
+  updateBadge();
+  if (!window.__feeRolled) { window.__feeRolled = true; rollFee(); }
   /* v34 — 역을 다시 그린 뒤 12번 역 🎥 동작을 새 요소에 다시 붙인다 */
   if (window.__camBind) window.__camBind();
-})();
+}
+renderStations();
 
 var MAP = { ready: false, token: 0 };
 
@@ -25302,6 +25440,30 @@ function pdfCard5() {
     &#x27;&lt;/div&gt;&#x27;;
 }
 
+/* v38 — 주황 당구공 카드: ① 채무 변제(경매 취하·취소) → ② 매매·임대차 순서 */
+function orangeBody() {
+  var pre = (CUR &lt;= 3);
+  return &#x27;&#x27; +
+    &#x27;&lt;div class=&quot;oc-sec&quot;&gt;&#x27; +
+      &#x27;&lt;div class=&quot;oc-h&quot;&gt;&lt;span class=&quot;oc-n&quot;&gt;①&lt;/span&gt; 채무 변제 — 경매 취하·취소&lt;/div&gt;&#x27; +
+      (pre
+        ? &#x27;&lt;p&gt;아직 낙찰 전(1~3번)이라 &lt;b&gt;채권자가 받을 돈을 모두 갚고 경매신청을 취하하면&lt;/b&gt; 경매가 취소됩니다. 비용이 가장 적게 드는 방법입니다.&lt;/p&gt;&#x27;
+        : &#x27;&lt;p&gt;낙찰 뒤(4~6번)에는 &lt;b&gt;낙찰자의 동의를 받거나, 채무와 경매비용을 모두 변제&lt;/b&gt;하면 취소를 신청할 수 있습니다. &lt;b&gt;대금 납부(7번) 전까지만&lt;/b&gt; 가능합니다.&lt;/p&gt;&#x27;) +
+      &#x27;&lt;p&gt;어느 경우든 채권자·낙찰자와의 합의가 먼저이고, 합의가 되지 않으면 소송으로 다투게 됩니다.&lt;/p&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;oc-sec&quot;&gt;&#x27; +
+      &#x27;&lt;div class=&quot;oc-h&quot;&gt;&lt;span class=&quot;oc-n&quot;&gt;②&lt;/span&gt; 매매 · 임대차&lt;/div&gt;&#x27; +
+      &#x27;&lt;p&gt;대금 납부 전(1~6번)에는 &lt;b&gt;소유권이 아직 소유자에게 남아 있어&lt;/b&gt; 매매·임대차가 가능합니다. 낙찰가보다 유리한 조건을 찾을 수 있습니다.&lt;/p&gt;&#x27; +
+      &#x27;&lt;p&gt;매수인·임대인이 &lt;b&gt;경매가 진행 중이라는 사실을 알고 계약&lt;/b&gt;해야 나중에 분쟁이 없습니다. 계약금·잔금 시기와 경매 취소 시점을 함께 맞춰야 합니다.&lt;/p&gt;&#x27; +
+    &#x27;&lt;/div&gt;&#x27;;
+}
+/* v38 — 7번(대금 납부) 이후의 회생·파산 카드: 경매는 멈추지 않는다는 점을 먼저 밝힌다 */
+function xferBodyLate() {
+  return &#x27;&lt;p&gt;대금 납부(7번) 이후에는 소유권이 이미 낙찰자에게 넘어가 &lt;b&gt;인도명령·강제집행·배당은 멈추지 않습니다.&lt;/b&gt;&lt;/p&gt;&#x27; +
+    &#x27;&lt;p&gt;다만 회생·파산으로 &lt;b&gt;남은 채무를 정리&lt;/b&gt;할 수 있습니다. 갚아야 할 빚이 줄어드는 것이지, 집을 되찾는 것은 아닙니다.&lt;/p&gt;&#x27; +
+    &#x27;&lt;p&gt;어느 쪽이 맞는지는 소득·재산·빚의 종류에 따라 달라지므로 상담에서 확인하셔야 합니다.&lt;/p&gt;&#x27;;
+}
+
 /* 대금 납부 역 — 같은 역 안 4개 항목 */
 function paySteps() {
   var d = D[7] ? F(D[7]) : &#x27;확인 필요&#x27;;
@@ -25320,21 +25482,33 @@ function paySteps() {
 var DATA = {
   1: {
     no: &#x27;1&#x27;, name: &#x27;경매개시&#x27;,
-    body: [&#x27;법원이 이 집의 경매를 시작한 날입니다. 지금은 이미 지나온 단계입니다.&#x27;],
-    todo: &#x27;감정가·현황에 문제가 있었는지 돌아보기&#x27;
+    body: [
+      &#x27;법원이 채권자의 신청으로 이 집의 경매를 시작한 날입니다. 이 날부터 등기부에 경매개시결정 기입등기가 되고 경매 절차가 진행됩니다.&#x27;,
+      &#x27;매각기일 전이라 &lt;b&gt;회생·파산, 채무 변제, 매매·임대차&lt;/b&gt; 가운데 고를 수 있는 선택지가 가장 많은 단계입니다. 채권자와 조정할 시간도 남아 있습니다.&#x27;
+    ],
+    todo: &#x27;채권자와 변제·조정 협의 · 매각기일 전 선택지 확인&#x27;,
+    note: { k: &#x27;경매개시결정일&#x27;, v: D[1] ? F(D[1]) : &#x27;확인 필요 (법원 기록 확인)&#x27; }
   },
   2: {
     no: &#x27;2&#x27;, name: &#x27;현황·감정&#x27;,
-    body: [&#x27;집값(감정가)을 정하고 현장을 확인한 단계입니다.&#x27;],
-    todo: &#x27;감정가·빠진 부분이 있는지 확인&#x27;,
+    body: [
+      &#x27;법원이 감정인에게 집값(감정가)을 평가하게 하고, 현장 조사로 임차인·점유 현황을 확인한 단계입니다.&#x27;,
+      &#x27;감정가가 낮게 잡히면 낙찰가도 낮아집니다. 감정 결과에 이견이 있으면 매각기일 전까지 의견을 낼 수 있습니다.&#x27;
+    ],
+    todo: &#x27;감정가·임차인 현황 확인 · 낮게 잡힌 부분 정리&#x27;,
     note: { k: &#x27;감정가&#x27;, v: M(CASE.firstPrice) + &#x27;원&#x27; }
   },
   3: {
     no: &#x27;3&#x27;, name: &#x27;매각기일·낙찰&#x27;,
-    body: [&#x27;새 주인(낙찰자)이 정해진 날입니다. 여기서부터 시간이 일주일 단위로 줄어듭니다.&#x27;],
+    body: [
+      &#x27;법원이 정한 매각기일(입찰기일)에 입찰이 이뤄지고 새 주인(낙찰자)이 정해지는 날입니다.&#x27;,
+      &#x27;낙찰 뒤에도 &lt;b&gt;대금 납부 전까지는 채무 변제·매매·임대차&lt;/b&gt;로 정리할 수 있고, 낙찰일부터 7일 안에는 &lt;b&gt;공탁금 없이 1차 이의신청(4번)&lt;/b&gt;이 가능합니다.&#x27;
+    ],
     todo: &#x27;낙찰일부터 7일 안에 1차 이의신청(4번) 준비&#x27;,
-    note: { k: &#x27;낙찰대금&#x27;, v: M(CASE.bidPrice) + &#x27;원&#x27; + &#x27; (최초매각가의 &#x27; +
-      (CASE.bidPrice / CASE.firstPrice * 100).toFixed(2).replace(/\.?0+$/, &#x27;&#x27;) + &#x27;%)&#x27; }
+    note: (CASE.bidPrice &gt; 0)
+      ? { k: &#x27;낙찰대금&#x27;, v: M(CASE.bidPrice) + &#x27;원&#x27; + &#x27; (최초매각가의 &#x27; +
+          (CASE.bidPrice / CASE.firstPrice * 100).toFixed(2).replace(/\.?0+$/, &#x27;&#x27;) + &#x27;%)&#x27; }
+      : { k: &#x27;낙찰대금&#x27;, v: &#x27;확인 필요 (낙찰 전)&#x27; }
   },
   4: { no: &#x27;4&#x27;, name: &#x27;1차 이의신청&#x27;, pdf: 4 },
   5: { no: &#x27;5&#x27;, name: &#x27;2차 이의신청&#x27;, pdf: 5 },
@@ -25389,6 +25563,11 @@ var DATA = {
     video: true,
     note: { k: &#x27;이 기간은&#x27;, v: &#x27;사정에 따라 달라지는 예상 기간입니다&#x27; }
   },
+  orange: {
+    no: &#x27;🟠&#x27;, name: &#x27;채무 변제 · 매매 · 임대차&#x27;, orange: true,
+    body: [],
+    note: { k: &#x27;적용 범위&#x27;, v: &#x27;대금 납부(7번) 전까지만 · 세부 조건은 상담에서 확인&#x27; }
+  },
   xfer: {
     no: &#x27;🔄&#x27;, name: &#x27;개인회생 · 파산 환승역&#x27;, xfer: true,
     body: [
@@ -25404,14 +25583,18 @@ var detail = document.getElementById(&#x27;detail&#x27;);
 function card(k) {
   var d = DATA[k];
   if (!d) return &#x27;&#x27;;
-  var st = (k === &#x27;xfer&#x27;) ? &#x27;xfer&#x27; : stateOf(Number(k));
-  var badgeCls = st === &#x27;now&#x27; ? &#x27; now&#x27; : (st === &#x27;xfer&#x27; ? &#x27; xfer&#x27; : (st === &#x27;past&#x27; ? &#x27;&#x27; : (k === &#x27;5&#x27; ? &#x27; fee&#x27; : &#x27; next&#x27;)));
-  var chipTxt = st === &#x27;now&#x27; ? &#x27;지금 내리실 역&#x27; : (st === &#x27;past&#x27; ? &#x27;이미 지난 단계&#x27; : (st === &#x27;xfer&#x27; ? &#x27;지금 갈아탈 수 있음&#x27; : &#x27;앞으로의 단계&#x27;));
+  var st = (k === &#x27;xfer&#x27;) ? &#x27;xfer&#x27; : (k === &#x27;orange&#x27; ? &#x27;orange&#x27; : stateOf(Number(k)));
+  var badgeCls = st === &#x27;now&#x27; ? &#x27; now&#x27; : (st === &#x27;xfer&#x27; ? &#x27; xfer&#x27; : (st === &#x27;orange&#x27; ? &#x27; orange&#x27; : (st === &#x27;past&#x27; ? &#x27;&#x27; : (k === &#x27;5&#x27; ? &#x27; fee&#x27; : &#x27; next&#x27;))));
+  var chipTxt = st === &#x27;now&#x27; ? &#x27;지금 내리실 역&#x27; : (st === &#x27;past&#x27; ? &#x27;이미 지난 단계&#x27; : (st === &#x27;xfer&#x27; ? &#x27;지금 갈아탈 수 있음&#x27; : (st === &#x27;orange&#x27; ? &#x27;지금 할 수 있는 선택&#x27; : &#x27;앞으로의 단계&#x27;)));
 
   var metaHtml = &#x27;&#x27;;
-  if (st === &#x27;xfer&#x27;) {
-    metaHtml = &#x27;&lt;div class=&quot;dc-meta&quot;&gt;&lt;span class=&quot;lab&quot;&gt;갈아탈 수 있는 곳&lt;/span&gt;&#x27; +
-      &#x27;&lt;span class=&quot;big&quot; style=&quot;font-size:20px;&quot;&gt;&#x27; + (TOG || CUR) + &#x27;번 역에서 바로&lt;/span&gt;&lt;/div&gt;&#x27;;
+  if (st === &#x27;orange&#x27;) {
+    metaHtml = &#x27;&lt;div class=&quot;dc-meta orange&quot;&gt;&lt;span class=&quot;lab&quot;&gt;적용 구간&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;big&quot; style=&quot;font-size:20px;&quot;&gt;대금 납부 전 (1~6번)&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;warn&quot;&gt;지금 &#x27; + CUR + &#x27;번 역&lt;/span&gt;&lt;/div&gt;&#x27;;
+  } else if (st === &#x27;xfer&#x27;) {
+    metaHtml = &#x27;&lt;div class=&quot;dc-meta&quot;&gt;&lt;span class=&quot;lab&quot;&gt;&#x27; + (CUR &gt;= 7 ? &#x27;회생·파산을 하면&#x27; : &#x27;갈아탈 수 있는 곳&#x27;) + &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;big&quot; style=&quot;font-size:20px;&quot;&gt;&#x27; + (CUR &gt;= 7 ? &#x27;남은 채무 정리 (경매는 계속)&#x27; : (TOG || CUR) + &#x27;번 역에서 바로&#x27;) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;;
   } else if (d.period) {
     metaHtml = &#x27;&lt;div class=&quot;dc-meta &#x27; + (st === &#x27;now&#x27; ? &#x27;now&#x27; : (st === &#x27;past&#x27; ? &#x27;past&#x27; : &#x27;&#x27;)) + &#x27;&quot;&gt;&#x27; +
       &#x27;&lt;span class=&quot;lab&quot;&gt;예상 기간&lt;/span&gt;&#x27; +
@@ -25440,20 +25623,25 @@ function card(k) {
   }
 
   var body = &#x27;&#x27;;
-  if (d.pdf === 4) body = pdfCard4();
+  if (k === &#x27;orange&#x27;) body = orangeBody();
+  else if (k === &#x27;xfer&#x27;) body = (CUR &gt;= 7) ? xferBodyLate() : d.body.map(function (p) { return &#x27;&lt;p&gt;&#x27; + p + &#x27;&lt;/p&gt;&#x27;; }).join(&#x27;&#x27;);
+  else if (d.pdf === 4) body = pdfCard4();
   else if (d.pdf === 5) body = pdfCard5();
   else body = d.body.map(function (p) { return &#x27;&lt;p&gt;&#x27; + p + &#x27;&lt;/p&gt;&#x27;; }).join(&#x27;&#x27;);
 
   var steps = d.pay ? paySteps() : &#x27;&#x27;;
-  var note = d.note
-    ? &#x27;&lt;div class=&quot;dc-note&#x27; + (d.video ? &#x27; warn&#x27; : &#x27;&#x27;) + &#x27;&quot;&gt;&lt;span class=&quot;k&quot;&gt;&#x27; + d.note.k + &#x27;&lt;/span&gt;&lt;b&gt;&#x27; + d.note.v + &#x27;&lt;/b&gt;&lt;/div&gt;&#x27;
+  var noteObj = (k === &#x27;xfer&#x27; &amp;&amp; CUR &gt;= 7)
+    ? { k: &#x27;적용 범위&#x27;, v: &#x27;대금 납부 후 — 경매·인도명령은 계속 진행됩니다&#x27; }
+    : d.note;
+  var note = noteObj
+    ? &#x27;&lt;div class=&quot;dc-note&#x27; + (d.video ? &#x27; warn&#x27; : &#x27;&#x27;) + &#x27;&quot;&gt;&lt;span class=&quot;k&quot;&gt;&#x27; + noteObj.k + &#x27;&lt;/span&gt;&lt;b&gt;&#x27; + noteObj.v + &#x27;&lt;/b&gt;&lt;/div&gt;&#x27;
     : &#x27;&#x27;;
   var vid = d.video
     ? &#x27;&lt;button type=&quot;button&quot; class=&quot;replay&quot; onclick=&quot;vidOpen()&quot;&gt;🎬 강제집행 현장 재연 보기 (예정)&lt;/button&gt;&#x27;
     : &#x27;&#x27;;
   /* v31 — 카드마다 `N번 역 관련 질문 보기`(5번은 pdfCard5 안에 이미 있음) */
   var jump = &#x27;&#x27;;
-  if (k !== &#x27;xfer&#x27; &amp;&amp; k !== &#x27;5&#x27;) {
+  if (k !== &#x27;xfer&#x27; &amp;&amp; k !== &#x27;orange&#x27; &amp;&amp; k !== &#x27;5&#x27;) {
     if (Number(k) === 4) {
       /* 87행 — 오른쪽 `다음 역` 삭제, 왼쪽은 빨간 동그라미 ④ + `1차 이의신청 관련 질문 보기` */
       jump = &#x27;&lt;button type=&quot;button&quot; class=&quot;qa-jump jump4&quot; onclick=&quot;goQATab(\&#x27;4\&#x27;)&quot;&gt;&#x27; +
@@ -25468,7 +25656,7 @@ function card(k) {
   /* v31 — 카드 맨 아래 `다음 역 → N번 ○○ 보기` (13번은 처음 역으로) */
   var kk = Number(k);
   var next = &#x27;&#x27;;
-  if (k !== &#x27;xfer&#x27; &amp;&amp; kk !== 4) {
+  if (k !== &#x27;xfer&#x27; &amp;&amp; k !== &#x27;orange&#x27; &amp;&amp; kk !== 4) {
     next = (kk &lt; 13)
       ? &#x27;&lt;button type=&quot;button&quot; class=&quot;next-stop&quot; onclick=&quot;pickNext(&#x27; + kk + &#x27;)&quot;&gt;다음 역 → &#x27; + (kk + 1) + &#x27;번 &#x27; + ST[kk].nm + &#x27; 보기 →&lt;/button&gt;&#x27;
       : &#x27;&lt;button type=&quot;button&quot; class=&quot;next-stop&quot; onclick=&quot;pickNext(13)&quot;&gt;↺ 처음 역부터 다시 보기&lt;/button&gt;&#x27;;
@@ -25541,11 +25729,15 @@ function runCounter() {
   requestAnimationFrame(step);
 }
 
-window.pick = function (k) {
-  if (!DATA[k]) return;
+window.pick = function (k, opts) {
+  if (!DATA[k] &amp;&amp; k !== &#x27;orange&#x27;) return;
+  var animate = !!(opts &amp;&amp; opts.animate);
+  var reduce = window.matchMedia &amp;&amp; window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
+  var oldH = detail.offsetHeight;
   COUNT_TOKEN++;
+  detail.style.minHeight = &#x27;0px&#x27;;
   detail.innerHTML = card(k);
-  detail.setAttribute(&#x27;data-card&#x27;, (String(k) === &#x27;4&#x27;) ? &#x27;4_red&#x27; : String(k));
+  detail.setAttribute(&#x27;data-card&#x27;, (String(k) === &#x27;4&#x27; &amp;&amp; BSEL === &#x27;red&#x27;) ? &#x27;4_red&#x27; : String(k));
   C4.opened = false;      /* 카드가 새로 열리면, 4번은 &#x27;첫 클릭 = 1차 카드&#x27;부터 다시 */
   if (k === &#x27;5&#x27;) setTimeout(runCounter, 120);
   document.querySelectorAll(&#x27;.stn&#x27;).forEach(function (b) {
@@ -25553,10 +25745,19 @@ window.pick = function (k) {
   });
   var xp = document.querySelector(&#x27;.xpanel&#x27;);
   if (xp) xp.setAttribute(&#x27;aria-pressed&#x27;, k === &#x27;xfer&#x27; ? &#x27;true&#x27; : &#x27;false&#x27;);
-  var badge = document.getElementById(&#x27;map-badge&#x27;);
-  if (badge) {
-    badge.classList.toggle(&#x27;xfer&#x27;, k === &#x27;xfer&#x27;);
-    badge.innerHTML = &#x27;지금 내리실 역 &lt;span class=&quot;mk&#x27; + (((k === &#x27;xfer&#x27;) || (window.G4 &amp;&amp; window.G4.green)) ? &#x27; green&#x27; : &#x27;&#x27;) + &#x27;&quot; id=&quot;map-mk&quot;&gt;&#x27; + CUR + &#x27;&lt;/span&gt;&#x27;;
+  updateBadge();
+  /* v38 — 카드가 바뀔 때 순간 이동 없이 높이만 0.26초에 걸쳐 이어진다 */
+  var newH = Math.max(detail.offsetHeight, 210);
+  if (animate &amp;&amp; !reduce &amp;&amp; !ANIM.off &amp;&amp; oldH &gt; 60 &amp;&amp; Math.abs(newH - oldH) &gt; 2) {
+    detail.style.height = oldH + &#x27;px&#x27;;
+    detail.style.overflow = &#x27;hidden&#x27;;
+    detail.style.transition = &#x27;height .26s ease&#x27;;
+    requestAnimationFrame(function () { detail.style.height = newH + &#x27;px&#x27;; });
+    setTimeout(function () {
+      detail.style.height = &#x27;&#x27;; detail.style.overflow = &#x27;&#x27;; detail.style.transition = &#x27;&#x27;; detail.style.minHeight = &#x27;&#x27;;
+    }, 300);
+  } else {
+    detail.style.height = &#x27;&#x27;; detail.style.overflow = &#x27;&#x27;; detail.style.transition = &#x27;&#x27;; detail.style.minHeight = &#x27;&#x27;;
   }
 };
 
@@ -25570,19 +25771,44 @@ function showCardOnPhone() {
   }, 40);
 }
 
-document.querySelectorAll(&#x27;.stn&#x27;).forEach(function (b) {
-  /* v31 — 4번은 아래 v31 동작(1차 카드 → 환승 전환)이 전담한다 */
-  if (b.getAttribute(&#x27;data-k&#x27;) === String(TOG)) return;
-  /* 70행 — 이미 지나온 1·2·3번 역은 눌러도 카드가 열리지 않는다 */
-  if (b.getAttribute(&#x27;data-nolink&#x27;) === &#x27;1&#x27;) return;
-  b.addEventListener(&#x27;click&#x27;, function () { pick(b.getAttribute(&#x27;data-k&#x27;)); showCardOnPhone(); });
-});
+/* v38 — 노선도 클릭은 한 곳에서 받는다: 역(슬라이드 바) · 당구공 · 현재 역 공 */
+(function bindSrows() {
+  var SR = document.getElementById(&#x27;srows&#x27;);
+  if (!SR) return;
+  function closest(el, sel) {
+    while (el &amp;&amp; el !== SR) { if (el.matches &amp;&amp; el.matches(sel)) return el; el = el.parentElement; }
+    return null;
+  }
+  function onBall(el) { selectBall(el.getAttribute(&#x27;data-ball&#x27;)); showCardOnPhone(); }
+  function onStation(el, target) {
+    var k = Number(el.getAttribute(&#x27;data-k&#x27;));
+    if (!(k &gt;= 1 &amp;&amp; k &lt;= 13)) return;
+    /* 현재 역의 공(동그라미)을 누르면 다음 당구공으로 넘어간다 */
+    if (k === CUR &amp;&amp; closest(target, &#x27;.dw&#x27;)) { cycleBall(); showCardOnPhone(); return; }
+    gotoStation(k);
+    showCardOnPhone();
+  }
+  SR.addEventListener(&#x27;click&#x27;, function (e) {
+    if (closest(e.target, &#x27;.cam&#x27;)) return;              /* 🎥 미리보기는 그대로 */
+    var pb = closest(e.target, &#x27;.pb&#x27;);
+    if (pb) { e.stopPropagation(); onBall(pb); return; }
+    var st = closest(e.target, &#x27;.stn&#x27;);
+    if (st) onStation(st, e.target);
+  });
+  SR.addEventListener(&#x27;keydown&#x27;, function (e) {
+    if (e.key !== &#x27;Enter&#x27; &amp;&amp; e.key !== &#x27; &#x27; &amp;&amp; e.key !== &#x27;Spacebar&#x27;) return;
+    var pb = closest(e.target, &#x27;.pb&#x27;);
+    if (pb) { e.preventDefault(); onBall(pb); return; }
+    var st = closest(e.target, &#x27;.stn&#x27;);
+    if (st) { e.preventDefault(); onStation(st, e.target); }
+  });
+})();
 
 /* v31 — 카드 안 `다음 역` 버튼: 스크롤 이동 없이 그 자리에서 카드만 교체 */
 window.pickNext = function (k) {
   var n = Number(k);
   var to = (n &gt;= 13) ? 1 : n + 1;
-  pick(String(to));
+  gotoStation(to);                      /* v38 — 카드만이 아니라 현재 역도 함께 옮긴다 */
   if (window.__LOG) window.__LOG.push({ t: Math.round(performance.now()), src: &#x27;next&#x27;, from: n, to: to });
 };
 
@@ -26070,60 +26296,31 @@ function clearAuto() {
   AUTO_TIMERS = [];
 }
 
-function setGreen4(on, animate, src) {
-  var stn4 = document.querySelector(&#x27;.stn[data-k=&quot;&#x27; + TOG + &#x27;&quot;]&#x27;);
-  if (!stn4) return;
-  G4.green = !!on;
-  stn4.classList.toggle(&#x27;green&#x27;, !!on);
-  var cap = stn4.querySelector(&#x27;.nmcap&#x27;);
-  if (cap) cap.textContent = on ? &#x27;회생·파산&#x27; : togCapText();
-  var mk = document.getElementById(&#x27;map-mk&#x27;);
-  if (mk) mk.classList.toggle(&#x27;green&#x27;, !!on);
-  window.__LOG.push({ t: Math.round(performance.now()), green: !!on, src: src || &#x27;fn&#x27; });
-  if (animate) animateMap(!!on, animate === &#x27;fast&#x27;);
-  if (!on) {
-    var badge = document.getElementById(&#x27;map-badge&#x27;);
-    if (badge) badge.innerHTML = &#x27;지금 내리실 역 &lt;span class=&quot;mk&quot; id=&quot;map-mk&quot;&gt;&#x27; + CUR + &#x27;&lt;/span&gt;&#x27;;
-  }
-  /* v31b — 자동 순환은 4번 색과 그 아래 카드를 함께 움직인다 (클릭은 아래 클릭 처리가 전담) */
-  if (src === &#x27;auto&#x27;) autoCard4(!!on, false);
-  else if (src === &#x27;off&#x27;) autoCard4(!!on, true);   /* 애니메이션 끄기로 빨강이 되돌아오면 카드도 원래대로 */
-}
-
-/* v31b — 자동 순환 중 4번 카드 동시 전환
-   · 4번 카드(1차 ↔ 회생·파산)가 열려 있거나 카드가 아예 없을 때만 바꾼다.
-   · 다른 역 카드를 보고 있으면 그 카드는 그대로 둔다.
-   · 클릭 상태(C4)·선택 표시(aria-pressed)·지도 배지는 건드리지 않는다.
-   · 애니메이션 끄기 상태에서는 전환하지 않는다(force 는 끄기로 색이 되돌아온 경우만). */
-function autoCard4(on, force) {
-  if (!force &amp;&amp; ANIM.off) return;
-  var cur = detail.getAttribute(&#x27;data-card&#x27;);
-  if (cur &amp;&amp; cur !== &#x27;4_red&#x27; &amp;&amp; cur !== &#x27;4_green&#x27; &amp;&amp; cur !== &#x27;xfer&#x27;) return;
-  COUNT_TOKEN++;                      /* 앞 카드의 잔여 카운터 동작 정지 */
-  detail.innerHTML = card(on ? &#x27;xfer&#x27; : &#x27;4&#x27;);
-  detail.setAttribute(&#x27;data-card&#x27;, on ? &#x27;4_green&#x27; : &#x27;4_red&#x27;);
-  window.__LOG.push({ t: Math.round(performance.now()), src: &#x27;autocard&#x27;,
-    green: !!on, card: detail.getAttribute(&#x27;data-card&#x27;),
-    h3: (document.querySelector(&#x27;#detail h3&#x27;) || {}).textContent });
-}
-
-/* B3·B4. 노선도를 역 순서대로 천천히 지우고 / 다시 나타나게 한다 */
+/* v38 — 선택한 당구공에 따라 노선도를 다시 그린다.
+   · 지나간 역(CUR 앞쪽)은 어느 공을 눌러도 회색 그대로 남는다.
+   · 1~6번에서 녹색·주황 → 뒤쪽 역(CUR+1~13)만 사라진다(경매 정지).
+   · 7~13번에서 녹색 → 뒤쪽 역은 그대로 둔다(경매·인도명령은 계속 진행).
+   · 빨강 → 사라졌던 역이 모두 돌아온다. */
 var MAP_TIMERS = [];
-function animateMap(on, fast) {
-  /* v35 — 1·2·3·4(녹색)은 그대로 두고 5~13번만 사라진다 */
-  var order = [];
-  for (var z = ((TOG || CUR) + 1); z &lt;= 13; z++) order.push(z);
+var SEQ = { on: false, t: null };
+
+function applyMapMode(mode) {
+  var cut = (mode !== &#x27;red&#x27; &amp;&amp; CUR &lt;= 6) ? CUR + 1 : null;
   var srows = document.getElementById(&#x27;srows&#x27;);
-  var step = ANIM.off ? 0 : (fast ? 75 : (on ? 110 : 90));
   MAP_TIMERS.forEach(clearTimeout); MAP_TIMERS = [];
-  if (srows) { srows.classList.toggle(&#x27;green-mode&#x27;, !!on); srows.classList.toggle(&#x27;hide-barb&#x27;, !!on &amp;&amp; TOG &lt; 5); }
-  order.forEach(function (k, i) {
-    var run = function () {
-      var el = document.querySelector(&#x27;.stn[data-k=&quot;&#x27; + k + &#x27;&quot;]&#x27;);
-      if (el) el.classList.toggle(&#x27;gone&#x27;, !!on);
-    };
-    if (step) MAP_TIMERS.push(setTimeout(run, i * step)); else run();
-  });
+  document.querySelectorAll(&#x27;.stn.gone&#x27;).forEach(function (el) { el.classList.remove(&#x27;gone&#x27;); });
+  if (srows) srows.classList.toggle(&#x27;green-mode&#x27;, !!cut);
+  if (!cut) return;
+  var step = ANIM.off ? 0 : 110;
+  for (var k = cut; k &lt;= 13; k++) {
+    (function (kk, i) {
+      var run = function () {
+        var el = document.querySelector(&#x27;.stn[data-k=&quot;&#x27; + kk + &#x27;&quot;]&#x27;);
+        if (el) el.classList.add(&#x27;gone&#x27;);
+      };
+      if (step) MAP_TIMERS.push(setTimeout(run, i * step)); else run();
+    })(k, k - cut);
+  }
 }
 
 function resetMap() {
@@ -26133,19 +26330,102 @@ function resetMap() {
   if (srows) srows.classList.remove(&#x27;green-mode&#x27;);
 }
 
-/* B1. 불러온 뒤 2.5초 간격으로 빨강↔녹색, 총 10초 뒤 빨강에서 정지 */
-function startAuto() {
-  clearAuto();
-  /* v35 — 자동 순환은 페이지 높이를 흔들어(183px) 넣지 않는다. 4번은 눌러서 토글한다. */
-  return;
-  if (G4.manual || ANIM.off) return;
-  window.__LOG.push({ t: Math.round(performance.now()), green: false, src: &#x27;auto-start&#x27; });
-  [[2500, true], [5000, false], [7500, true], [10000, false]].forEach(function (x) {
-    AUTO_TIMERS.push(setTimeout(function () {
-      if (G4.manual || ANIM.off) return;
-      setGreen4(x[1], &#x27;fast&#x27;, &#x27;auto&#x27;);   /* v31 A — 자동 순환도 노선도를 함께 지웠다 살린다 */
-    }, x[0]));
+/* 순차 반짝임 — 고를 수 있는 공을 차례로 비춰 준다 (고르면 멈춘다) */
+function markSeq(mode) {
+  document.querySelectorAll(&#x27;.balltray .pb&#x27;).forEach(function (b) {
+    b.classList.toggle(&#x27;seq&#x27;, mode !== null &amp;&amp; b.getAttribute(&#x27;data-ball&#x27;) === mode);
   });
+}
+function stopBallSeq() {
+  SEQ.on = false;
+  if (SEQ.t) clearTimeout(SEQ.t);
+  SEQ.t = null;
+  markSeq(null);
+}
+function startBallSeq() {
+  stopBallSeq();
+  if (ANIM.off) return;
+  var list = ballsFor(CUR);
+  var i = list.indexOf(BSEL);
+  var ticks = 0;
+  SEQ.on = true;
+  (function tick() {
+    if (!SEQ.on) return;
+    if (ticks &gt;= list.length * 4) { SEQ.on = false; markSeq(null); return; }
+    SEQ.t = setTimeout(function () {
+      if (!SEQ.on) return;
+      i = (i + 1) % list.length;
+      ticks++;
+      markSeq(list[i]);
+      tick();
+    }, 1100);
+  })();
+}
+
+function updateBadge() {
+  var badge = document.getElementById(&#x27;map-badge&#x27;);
+  if (!badge) return;
+  badge.classList.toggle(&#x27;xfer&#x27;, BSEL !== &#x27;red&#x27;);
+  badge.innerHTML = &#x27;지금 내리실 역 &lt;span class=&quot;mk &#x27; + BSEL + &#x27;&quot; id=&quot;map-mk&quot;&gt;&#x27; + CUR + &#x27;&lt;/span&gt;&#x27;;
+}
+
+/* 당구공 선택 — 카드·노선도·배지·말풍선이 함께 움직인다 */
+function selectBall(mode) {
+  if (ballsFor(CUR).indexOf(mode) &lt; 0) return;
+  BSEL = mode;
+  stopBallSeq();
+  var stn = document.querySelector(&#x27;.stn[data-k=&quot;&#x27; + CUR + &#x27;&quot;]&#x27;);
+  if (stn) {
+    stn.classList.toggle(&#x27;green&#x27;, mode === &#x27;green&#x27;);
+    stn.classList.toggle(&#x27;orange&#x27;, mode === &#x27;orange&#x27;);
+    var cap = stn.querySelector(&#x27;#tog-cap&#x27;);
+    if (cap) cap.textContent = togCapText();
+    stn.querySelectorAll(&#x27;.pb&#x27;).forEach(function (b) {
+      var on = b.getAttribute(&#x27;data-ball&#x27;) === mode;
+      b.classList.toggle(&#x27;on&#x27;, on);
+      b.setAttribute(&#x27;aria-pressed&#x27;, on ? &#x27;true&#x27; : &#x27;false&#x27;);
+    });
+    var dw = stn.querySelector(&#x27;.dw&#x27;);
+    var old = dw ? dw.querySelector(&#x27;.ballbub&#x27;) : null;
+    if (old) old.remove();
+    BUB.on = true; BUB.mode = mode;
+    if (dw) dw.insertAdjacentHTML(&#x27;beforeend&#x27;, ballBubbleHtml());
+    /* 말풍선이 지도 카드 밖으로 잘리지 않게 좌우만 당겨 준다 */
+    var bub = dw ? dw.querySelector(&#x27;.ballbub&#x27;) : null;
+    var mc = document.querySelector(&#x27;.map-card&#x27;);
+    if (bub &amp;&amp; mc) {
+      var br = bub.getBoundingClientRect(), cr = mc.getBoundingClientRect(), dx = 0;
+      if (br.left &lt; cr.left + 8) dx = cr.left + 8 - br.left;
+      if (br.right &gt; cr.right - 8) dx = cr.right - 8 - br.right;
+      if (dx) bub.style.transform = &#x27;translateX(calc(-50% + &#x27; + Math.round(dx) + &#x27;px))&#x27;;
+    }
+  }
+  BUB.on = true; BUB.mode = mode;
+  applyMapMode(mode);
+  updateBadge();
+  var key = (mode === &#x27;red&#x27;) ? String(CUR) : (mode === &#x27;green&#x27; ? &#x27;xfer&#x27; : &#x27;orange&#x27;);
+  pick(key, { animate: true });
+  if (window.__LOG) window.__LOG.push({ t: Math.round(performance.now()), src: &#x27;ball&#x27;, k: CUR, mode: mode });
+}
+
+function cycleBall() {
+  var list = ballsFor(CUR);
+  var i = list.indexOf(BSEL);
+  selectBall(list[(i + 1) % list.length]);
+}
+
+/* 슬라이드 바 — 누른 역이 현재 역이 된다 */
+function gotoStation(k) {
+  k = Number(k);
+  if (!(k &gt;= 1 &amp;&amp; k &lt;= 13)) return;
+  CUR = k; TOG = k;
+  BSEL = &#x27;red&#x27;; BUB.on = false;
+  stopBallSeq();
+  renderStations();
+  buildMap();
+  updateBadge();
+  pick(String(k), { animate: true });
+  startBallSeq();
 }
 
 /* I. 애니메이션 끄기 토글 */
@@ -26158,47 +26438,18 @@ function applyAnimOff(off) {
     var tx = b.querySelector(&#x27;.at-tx&#x27;);
     if (tx) tx.textContent = ANIM.off ? &#x27;애니메이션 켜기&#x27; : &#x27;애니메이션 끄기&#x27;;
   }
-  if (ANIM.off) {
-    clearAuto();
-    resetMap();
-    if (G4.green) setGreen4(false, false, &#x27;off&#x27;);
-  } else if (!G4.manual) startAuto();
+  if (ANIM.off) stopBallSeq(); else startBallSeq();
 }
 
 (function bindV30() {
   var b = document.getElementById(&#x27;anim-toggle&#x27;);
   if (b) b.addEventListener(&#x27;click&#x27;, function () { applyAnimOff(!ANIM.off); });
 
-  /* B3·B4. 4번 클릭 = 빨강↔녹색 (한 번 누르면 자동 순환은 영영 멈춤) */
-  document.querySelectorAll(&#x27;.stn&#x27;).forEach(function (st) {
-    st.addEventListener(&#x27;click&#x27;, function () {
-      if (st.getAttribute(&#x27;data-k&#x27;) !== String(TOG)) return;
-      G4.manual = true;
-      clearAuto();
-      if (G4.green) {                 /* 녹색 → 빨강 + 그 역 카드 */
-        setGreen4(false, &#x27;click&#x27;, &#x27;click&#x27;);
-        pick(String(TOG));
-        C4.opened = true;             /* 돌아온 뒤 한 번 더 누르면 다시 환승 */
-        showCardOnPhone();
-        return;
-      }
-      if (C4.opened) {                /* 1차 카드가 열린 상태에서 한 번 더 → 환승 전환 */
-        setGreen4(true, &#x27;click&#x27;, &#x27;click&#x27;);
-        pick(&#x27;xfer&#x27;);
-        showCardOnPhone();
-        return;
-      }
-      pick(String(TOG));               /* 첫 클릭 — 빨강 유지 + 그 역 카드 */
-      C4.opened = true;
-      showCardOnPhone();
-    });
-  });
-
   /* I2. 움직임 최소화 사용자는 처음부터 정지 */
   if (window.matchMedia &amp;&amp; window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches) {
     applyAnimOff(true);
   } else {
-    setTimeout(startAuto, 600);
+    startBallSeq();
   }
 })();
 
@@ -26206,6 +26457,8 @@ function applyAnimOff(off) {
    · 첫 화면에 이미 1차 카드가 열려 있으므로, 4번을 누르면 곧바로 &#x27;한 번 더&#x27;로 보고 환승 전환 */
 pick(String(CUR));
 C4.opened = true;
+/* v38 — 처음 열리면 현재 역의 당구공이 차례로 반짝인다 */
+setTimeout(function () { startBallSeq(); }, 500);
 /* v34 — 화면이 열린 뒤 고정 4줄 높이를 잰다 (Q&amp;A 펼침 헤더가 그 아래에 붙는다) */
 setTimeout(function () { if (window.__pinUpdate) window.__pinUpdate(); }, 30);
 }
@@ -26655,7 +26908,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
         <div class="v22-pane-h"><b>② 이 페이지 메모장</b><span id="v22-page-name">현재 페이지: 1페이지</span>
           <select class="v22-page-sel" id="v22-page-sel" onchange="v22MemoPickPage(this.value)" title="이 메모장을 저장할 페이지 — 기본은 지금 보고 있는 화면을 따라갑니다">
             <option value="">지금 화면 따라가기</option>
-            <option value="소유자·채무자 화면 v37">소유자·채무자 화면 v37</option>
+            <option value="소유자·채무자 화면 v38">소유자·채무자 화면 v38</option>
             <option value="등기부등본 보기">등기부등본 보기</option>
             <option value="1페이지">1페이지</option>
             <option value="2페이지">2페이지</option>
@@ -26733,7 +26986,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
   var PAGE_OF = {
     registry_sample_screen: '등기부등본 보기',
-    owner_sample_screen: '소유자·채무자 화면 v37',
+    owner_sample_screen: '소유자·채무자 화면 v38',
     search_screen: '1페이지',
     login_screen: '2페이지',
     result_screen: '3페이지',
@@ -26853,7 +27106,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     if (/^[1-5]$/.test(s)) return s + '페이지';
     if (/^3-?4$/.test(s)) return '3페이지';
     if (/^등기부등본(보기|분석표|요약)?$/.test(s)) return '등기부등본 보기';
-    if (/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v3[0-9]?|v4|[34])?$/.test(s)) return '소유자·채무자 화면 v37';
+    if (/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v3[0-9]?|v4|[34])?$/.test(s)) return '소유자·채무자 화면 v38';
     return raw;
   }
 
@@ -27897,7 +28150,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     '<div class="ph"><b>② 이 페이지 메모장</b><span id="pn"></span>',
     '<select class="psel" id="pgsel" title="이 메모장을 저장할 페이지 — 기본은 새 창을 연 화면이고, 고르면 그 페이지 메모를 바로 보여 줍니다">',
     '<option value="">지금 화면 따라가기</option>',
-    '<option value="소유자·채무자 화면 v37">소유자·채무자 화면 v37</option>',
+    '<option value="소유자·채무자 화면 v38">소유자·채무자 화면 v38</option>',
     '<option value="등기부등본 보기">등기부등본 보기</option>',
     '<option value="1페이지">1페이지</option>',
     '<option value="2페이지">2페이지</option>',
@@ -27934,7 +28187,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     'function $(id){return document.getElementById(id);}',
     'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}',
     'function two(n){return ("0"+n).slice(-2);}',
-    'function pageKey(p){var s=String(p==null?"":p).replace(/\\s+/g,"");if(!s||/^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s))return "공통";s=s.replace(/페이지$/,"");if(/^[1-5]$/.test(s))return s+"페이지";if(/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v3[0-9]?|v4|[34])?$/.test(s))return "소유자·채무자 화면 v37";return String(p==null?"":p).trim();}',
+    'function pageKey(p){var s=String(p==null?"":p).replace(/\\s+/g,"");if(!s||/^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s))return "공통";s=s.replace(/페이지$/,"");if(/^[1-5]$/.test(s))return s+"페이지";if(/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v3[0-9]?|v4|[34])?$/.test(s))return "소유자·채무자 화면 v38";return String(p==null?"":p).trim();}',
     'function norm(it){if(it==null)return null;if(typeof it==="string")return {page:"공통",memo:it,time:""};',
     'if(Object.prototype.toString.call(it)==="[object Array]")return {page:String(it[0]||""),memo:String(it[1]||""),time:String(it[2]||"")};',
     'var page=it.page!=null?it.page:(it["페이지"]!=null?it["페이지"]:"");',
@@ -28007,7 +28260,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     'document.getElementById("s-page").addEventListener("click",function(){save("page");});',
     'document.getElementById("rf").addEventListener("click",function(){load().catch(function(){});});',
     '/* v34 — 새 창 페이지 선택칸: 지금 페이지를 보여 주고, 고르면 그 페이지 메모를 바로 보여 준다 */',
-    'var PGOPTS=["","소유자·채무자 화면 v37","등기부등본 보기","1페이지","2페이지","3페이지","4페이지","5페이지","DM 머지"];',
+    'var PGOPTS=["","소유자·채무자 화면 v38","등기부등본 보기","1페이지","2페이지","3페이지","4페이지","5페이지","DM 머지"];',
     'function pgLabel(v){return v===""?"지금 화면 따라가기":v;}',
     'function pgSync(sel){var s=$("pgsel");if(!s)return;var v=String(sel==null?PAGE:sel);var list=PGOPTS.slice();if(v&&list.indexOf(v)<0)list.push(v);',
     's.innerHTML="";for(var i=0;i<list.length;i++){var o=document.createElement("option");o.value=list[i];o.textContent=pgLabel(list[i]);if(list[i]===v)o.selected=true;s.appendChild(o);}s.value=v;}',
