@@ -3,21 +3,57 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<!-- [미구현 · 할 일 목록 (2026-12-07 기준, 코드 반영 대기)]
+<!-- [v43 배포본 · 2026-12-07 23:15]
+[v43에서 새로 반영 — 사용자 지시 "바탕색을 일단은 바꾼 지하철 노선도 바탕색을 바꾼 색 … 남색으로 해서 GitHub에 올려봐"]
+- (277 후속) 노선도 바탕색의 «기본값»을 진한 남색(#0F1B2D)으로. v42에서 만든 흰색/남색 전환 버튼(◐)은 지우지 않고 그대로 두어, 누르면 흰색으로 갔다가 다시 남색으로 돌아온다
+- 바꾼 곳: ① `.map-card` 에 `navy` 클래스 ② 바탕색 버튼 `aria-pressed="true"` ③ 버튼 글씨 «바탕색 흰색» ④ 브라우저 제목 v43
+- 그 밖의 화면·기능·문구는 v42와 같다 (지시 범위 밖 항목은 손대지 않음)
+
+[미구현 · 할 일 목록] — v43에서 새로 넣은 항목 없음(X). 아래 v42 목록 그대로
+
+[v42 반영 완료 · 2026-12-07 21:59]
+[v42에서 새로 반영 — 구글 메모장 269·270·271·272·273·274·275·276·277행]
+- (269) D-○일 타원은 «눌러서 확장된 현재 역»에만 표시. 4번 고객이면 5번에도 동시에(4·5번), 5번 고객은 5번만, 6번 이후 고객은 6번(누른 역)만. 지나간 회색 역에는 D- 없음 → 현재 D- 표시 판정을 `s.k===CUR || (CUR===4 && s.k===5)` 로 바꿈(이전: 날짜가 남은 4·5번이면 무조건 표시)
+- (270) 지난 4·5번 역을 1·2·3번과 같은 글씨 크기(날짜 12.7px·설명 13.4px·아래 이름 13.4px)로 통일. 위 두 줄 = [날짜 / 매각결정기일(매각결정 확정기일)], 공 아래 한 줄 = [1차 이의신청(2차 이의신청)]. 5번에만 붙어 있던 20.1px·18.6px·min-height 52px·오른쪽 정렬을 지난 4·5번에서 제거
+- (271·272·274) 카드 첫 줄 「지금 내리실 역」 타원을 카드 색으로 채움 — 녹색 카드=녹색 채움/흰 글씨, 주황 카드=주황 채움/흰 글씨(빨강은 그대로 빨강). 5번 분홍 카드도 같은 규칙으로 분홍 채움(피클 판단 — 사용자 확인 필요)
+- (273·274) 카드 안 역 번호 공(.cir)과 「지금 내리실 역」 공의 세로 위치를 글씨 가로줄 중앙에 맞춤(vertical-align:middle, 기존 -3px)
+- (275) 4·5번 역의 세 줄(날짜 / 공탁금납부 없음·있음 / 무료·금액)을 같은 가로 중심에 정렬(날짜를 오른쪽 정렬에서 가운데로)
+- (276) 임차인 위치는 현 위치(채무자 옆) 그대로 확정 — 코드 변경 없음
+- (277) 노선도 바탕색 2종: 흰색(기본·그대로 보존) ↔ 진한 남색(#0F1B2D) 전환 버튼 추가. 흰색은 지우지 않음
+- (236) Ⅴ 자주 묻는 질문 제목 옆 빨간 «수정 중» — v41에서 이미 반영(아래 v41 항목), 중복 수정 없음
+- (264) 지난 4·5번 매각결정기일 / 매각결정 확정기일 좌우 괄호 없이 — v41에서 반영, v42 구조 변경 후에도 괄호 없음
+- (265) 동영상 아이콘 전부 빨간 플레이 삼각형 — v41에서 이미 반영(남은 카메라 아이콘 0), 중복 수정 없음
+
+[미구현 · 할 일 목록 — v42에서 처리한 항목은 아래 목록에서 뺐다]
+- 진한 남색 노선도 «계기판형 사본» (시트 195·201·202행) — v42에서 남색 바탕 1종 전환까지 반영. 계기판형 별도 사본은 남음
+
+[v41 반영 완료 · 2026-12-07]
+[v41에서 새로 반영 — 구글 메모장 149·153·179·183·184·192·193·199·203·205·235·257·258·259·260·261·262·263·264행]
+- Ⅱ 제목 «낙찰자에 대한 나의 대응전략» (205행)
+- Ⅲ 제목 «경매 사건 진행 과정» + 노선도·7일 막대 위아래 여백 정리 (153행)
+- Ⅴ 자주 묻는 질문 제목 옆 빨간 «수정 중» (235행)
+- 물건기본 정보 고정 4줄(소재지·건물면적·최초매각가·낙찰일/낙찰금액) (191행)
+- 채무자 옆 임차인 마스킹 표시 — 색인에 임차인 필드가 없어 현재는 표시되지 않음 (257행)
+- 4·5번 역: 날짜 위 빨간 D-○일 타원, 아래 (D-○일) 삭제, 150% 글씨, 지난 4·5번 회색 두 줄(괄호 없이) (191·192·193·199·263·264행)
+- 4번 역 위 «(재판 시간)» 삭제 (178행)
+- 공탁금 롤링 속도 3.6초/4.0초 → 5.6초로 천천히 (156·157행)
+- 12·13번 역 이름 밑줄 삭제 (179행)
+- 녹색(회생·파산) 공은 1~5번에서 빼고 6번부터 (203행 — 해석 확인 필요)
+- 주황 공 캡션 «채무 변제 · 매매» 한 줄, 가운데 작은 원 삭제 (161·183행)
+- «회생·파산» 표기 통일, «5~9 단계»로 검정 공 표기 제거 (162·163행)
+- 열차가 4번 역에 바짝 붙어 부딪혀 떨리는 모션 (178·194·195행)
+- 동영상 아이콘 전부 빨간 플레이 버튼으로 통일, 말풍선·영상 팝업을 노선도 위 빈 공간으로 이동 (175·180·181·182·262행)
+- 카드 표준 틀: 배지 «지금 내리실 역» 통일·공 색, 토글 «애니메이션 끄기/켜기», 2번째 줄 높이 56px·26px, 13번만 빼고 «다음 역 가기»+«관련 질문으로 바로 가기» (163·185·257·258·259·260·261·263·264행)
+- 버그 수정: 사건 화면을 열 때 SVG 선로·7일 막대·열차 좌표를 다시 재도록(숨은 화면 좌표가 남아 막대가 어긋났다)
+- 버그 수정: 4·5·12번 영상 미리보기(__camBind)가 첫 렌더에서 붙지 않던 문제
+
+[미구현 · 할 일 목록 (2026-12-07 기준, 코드 반영 대기)]
 [소유자·채무자 화면]
 - 모바일 노선도 역 간격 (시트 131행: 모바일에서 역 사이 여백·간격 축소)
 - Q&A 현재 역 연동 (시트 134행: 접속 시 현재 역 CUR부터 열리게 연동)
-- 말풍선 3번 역 날짜 가림 (시트 174행①: 4번 당구공 위 말풍선이 3번 날짜를 가리는 겹침 해소)
-- 회생·파산 카드 다음 역 가기 (시트 174행③·185행: 13번 제외 모든 카드에 표시)
-- 주황 카드 다음 역 가기 (시트 163행: 13번 제외 모든 카드에 표시)
-- 열차 4번 역 밀착 (시트 178·194행: 열차가 4번 역에 바짝 붙어 부딪히는 연출)
-- 13번 역 캡션 밑줄 (시트 179행: 13번 역 강제집행 밑줄 삭제)
-- 주황 당구공 한 줄 (시트 183행: 임대차 삭제, 한 줄 정리)
-- 영상 팝업이 글씨 가림 (시트 180행: 영상 팝업을 노선도 위 빈 공간으로 이동)
-- 5번 D-7 날짜 위 표시 (시트 191행: D-7을 날짜 위 빨간 타원으로 표시)
 - Q&A 예시 화면 캡처 (메모 204: Q&A 답변에 실제 화면 캡처 이미지 추가)
 - 역마다 질문 10개 (메모 229: 역마다 질문 10개씩 구성)
-- 진한 남색 노선도 사본 (시트 195·201·202행: #0F1B2D 계기판형 노선도 사본)
+- 진한 남색 노선도 «계기판형» 사본 (시트 195·201·202행) — v42에서 남색 바탕 전환(v42-8)까지 했고, 계기판형 별도 사본만 남음
 - 다른 사건 면적 (시트 133·142·174행⑤: 2025-58287 외 다른 사건 건물·토지 면적 채움)
 - 청구금액 항목 (시트 121행③: DB 1단계에 청구금액 항목 추가 및 연동)
 - AI 강제집행 영상 (메모 134: Ⅳ·12·13번 AI 제작 강제집행 절차 영상)
@@ -43,7 +79,14 @@
 [작업·검수·보고 규칙 — 항상 적용]
 1. 쇼윈도·조명·제작검수 원칙 (쇼윈도_조명_제작검수_원칙.md): 핵심 기능·데이터는 전면 배치, 수정 후 눈으로 직접 확인
 2. 버전 관리 전파 규칙 (버전_관리_규칙.md): 새 버전 확정 시 예약 액션·[작업중] 미리보기·연결 문서를 최신으로 함께 갱신(배포는 사용자 허락 후)
-3. 7단계 검수·보고 형식 (작업_보고_형식.md): 1.메모장 2.항목 3.이행(적용 위치 수) 4.결과 5.화면 6.작동 7.환경배포 — 1~7번 번호로 보고
+3. 8단계 검수·보고 형식 (작업_보고_형식.md, 2026-12-07): 1.메모장 2.코드주석 3.항목 4.이행(적용 위치 수) 5.결과 6.화면 7.작동 8.환경배포 — 1~8번 번호로 보고
+4. 용어 구분 (2026-12-07): 시트는 '구글 메모장', 내부 MD/메모는 '피클 메모장'으로 반드시 구분 호칭
+5. 구멍 방지 원칙 (2026-12-07 구글 메모장 210행): 매 작업 시 고정 전수 검사기(날짜 공백 0일·필수값·화면·링크 전체) 통과 + 필수 건 마감 후 바닥 기준 고정
+6. 해당 화면 대기 목록 병기 (2026-12-07 구글 메모장 211행): 1~8번 보고 맨 아래에 해당 화면에 남아 있는 사용자 결정 대기 항목만 함께 표시
+7. 아침 브리핑 3항목 (2026-12-07 구글 메모장 214행): 날씨 제외, ① 어젯밤 4칸 누락 ② 고객·경매 긴급건 ③ 사용자 결정 대기 목록만 보고
+- [2026-12-07 13:10 구글 메모장 208행] 색인 빌드·검수 시 2026-11-20 이후 모든 평일 중 0건인 날(11-23 등)이 있으면 FAIL 처리 + 11-23(.docx) 데이터 색인 보충
+- [2026-12-07 11:21 구글 메모장 203행] 녹색 당구공(회생·파산)은 1~5번 역에서 지우고 6번 역부터만 표시
+- [2026-12-07 11:22 구글 메모장 204행] 로마숫자 Ⅱ 제목을 '낙찰자에 대한 나의 대응전략'('나의' 추가)으로 변경
 
 [6개 문서 보완 — 미구현]
 - 대응전략 권리분석 DB 자동 뒤집기 매칭 (소유자_채무자_한장_PRD.md): 입찰자 권리분석표의 주의·위험 항목을 소유자 대응전략으로 자동 연결
@@ -57,7 +100,7 @@
 - (3번) 오늘(12-07) 밤 수집분부터 건물·토지 면적 및 청구금액 추출 적용(이전 분은 별도 지시 시)
 - (4번) 대표 사이트 파일 분리는 현재 보류, 기능 완성·상용화 시점에 피클이 사용자에게 먼저 다시 물어볼 것
 -->
-<title>내 사건 진행 노선도 · 소유자·채무자 화면 (v40 · 사건 조회)</title>
+<title>내 사건 진행 노선도 · 소유자·채무자 화면 (v43 · 사건 조회)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
@@ -1242,8 +1285,8 @@ body.no-anim #rails .train{display:none;}
 .stn.exec .nm3{text-decoration:underline; text-decoration-style:dotted;
   text-decoration-thickness:1px; text-underline-offset:3px;}
 
-/* 4·5번은 역명을 공 아래에 쓰므로 위 라벨에서는 이름을 감춘다 */
-.stn.tog[data-k="4"] .nm3,.stn.tog[data-k="5"] .nm3,.stn.fee .nm3{display:none;}
+/* 4·5번은 역명을 공 아래에 쓰므로 위 라벨에서는 이름을 감춘다 (v42 — 지난 5번은 «매각결정 확정기일» 줄을 보여야 하므로 past 는 예외) */
+.stn.tog[data-k="4"] .nm3,.stn.tog[data-k="5"] .nm3,.stn.fee:not(.past) .nm3{display:none;}
 .stn.s4 .under,.stn.fee .under{padding-top:9px;}
 
 /* 선택 표시 — 채움 원은 테두리 대신 아래 이름 밑줄로 */
@@ -1443,7 +1486,7 @@ body.no-anim #rails .train{display:none;}
 .stn.s4 .when .hh-only,.stn.fee .when .hh-only{font-size:18.4px;}
 .stn.s4 .when-line,.stn.fee .when-line{flex-wrap:wrap; justify-content:center; row-gap:2px;}
 .stn.s4 .big-free,.stn.s4 .free-blue{font-size:18.6px; white-space:normal; display:block; width:100%; text-align:center; line-height:1.22;}
-.stn.fee .fee-blue{font-size:16.8px; white-space:normal; display:block; width:100%; text-align:center; line-height:1.24;}
+.stn.fee .fee-blue{font-size:18.6px; white-space:normal; display:block; width:100%; text-align:center; line-height:1.24;}
 .stn.s4 .fee-blue{font-size:16.8px; white-space:normal; display:block; width:100%; text-align:center; line-height:1.24;}
 .stn.s4 .under .nmcap,.stn.fee .under .nmcap{font-size:18.6px; white-space:normal; display:inline-block; max-width:100%; line-height:1.2;}
 .stn .ddcap{display:inline-block; white-space:nowrap; margin-left:4px;}
@@ -1456,6 +1499,168 @@ body.no-anim #rails .train{display:none;}
 }
 
 /* 4·5번은 역명을 공 아래에 쓰므로 위 라벨에서는 이름을 감춘다 */
+
+/* =====================================================================
+   v41 (2026-12-07) — 구글 메모장 149·153·180·183·184·192·193·199·204·205·235·256·257
+   ·258·259·260·261·262·263·264행 반영
+   ===================================================================== */
+/* Ⅴ. 자주 묻는 질문 — 빨간 «수정 중» 임시 표시 (235행) */
+.sec-t .fixing{
+  flex:0 0 auto; font-size:11.8px; font-weight:900; color:#fff; background:var(--red);
+  border-radius:999px; padding:2px 10px; letter-spacing:-0.01em;
+  animation:blinkSoft 1.8s ease-in-out infinite;
+}
+
+/* 4·5번 역 — 날짜(월·일) 바로 위 빨간 타원형 D-○일 (191·192행) */
+.stn .when-line{display:flex; flex-direction:column; align-items:center;}
+.stn.s4 .when-line,.stn.fee .when-line{align-items:flex-end; width:100%; min-height:52px; justify-content:flex-end;}
+.stn .doval{
+  display:block; align-self:flex-end; margin:0 0 2px auto;
+  font-size:10.6px; font-weight:900; color:#fff; background:var(--red);
+  border-radius:999px; padding:1px 7px; line-height:1.3; letter-spacing:-0.01em;
+  white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.stn.s4 .doval,.stn.fee .doval{font-size:12.4px; padding:1px 9px;}
+
+/* 4·5번 아래 두 줄(1차 이의신청 / 매각결정기일) — 괄호 없이, 회색 (192·193·199·264행) */
+.stn .under .nmcap.two{display:inline-flex; flex-direction:column; align-items:center; gap:1px; line-height:1.15;}
+.stn .under .nmcap.two .nmcap2{font-size:0.72em; font-weight:800; color:#5C6472; letter-spacing:-0.01em;}
+.stn.past .under .nmcap{color:#4A525E; font-weight:800;}
+
+/* 12·13번 역 이름 밑줄 제거 (179행) */
+.stn.exec .nm3{text-decoration:none !important;}
+
+/* 주황 당구공 — 가운데 작은 원 없이 흰 숫자만 (161행) */
+.stn.cur.orange .dot .n,.stn.s4.orange .dot .n{background:none !important; box-shadow:none !important;}
+.stn.cur.orange .dot,.stn.s4.orange .dot{background:radial-gradient(circle at 34% 30%,#F4B36B 0%,#D97A20 58%,#9E5612 100%) !important;}
+
+/* 영상 아이콘 통일 — 어디서나 같은 유튜브식 빨간 플레이 삼각형 (262행) */
+.pl-tri{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:16px; height:16px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:8px; line-height:1; padding-left:1px; flex:0 0 auto;
+  box-shadow:0 1px 2px rgba(140,47,57,.28);
+}
+.pl-tri.lg{width:20px; height:20px; font-size:9.6px;}
+.stn .cam{display:inline-flex !important; align-items:center; margin-left:4px; vertical-align:middle;
+  animation:blinkSoft 2s ease-in-out infinite; cursor:pointer;}
+.stn .nm3 .cam{margin-left:5px;}
+.vid-card .vc-ic{background:var(--red); color:#fff; border-radius:50%;}
+.replay .pl-tri,.cp-h .pl-tri,.vid-head .pl-tri{vertical-align:-4px; margin-right:5px;}
+
+/* 열차 — 4번 역에 바짝 붙어 부딪히고 떨린다 (194·195행) */
+.train.arrived .tinner{animation:trainHit .5s cubic-bezier(.3,.7,.4,1) 1;}
+@keyframes trainHit{
+  0%{transform:translateX(0);}
+  18%{transform:translateX(3px) rotate(-2deg);}
+  36%{transform:translateX(-2px) rotate(1.6deg);}
+  54%{transform:translateX(1.6px) rotate(-1.2deg);}
+  72%{transform:translateX(-1px) rotate(.8deg);}
+  100%{transform:translateX(0);}
+}
+
+/* 말풍선 — 노선도 위 빈 띠(날짜 위)에 띄워 역 이름·날짜를 가리지 않는다 (174①·180·181행) */
+.map-card{position:relative;}
+#map-bub-host{position:absolute; right:20px; left:auto; top:6px; z-index:85; pointer-events:none; display:flex; justify-content:flex-end; max-width:560px;}
+@media (max-width:1099px){
+  #map-bub-host{position:static; right:auto; left:auto; max-width:none; margin:6px 0 0; justify-content:flex-start;}
+  #map-bub-host .ballbub{max-width:none;}
+}
+#map-bub-host .ballbub{
+  position:static; transform:none !important; left:auto; bottom:auto;
+  max-width:460px; width:auto; text-align:left; pointer-events:auto;
+}
+#map-bub-host .ballbub b{text-align:left;}
+#map-bub-host .ballbub::after{display:none;}
+
+/* 카드 표준 틀 (260·263행) — 둘째 줄은 4번 카드 기준으로 높이·글씨 크기를 고정 */
+.dc-meta{min-height:56px; align-items:center; padding-top:2px; padding-bottom:9px;}
+.dc-meta .big{font-size:26px;}
+.dc-meta.past .big{font-size:26px;}
+.dc-meta .mdate-hh{font-size:15px; font-weight:900; color:var(--red-deep);}
+.dc-meta .mdate-dow{font-size:15px; font-weight:700; color:var(--muted);}
+.dc-meta .dc-slot{display:inline-flex; align-items:center; min-width:0;}
+
+/* 카드 첫 줄 — 배지 문구 통일·공 색 유지 (259행) */
+.dc-chip{font-size:11.2px; font-weight:800;}
+.dc-chip.now.green{background:var(--green-soft); color:var(--green); border:1px solid var(--green-line);}
+.dc-chip.now.orange{background:#FDF3E8; color:#9E5612; border:1px solid #F0D3B2;}
+
+/* 다음 역·질문 버튼 안의 공도 노선도 색과 같게 */
+.cir.cir-p{background:#fff; border-color:#E2A5BE; color:#B3246B;}
+.cir.cir-red{background:#fff; border-color:var(--red); color:var(--red);}
+.cir.cir-pink{background:#fff; border-color:var(--pink); color:var(--pink-deep);}
+.cir.cir-green{background:var(--green); border-color:var(--green); color:#fff;}
+.cir.cir-orange{background:#D97A20; border-color:#D97A20; color:#fff;}
+
+/* =====================================================================
+   v42 (2026-12-07) — 구글 메모장 269·270·271·272·273·274·275·276·277행
+   v43 (2026-12-07) — 277 후속: 노선도 바탕색 기본값을 진한 남색으로 (흰색 전환 버튼은 그대로)
+   ===================================================================== */
+
+/* 269 — D-○일 타원은 «눌러서 확장된 현재 역»에만(4번 고객이면 5번까지).
+   275 — 날짜·글씨·금액 세 줄과 같은 가로 중심에 놓는다. */
+.stn .doval{align-self:center; margin:0 auto 2px;}
+.stn.cur .doval{font-size:12.4px;}
+
+/* 270 — 지난 4·5번 역: 1·2·3번과 같은 글씨 크기·같은 세로 위치.
+   위 두 줄 = [날짜 / 매각결정기일(매각결정 확정기일)], 공 아래 한 줄 = [1차·2차 이의신청]. */
+.stn[data-k="4"] .when-line,.stn[data-k="5"] .when-line{min-height:0; align-items:center; justify-content:flex-end; width:100%;}
+.stn.past.fee .when{font-size:12.7px; font-weight:700; color:#3F4753; line-height:1.25;}
+.stn.past[data-k="4"] .nm3,.stn.past[data-k="5"] .nm3{display:block; font-size:13.4px; font-weight:800; color:#333B47; line-height:1.25;}
+.stn.past[data-k="4"] .under .nmcap,.stn.past[data-k="5"] .under .nmcap{font-size:13.4px; font-weight:800; color:#4A525E; line-height:1.25;}
+.stn.past[data-k="4"] .under,.stn.past[data-k="5"] .under{min-height:0; padding-top:6px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 4px;}
+.stn.past[data-k="4"] .under .nmcap,.stn.past[data-k="5"] .under .nmcap{line-height:1.2;}
+
+/* 271·272·274 — 카드 첫 줄 「지금 내리실 역」 타원을 카드 색으로 채운다 (빨강은 이미 빨강) */
+.dc-chip.now.xfer{background:var(--green); border-color:var(--green); color:#fff;}
+.dc-chip.now.orange{background:#D97A20; border-color:#D97A20; color:#fff;}
+.dc-chip.now.fee{background:var(--pink); border-color:var(--pink); color:#fff;}
+
+/* 273·274 — 카드 안 역 번호 공을 글씨의 가로줄 중앙에 (기존엔 -3px 내려와 있었다) */
+.cir{vertical-align:middle;}
+.qa-jump .cir,.next-stop .cir,.dc-note .cir{vertical-align:middle;}
+.dc-meta .big .cir{vertical-align:middle; margin:0 2px; transform:translateY(-3px);}
+
+/* 275 — 4·5번 역 세 줄(날짜 / 공탁금납부 없음·있음 / 무료·금액)을 같은 가로 중심에 */
+.stn.s4 .when,.stn.fee .when{text-align:center;}
+.stn.s4 .free-blue,.stn.fee .fee-blue{text-align:center;}
+
+/* 277 — 노선도 바탕색 2종: 흰색(기본·그대로 보존) ↔ 진한 남색(#0F1B2D) */
+.map-card.navy{background:#0F1B2D; border-color:#233A57; box-shadow:0 6px 22px rgba(3,10,20,.35);}
+.map-card.navy .stn .when{color:#E7EEF8;}
+.map-card.navy .stn .when .dw2{color:#A9B9CE;}
+.map-card.navy .stn .nm3{color:#F3F6FB;}
+.map-card.navy .stn .sub2,.map-card.navy .stn .items i{color:#A9B9CE;}
+.map-card.navy .stn.past .when{color:#9AAABF;}
+.map-card.navy .stn.past .nm3{color:#A6B5C8;}
+.map-card.navy .stn.past .sub2{color:#8DA0B7;}
+.map-card.navy .stn .under .nmcap{color:#DCE6F4;}
+.map-card.navy .stn.past .under .nmcap{color:#A6B5C8;}
+.map-card.navy .stn .big-free{color:#FF9A90;}
+.map-card.navy .stn .big-fee,.map-card.navy .stn.fee .when{color:#F6A6CD;}
+.map-card.navy .stn .big-fee .fee-sub,.map-card.navy .counter .cnow-sub{color:#EFA6C6;}
+.map-card.navy .stn.past .dot{background:#22314A; border-color:#4C6080;}
+.map-card.navy .stn.past .dot .n{color:#BCC9DA;}
+.map-card.navy .stn .no{border-color:#41556F; color:#C3CFDF;}
+.map-card.navy .stn .chk-when{color:#FFB3AC;}
+.map-card.navy .bars .bhit{fill:#0F1B2D;}
+.map-card.navy .bars .blab{fill:#A9B9CE;}
+.map-card.navy .bars .bline,.map-card.navy .bars .btick{stroke:#E8A49F;}
+.map-card.navy .bars .bday{fill:#FFE1DD;}
+.map-card.navy .map-badge{background:#3A1E22; border-color:#7A3A40; color:#FFC2BB;}
+.map-card.navy .map-badge.xfer{background:#15352A; border-color:#2F7254; color:#9FDCBB;}
+.map-card.navy .map-badge.orange{background:#3A2A18; border-color:#86592C; color:#F6C793;}
+.map-card.navy .anim-toggle{background:#15243A; border-color:#3C5477; color:#DCE6F4;}
+.map-card.navy .anim-toggle:hover{border-color:#8FA8C8;}
+.map-card.navy .anim-toggle[aria-pressed="true"]{background:#DCE6F4; border-color:#DCE6F4; color:#0F1B2D;}
+.map-card.navy .span-mobile .sp .sl{color:#A9B9CE;}
+
+/* v42 — 폰에서 4·5번 아래 줄의 64px 빈 박스가 윗줄 박스와 겹쳐 보이지 않게(글씨는 원래 안 겹침) */
+@media (max-width:1099px){
+  .stn.s4 .under,.stn.fee .under{min-height:0;}
+  .stn .doval{margin-bottom:1px;}
+}
 </style>
 </head>
 <body>
@@ -1539,16 +1744,16 @@ body.no-anim #rails .train{display:none;}
         <div class="l pair2">최저매각가</div>
         <div class="v" data-cell="lowest"></div>
       </div>
+      <div class="r" data-pin="4">
+        <div class="l">낙찰일</div>
+        <div class="v" data-cell="bid"></div>
+        <div class="l pair2">낙찰 금액</div>
+        <div class="v bid-amt" data-cell="bidamt"></div>
+      </div>
     </div>
   </div>
 
   <div class="info info-rest" id="info">
-    <div class="r">
-      <div class="l">낙찰일</div>
-      <div class="v" data-cell="bid"></div>
-      <div class="l pair2">낙찰 금액</div>
-      <div class="v bid-amt" data-cell="bidamt"></div>
-    </div>
     <div class="r">
       <div class="l">매각결정기일</div>
       <div class="v key" data-cell="decision"></div>
@@ -1575,7 +1780,7 @@ body.no-anim #rails .train{display:none;}
 
   <!-- ============ Ⅱ. 대응전략 ============ -->
   <section class="sec" id="sec2">
-    <h2 class="sec-t">Ⅱ. 낙찰자에 대한 대응 전략</h2>
+    <h2 class="sec-t">Ⅱ. 낙찰자에 대한 나의 대응전략</h2>
     <div class="strategy">
       <p class="strategy-lock">🔒 <b>핵심 대응전략과 노하우</b>는 사건마다 달라, 상담해서 자세히 안내해 드립니다.</p>
       <div class="strategy-body blurred" aria-hidden="true">
@@ -1592,11 +1797,16 @@ body.no-anim #rails .train{display:none;}
   <section class="sec" id="sec3">
     <h2 class="sec-t sec-t-map">Ⅲ. 경매 사건 진행 과정<span class="mk" aria-hidden="true">※</span><span class="mk-note">날짜·내용은 실제와 다를 수 있습니다</span></h2>
 
-    <div class="map-card">
+    <div class="map-card navy">
+      <div id="map-bub-host" aria-live="polite"></div>
       <div class="map-top">
         <span class="map-badge" id="map-badge">지금 내리실 역 <span class="mk" id="map-mk">4</span></span>
         <button type="button" class="anim-toggle" id="anim-toggle" aria-pressed="false">
           <span aria-hidden="true">⏸</span><span class="at-tx">애니메이션 끄기</span>
+        </button>
+        <!-- v43(277 후속) — 노선도 바탕색 기본값은 진한 남색. 흰색 바탕은 지우지 않고 이 버튼으로 오간다 -->
+        <button type="button" class="anim-toggle" id="bg-toggle" aria-pressed="true" title="노선도 바탕색을 흰색과 진한 남색 사이에서 바꿉니다.">
+          <span aria-hidden="true">◐</span><span class="bg-tx">바탕색 흰색</span>
         </button>
       </div>
 
@@ -1613,7 +1823,7 @@ body.no-anim #rails .train{display:none;}
       </div>
 
       <div class="cam-pop" id="cam-pop" role="dialog" aria-label="강제집행 영상 미리보기">
-        <div class="cp-h">🎥 강제집행 현장 — 미리 보기</div>
+        <div class="cp-h"><span class="pl-tri" aria-hidden="true">▶</span> 강제집행 현장 — 미리 보기</div>
         <div class="cp-row" id="cam-pop-row"></div>
         <div class="cp-n">누르면 큰 화면으로 재생됩니다.</div>
       </div>
@@ -1631,7 +1841,7 @@ body.no-anim #rails .train{display:none;}
 
   <!-- ============ Ⅴ. 자주 묻는 질문 ============ -->
   <section class="sec" id="sec4">
-    <h2 class="sec-t">Ⅴ. 자주 묻는 질문</h2>
+    <h2 class="sec-t">Ⅴ. 자주 묻는 질문<span class="fixing" aria-label="수정 중">수정 중</span></h2>
 
     <div class="qa-tools">
       <div class="qa-tabs" role="tablist" aria-label="질문 분류">
@@ -1675,7 +1885,7 @@ body.no-anim #rails .train{display:none;}
 <div class="vid-bg" id="vid-bg">
   <div class="vid" role="dialog" aria-modal="true" aria-labelledby="vid-title">
     <div class="vid-head">
-      <b id="vid-title">🎬 강제집행 현장 영상</b>
+      <b id="vid-title"><span class="pl-tri lg" aria-hidden="true">▶</span> 강제집행 현장 영상</b>
       <button type="button" class="vid-x" onclick="vidClose()" aria-label="닫기">✕</button>
     </div>
     <div class="vid-body" id="vid-body"></div>
@@ -1744,6 +1954,9 @@ function setCaseData(rec) {
     firstPrice: rec.first,
     minPrice: rec.lowest,
     bidPrice: rec.bid,
+    /* v41 — 임차인(시트 257행). 색인에 임차인이 들어오면 자동으로 채무자 옆에 마스킹해 보인다.
+       여러 명이면 그중 한 명을 골라 보여 준다(이름을 줄줄이 늘어놓지 않는다). */
+    tenant: rec.tenant || rec.renter || rec.tenant_name || null,
     decisionTime: null,                  /* cases.json decision_time 은 전부 null — 추정하지 않는다 */
     addr: rec.addr,
     road: rec.road,
@@ -1873,16 +2086,15 @@ var BUB = { on: false, mode: 'red' };   /* 당구공 위 말풍선 */
 var BALL = {
   red:    { short: '현재 단계',     label: '현재 단계 안내 카드 보기' },
   green:  { short: '회생·파산',     label: '회생·파산 — 경매 정지 · 빚 정리' },
-  orange: { short: '채무변제·매매', label: '채무 변제 · 매매 · 임대차' }
+  orange: { short: '채무변제·매매', label: '채무 변제 · 매매' }
 };
-/* 1~6번(대금 납부 전)은 3색, 7~13번(대금 납부 후)은 빨강·녹색 2색만 */
-function ballsFor(k) { return (k >= 1 && k <= 6) ? ['red', 'green', 'orange'] : ['red', 'green']; }
+/* 1~5번은 빨강·주황 2색, 6번은 3색, 7~13번(대금 납부 후)은 빨강·녹색 2색.
+   v41 — 녹색(회생·파산) 공은 1~5번 역에서 지우고 6번 역부터 보인다 (203행). */
+function ballsFor(k) { return (k >= 1 && k <= 5) ? ['red', 'orange'] : (k === 6 ? ['red', 'green', 'orange'] : ['red', 'green']); }
 function togCapText() {
   if (BSEL === 'green') return '회생·파산';
-  if (BSEL === 'orange') return '채무변제 · 매매 · 임대차';
-  var d = ddayOf(CUR);
-  var nm = (ST[CUR - 1] && ST[CUR - 1].nm) || (CUR + '번째 역');
-  return nm + (d === null || d <= 0 ? '' : '<span class="ddcap">(D-' + d + '일)</span>');
+  if (BSEL === 'orange') return '채무 변제 · 매매';
+  return (ST[CUR - 1] && ST[CUR - 1].nm) || (CUR + '번째 역');
 }
 
 /* 공탁금 병기 — 어느 쪽을 크게 보여줄지는 사건 단계가 정한다.
@@ -1915,6 +2127,17 @@ function maskName(v) {
   }).join('');
 }
 
+/* v41 — 임차인 표시: 여러 명이면 한 명(무작위)만, 이름은 마스킹한다 */
+function tenantHtml() {
+  if (!CASE || !CASE.tenant) return '';
+  var list = String(CASE.tenant).split(/[,、\/]/).map(function (s) { return s.trim(); }).filter(function (s) {
+    return s && s !== '확인 필요';
+  });
+  if (!list.length) return '';
+  var pick = list.length === 1 ? list[0] : list[Math.floor(Math.random() * list.length)];
+  return maskName(pick);
+}
+
 function CHK(v) {
   if (v === null || v === undefined || v === '' || v === '확인 필요') {
     return '<b style="color:var(--red-deep)">확인 필요</b>';
@@ -1932,7 +2155,8 @@ function CHK(v) {
     '<b class="cno">' + caseNoTxt + '</b>' +
     '<span class="ccourt">' + CASE.court + ' 경매' + (CASE.gae ? ' ' + CASE.gae : '') + '</span>' +
     '<span class="ckind">' + plain(CASE.kind) + '</span>' +
-    '<span class="cwho">소유자 ' + maskName(CASE.owner) + ' · 채무자 ' + maskName(CASE.debtor) + '</span>';
+    '<span class="cwho">소유자 ' + maskName(CASE.owner) + ' · 채무자 ' + maskName(CASE.debtor) +
+    (tenantHtml() ? ' · 임차인 ' + tenantHtml() : '') + '</span>';
 
   function cell(k, html) {
     var el = document.querySelector('[data-cell="' + k + '"]');
@@ -2039,10 +2263,8 @@ function whenHtml(k) {
   /* v39 — 1~13번 모두 날짜 줄을 같은 자리에 둔다. 값이 없으면 `일정 확인중` */
   if (!d) return '<span class="chk-when">일정 확인중</span>';
   var s = fmtD(d);
-  if (k === 4) {
-    /* 94행 — 날짜 옆 `(시간)`만 깜빡임 + 말풍선 */
-    s += ' <span class="hh-only tip" tabindex="0" data-tip="재판 시간은 법원에서 꼭 확인해 보시기 바랍니다.">(재판 시간)</span>';
-  }
+  /* v41 — 4번 역 위 «(재판 시간)»은 지운다(178행: 날짜와 공탁금 사이의 깜빡임 삭제).
+     재판 시간은 Ⅰ 기본정보와 카드에 그대로 보인다. */
   return s;
 }
 
@@ -2060,6 +2282,17 @@ function stColor(k) { return STC[String(k)] || ''; }
 var CIRCLS = { 4: ' cir-red', 5: ' cir-pink' };
 function SN(k) {
   return '<span class="cir' + (CIRCLS[Number(k)] || '') + '">' + k + '</span>';
+}
+/* v41 — 카드 버튼 안의 공도 노선도 색과 같게 (공 색을 고른 카드는 그 색으로) */
+function ballCir(k, mode) {
+  var n = Number(k);
+  var cls = mode === 'green' ? ' cir-green'
+    : mode === 'orange' ? ' cir-orange'
+    : n === 4 ? ' cir-red'
+    : n === 5 ? ' cir-pink'
+    : (n === 12 || n === 13) ? ' cir-p'
+    : '';
+  return '<span class="cir' + cls + '">' + n + '</span>';
 }
 /* <option> 처럼 HTML 을 못 쓰는 자리 — ①②③ … 동그라미 기호 */
 function CIRCH(k) {
@@ -2079,7 +2312,7 @@ function bubbleLines(mode) {
       : '<b>회생·파산으로 남은 채무를 정리할 수 있습니다</b><span class="bb-sub">경매·인도명령은 멈추지 않습니다</span>';
   }
   if (mode === 'orange') {
-    return '<b>지금이라도 채무 변제 · 매매 · 임대차를 할 수 있습니다</b>';
+    return '<b>지금이라도 채무 변제 · 매매를 할 수 있습니다</b>';
   }
   return '<b>지금은 「' + ((ST[CUR - 1] && ST[CUR - 1].nm) || (CUR + '번째 역')) + '」 단계입니다</b>';
 }
@@ -2088,6 +2321,10 @@ function ballBubbleHtml() {
   return '<span class="ballbub" id="ball-bub" role="status">' + bubbleLines(BUB.mode) +
     '<span class="bb-go">자세한 내용은 아래 카드를 확인하세요</span></span>';
 }
+
+/* v41 — 유투브식 빨간 플레이 삼각형: 노선도·카드·영상 버튼 모두 이 하나로 통일 (262행) */
+function playIc(lg) { return '<span class="pl-tri' + (lg ? ' lg' : '') + '" aria-hidden="true">▶</span>'; }
+window.playIc = playIc;   /* v41 — 카메라 팝업(__camBind)은 함수 바깥 스코프에서도 써야 한다 */
 
 function stationHtml(s) {
   var st = stateOf(s.k);
@@ -2103,14 +2340,14 @@ function stationHtml(s) {
 
   var items = s.items ? '<span class="items">' + s.items.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span>' : '';
 
-  /* 71행 — 12번째 역(강제집행 예고) 이름 옆에 동영상 카메라 표시 */
+  /* 71행 — 12번째 역(강제집행 예고) 이름 옆에 동영상 표시 (v41 — 빨간 플레이 버튼) */
   var cam = (s.k === 12)
-    ? '<span class="cam" data-cam="1" role="button" tabindex="0" aria-label="강제집행 현장 영상 보기">🎥</span>'
+    ? '<span class="cam" data-cam="1" role="button" tabindex="0" aria-label="강제집행 현장 영상 보기">' + playIc() + '</span>'
     : '';
   var nm2 = '<span class="nm3">' + s.nm + cam + '</span>';
-  /* v39 — 4·5번 🎥 는 공 아래 이름(1차·2차 이의신청) 옆으로 옮긴다 */
+  /* v39 — 4·5번 플레이 버튼은 공 아래 이름(1차·2차 이의신청) 옆으로 옮긴다 */
   var camUnder = (s.k === 4 || s.k === 5)
-    ? '<span class="cam" data-cam="' + s.k + '" role="button" tabindex="0" aria-label="관련 영상 미리보기">🎥</span>'
+    ? '<span class="cam" data-cam="' + s.k + '" role="button" tabindex="0" aria-label="관련 영상 미리보기">' + playIc() + '</span>'
     : '';
 
   /* 4번 — 위: 빨간 날짜 + (시간) → 아래 파란 `공탁금납부 없음(무료)` */
@@ -2119,32 +2356,48 @@ function stationHtml(s) {
   if (s.k === 5 && st !== 'past') big = '<span class="fee-blue">공탁금납부 <span class="amt" id="fee-roll">' +
     BOND_BIG + '</span></span>';
 
+  /* v42(270) — 지난 4·5번은 1·2·3번과 같은 두 줄: 위 [날짜 / 매각결정기일(매각결정 확정기일)],
+     공 아래 한 줄 [1차 이의신청(2차 이의신청)]. 괄호 없이 회색, 글씨 크기는 1·2·3번과 동일. */
+  var pastD = (s.k === 4 || s.k === 5) ? !(D[s.k] && D[s.k] >= TODAY) : false;
   var under = '';
   if (s.k === CUR) {
     /* v39 — 현재 역도 이름을 공 아래에 쓴다 (4·5번과 같은 줄) */
     under = '<span class="nmcap" id="tog-cap">' + togCapText() + '</span>' + camUnder;
   } else if (s.k === 4 || s.k === 5) {
-    var dc = ddayOf(s.k);
-    var pastD = !(D[s.k] && D[s.k] >= TODAY);
-    under = '<span class="nmcap">' + (s.k === 4 ? '1차 이의신청' : '2차 이의신청') +
-      (dc === null || pastD ? '' : '<span class="ddcap">(D-' + dc + '일)</span>') + '</span>' + camUnder;
+    under = '<span class="nmcap">' + (s.k === 4 ? '1차 이의신청' : '2차 이의신청') + '</span>' + camUnder;
+  }
+  var sub45 = pastD
+    ? '<span class="nm3">' + (s.k === 4 ? '매각결정기일' : '매각결정 확정기일') + '</span>'
+    : '';
+
+  /* v42(269) — D-○일은 «눌러서 확장된 현재 역»에만. 4번 고객이면 5번에도 동시에.
+     지나간 회색 역·아직 누르지 않은 다른 역에는 표시하지 않는다(지저분해 보이지 않게). */
+  var dcap = '';
+  var showDday = (s.k === CUR) || (CUR === 4 && s.k === 5);
+  if (showDday && D[s.k] && D[s.k] >= TODAY) {
+    var ddLeft = Math.round((D[s.k] - TODAY) / 86400000);
+    dcap = '<span class="doval">D-' + ddLeft + '일</span>';
   }
 
   /* 103행 — 1·2번은 역명만, 3번은 날짜 + 낙찰일 두 줄, 6~13번은 날짜 + 역명 */
-  var head = '<span class="when-line"><span class="when">' + whenHtml(s.k) + '</span></span>';
+  var head = '<span class="when-line">' + dcap + '<span class="when">' + whenHtml(s.k) + '</span></span>';
   var lbl = head + nm2 + big + items;
-  /* v39 — 4·5번은 역명을 공 아래에 쓴다(위에는 날짜·공탁금만) */
-  if (s.k === 4 || s.k === 5) lbl = head + big + items;
+  /* v39 — 4·5번은 역명을 공 아래에 쓴다(위에는 날짜·공탁금만).
+     v42 — 지난 4·5번만 위에 «매각결정기일» 줄을 더한다. */
+  if (s.k === 4 || s.k === 5) lbl = head + sub45 + big + items;
   /* v38 — 역은 div[role=button]: 안쪽 당구공 버튼과 겹치지 않게 한다 (1~3번도 이제 눌러서 연다) */
   return '<div role="button" tabindex="0" class="' + cls + '" data-k="' + s.k + '" aria-pressed="false"' + style +
       ' aria-label="' + s.k + '번째 역 ' + s.nm + '" data-nm="' + s.nm + '">' +
       '<span class="lbl">' + lbl + '</span>' +
-      '<span class="dw"><span class="dot"><span class="n">' + s.k + '</span></span>' + ballBubbleHtml() + '</span>' +
+      '<span class="dw"><span class="dot"><span class="n">' + s.k + '</span></span></span>' +
       '<span class="under">' + under + '</span>' +
     '</div>';
 }
 
 function renderStations() {
+  /* v41 — 역을 다시 그리면 말풍선도 지운다 (남아 있으면 엉뚝한 자리에 뜬다) */
+  var bh = document.getElementById('map-bub-host');
+  if (bh) bh.innerHTML = '';
   var top = ST.filter(function (s) { return s.k <= 7; });
   var bot = ST.filter(function (s) { return s.k >= 8; }).reverse();   /* 화면은 8번이 오른쪽 끝 */
   document.getElementById('rowTop').innerHTML = top.map(stationHtml).join('');
@@ -2261,7 +2514,7 @@ function buildMap() {
     var u = document.querySelector('.stn[data-k="' + kk + '"] .under');
     if (u) capB = Math.max(capB, u.getBoundingClientRect().bottom - base.top);
   });
-  var yBar = capB + 16;
+  var yBar = capB + 22;
   var GAP = 22;
   function spanBar(xa, xb, cls2) {
     var mid = (xa + xb) / 2;
@@ -2296,8 +2549,8 @@ function buildMap() {
   var L = measure.getTotalLength ? measure.getTotalLength() : 0;
   svg.removeChild(measure);
 
-  /* 정차 지점 — 지금 역 타원의 왼쪽 앞 */
-  var stopLen = Math.max(0, L - 82);
+  /* v41 — 열차가 4번 역에 바짝 붙어 부딪히고 떨린다 (194·195행) */
+  var stopLen = Math.max(0, L - 34);
   function placeAt(len) {
     if (!measure.isConnected && measure.getTotalLength) { /* noop */ }
     var p = measure.getPointAtLength(Math.min(L, Math.max(0, len)));
@@ -2544,7 +2797,7 @@ var DATA = {
     note: { k: '이 기간은', v: '사정에 따라 달라지는 예상 기간입니다' }
   },
   orange: {
-    no: '🟠', name: '채무 변제 · 매매 · 임대차', orange: true,
+    no: '🟠', name: '채무 변제 · 매매', orange: true,
     body: [],
     note: { k: '적용 범위', v: '대금 납부(7번) 전까지만 · 세부 조건은 상담에서 확인' }
   },
@@ -2554,7 +2807,7 @@ var DATA = {
       '경매를 멈추고 빚을 정리하는 방법입니다. <b>개인회생</b>은 법원이 정한 범위에서 빚을 갚아 나가면서 경매를 멈추는 절차이고, <b>파산</b>은 갚을 수 없는 빚을 정리하는 절차입니다.',
       '갈아타면 2차 이후 단계는 가지 않아도 됩니다. 어느 쪽이 맞는지는 소득·재산·빚의 종류에 따라 달라지므로 상담에서 확인하셔야 합니다.'
     ],
-    note: { k: '적용 시점', v: '5~9번에서도 회생·파산으로 바꿀 수 있지만, 시간이 지날수록 선택지가 줄어듭니다' }
+    note: { k: '적용 시점', v: '5~9 단계에서도 회생·파산으로 바꿀 수 있지만, 시간이 지날수록 선택지가 줄어듭니다' }
   }
 };
 
@@ -2565,21 +2818,26 @@ function card(k) {
   if (!d) return '';
   var st = (k === 'xfer') ? 'xfer' : (k === 'orange' ? 'orange' : stateOf(Number(k)));
   var badgeCls = st === 'now' ? ' now' : (st === 'xfer' ? ' xfer' : (st === 'orange' ? ' orange' : (st === 'past' ? '' : (k === '5' ? ' fee' : ' next'))));
-  var chipTxt = st === 'now' ? '지금 내리실 역' : (st === 'past' ? '이미 지난 단계' : (st === 'xfer' ? '지금 갈아탈 수 있음' : (st === 'orange' ? '지금 할 수 있는 선택' : '앞으로의 단계')));
+  /* v41 — 배지 문구는 모두 «지금 내리실 역», 색만 그 공 색에 맞춘다 (259행) */
+  var chipTxt = (st === 'xfer' || st === 'orange' || st === 'now')
+    ? '지금 내리실 역'
+    : (st === 'past' ? '이미 지난 단계' : '앞으로의 단계');
+  var chipCls = ' now'
+    + (st === 'xfer' ? ' xfer' : (st === 'orange' ? ' orange' : (Number(k) === 5 ? ' fee' : '')));
 
   var metaHtml = '';
   if (st === 'orange') {
     metaHtml = '<div class="dc-meta orange"><span class="lab">적용 구간</span>' +
-      '<span class="big" style="font-size:20px;">대금 납부 전 (1~6번)</span>' +
-      '<span class="warn">지금 ' + SN(CUR) + '</span></div>';
+      '<span class="big">대금 납부 전 (1~6단계)</span>' +
+      '<span class="dc-slot"><span class="warn">지금 ' + ballCir(CUR, 'orange') + '</span></span></div>';
   } else if (st === 'xfer') {
-    metaHtml = '<div class="dc-meta"><span class="lab">' + (CUR >= 7 ? '회생·파산을 하면' : '지금 단계') + '</span>' +
-      '<span class="big" style="font-size:20px;">' + (CUR >= 7 ? '남은 채무 정리 (경매는 계속)' : '지금 ' + SN(TOG || CUR) + '에서 바로') + '</span></div>';
+    metaHtml = '<div class="dc-meta xfer"><span class="lab">' + (CUR >= 7 ? '회생·파산을 하면' : '지금 단계') + '</span>' +
+      '<span class="big">' + (CUR >= 7 ? '남은 채무 정리 (경매는 계속)' : '지금 ' + ballCir(CUR, 'green') + '에서 바로') + '</span></div>';
   } else if (d.period) {
     metaHtml = '<div class="dc-meta ' + (st === 'now' ? 'now' : (st === 'past' ? 'past' : '')) + '">' +
       '<span class="lab">예상 기간</span>' +
       '<span class="big">' + PER[d.period].txt + '</span>' +
-      '<span class="warn">예상 · 변동 가능</span></div>';
+      '<span class="dc-slot"><span class="warn">예상 · 변동 가능</span></span></div>';
   } else {
     var n = Number(k);
     var extra = '';
@@ -2599,7 +2857,8 @@ function card(k) {
       : '';
     metaHtml = '<div class="dc-meta ' + cls + '">' +
       '<span class="lab">' + (n === 1 ? '경매개시일' : (n === 2 ? '배당요구종기' : (n === 4 || n === 5 ? '마감일' : (n === 3 ? '낙찰일' : '예상일')))) + '</span>' +
-      '<span class="big">' + dateBig + '</span>' + counterBox + extra + '</div>';
+      '<span class="big">' + dateBig + '</span>' + counterBox +
+      '<span class="dc-slot">' + extra + '</span></div>';
   }
 
   var body = '';
@@ -2617,39 +2876,40 @@ function card(k) {
     ? '<div class="dc-note' + (d.video ? ' warn' : '') + '"><span class="k">' + noteObj.k + '</span><b>' + noteObj.v + '</b></div>'
     : '';
   var vid = d.video
-    ? '<button type="button" class="replay" onclick="vidOpen()">🎬 강제집행 현장 재연 보기 (예정)</button>'
+    ? '<button type="button" class="replay" onclick="vidOpen()">' + playIc() + ' 강제집행 현장 재연 보기 (예정)</button>'
     : '';
-  /* v40 — 카드 바닥은 «다음 역 가기» 다음 «관련 질문으로 바로 가기» (본문이 끝나는 지점, 오른쪽 정렬 없음) */
+  /* v41 — 카드 바닥: 「다음 역 가기」 다음 「관련 질문으로 바로 가기」(13번 카드만 제외) (163·185행) */
   var kk = Number(k);
+  var nk = (st === 'xfer' || st === 'orange') ? (CUR < 13 ? CUR + 1 : null) : (kk < 13 ? kk + 1 : null);
   var next = '';
-  if (k !== 'xfer' && k !== 'orange' && kk < 13) {
-    next = '<button type="button" class="next-stop" onclick="pickNext(' + kk + ')">' +
-      '<span class="ns-l">다음 역 가기</span>' + SN(kk + 1) +
-      '<span class="ns-nm">' + ST[kk].nm + '</span></button>';
+  if (nk !== null) {
+    next = '<button type="button" class="next-stop" onclick="pickNext(' + (st === 'xfer' || st === 'orange' ? CUR : kk) + ')">' +
+      '<span class="ns-l">다음 역 가기</span>' + ballCir(nk) +
+      '<span class="ns-nm">' + ST[nk - 1].nm + '</span></button>';
   }
   var jump = '';
   if (k === 'xfer') {
-    jump = '<button type="button" class="qa-jump" onclick="goQATab(\'r\')">' + SN(CUR) + ' 회생·파산 관련 질문으로 바로 가기</button>';
+    jump = '<button type="button" class="qa-jump" onclick="goQATab(\'r\')">' + ballCir(CUR, 'green') + ' 회생·파산 관련 질문으로 바로 가기</button>';
   } else if (k === 'orange') {
-    jump = '<button type="button" class="qa-jump" onclick="goQASearch(\'변제\')">' + SN(CUR) + ' 관련 질문으로 바로 가기</button>';
+    jump = '<button type="button" class="qa-jump" onclick="goQASearch(\'변제\')">' + ballCir(CUR, 'orange') + ' 관련 질문으로 바로 가기</button>';
   } else {
     var qn = qaCountFor(k);
     jump = (qn === 0)
-      ? '<button type="button" class="qa-jump" disabled aria-disabled="true">' + SN(kk) + ' 관련 질문 준비 중</button>'
-      : '<button type="button" class="qa-jump" onclick="goQATab(\'' + kk + '\')">' + SN(kk) + ' 관련 질문으로 바로 가기</button>';
+      ? '<button type="button" class="qa-jump" disabled aria-disabled="true">' + ballCir(kk) + ' 관련 질문 준비 중</button>'
+      : '<button type="button" class="qa-jump" onclick="goQATab(\'' + kk + '\')">' + ballCir(kk) + ' 관련 질문으로 바로 가기</button>';
   }
 
-  /* 17번 — 카드만 멈춤. 기본은 당구공을 따라간다. */
+  /* 17번 — 카드만 멈춤. 기본은 당구공을 따라간다. (v41 — 「애니메이션 끄기/켜기」) */
   var hold = '<button type="button" class="card-hold' + (CARD_HOLD ? ' on' : '') + '" id="card-hold" aria-pressed="' +
-    (CARD_HOLD ? 'true' : 'false') + '" onclick="toggleCardHold()" title="카드만 멈춥니다. 위 당구공 색은 계속 바뀝니다.">' +
-    (CARD_HOLD ? '▶ 카드 다시 보기' : '⏸ 카드 멈춤') + '</button>';
+    (CARD_HOLD ? 'true' : 'false') + '" onclick="toggleCardHold()" title="아래 카드만 멈춥니다. 위 당구공 색은 계속 바뀝니다.">' +
+    (CARD_HOLD ? '▶ 애니메이션 켜기' : '⏸ 애니메이션 끄기') + '</button>';
 
   var out = '' +
     '<div class="dc-head">' +
       /* 16번 — 배지는 노선도와 같은 모양·번호. 주황·회생은 지금 역 번호를 흰 숫자로 */
       '<span class="dc-badge' + badgeCls + '">' + ((st === 'orange' || st === 'xfer') ? CUR : d.no) + '</span>' +
       '<h3>' + d.name + '</h3>' +
-      '<span class="dc-chip ' + st + '">' + chipTxt + '</span>' +
+      '<span class="dc-chip' + chipCls + '">' + chipTxt + '</span>' +
       hold +
     '</div>' +
     metaHtml +
@@ -2684,9 +2944,10 @@ function rollFee() {
   el.style.textAlign = 'left';
   el.style.minWidth = String(BOND_BIG).length + 'ch';
   if (document.body.classList.contains('no-anim') || STAGE2) { el.textContent = BOND_BIG; return; }
-  var to = MONEY10, t0 = null, DUR = 3600, my = (window.__FEE_TOKEN = (window.__FEE_TOKEN || 0) + 1);
+  var to = MONEY10, t0 = null, DUR = 5600, my = (window.__FEE_TOKEN = (window.__FEE_TOKEN || 0) + 1);
   function step(ts) {
     if (my !== window.__FEE_TOKEN || !el.isConnected) return;
+    if (ANIM.off) { el.textContent = BOND_BIG; return; }   /* v41 — 애니메이션 끄면 최종 금액으로 */
     if (t0 === null) t0 = ts;
     var p = Math.min(1, (ts - t0) / DUR);
     el.textContent = DateU.money(Math.round(to * (1 - Math.pow(1 - p, 3)))) + '원';
@@ -2717,7 +2978,7 @@ function runCounter() {
   var out = document.getElementById('bond-now');
   if (!box || !out) return;
   var my = ++COUNT_TOKEN;
-  var to = MONEY10, t0 = null, DUR = 4000;
+  var to = MONEY10, t0 = null, DUR = 5600;
   box.classList.remove('done');
   out.textContent = '0원';
   if (document.body.classList.contains('no-anim')) {
@@ -2864,13 +3125,13 @@ window.pickNext = function (k) {
 /* v34 — 12번째 역(71행): 호버하면 작은 미리보기, 누르면 큰 영상(강제집행 쇼츠 2개) */
 window.vidOpen = function (kind) {
   var sets = {
-    exec:    { title: '🎬 강제집행 현장 영상', items: ['exec1', 'exec2'] },
-    deliver: { title: '🎬 경매부동산 인도·강제집행', items: ['deliver', 'exec1'] },
-    first4:  { title: '🎬 1차 이의신청 — 공통 안내 · 1차', items: ['common', 'first'] },
-    second5: { title: '🎬 2차 이의신청 — 공통 안내 · 2차', items: ['common', 'second'] }
+    exec:    { title: '강제집행 현장 영상', items: ['exec1', 'exec2'] },
+    deliver: { title: '경매부동산 인도·강제집행', items: ['deliver', 'exec1'] },
+    first4:  { title: '1차 이의신청 — 공통 안내 · 1차', items: ['common', 'first'] },
+    second5: { title: '2차 이의신청 — 공통 안내 · 2차', items: ['common', 'second'] }
   };
   var k = sets[kind] || sets.exec;
-  document.getElementById('vid-title').textContent = k.title;
+  document.getElementById('vid-title').innerHTML = playIc(true) + ' ' + k.title;
   document.getElementById('vid-body').innerHTML = '<div class="vb-wrap">' + k.items.map(function (key) {
     var v = VIDS[key];
     return '<div class="vb-item">' +
@@ -2910,7 +3171,7 @@ function updateHoldBtn() {
   if (!b) return;
   b.classList.toggle('on', CARD_HOLD);
   b.setAttribute('aria-pressed', CARD_HOLD ? 'true' : 'false');
-  b.textContent = CARD_HOLD ? '▶ 카드 다시 보기' : '⏸ 카드 멈춤';
+  b.textContent = CARD_HOLD ? '▶ 애니메이션 켜기' : '⏸ 애니메이션 끄기';
 }
 window.toggleCardHold = function () {
   CARD_HOLD = !CARD_HOLD;
@@ -3187,7 +3448,7 @@ function vidFor(it) {
 function vidHtml(it) {
   var v = vidFor(it);
   if (!v) return '';
-  return '<p class="qa-vid">🎥 관련 영상: <a href="' + v.u + '" target="_blank" rel="noopener">' + v.t + '</a></p>';
+  return '<p class="qa-vid">' + playIc() + ' 관련 영상: <a href="' + v.u + '" target="_blank" rel="noopener">' + v.t + '</a></p>';
 }
 
 function pinHtml() {
@@ -3471,17 +3732,13 @@ function selectBall(mode, opts) {
     var dw = stn.querySelector('.dw');
     var old = dw ? dw.querySelector('.ballbub') : null;
     if (old) old.remove();
-    if (BUB.on && dw) {
-      BUB.mode = mode;
-      dw.insertAdjacentHTML('beforeend', ballBubbleHtml());
-      /* 말풍선이 지도 카드 밖으로 잘리지 않게 좌우만 당겨 준다 */
-      var bub = dw.querySelector('.ballbub');
-      var mc = document.querySelector('.map-card');
-      if (bub && mc) {
-        var br = bub.getBoundingClientRect(), cr = mc.getBoundingClientRect(), dx = 0;
-        if (br.left < cr.left + 8) dx = cr.left + 8 - br.left;
-        if (br.right > cr.right - 8) dx = cr.right - 8 - br.right;
-        if (dx) bub.style.transform = 'translateX(calc(-50% + ' + Math.round(dx) + 'px))';
+    /* v41 — 말풍선은 역 위가 아니라 노선도 맨 위 빈 띠에 띄운다(날짜·역 이름을 가리지 않게). */
+    var bubHost = document.getElementById('map-bub-host');
+    if (bubHost) {
+      bubHost.innerHTML = '';
+      if (BUB.on) {
+        BUB.mode = mode;
+        bubHost.innerHTML = ballBubbleHtml();
       }
     }
   }
@@ -3544,6 +3801,19 @@ function applyAnimOff(off) {
   var b = document.getElementById('anim-toggle');
   if (b) b.addEventListener('click', function () { applyAnimOff(!ANIM.off); });
 
+  /* v42(277) — 노선도 바탕색 전환: 흰색 ↔ 진한 남색.
+     v43 — 진입 기본값은 진한 남색(HTML에 class="map-card navy", 버튼 aria-pressed="true").
+            버튼을 누르면 흰색 ↔ 남색을 오가고, 처음 한 번 누르면 흰색이 된다. 흰색은 그대로 남아 있다. */
+  var bgB = document.getElementById('bg-toggle');
+  if (bgB) bgB.addEventListener('click', function () {
+    var mc = document.querySelector('.map-card');
+    if (!mc) return;
+    var on = mc.classList.toggle('navy');
+    bgB.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var tx = bgB.querySelector('.bg-tx');
+    if (tx) tx.textContent = on ? '바탕색 흰색' : '바탕색 남색';
+  });
+
   /* I2. 움직임 최소화 사용자는 처음부터 정지 */
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     applyAnimOff(true);
@@ -3560,6 +3830,13 @@ C4.opened = true;
 setTimeout(function () { startAutoBall(); }, 250);
 /* v34 — 화면이 열린 뒤 고정 4줄 높이를 잰다 (Q&A 펼침 헤더가 그 아래에 붙는다) */
 setTimeout(function () { if (window.__pinUpdate) window.__pinUpdate(); }, 30);
+/* v41 — 사건 화면이 열린 뒤 노선도(SVG 선로·7일 막대·열차)를 다시 잰다.
+   숨겨진 화면에서 잰 좌표가 남아 막대가 어긋나는 것을 막는다. */
+setTimeout(function () { buildMap(); }, 60);
+setTimeout(function () { buildMap(); }, 520);
+/* v41 — 첫 렌더 때는 __camBind 가 아직 정의되기 전이라 붙지 않았다(4·5·12번 영상 미리보기 먹통).
+   정의가 끝난 이 시점에 한 번 붙인다. */
+if (window.__camBind) window.__camBind();
 }
 
 
@@ -3579,9 +3856,9 @@ setTimeout(function () { if (window.__pinUpdate) window.__pinUpdate(); }, 30);
 })();
 
 var CAMSET = {
-  '12': { h: '🎥 강제집행 현장 — 미리 보기', items: ['exec1', 'exec2'], open: 'exec' },
-  '4':  { h: '🎥 1차 이의신청 — 관련 영상', items: ['common', 'first'], open: 'first4' },
-  '5':  { h: '🎥 2차 이의신청 — 관련 영상', items: ['common', 'second'], open: 'second5' }
+  '12': { h: '강제집행 현장 — 미리 보기', items: ['exec1', 'exec2'], open: 'exec' },
+  '4':  { h: '1차 이의신청 — 관련 영상', items: ['common', 'first'], open: 'first4' },
+  '5':  { h: '2차 이의신청 — 관련 영상', items: ['common', 'second'], open: 'second5' }
 };
 window.__camBind = function () {
   var pop = document.getElementById('cam-pop');
@@ -3602,7 +3879,7 @@ window.__camBind = function () {
     if (!set) return;
     CURCAM = set.open;
     var h = pop.querySelector('.cp-h');
-    if (h) h.textContent = set.h;
+    if (h) h.innerHTML = playIc() + ' ' + set.h;
     fill(set);
     var st = document.querySelector('.stn[data-k="' + k + '"]');
     if (!st) return;
@@ -3610,8 +3887,10 @@ window.__camBind = function () {
     pop.classList.add('on');
     var w = pop.offsetWidth || 300, h = pop.offsetHeight || 150;
     var left = Math.min(window.innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2));
-    var top = r.bottom + 10;
-    if (top + h > window.innerHeight - 10) top = Math.max(10, r.top - h - 10);
+    /* v41 — 영상 미리보기는 역 아래가 아니라 «노선도 카드 위» 빈 공간에 띄워 글씨를 가리지 않는다 */
+    var mc = document.querySelector('.map-card');
+    var top = mc ? (mc.getBoundingClientRect().top - h - 8) : (r.bottom + 10);
+    if (top < 8) top = Math.max(10, r.top - h - 10);
     pop.style.left = left + 'px';
     pop.style.top = top + 'px';
   }
