@@ -12,6 +12,12 @@
 - 사진 여러 장 한 번에 (구글 188행): 파일 선택 multiple · 개별 ✕ · 장당 4만 자 이하 압축
   · 사진마다 시트 행 하나(글은 첫 행, 나머지는 "📷 사진 2/3") — v28 서버와도 호환
 - 화면 위 작은 메모 딱지 (구글 116·200행): .memo-sticky-tag — body:not(.hide-qa)에서만 보이고 인쇄·고객 화면 숨김
+[2026-12-07 v30 반영 완료 — 새 창 전면 개편 · 메모 딱지 직접 부착]
+- [↗ 새 창으로]에 본창과 같은 모든 메뉴: 🏷️ 메모 딱지 붙이기 · 👁️ 검수표시 ON/OFF · 📷 사진(여러 장) · 📍 화면 짚기 · 🎙️ 음성입력 · ✏️ 수정 · 🗑️ 삭제 · 저장 · ↻ 새로고침 · 페이지 선택칸
+  · 🏷️·👁️는 postMessage 로 본 화면에 부탁한다(새 창은 본 화면을 그릴 수 없음)
+- 고정 예시 딱지 4개(#search_screen h1·.search-bar·#r-signal-big·#v22-memo-btn) 완전 삭제 — 이제 사용자가 붙인 딱지만 보인다
+- 사용자가 화면 위치를 클릭해 직접 붙이는 메모 딱지(🏷️): 클릭 → 짧은 글 → 노란 포스트잇, 딱지마다 [✕] 삭제
+  · 구글 시트 v29 그대로 add/delete 사용, 메모 칸 머리표 [🏷️ 딱지 | x=.. y=.. | 요소] 내용 → 새로고침·재방문에도 유지
 [대표 사이트]
 - 3D·드론뷰 샘플 (메모 131·136: 1p 나대지 건축·3D·드론뷰 샘플)
 - AI 강제집행 영상 (메모 134: 강제집행 절차 AI 영상)
@@ -5945,6 +5951,96 @@ body.hide-qa .memo-sticky-tag { display: none !important; }
   background: #D99A00; color: #FFF; font-size: 9.5px; font-weight: 900;
 }
 @media print { #v29-tag-layer, .memo-sticky-tag, #v29-pin-layer, #v29-pin-bar { display: none !important; } }
+
+/* ---------- v30 (2026-12-07) 사용자가 직접 붙이는 메모 딱지 (🏷️) ---------- */
+#v30-tag-layer { position: fixed; inset: 0; z-index: 85; pointer-events: none; }
+.v30-tag {
+  position: absolute; display: none; align-items: flex-start; gap: 5px;
+  max-width: 240px; padding: 4px 5px 5px 8px;
+  background: #FFF7C2; border: 1px solid #E0B94A; border-left: 5px solid #D99A00;
+  border-radius: 3px 8px 8px 3px; color: #5C3B00; text-align: left;
+  font-size: 11.5px; font-weight: 800; line-height: 1.4; white-space: pre-wrap; word-break: keep-all;
+  box-shadow: 0 4px 12px rgba(15,34,56,.20); pointer-events: auto;
+}
+body:not(.hide-qa) .v30-tag { display: flex; }
+body.hide-qa .v30-tag { display: none !important; }
+.v30-tag .tt { flex: 1 1 auto; min-width: 0; }
+.v30-tag .td {
+  flex: 0 0 auto; appearance: none; border: 1px solid #C9884A; background: #FFF; color: #9A3412;
+  border-radius: 5px; font-size: 10.5px; font-weight: 900; line-height: 1; padding: 2px 5px; cursor: pointer;
+}
+.v30-tag .td:hover { background: #B91C1C; border-color: #B91C1C; color: #FFF; }
+.v30-tag .tn { display: inline-block; margin-right: 3px; color: #B45309; }
+body.v30-tag-mode { cursor: crosshair; }
+body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
+#v30-tag-bar {
+  position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 100004;
+  display: flex; align-items: center; gap: 10px; max-width: 96vw;
+  background: #1B3654; color: #FFF; border-radius: 999px; padding: 7px 14px;
+  font-size: 12.5px; font-weight: 800; box-shadow: 0 6px 18px rgba(15,34,56,.30);
+}
+#v30-tag-bar[hidden] { display: none !important; }
+#v30-tag-bar button {
+  appearance: none; border: 1px solid #93A3B8; background: #FFF; color: #0F2238; border-radius: 999px;
+  padding: 3px 12px; font-size: 11.5px; font-weight: 900; cursor: pointer;
+}
+#v30-tag-form {
+  position: fixed; z-index: 100005; width: 292px; display: block;
+  background: #FFFDF2; border: 1px solid #E0B94A; border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(15,34,56,.30); padding: 10px 11px; font-size: 12px; color: #3F2A00;
+}
+#v30-tag-form[hidden] { display: none !important; }
+#v30-tag-form .h { margin: 0 0 5px; font-size: 12.5px; font-weight: 900; color: #5C3B00; }
+#v30-tag-form .loc {
+  margin: 0 0 6px; font-size: 10.8px; color: #7C5A12;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#v30-tag-form textarea {
+  width: 100%; height: 62px; min-height: 62px; padding: 6px 8px;
+  border: 1px solid #E0B94A; border-radius: 7px; background: #FFFDF2; color: #3F2A00;
+  font-family: inherit; font-size: 12.5px; line-height: 1.5; resize: vertical;
+}
+#v30-tag-form textarea:focus { outline: none; box-shadow: 0 0 0 2px rgba(217,154,0,.30); }
+#v30-tag-form .r { display: flex; gap: 6px; justify-content: flex-end; margin-top: 7px; }
+#v30-tag-form button {
+  appearance: none; border: 1px solid #C9BE9F; background: #FFF; color: #3F2A00;
+  border-radius: 7px; padding: 4px 12px; font-size: 12px; font-weight: 900; cursor: pointer;
+}
+#v30-tag-form button.p { background: #B45309; border-color: #B45309; color: #FFF; }
+#v30-tag-form .k { margin: 6px 0 0; font-size: 10.5px; font-weight: 600; color: #8A6A1F; }
+#v22-memo-bg .v30-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 18px 0;
+}
+#v22-memo-bg .v30-bar button {
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid #E0B94A; background: #FFF7C2; color: #5C3B00;
+  border-radius: 8px; padding: 4px 11px; font-size: 12px; font-weight: 900;
+  cursor: pointer; white-space: nowrap; line-height: 1.2;
+}
+#v22-memo-bg .v30-bar button:hover { background: #FFF1B8; border-color: #D99A00; }
+#v22-memo-bg .v30-bar button.qa {
+  border-color: #C9BE9F; background: #FFF; color: #0F2238;
+}
+#v22-memo-bg .v30-bar button.qa:hover { border-color: #0F2238; background: #FBF9F4; }
+#v22-memo-bg .v30-bar .bh {
+  font-size: 11px; color: #7A6A45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 1 1 200px; min-width: 0;
+}
+@media (max-width: 860px) {
+  .v30-tag { max-width: 160px; font-size: 10.5px; }
+  #v22-memo-bg .v30-bar { padding: 6px 10px 0; }
+  #v22-memo-bg .v30-bar .bh { display: none; }
+}
+#v30-toast {
+  position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 100006;
+  max-width: 92vw; background: #1B3654; color: #FFF; border-radius: 999px;
+  padding: 8px 18px; font-size: 12.5px; font-weight: 800; text-align: center;
+  box-shadow: 0 8px 22px rgba(15,34,56,.32);
+}
+#v30-toast[hidden] { display: none !important; }
+@media print { #v30-tag-layer, #v30-tag-bar, #v30-tag-form, #v30-toast, .v30-tag { display: none !important; } }
+
 @media (max-width: 860px) {
   #v22-memo-bg .v22-thumb-card, #v22-memo-bg .v22-thumb-card img { width: 64px; }
   #v22-memo-bg .v22-thumb-card img { height: 46px; }
@@ -27407,6 +27503,11 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
       </div>
     </div>
 
+    <div class="v30-bar">
+      <button type="button" id="v30-tag-add" onclick="v30TagStart()" title="누른 뒤 화면에서 딱지를 붙일 곳을 클릭하고 짧은 글을 적으면 그 자리에 노란 딱지가 붙습니다 (구글 시트에 함께 저장)">🏷️ 메모 딱지 붙이기</button>
+      <button type="button" class="qa" id="v30-qa-toggle" onclick="v30QaToggle()" title="화면 위의 🏷️ 딱지를 모두 켜거나 끕니다">👁️ 검수표시 ON</button>
+      <span class="bh" id="v30-bar-hint">딱지는 지금 화면에만 붙고 구글 시트에 함께 저장됩니다 · 검수표시 OFF면 숨겨집니다</span>
+    </div>
     <div class="v22-memo-grid">
       <section class="v22-pane p-common">
         <div class="v22-pane-h"><b>① 공통 메모장</b><span>페이지=공통 · 어느 페이지에서 적어도 전 페이지에 같이 보입니다</span></div>
@@ -27532,6 +27633,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
             imgs: { common: [], page: [] },                 /* v29 188: 사진 여러 장 */
             edit: { common: null, page: null },             /* v29 52·211: 수정 중인 행 */
             cards: { common: [], page: [] },                /* v29: 카드 클릭 → 원래 항목 */
+            tags: [],                                        /* v30: 화면 딱지 행(#v30-tag-layer) */
             pins: [], pinMode: null, pinReply: null };      /* v29 107·199: 화면 짚기 핀 */
 
   function byId(id) { return document.getElementById(id); }
@@ -27721,6 +27823,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     });
     draw('common', common);
     draw('page', mine);
+    if (window.v30TagsRender) { try { window.v30TagsRender(S.tags || []); } catch (e) { } }
   }
 
   /* ---------- 구글 시트: 읽기(GET) ---------- */
@@ -27735,7 +27838,12 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
         try { j = JSON.parse(t); } catch (e) { throw new Error('시트 응답을 읽지 못했습니다'); }
         if (!j || j.ok === false) throw new Error('시트 응답 오류');
         var arr = j.items || j.list || j.rows || [];
-        S.items = (arr || []).map(norm).filter(function (x) { return x && x.memo; });
+        var all = (arr || []).map(norm).filter(function (x) { return x && x.memo; });
+        S.tags = [];
+        S.items = all.filter(function (x) {           /* v30 — 딱지 행은 메모 카드로 그리지 않는다 */
+          if (/^\[🏷️\s*딱지\s*\|/.test(String(x.memo))) { S.tags.push(x); return false; }
+          return true;
+        });
         S.err = '';
         var d = new Date();
         S.last = two(d.getHours()) + ':' + two(d.getMinutes());
@@ -28998,7 +29106,8 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     '.lbb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.lbb button{appearance:none;border:1px solid #94A3B8;background:#111827;color:#FFF;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer}',
     '@media (max-width:860px){.grid{grid-template-columns:1fr;overflow:auto}textarea{height:110px;min-height:110px}}',
-    ".acts{display:flex;gap:4px;margin-top:3px}.acts button{appearance:none;border:1px solid #DCD5C7;background:#FFF;border-radius:5px;padding:1px 7px;font-size:10.5px;font-weight:800;color:#334155;cursor:pointer}.acts button:hover{border-color:#0F2238}.acts .ad{color:#B91C1C;border-color:#FCA5A5}.pin{appearance:none;border:1px solid #C9BE9F;background:#FFF;border-radius:7px;min-height:28px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;color:#18222F;white-space:nowrap}.pin:hover{border-color:#0F2238}.pin.on{background:#B45309;border-color:#B45309;color:#FFF}.p-common .pin{background:#FFF1F2;border-color:#FB7185;color:#9F1239}.edit{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:5px 0 2px;padding:4px 8px;border:1px solid #F59E0B;border-radius:7px;background:#FFFBEB;font-size:11px;font-weight:800;color:#92400E}.edit[hidden]{display:none!important}.edit span{font-weight:600;color:#7C5A12}.edit .ex{margin-left:auto;appearance:none;border:1px solid #F59E0B;background:#FFF;color:#92400E;border-radius:6px;padding:1px 8px;font-size:10.5px;font-weight:800;cursor:pointer}.tlist{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin:2px 0 3px}.tc{position:relative;display:block;width:74px}.tc img{display:block;width:74px;height:52px;object-fit:cover;border-radius:5px;border:1px solid #E5E7EB;background:#FFF}.tc .tcx{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;border:1px solid #FFF;background:#B91C1C;color:#FFF;font-size:10px;font-weight:900;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.tc i{position:absolute;left:3px;bottom:3px;font-style:normal;font-size:9.5px;font-weight:900;color:#FFF;background:rgba(15,34,56,.78);border-radius:4px;padding:0 4px;line-height:1.5}@media print{.memo-sticky-tag,#v29-tag-layer{display:none!important}}"
+    ".acts{display:flex;gap:4px;margin-top:3px}.acts button{appearance:none;border:1px solid #DCD5C7;background:#FFF;border-radius:5px;padding:1px 7px;font-size:10.5px;font-weight:800;color:#334155;cursor:pointer}.acts button:hover{border-color:#0F2238}.acts .ad{color:#B91C1C;border-color:#FCA5A5}.pin{appearance:none;border:1px solid #C9BE9F;background:#FFF;border-radius:7px;min-height:28px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;color:#18222F;white-space:nowrap}.pin:hover{border-color:#0F2238}.pin.on{background:#B45309;border-color:#B45309;color:#FFF}.p-common .pin{background:#FFF1F2;border-color:#FB7185;color:#9F1239}.edit{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:5px 0 2px;padding:4px 8px;border:1px solid #F59E0B;border-radius:7px;background:#FFFBEB;font-size:11px;font-weight:800;color:#92400E}.edit[hidden]{display:none!important}.edit span{font-weight:600;color:#7C5A12}.edit .ex{margin-left:auto;appearance:none;border:1px solid #F59E0B;background:#FFF;color:#92400E;border-radius:6px;padding:1px 8px;font-size:10.5px;font-weight:800;cursor:pointer}.tlist{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin:2px 0 3px}.tc{position:relative;display:block;width:74px}.tc img{display:block;width:74px;height:52px;object-fit:cover;border-radius:5px;border:1px solid #E5E7EB;background:#FFF}.tc .tcx{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;border:1px solid #FFF;background:#B91C1C;color:#FFF;font-size:10px;font-weight:900;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.tc i{position:absolute;left:3px;bottom:3px;font-style:normal;font-size:9.5px;font-weight:900;color:#FFF;background:rgba(15,34,56,.78);border-radius:4px;padding:0 4px;line-height:1.5}@media print{.memo-sticky-tag,#v29-tag-layer{display:none!important}}",
+    '#top b,#top button,#top .state{white-space:nowrap}#top .guide{min-width:0}#tagadd{background:#FFF7C2;border-color:#E0B94A;color:#5C3B00}#tagadd:hover{background:#FFF1B8;border-color:#D99A00}#qa{background:#F8FAFC}'
   ].join('\n');
 
   var WIN_BODY = [
@@ -29006,6 +29115,8 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     '<b>📝 메모장</b>',
     '<span class="guide">① 공통은 모든 페이지에 · ② 이 페이지는 “<i id="pg"></i>”에만</span>',
     '<span class="state" id="st">불러오는 중…</span>',
+    '<button type="button" id="tagadd" title="누른 뒤 본 화면에서 딱지를 붙일 곳을 클릭합니다">🏷️ 메모 딱지 붙이기</button>',
+    '<button type="button" id="qa" title="본 화면 위의 🏷️ 딱지를 모두 켜고 끕니다">👁️ 검수표시 ON</button>',
     '<button type="button" id="rf">↻ 새로고침</button>',
     '</div>',
     '<div class="grid">',
@@ -29084,7 +29195,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     'function load(){return fetch(U,{method:"GET",cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();})',
     '.then(function(t){var j=null;try{j=JSON.parse(t);}catch(e){throw new Error("시트 응답을 읽지 못했습니다");}',
     'if(!j||j.ok===false)throw new Error("시트 응답 오류");',
-    'var arr=j.items||j.list||j.rows||[];items=(arr||[]).map(norm).filter(function(x){return x&&x.memo;});err="";',
+    'var arr=j.items||j.list||j.rows||[];items=(arr||[]).map(norm).filter(function(x){return x&&x.memo&&!/^\\[🏷️\\s*딱지\\s*\\|/.test(String(x.memo));});err="";',
     'var d=new Date();setState("불러옴 "+two(d.getHours())+":"+two(d.getMinutes())+" · "+items.length+"건");render();return items;})',
     '.catch(function(e){err=(e&&e.message)?e.message:"연결 실패";setState("시트 연결 실패 — "+err);render();throw e;});}',
     'function post(payload){var body=JSON.stringify(payload);',
@@ -29157,7 +29268,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
     'load().catch(function(){});timer=setInterval(function(){load().catch(function(){});},20000);',
     '/* v33 212 — 본 화면에서 페이지가 바뀌면 새 창의 페이지 표시와 목록도 따라 바뀐다 */',
     'function setPage(p){var n=String(p==null?"":p).trim();if(!n)return;if(n!==PAGE)pgSet(n);pgSync(n);}',
-    'window.addEventListener("message",function(e){if(!window.opener||e.source!==window.opener)return;var d=e.data||{};if(d&&d.type==="pickle-memo-page")setPage(d.page);});',
+    'window.addEventListener("message",function(e){if(!window.opener||e.source!==window.opener)return;var d=e.data||{};if(!d||!d.type)return;if(d.type==="pickle-memo-page")setPage(d.page);else if(d.type==="pickle-memo-qa-state"){if(window.winQaSet)window.winQaSet(!!d.hidden);}else if(d.type==="pickle-memo-tag-saved"){if(window.winTagSaved)window.winTagSaved(d.text);}});',
     'try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:"pickle-memo-ready"},"*");}catch(e){}',
     'window.addEventListener("beforeunload",function(){if(timer)clearInterval(timer);});',
     '/*__V27_EXTRA__*/',
@@ -29165,7 +29276,8 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   ].join('\n');
   var WIN_EXTRA2 = "/* ===== v28 (2026-12-06): [↗ 새 창으로] 메모장 — 사진 저장 오류 수정 =====\n   본 화면과 같은 규칙으로 바꾼다.\n   ① 사진은 시트 한 칸(50,000자)을 넘지 않게 DataURL 40,000자 이하로 단계별 압축한다\n   ② 저장 실패(Apps Script 오류 페이지)를 성공으로 넘기지 않고, [저장]을 비우지 않는다\n   ③ 목록에 사진이 안 실려 온 카드는 누를 때 시트에서 그 행의 사진만 받아 온다 */\nvar IMG_MAX_CHARS2 = 40000, IMG_SAFE_CHARS2 = 38000, IMG_KEEP_CHARS2 = 20000;\nvar IMG_TYPE2 = (function () {\n  try {\n    var c = document.createElement('canvas'); c.width = 1; c.height = 1;\n    return /^data:image\\/webp/.test(c.toDataURL('image/webp')) ? 'image/webp' : 'image/jpeg';\n  } catch (e) { return 'image/jpeg'; }\n})();\n\nfunction charsT(n) {\n  n = Number(n) || 0;\n  return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');\n}\n\nfunction encAt(g, w0, h0, scale, q) {\n  var cw = Math.max(1, Math.round(w0 * scale)), ch = Math.max(1, Math.round(h0 * scale));\n  var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;\n  var x = cv.getContext('2d');\n  if (!x) return null;\n  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, cw, ch);\n  x.drawImage(g, 0, 0, cw, ch);\n  var data = '';\n  try { data = cv.toDataURL(IMG_TYPE2, q); } catch (e) { data = ''; }\n  if (!data) return null;\n  return { dataUrl: data, mime: IMG_TYPE2, w: cw, h: ch, chars: data.length, resized: true };\n}\n\nfunction fitImg(g, w0, h0, safe) {\n  var fit = Math.min(1400 / w0, 1400 / h0, 1);\n  var best = encAt(g, w0, h0, fit, 0.78);\n  if (best && best.chars <= safe) return best;\n  var lo = 0.12, hi = 1.0, okBest = null, mid, i, cur;\n  for (i = 0; i < 6; i++) {\n    mid = (lo + hi) / 2;\n    cur = encAt(g, w0, h0, fit * mid, 0.62);\n    if (cur && cur.chars <= safe) { okBest = cur; lo = mid; } else { hi = mid; }\n  }\n  if (!okBest) return best || encAt(g, w0, h0, fit * 0.12, 0.5);\n  var up = encAt(g, w0, h0, okBest.w / w0, 0.78);\n  if (up && up.chars <= safe) return up;\n  return okBest;\n}\n\nreadImg = function (file) {\n  return new Promise(function (resolve, reject) {\n    var fr = new FileReader();\n    fr.onerror = function () { reject(new Error('사진을 읽지 못했습니다')); };\n    fr.onload = function () {\n      var raw = String(fr.result || ''), g = new Image();\n      g.onerror = function () { reject(new Error('사진 형식을 읽지 못했습니다')); };\n      g.onload = function () {\n        var w0 = g.naturalWidth || g.width || 0, h0 = g.naturalHeight || g.height || 0;\n        var mime0 = file.type || 'image/png';\n        if (!w0 || !h0) { reject(new Error('사진 크기를 읽지 못했습니다')); return; }\n        if (raw.length <= IMG_KEEP_CHARS2 && (mime0 === 'image/png' || mime0 === 'image/jpeg')) {\n          resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, chars: raw.length, resized: false });\n          return;\n        }\n        var o = fitImg(g, w0, h0, IMG_SAFE_CHARS2);\n        if (!o) { resolve({ dataUrl: raw, mime: mime0, w: w0, h: h0, chars: raw.length, resized: false }); return; }\n        if (o.chars > IMG_MAX_CHARS2) o.tooBig = true;\n        resolve(o);\n      };\n      g.src = raw;\n    };\n    fr.readAsDataURL(file);\n  });\n};\n\nattach = function (w, file, name) {\n  var k = kOf(w);\n  if (!file || !/^image\\//.test(file.type || '')) { hint(w, '사진 파일만 붙일 수 있습니다 (화면 캡처·PNG·JPG 등).'); return; }\n  hint(w, '사진을 준비하는 중…');\n  readImg(file).then(function (o) {\n    if (o && o.tooBig) {\n      IMGW[k] = null; showTh(k);\n      hint(w, '⚠️ 이 사진은 아무리 줄여도 시트 한 칸(5만 자)에 들어가지 않습니다. 화면에서 필요한 부분만 잘라 캡처해 주시거나, 더 작은 사진으로 다시 붙여 주세요.');\n      return;\n    }\n    o.name = String(name || file.name || '사진').slice(0, 120);\n    IMGW[k] = o;\n    showTh(k);\n    hint(w, '📷 사진 1장이 첨부되었습니다 (' + o.w + '×' + o.h + ' · ' + charsT(o.chars) + '자' + (o.resized ? ' · 자동 압축' : '') + ') — [저장]을 누르면 메모와 함께 저장됩니다.');\n  }).catch(function (e) { hint(w, '사진을 붙이지 못했습니다 — ' + ((e && e.message) || '읽기 오류')); });\n};\n\nshowTh = function (k) {\n  var box = $('th-' + k), im = $('thi-' + k), tx = $('tht-' + k), o = IMGW[k];\n  if (!box) return;\n  if (!o) { box.hidden = true; if (im) im.removeAttribute('src'); if (tx) tx.textContent = ''; return; }\n  if (im) im.src = o.dataUrl;\n  if (tx) tx.textContent = '📷 ' + (o.name || '사진') + ' · ' + o.w + '×' + o.h + ' · ' + charsT(o.chars) + '자' + (o.resized ? ' (자동 압축)' : '');\n  box.hidden = false;\n};\n\n/* ② post — 응답이 JSON 이고 ok:true 일 때만 성공 */\npost = function (payload) {\n  var body = JSON.stringify(payload);\n  function again() {\n    return fetch(U, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })\n      .then(function () { return { ok: null, unverified: true }; });\n  }\n  return fetch(U, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' })\n    .then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); },\n      function () { return null; })\n    .then(function (o) {\n      if (!o) return again();\n      if (!o.status || o.status >= 400) throw new Error('시트 응답 HTTP ' + o.status);\n      var j = null;\n      try { j = JSON.parse(o.text); } catch (e) { }\n      if (!j) {\n        var m = String(o.text || '').match(/Exception:[^<]{0,300}/);\n        var msg = m ? m[0].replace(/\\s+/g, ' ').split('Required permissions')[0].trim() : '시트가 저장을 받지 못했습니다(응답 형식 오류)';\n        if (msg.length > 120) msg = msg.slice(0, 120) + '…';\n        try { console.warn('[메모장] 시트 저장 응답 전문:', String(o.text || '').slice(0, 600)); } catch (e2) { }\n        throw new Error(msg);\n      }\n      if (j.ok === false) throw new Error(j.error ? ('시트: ' + j.error) : '시트가 저장을 거부했습니다');\n      return j;\n    });\n};\n\n/* ③ norm — 행 번호·사진 유무 */\nnorm = function (it) {\n  if (it == null) return null;\n  if (typeof it === 'string') return { page: '공통', memo: it, time: '', image: '', row: 0, photo: false };\n  if (Object.prototype.toString.call(it) === '[object Array]') return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || ''), image: String(it[3] || ''), row: 0, photo: false };\n  var page = it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : '');\n  var memo = it.memo != null ? it.memo : (it['메모'] != null ? it['메모'] : (it.content != null ? it.content : (it.text != null ? it.text : (it['내용'] != null ? it['내용'] : ''))));\n  var time = it.time != null ? it.time : (it['시간'] != null ? it['시간'] : (it.date != null ? it.date : (it.at != null ? it.at : (it.timestamp != null ? it.timestamp : ''))));\n  var image = it.image != null ? it.image : (it['이미지'] != null ? it['이미지'] : (it.imageUrl != null ? it.imageUrl : (it['사진'] != null ? it['사진'] : '')));\n  var row = it.row != null ? (parseInt(it.row, 10) || 0) : 0;\n  var photo = !!it.photo || (it.hasImage != null ? !!it.hasImage : false);\n  return { page: String(page), memo: String(memo), time: String(time), image: String(image), row: row, photo: photo };\n};\n\nfunction openRowImg(row, nm, btn) {\n  if (!row) { if (btn && btn.firstChild) btn.firstChild.textContent = '⚠️ 사진 정보가 없습니다'; return; }\n  if (btn && btn.disabled) return;\n  if (btn) btn.disabled = true;\n  var tx = btn ? btn.querySelector('span') : null, old = tx ? tx.textContent : '';\n  if (tx) tx.textContent = '사진 불러오는 중…';\n  fetch(U + '?image=' + encodeURIComponent(row), { method: 'GET', cache: 'no-store' })\n    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })\n    .then(function (j) {\n      var u = String((j && j.image) || '').trim();\n      if (!u) throw new Error('사진이 비어 있습니다');\n      if (btn) btn.disabled = false;\n      if (tx) tx.textContent = old;\n      openLb(u, nm);\n    })\n    .catch(function () {\n      if (btn) btn.disabled = false;\n      if (tx) tx.textContent = '⚠️ 사진을 불러오지 못했습니다 — 다시 눌러 주세요';\n    });\n}\n\ndraw = function (w, list) {\n  var box = $(w === 'common' ? 'l-common' : 'l-page');\n  if (!box) return;\n  if (!list.length) {\n    box.innerHTML = '<div class=\"empty\">' + (err ? '아직 불러오지 못했습니다. [↻ 새로고침]을 눌러 주세요.' : '저장된 메모가 없습니다.') + '</div>';\n    return;\n  }\n  box.innerHTML = list.slice().reverse().map(function (x) {\n    var t = timeText(x.time), u = String(x.image || '').trim(), nm = esc(String(x.memo || '첨부 사진').slice(0, 40)), pic = '';\n    if (u) {\n      pic = '<button type=\"button\" class=\"picb\" data-img=\"' + esc(u) + '\" data-name=\"' + nm + '\"><img class=\"pic\" src=\"' + esc(u) + '\" alt=\"첨부 사진 미리보기\" loading=\"lazy\" onerror=\"window.__v27fb(this)\"></button>' +\n        '<span class=\"picn\">📷 눌러서 크게 보기</span>';\n    } else if (x.photo) {\n      pic = '<button type=\"button\" class=\"picb\" data-row=\"' + esc(String(x.row || '')) + '\" data-name=\"' + nm + '\" style=\"padding:4px 10px;line-height:1.4;cursor:pointer;text-align:left\">' +\n        '<span style=\"font-size:11.5px;font-weight:800;color:#0F2238\">📷 사진 보기</span></button>' +\n        '<span class=\"picn\">📷 눌러서 크게 보기</span>';\n    }\n    return '<div class=\"item\">' + (t ? '<span class=\"t\">' + esc(t) + '</span>' : '') +\n      '<div class=\"m\">' + esc(x.memo) + '</div>' + pic + '</div>';\n  }).join('');\n  Array.prototype.forEach.call(box.querySelectorAll('.picb'), function (b) {\n    b.addEventListener('click', function () {\n      var u = b.getAttribute('data-img') || '';\n      if (u) openLb(u, b.getAttribute('data-name') || '');\n      else openRowImg(b.getAttribute('data-row') || '', b.getAttribute('data-name') || '', b);\n    });\n  });\n};\n\n/* ① save — 확인 전에는 비우지 않는다 */\nsave = function (w) {\n  if (busy) return;\n  var page = (w === 'common') ? '공통' : PAGE;\n  var ta = $(w === 'common' ? 't-common' : 't-page');\n  var memo = (ta && ta.value ? ta.value : '').trim();\n  var im = IMGW[kOf(w)];\n  if (!memo && !im) { hint(w, '적은 내용이 없습니다. 한 줄이라도 적거나 [📷 사진]으로 사진을 붙여 주세요.'); if (ta) ta.focus(); return; }\n  if (!memo && im) memo = '📷 사진';\n  var beforeRow = 0;\n  (items || []).forEach(function (x) { var r = parseInt(x.row, 10) || 0; if (r > beforeRow) beforeRow = r; });\n  busy = true;\n  var btn = $(w === 'common' ? 's-common' : 's-page');\n  if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }\n  hint(w, im ? '사진을 함께 보내는 중…' : '저장 중…');\n  var payload = { page: page, memo: memo };\n  if (im) {\n    payload.imageBase64 = String(im.dataUrl).split(',')[1] || '';\n    payload.imageMime = im.mime || 'image/jpeg';\n    payload.imageName = im.name || '사진';\n  }\n  post(payload).then(function () {\n    return load().then(function (list) {\n      var hit = null;\n      (list || []).forEach(function (x) {\n        if (String(x.memo).trim() !== memo) return;\n        if (pageKey(x.page) !== pageKey(page)) return;\n        var r = parseInt(x.row, 10) || 0;\n        if (r && r <= beforeRow) return;\n        hit = x;\n      });\n      if (!hit) {\n        hint(w, '⚠️ 저장하지 못했습니다 — 시트 목록에서 확인되지 않습니다. 적은 내용과 사진은 그대로 두었습니다. 내용을 복사해 두시고 잠시 뒤 [저장]을 다시 눌러 주세요.');\n        return;\n      }\n      var imgOk = !im || !!(String(hit.image || '').trim() || hit.photo);\n      if (ta) ta.value = '';\n      if (im && imgOk) clearImg(kOf(w), true);\n      stopVoice();\n      if (imgOk) hint(w, '저장했습니다. (' + page + (im ? ' · 사진 1장' : '') + ')');\n      else hint(w, '⚠️ 글은 저장했지만 사진은 시트에 들어가지 않았습니다 — 시트 프로그램(Code.gs)이 예전 버전일 수 있습니다. 사진만 다시 보내시려면 [저장]을 한 번 더 눌러 주세요.');\n    }, function () {\n      hint(w, '저장 요청은 보냈지만 목록을 확인하지 못했습니다 — 잠시 뒤 [↻ 새로고침]으로 확인해 주세요. 적은 내용은 그대로 두었습니다.');\n    });\n  }).catch(function (e) {\n    hint(w, '⚠️ 저장하지 못했습니다 — ' + ((e && e.message) || '연결 오류') + ' · 적은 내용과 사진은 그대로 두었습니다. 잠시 뒤 [저장]을 다시 눌러 주세요.');\n  }).then(function () {\n    busy = false;\n    if (btn) { btn.disabled = false; btn.textContent = '저장'; }\n  });\n};\n";
   var WIN_EXTRA3 = "/* ===== v29 (2026-12-07): [↗ 새 창으로] 메모장 — 4건 중 3건 =====\n   ① 카드마다 [✏️ 수정] [🗑️ 삭제]  (Apps Script v29 action update/delete)\n   ② [📍 화면 짚기] — 이 창은 본 화면을 볼 수 없으므로, 본 화면(window.opener)에\n      핀 모드를 부탁하고(postMessage) 본 화면이 꽂은 핀 줄 [📍1 요소 / x,y] 을 받아 입력칸에 넣는다.\n   ③ 사진 여러 장 — 파일 선택 multiple · 썸네일 여러 개 + 개별 ✕ · 장당 4만 자 이하\n      · 첫 사진은 글과 같은 행, 나머지는 사진마다 행 하나(글은 첫 행)로 차례로 보낸다\n   ④ 메모 딱지는 본 화면 몫(이 창에는 없다).\n   ※ 저장(POST)·불러오기(GET) 주소와 v28 의 오류 확인 방식은 그대로 쓴다. */\nvar IMGS3 = { common: [], page: [] };\nvar EDIT3 = { common: null, page: null };\nvar CARDS3 = { common: [], page: [] };\n\nfunction k3(w) { return w === 'common' ? 'common' : 'page'; }\n\n/* v29 확인 핑 — 수정·삭제는 시트 Code.gs 가 v29일 때만 보낸다(아니면 아무것도 보내지 않는다) */\nvar V29OK = null;\nfunction v29ok() {\n  if (V29OK !== null) return Promise.resolve(V29OK);\n  return fetch(U + '?ping=v29', { method: 'GET', cache: 'no-store' })\n    .then(function (r) { return r.json(); })\n    .then(function (j) { V29OK = !!(j && Number(j.v) >= 29); return V29OK; })\n    .catch(function () { V29OK = false; return false; });\n}\nfunction arr3(k) { if (!IMGS3[k]) IMGS3[k] = []; return IMGS3[k]; }\nfunction saveBtn3(w) { return $(w === 'common' ? 's-common' : 's-page'); }\nfunction showEdit3(w) {\n  var k = k3(w), e = EDIT3[k], chip = $('ed-' + w), tx = $('edt-' + w), btn = saveBtn3(w);\n  if (chip) chip.hidden = !e;\n  if (tx && e) tx.textContent = (timeText(e.time) || '저장된 메모') + ' · ' + (e.page || PAGE);\n  if (btn) btn.textContent = e ? '수정 저장' : '저장';\n}\n\n/* ---- ③ 여러 장 썸네일 ---- */\nshowTh = function (k) {\n  var box = $('th-' + k), list = $('thl-' + k), tx = $('tht-' + k), arr = arr3(k);\n  if (!box) return;\n  if (!arr.length) { box.hidden = true; if (list) list.innerHTML = ''; if (tx) tx.textContent = ''; return; }\n  if (list) {\n    list.innerHTML = arr.map(function (o, i) {\n      return '<span class=\"tc\"><img src=\"' + o.dataUrl + '\" alt=\"첨부 사진 ' + (i + 1) + '\">' +\n        '<button type=\"button\" class=\"tcx\" onclick=\"winPhotoRemove(\\'' + k + '\\',' + i + ')\" title=\"이 사진 빼기\" aria-label=\"' + (i + 1) + '번째 사진 빼기\">✕</button>' +\n        '<i>' + (i + 1) + '</i></span>';\n    }).join('');\n  }\n  if (tx) tx.textContent = '📷 ' + arr.length + '장 (장당 ' + arr.map(function (o) { return charsT(o.chars); }).join(' / ') + '자)' +\n    (arr.some(function (o) { return o.resized; }) ? ' · 자동 압축' : '');\n  box.hidden = false;\n};\n\nattach = function (w, file, name) {\n  var k = kOf(w);\n  if (!file || !/^image\\//.test(file.type || '')) { hint(w, '사진 파일만 붙일 수 있습니다 (화면 캡처·PNG·JPG 등).'); return; }\n  hint(w, '사진을 준비하는 중…');\n  readImg(file).then(function (o) {\n    if (o && o.tooBig) {\n      hint(w, '⚠️ 이 사진은 아무리 줄여도 시트 한 칸(5만 자)에 들어가지 않습니다. 화면에서 필요한 부분만 잘라 캡처해 주시거나, 더 작은 사진으로 다시 붙여 주세요.');\n      return;\n    }\n    o.name = String(name || file.name || '사진').slice(0, 120);\n    arr3(k).push(o);\n    showTh(k);\n    hint(w, '📷 사진 ' + arr3(k).length + '장이 첨부되었습니다 (' + o.w + '×' + o.h + ' · ' + charsT(o.chars) + '자' +\n      (o.resized ? ' · 자동 압축' : '') + ') — [저장]을 누르면 메모와 함께 저장됩니다.');\n  }).catch(function (e) { hint(w, '사진을 붙이지 못했습니다 — ' + ((e && e.message) || '읽기 오류')); });\n};\n\nclearImg = function (k, quiet) {\n  IMGS3[k] = [];\n  showTh(k);\n  if (!quiet) hint(k, '첨부한 사진을 모두 취소했습니다.');\n};\n\nwindow.winPhotoRemove = function (k, i) {\n  var arr = arr3(k);\n  if (i >= 0 && i < arr.length) arr.splice(i, 1);\n  showTh(k);\n  hint(k, '📷 사진을 뺐습니다 — ' + arr.length + '장 남았습니다.');\n};\n\n/* ---- ① 카드 + 수정·삭제 ---- */\ndraw = function (w, list) {\n  var box = $(w === 'common' ? 'l-common' : 'l-page');\n  if (!box) return;\n  CARDS3[w] = list.slice().reverse();\n  if (!list.length) {\n    box.innerHTML = '<div class=\"empty\">' + (err ? '아직 불러오지 못했습니다. [↻ 새로고침]을 눌러 주세요.' : '저장된 메모가 없습니다.') + '</div>';\n    return;\n  }\n  box.innerHTML = CARDS3[w].map(function (x, i) {\n    var t = timeText(x.time), u = String(x.image || '').trim(), nm = esc(String(x.memo || '첨부 사진').slice(0, 40)), pic = '';\n    if (u) {\n      pic = '<button type=\"button\" class=\"picb\" data-img=\"' + esc(u) + '\" data-name=\"' + nm + '\"><img class=\"pic\" src=\"' + esc(u) + '\" alt=\"첨부 사진 미리보기\" loading=\"lazy\" onerror=\"window.__v27fb(this)\"></button>' +\n        '<span class=\"picn\">📷 눌러서 크게 보기</span>';\n    } else if (x.photo) {\n      pic = '<button type=\"button\" class=\"picb\" data-row=\"' + esc(String(x.row || '')) + '\" data-name=\"' + nm + '\" style=\"padding:4px 10px;line-height:1.4;cursor:pointer;text-align:left\">' +\n        '<span style=\"font-size:11.5px;font-weight:800;color:#0F2238\">📷 사진 보기</span></button>' +\n        '<span class=\"picn\">📷 눌러서 크게 보기</span>';\n    }\n    return '<div class=\"item\">' + (t ? '<span class=\"t\">' + esc(t) + '</span>' : '') +\n      '<div class=\"m\">' + esc(x.memo) + '</div>' + pic +\n      '<div class=\"acts\">' +\n      '<button type=\"button\" onclick=\"winMemoEdit(\\'' + w + '\\',' + i + ')\" title=\"이 메모의 글을 입력칸으로 옮겨 고칩니다\">✏️ 수정</button>' +\n      '<button type=\"button\" class=\"ad\" onclick=\"winMemoDelete(\\'' + w + '\\',' + i + ')\" title=\"이 메모를 시트에서 지웁니다(되돌릴 수 없음)\">🗑️ 삭제</button>' +\n      '</div></div>';\n  }).join('');\n  Array.prototype.forEach.call(box.querySelectorAll('.picb'), function (b) {\n    b.addEventListener('click', function () {\n      var u = b.getAttribute('data-img') || '';\n      if (u) openLb(u, b.getAttribute('data-name') || '');\n      else openRowImg(b.getAttribute('data-row') || '', b.getAttribute('data-name') || '', b);\n    });\n  });\n};\n\nwindow.winMemoEdit = function (w, i) {\n  var x = (CARDS3[w] || [])[i];\n  if (!x) return;\n  var k = k3(w);\n  EDIT3[k] = { row: parseInt(x.row, 10) || 0, time: x.time || '', page: x.page || PAGE, memo: x.memo || '' };\n  var ta = $(w === 'common' ? 't-common' : 't-page');\n  if (ta) { ta.value = x.memo || ''; ta.focus(); }\n  showEdit3(w);\n  hint(w, '✏️ 수정 모드 — 글을 고친 뒤 [수정 저장]을 누르면 시트의 같은 줄이 바뀝니다. (사진은 그대로 둡니다)');\n};\n\nwindow.winMemoCancel = function (w) {\n  var k = k3(w);\n  if (!EDIT3[k]) return;\n  EDIT3[k] = null;\n  showEdit3(w);\n  hint(w, '수정을 취소했습니다 — 입력칸에 적은 글은 그대로 두었습니다.');\n};\n\nwindow.winMemoDelete = function (w, i) {\n  var x = (CARDS3[w] || [])[i];\n  if (!x) return;\n  var who = (x.page || PAGE) + ' · ' + (timeText(x.time) || '저장된 메모');\n  if (!confirm('이 메모를 삭제할까요?\\n\\n[' + who + ']\\n' + String(x.memo || '').slice(0, 120) +\n    '\\n\\n구글 시트에서도 지워지며 되돌릴 수 없습니다.')) return;\n  hint(w, '삭제하는 중…');\n  v29ok().then(function (ok) {\n    if (!ok) {\n      hint(w, '⚠️ 시트 프로그램(Code.gs)이 v29가 아닙니다 — v29 코드를 붙여넣고 새 버전으로 배포한 뒤 다시 눌러 주세요. (아무것도 보내지 않았습니다)');\n      return;\n    }\n    post({ action: 'delete', row: parseInt(x.row, 10) || 0, timestamp: x.time || '', page: x.page || '', memo: x.memo || '' })\n    .then(function () {\n      return load().then(function (list) {\n        var still = (list || []).some(function (y) {\n          return String(y.time || '') === String(x.time || '') && String(y.memo || '') === String(x.memo || '');\n        });\n        if (still) { hint(w, '⚠️ 시트에서 삭제가 확인되지 않았습니다 — 잠시 뒤 [↻ 새로고침]으로 확인해 주세요.'); return; }\n        hint(w, '🗑️ 삭제했습니다. (' + (x.page || PAGE) + ')');\n      });\n    }, function () {\n      hint(w, '삭제 요청은 보냈지만 목록을 확인하지 못했습니다 — 잠시 뒤 [↻ 새로고침]으로 확인해 주세요.');\n    })\n    .catch(function (e) { hint(w, '⚠️ 삭제하지 못했습니다 — ' + ((e && e.message) || '연결 오류')); });\n  });\n};\n\n/* ---- 저장 (수정 / 여러 장) ---- */\nsave = function (w) {\n  if (busy) return;\n  if (EDIT3[k3(w)]) {\n    v29ok().then(function (ok) {\n      if (!ok) {\n        hint(w, '⚠️ 시트 프로그램(Code.gs)이 v29가 아닙니다 — v29 코드를 붙여넣고 새 버전으로 배포한 뒤 다시 눌러 주세요. (아무것도 보내지 않았습니다)');\n        return;\n      }\n      saveNow(w);\n    });\n    return;\n  }\n  saveNow(w);\n};\nsaveNow = function (w) {\n  if (busy) return;\n  var k = k3(w);\n  var page = (w === 'common') ? '공통' : PAGE;\n  var ta = $(w === 'common' ? 't-common' : 't-page');\n  var memo = (ta && ta.value ? ta.value : '').trim();\n  var ed = EDIT3[k];\n  if (ed && ed.page) page = ed.page;          /* 수정은 원래 페이지를 그대로 유지한다 */\n  var ims = arr3(k).slice();\n  if (!memo && !ims.length) { hint(w, '적은 내용이 없습니다. 한 줄이라도 적거나 [📷 사진]으로 사진을 붙여 주세요.'); if (ta) ta.focus(); return; }\n  if (!memo && ims.length) memo = '📷 사진';\n  if (ed && !memo) { hint(w, '수정할 내용을 적어 주세요. (지우려면 카드의 [🗑️ 삭제]를 누르세요)'); if (ta) ta.focus(); return; }\n  if (ed && ims.length) { hint(w, '수정 저장에는 사진을 함께 보낼 수 없습니다 — 사진을 빼거나 [취소] 뒤 새로 저장해 주세요.'); return; }\n  var beforeRow = 0;\n  (items || []).forEach(function (x) { var r = parseInt(x.row, 10) || 0; if (r > beforeRow) beforeRow = r; });\n  var payloads = [];\n  if (ed) {\n    payloads.push({ action: 'update', row: parseInt(ed.row, 10) || 0, timestamp: ed.time || '', page: page, memo: memo, oldMemo: ed.memo || '' });\n  } else {\n    var first = { page: page, memo: memo };\n    if (ims.length) {\n      first.imageBase64 = String(ims[0].dataUrl).split(',')[1] || '';\n      first.imageMime = ims[0].mime || 'image/jpeg';\n      first.imageName = ims[0].name || '사진';\n    }\n    payloads.push(first);\n    for (var n = 1; n < ims.length; n++) {\n      payloads.push({\n        page: page,\n        memo: '📷 사진 ' + (n + 1) + '/' + ims.length + (memo !== '📷 사진' ? ' · ' + memo : ''),\n        imageBase64: String(ims[n].dataUrl).split(',')[1] || '',\n        imageMime: ims[n].mime || 'image/jpeg',\n        imageName: ims[n].name || '사진'\n      });\n    }\n  }\n  busy = true;\n  var btn = saveBtn3(w);\n  if (btn) { btn.disabled = true; btn.textContent = ed ? '수정 중…' : '저장 중…'; }\n  hint(w, ed ? '수정 저장 중…' : (ims.length ? '사진 1/' + payloads.length + '장 저장 중…' : '저장 중…'));\n  var done = 0;\n  function step() {\n    if (done >= payloads.length) return Promise.resolve();\n    done++;\n    if (!ed && ims.length) hint(w, '사진 ' + done + '/' + payloads.length + '장 저장 중…');\n    return post(payloads[done - 1]).then(step);\n  }\n  step().then(function () {\n    return load().then(function (list) {\n      if (ed) {\n        var hit = null;\n        (list || []).forEach(function (y) { if ((parseInt(y.row, 10) || 0) === ed.row) hit = y; });\n        if (!hit || String(hit.memo).trim() !== memo) {\n          hint(w, '⚠️ 수정이 시트에서 확인되지 않았습니다 — 적은 내용은 그대로 두었습니다. [↻ 새로고침] 뒤 다시 눌러 주세요.');\n          return;\n        }\n        if (ta) ta.value = '';\n        EDIT3[k] = null;\n        showEdit3(w);\n        stopVoice();\n        hint(w, '✏️ 수정했습니다. (' + (hit.page || page) + ')');\n        return;\n      }\n      var fresh = (list || []).filter(function (y) {\n        var r = parseInt(y.row, 10) || 0;\n        return r > beforeRow && pageKey(y.page) === pageKey(page);\n      });\n      var textHit = fresh.some(function (y) { return String(y.memo).trim() === memo; });\n      var imgRows = fresh.filter(function (y) { return !!(String(y.image || '').trim() || y.photo); });\n      if (!ims.length && !textHit) {\n        hint(w, '⚠️ 저장하지 못했습니다 — 시트 목록에서 확인되지 않습니다. 적은 내용과 사진은 그대로 두었습니다. 잠시 뒤 [저장]을 다시 눌러 주세요.');\n        return;\n      }\n      if (ims.length && (!textHit || imgRows.length < ims.length)) {\n        hint(w, '⚠️ ' + ims.length + '장 중 ' + imgRows.length + '장만 시트에 들어갔습니다 — 사진과 글은 그대로 두었습니다. 잠시 뒤 [저장]을 다시 눌러 주세요.');\n        return;\n      }\n      if (ta) ta.value = '';\n      if (ims.length) clearImg(k, true);\n      stopVoice();\n      hint(w, '저장했습니다. (' + page + (ims.length ? ' · 사진 ' + ims.length + '장' : '') + ')');\n    }, function () {\n      hint(w, '저장 요청은 보냈지만 목록을 확인하지 못했습니다 — 잠시 뒤 [↻ 새로고침]으로 확인해 주세요. 적은 내용은 그대로 두었습니다.');\n    });\n  }).catch(function (e) {\n    hint(w, '⚠️ 저장하지 못했습니다 — ' + ((e && e.message) || '연결 오류') + ' · 적은 내용과 사진은 그대로 두었습니다. 잠시 뒤 [저장]을 다시 눌러 주세요.');\n  }).then(function () {\n    busy = false;\n    if (btn) { btn.disabled = false; showEdit3(w); if (!EDIT3[k]) btn.textContent = '저장'; }\n  });\n};\n\n/* ---- ② [📍 화면 짚기] — 본 화면에 부탁 ---- */\nwindow.winPinAsk = function (w) {\n  try {\n    if (!window.opener || window.opener.closed) {\n      hint(w, '이 창은 본 화면과 연결되어 있지 않습니다. 본 화면의 [📝 메모장]에서 [📍 화면 짚기]를 쓰세요.');\n      return;\n    }\n    window.opener.postMessage({ type: 'pickle-memo-pin-request', which: w }, '*');\n    hint(w, '📍 본 화면에서 짚을 곳을 클릭하세요… (본 화면이 앞으로 나옵니다)');\n    try { window.opener.focus(); } catch (e) { }\n  } catch (e) {\n    hint(w, '📍 요청을 보내지 못했습니다 — ' + ((e && e.message) || '연결 오류'));\n  }\n};\nwindow.addEventListener('message', function (e) {\n  if (!window.opener || e.source !== window.opener) return;\n  var d = e.data || {};\n  if (d.type !== 'pickle-memo-pin') return;\n  var w = (d.which === 'common') ? 'common' : 'page';\n  var ta = $(w === 'common' ? 't-common' : 't-page');\n  if (ta && d.text) {\n    ta.value = (ta.value ? ta.value.replace(/\\s*$/, '') + '\\n' : '') + d.text;\n    ta.scrollTop = ta.scrollHeight;\n  }\n  hint(w, '📍 핀이 메모에 적혔습니다: ' + String(d.text || '').slice(0, 80));\n});\n\n/* ---- 파일 선택·붙여넣기 다시 연결 (여러 장) ---- */\n(function () {\n  ['common', 'page'].forEach(function (w) {\n    var fi = $('f-' + w);\n    if (fi) {\n      var nf = fi.cloneNode(true);          /* v27 이 붙인 '한 장만' 처리기를 떼어 낸다 */\n      fi.parentNode.replaceChild(nf, fi);\n      nf.addEventListener('change', function () {\n        var files = [], i;\n        for (i = 0; i < (nf.files ? nf.files.length : 0); i++) files.push(nf.files[i]);\n        nf.value = '';\n        var chain = Promise.resolve();\n        files.forEach(function (f) { chain = chain.then(function () { return attach(w, f, f.name || '사진'); }); });\n      });\n    }\n    var ph = $('ph-' + w);\n    if (ph) ph.addEventListener('click', function () { var e2 = $('f-' + w); if (e2) e2.click(); });\n    var pb = $('pn-' + w);\n    if (pb) pb.addEventListener('click', function () { window.winPinAsk(w); });\n    var ex = $('edx-' + w);\n    if (ex) ex.addEventListener('click', function () { window.winMemoCancel(w); });\n  });\n  document.addEventListener('paste', function (e) {\n    var dt = e.clipboardData;\n    if (!dt) return;\n    var t = e.target;\n    var w = (t && t.id === 't-common') ? 'common' : (t && t.id === 't-page') ? 'page' : '';\n    if (!w) return;\n    var files = [], i;\n    if (dt.items && dt.items.length) {\n      for (i = 0; i < dt.items.length; i++) {\n        if (dt.items[i].kind === 'file' && /^image\\//.test(dt.items[i].type || '')) {\n          var f = dt.items[i].getAsFile();\n          if (f) files.push(f);\n        }\n      }\n    }\n    if (!files.length && dt.files && dt.files.length) {\n      for (i = 0; i < dt.files.length; i++) if (/^image\\//.test(dt.files[i].type || '')) files.push(dt.files[i]);\n    }\n    if (!files.length) return;\n    e.preventDefault();\n    e.stopPropagation();\n    files.forEach(function (f2) { attach(w, f2, '붙여넣은 화면 캡처'); });\n  }, true);\n})();\n";
-  WIN_JS = WIN_JS.split('/*__V27_EXTRA__*/').join(WIN_EXTRA + '\n' + WIN_EXTRA2 + '\n' + WIN_EXTRA3);
+  var WIN_EXTRA4 = "/* ===== v30 (2026-12-07): 새 창에서도 [🏷️ 메모 딱지 붙이기] · [👁️ 검수표시 ON/OFF] =====\n   이 창은 본 화면을 그릴 수 없으므로, 버튼을 누르면 본 화면(window.opener)에 부탁한다.\n   - 🏷️ : 본 화면이 딱지 붙이기 모드로 들어가고, 붙이면 'pickle-memo-tag-saved' 로 알려 온다.\n   - 👁️ : 본 화면의 body.hide-qa 를 켜고 끈다. 결과는 'pickle-memo-qa-state' 로 돌아온다. */\n(function () {\n  var ta = document.getElementById('tagadd'), qb = document.getElementById('qa');\n  function hp(t) { hint('page', t); }\n  if (ta) {\n    ta.addEventListener('click', function () {\n      try {\n        if (!window.opener || window.opener.closed) { hp('이 창은 본 화면과 연결되어 있지 않습니다 — 본 화면의 [📝 메모장]에서 [🏷️]를 쓰세요.'); return; }\n        window.opener.postMessage({ type: 'pickle-memo-tag-request' }, '*');\n        hp('🏷️ 본 화면에서 딱지를 붙일 곳을 클릭하세요… (본 화면이 앞으로 나옵니다)');\n        try { window.opener.focus(); } catch (e) { }\n      } catch (e) { hp('🏷️ 본 화면에 요청을 보내지 못했습니다.'); }\n    });\n  }\n  if (qb) {\n    qb.addEventListener('click', function () {\n      try {\n        if (!window.opener || window.opener.closed) { hp('이 창은 본 화면과 연결되어 있지 않습니다.'); return; }\n        window.opener.postMessage({ type: 'pickle-memo-qa-toggle' }, '*');\n      } catch (e) { }\n    });\n  }\n  window.winQaSet = function (hidden) {\n    var b = document.getElementById('qa');\n    if (b) b.textContent = hidden ? '👁️ 검수표시 OFF' : '👁️ 검수표시 ON';\n    hint('page', hidden ? '👁️ 검수표시 OFF — 본 화면의 딱지를 모두 숨겼습니다.' : '👁️ 검수표시 ON — 본 화면의 딱지가 보입니다.');\n  };\n  window.winTagSaved = function (text) {\n    hint('page', '🏷️ 본 화면에 딱지를 붙였습니다: ' + String(text || '').slice(0, 60));\n    load().catch(function () { });\n  };\n  try {\n    if (window.opener && !window.opener.closed) window.opener.postMessage({ type: 'pickle-memo-qa-ask' }, '*');\n  } catch (e) { }\n})();";
+  WIN_JS = WIN_JS.split('/*__V27_EXTRA__*/').join(WIN_EXTRA + '\n' + WIN_EXTRA2 + '\n' + WIN_EXTRA3 + '\n' + WIN_EXTRA4);
 
   function buildMemoWinDoc(page) {
     var pgJson = JSON.stringify(String(page || '1페이지'));
@@ -29203,9 +29315,18 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
       winPinBase = nm;
       winPinnedName = '';
       pushPageToWin(nm);
+      try { window.v26MemoQaPush(document.body.classList.contains('hide-qa')); } catch (e2) { }
     } catch (err) { }
   });
   window.v26MemoPushPage = pushPageToWin;
+
+  /* v30 — [↗ 새 창으로]의 👁️ 검수표시 상태를 새 창에 알린다 */
+  window.v26MemoQaPush = function (hidden) {
+    try {
+      if (!memoWin || memoWin.closed) return;
+      memoWin.postMessage({ type: 'pickle-memo-qa-state', hidden: !!hidden }, '*');
+    } catch (e) { }
+  };
 
   window.v26MemoPopWindow = function () {
     var page = (window.v26Memo && window.v26Memo.pageName) ? window.v26Memo.pageName() : '1페이지';
@@ -29312,88 +29433,393 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
 
 <script>
 /* ==========================================================================
-   v29 116·200 — 화면 위 작은 메모 딱지(.memo-sticky-tag)
-   · 판단이 필요한 곳(폰트·농도, 여백, 신호등, 핀 예시)에 작은 노란 딱지를 띄운다.
-   · [작업중] > «검수표시 ON»(body:not(.hide-qa))일 때만 보이고, «검수표시 OFF»와
-     인쇄(@media print)에서는 절대 보이지 않는다. CSS 한 줄로 통째 제거할 수 있다.
-   · 딱지를 누르면 메모장이 열리고 [🏷️N] 문구가 입력칸에 들어간다.
+   v30 (2026-12-07) — 화면 위 메모 딱지(🏷️) 직접 붙이기 · 지우기
+   --------------------------------------------------------------------------
+   · [🏷️ 메모 딱지 붙이기] → 화면에서 붙일 곳을 클릭 → 짧은 글을 적으면
+     그 자리(x,y)에 노란 포스트잇 딱지가 바로 붙는다.
+   · 딱지마다 [✕] 버튼 — 누르면 구글 시트에서도 함께 지운다.
+   · 구글 시트에는 v29 Code.gs 그대로 add / delete 로 저장한다(서버 수정 없음).
+       페이지 = 지금 화면(예: 1페이지)
+       메모   = [🏷️ 딱지 | x=123 y=456 | 요소] 내용
+     → 새로고침·재방문해도 목록을 읽어 그 자리에 다시 그린다.
+   · [작업중] 👁️ 검수표시 OFF(body.hide-qa) · 인쇄 · 고객 화면에서는 보이지 않는다.
+   · [↗ 새 창으로] 메모장의 [🏷️]·[👁️] 버튼은 postMessage 로 이 본 화면에 부탁한다.
    ========================================================================== */
 (function () {
   'use strict';
-  var TAGS = [
-    { sel: '#search_screen h1', text: '제목 글씨·농도 확인', n: 1 },
-    { sel: '#search_screen .search-bar', text: '입력칸·버튼 여백 확인', n: 2 },
-    { sel: '#r-signal-big', text: '신호등 색·농도 확인', n: 3 },
-    { sel: '#v22-memo-btn', text: '핀·딱지 예시', n: 4 }
-  ];
-  var layer = null;
-  var made = [];
+  var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
+  var TAG_RE = /^\[🏷️\s*딱지\s*\|\s*x=(-?\d+)\s+y=(-?\d+)\s*\|\s*([^\]]*)\]\s*([\s\S]*)$/;
+  var tags = [], pageNow = '', busy = false, hit = null, srcWin = null, form = null, bar = null;
+  var V29 = null;
 
-  function layerEl() {
-    if (!layer) layer = document.getElementById('v29-tag-layer');
-    return layer;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  function anchorLabel(el) {
-    var t = String((el && (el.innerText || el.textContent)) || '').replace(/\s+/g, ' ').trim();
-    return t.slice(0, 28) || (el && el.id ? '#' + el.id : '요소');
+  function pk(p) {
+    var s = String(p == null ? '' : p).replace(/\s+/g, '');
+    if (!s || /^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s)) return '공통';
+    s = s.replace(/페이지$/, '');
+    if (/^[1-5]$/.test(s)) return s + '페이지';
+    return String(p).trim();
   }
-  function build() {
+  function pageName() {
+    try {
+      if (window.v26Memo && window.v26Memo.pageName) return String(window.v26Memo.pageName() || '') || '1페이지';
+    } catch (e) { }
+    return '1페이지';
+  }
+  function layerEl() { return $('v30-tag-layer'); }
+
+  function status(t) {
+    var h = $('v30-bar-hint');
+    if (h) h.textContent = t || '';
+  }
+  function barMsg(t) {
+    var l = $('v30-tag-lead');
+    if (l) l.textContent = t || '';
+  }
+  /* 화면 위에 잠깐 뜨는 안내 — 메모장 창을 접은 뒤에도 결과를 볼 수 있게 */
+  function toast(t) {
+    var el = $('v30-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'v30-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = t;
+    el.hidden = false;
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.hidden = true; }, 3600);
+  }
+
+  /* ---------- 시트 읽기/쓰기 ---------- */
+  function post(payload) {
+    var body = JSON.stringify(payload);
+    return fetch(MEMO_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow'
+    }).then(function (r) {
+      return r.text().then(function (t) { return { status: r.status, text: t }; });
+    }).then(function (o) {
+      if (!o.status || o.status >= 400) throw new Error('시트 응답 HTTP ' + o.status);
+      var j = null;
+      try { j = JSON.parse(o.text); } catch (e) { }
+      if (!j) throw new Error('시트가 저장을 받지 못했습니다(응답 형식 오류)');
+      if (j.ok === false) throw new Error(j.error ? ('시트: ' + j.error) : '시트가 저장을 거부했습니다');
+      return j;
+    });
+  }
+  function v29ok() {
+    if (V29 !== null) return Promise.resolve(V29);
+    return fetch(MEMO_URL + '?ping=v29', { method: 'GET', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { V29 = !!(j && Number(j.v) >= 29); return V29; })
+      .catch(function () { V29 = false; return false; });
+  }
+  /* 시트 반영이 몇 초 늦을 때가 있어, 조건이 맞을 때까지 두어 번 더 읽는다 */
+  function reloadUntil(test, tries) {
+    tries = tries || 3;
+    return reload().then(function (list) {
+      if (test(list) || tries <= 1) return list;
+      return new Promise(function (res) { setTimeout(res, 1300); }).then(function () {
+        return reloadUntil(test, tries - 1);
+      });
+    });
+  }
+  function reload() {
+    return fetch(MEMO_URL, { method: 'GET', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (t) {
+        var j = JSON.parse(t);
+        if (!j || j.ok === false) throw new Error('시트 응답 오류');
+        var arr = j.items || j.list || j.rows || [], out = [];
+        (arr || []).forEach(function (it) {
+          if (!it) return;
+          var memo = String(it.memo != null ? it.memo : (it['메모'] != null ? it['메모'] : ''));
+          var page = String(it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : ''));
+          if (!TAG_RE.test(memo)) return;
+          out.push({ row: it.row, time: it.time || '', page: page, memo: memo });
+        });
+        render(out);
+        return out;
+      });
+  }
+
+  /* ---------- 그리기 ---------- */
+  function render(list) {
+    if (list) tags = list;
     var L = layerEl();
     if (!L) return;
-    TAGS.forEach(function (t) {
-      var el = document.querySelector(t.sel);
-      if (!el) return;
-      var tag = document.createElement('button');
-      tag.type = 'button';
-      tag.className = 'memo-sticky-tag';
-      tag.setAttribute('data-tag', String(t.n));
-      tag.innerHTML = '<span class="n">' + t.n + '</span><span class="tx">🏷️ ' + t.text + '</span>';
-      tag.title = '판단이 필요한 곳 — 누르면 메모장에 이 위치를 적어 둡니다 (검수표시 ON에서만 보임)';
-      tag.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (window.v22MemoOpen) window.v22MemoOpen();
-        setTimeout(function () {
-          var ta = document.getElementById('v22-ta-page');
-          if (ta) {
-            ta.value = (ta.value ? ta.value.replace(/\s*$/, '') + '\n' : '') +
-              '[🏷️' + t.n + ' ' + t.text + ' / ' + anchorLabel(el) + ']';
-            ta.scrollTop = ta.scrollHeight;
-          }
-        }, 160);
+    pageNow = pageName();
+    L.innerHTML = '';
+    var n = 0;
+    (tags || []).forEach(function (x) {
+      var m = TAG_RE.exec(String(x.memo || ''));
+      if (!m) return;
+      var k = pk(x.page);
+      if (k !== '공통' && k !== pk(pageNow)) return;   /* 지금 화면에 붙인 딱지만 보인다 */
+      n++;
+      var tx = parseInt(m[1], 10) || 0, ty = parseInt(m[2], 10) || 0;
+      var vw = window.innerWidth || 1200, vh = window.innerHeight || 800;
+      tx = Math.max(2, Math.min(tx, vw - 60));
+      ty = Math.max(2, Math.min(ty, vh - 28));
+      var el = document.createElement('div');
+      el.className = 'v30-tag';
+      el.setAttribute('data-row', String(x.row || ''));
+      el.style.left = tx + 'px';
+      el.style.top = ty + 'px';
+      el.innerHTML = '<span class="tt"><span class="tn">🏷️</span>' + esc(m[4] || '(내용 없음)') + '</span>' +
+        '<button type="button" class="td" title="이 딱지를 지웁니다 (구글 시트에서도 지워집니다)">✕</button>';
+      el.title = (m[3] || '요소') + ' · x=' + tx + ' y=' + ty;
+      el.querySelector('.td').addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        delTag(x, el);
       });
-      L.appendChild(tag);
-      made.push({ tag: tag, el: el, n: t.n });
+      L.appendChild(el);
     });
+    var cnt = $('v30-tag-count');
+    if (cnt) cnt.textContent = n ? String(n) : '';
+    return n;
   }
-  function place() {
-    var vw = window.innerWidth, vh = window.innerHeight;
-    made.forEach(function (m) {
-      var t = m.tag, el = m.el;
-      var r = el.getBoundingClientRect();
-      if (!r.width || !r.height || r.bottom < 0 || r.top > vh) { t.style.display = 'none'; return; }
-      t.style.display = '';
-      var w = t.offsetWidth || 150, h = t.offsetHeight || 22;
-      var x = Math.min(Math.max(6, r.left), vw - w - 6);
-      var y = r.top - h - 6;
-      if (y < 6) y = Math.min(r.bottom + 6, vh - h - 6);
-      if (y < 6) y = 6;
-      t.style.left = Math.round(x) + 'px';
-      t.style.top = Math.round(y) + 'px';
-    });
-  }
-  function boot() {
-    build();
-    place();
-    var t = null;
-    function again() {
-      if (t) clearTimeout(t);
-      t = setTimeout(place, 80);
+  window.v30TagsRender = function (list) { try { render(list); } catch (e) { } };
+  window.v30TagsReload = function () { return reload().catch(function () { }); };
+
+  /* ---------- 딱지 붙이기 ---------- */
+  function barEl() {
+    if (bar) return bar;
+    bar = $('v30-tag-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'v30-tag-bar';
+      bar.hidden = true;
+      bar.innerHTML = '<span id="v30-tag-lead">🏷️ 메모 딱지 — 붙일 곳을 클릭하세요</span>' +
+        '<button type="button" id="v30-tag-stop">끝내기</button>';
+      document.body.appendChild(bar);
+      var sb = $('v30-tag-stop');
+      if (sb) sb.addEventListener('click', function () { stop(); });
     }
-    window.addEventListener('resize', again);
-    window.addEventListener('scroll', again, true);
-    document.addEventListener('click', again, true);
-    setInterval(place, 700);
+    return bar;
+  }
+  function formEl() {
+    if (form) return form;
+    form = document.createElement('div');
+    form.id = 'v30-tag-form';
+    form.hidden = true;
+    form.innerHTML =
+      '<p class="h">🏷️ 메모 딱지 붙이기</p>' +
+      '<p class="loc" id="v30-tag-form-loc"></p>' +
+      '<textarea id="v30-tag-form-text" maxlength="300" placeholder="예) 제목 글씨가 너무 진합니다 — 한 줄로 적어 주세요"></textarea>' +
+      '<p class="k">Enter = 붙이기 · Shift+Enter = 줄바꿈</p>' +
+      '<div class="r"><button type="button" id="v30-tag-cancel">취소</button>' +
+      '<button type="button" class="p" id="v30-tag-save">붙이기</button></div>';
+    document.body.appendChild(form);
+    $('v30-tag-cancel').addEventListener('click', function () { form.hidden = true; });
+    $('v30-tag-save').addEventListener('click', saveTag);
+    $('v30-tag-form-text').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveTag(); }
+    });
+    return form;
+  }
+  function describe(el) {
+    try {
+      var lab = (el && el.getAttribute) ? (el.getAttribute('aria-label') || el.getAttribute('title') || '') : '';
+      var txt = String((el && (el.innerText || el.textContent)) || '').replace(/\s+/g, ' ').trim();
+      var nm = (lab || txt || (el && el.tagName ? el.tagName.toLowerCase() : '')).slice(0, 30);
+      return nm || '요소';
+    } catch (e) { return '요소'; }
+  }
+  function openForm(cx, cy, el) {
+    var f = formEl();
+    hit = { x: Math.round(cx), y: Math.round(cy), name: describe(el) };
+    $('v30-tag-form-loc').textContent = '위치: x=' + hit.x + ' y=' + hit.y + ' · ' + hit.name;
+    $('v30-tag-form-text').value = '';
+    f.hidden = false;
+    var vw = window.innerWidth || 1200, vh = window.innerHeight || 800;
+    var w = f.offsetWidth || 292, h = f.offsetHeight || 170;
+    var left = Math.min(Math.max(8, cx + 12), vw - w - 8);
+    var top = Math.min(Math.max(8, cy + 12), vh - h - 8);
+    f.style.left = Math.round(left) + 'px';
+    f.style.top = Math.round(top) + 'px';
+    setTimeout(function () { try { $('v30-tag-form-text').focus(); } catch (e) { } }, 30);
+  }
+  function saveTag() {
+    if (busy || !hit) return;
+    var tx = $('v30-tag-form-text');
+    var text = (tx && tx.value ? tx.value : '').replace(/\s+$/, '');
+    if (!text) { status('딱지에 적을 글을 한 줄 넣어 주세요.'); if (tx) tx.focus(); return; }
+    var page = pageName();
+    var nm = String(hit.name || '요소').replace(/[\[\]|]/g, ' ').slice(0, 30);
+    var line = '[🏷️ 딱지 | x=' + hit.x + ' y=' + hit.y + ' | ' + nm + '] ' + text;
+    busy = true;
+    var b = $('v30-tag-save');
+    if (b) { b.disabled = true; b.textContent = '붙이는 중…'; }
+    status('딱지를 붙이는 중…');
+    post({ page: page, memo: line }).then(function () {
+      return reloadUntil(function (list) {
+        return (list || []).some(function (y) {
+          return String(y.memo || '').trim() === line && pk(y.page) === pk(page);
+        });
+      }).then(function (list) {
+        var found = (list || []).some(function (y) {
+          return String(y.memo || '').trim() === line && pk(y.page) === pk(page);
+        });
+        if (!found) {
+          status('⚠️ 딱지를 시트에서 확인하지 못했습니다 — 잠시 뒤 다시 눌러 주세요.');
+          return;
+        }
+        if (form) form.hidden = true;
+        hit = null;
+        stop(true);
+        status('🏷️ 딱지를 붙였습니다. (' + page + ') · 딱지의 [✕]를 누르면 지워집니다.');
+        noteBar('🏷️ 딱지를 붙였습니다 — [✕]를 누르면 지워집니다.');
+        toast('🏷️ 딱지를 붙였습니다 — [✕]를 누르면 지워집니다.');
+        if (srcWin) {
+          try { srcWin.postMessage({ type: 'pickle-memo-tag-saved', text: text }, '*'); } catch (e) { }
+        }
+      });
+    }).catch(function (e) {
+      status('⚠️ 딱지를 붙이지 못했습니다 — ' + ((e && e.message) || '연결 오류'));
+    }).then(function () {
+      busy = false;
+      if (b) { b.disabled = false; b.textContent = '붙이기'; }
+    });
+  }
+
+  function noteBar(t) {
+    var b = barEl();
+    if (!b) return;
+    b.hidden = false;
+    barMsg(t || '');
+    setTimeout(function () {
+      if (!document.body.classList.contains('v30-tag-mode')) b.hidden = true;
+    }, 4500);
+  }
+  function start() {
+    try { if (window.v22PinStop) window.v22PinStop(); } catch (e) { }
+    /* 메모장 창이 화면을 가리면 붙일 곳을 고를 수 없으므로 접는다(새 창은 이미 접혀 있음) */
+    try { if (document.body.classList.contains('v22-memo-open') && window.v22MemoClose) window.v22MemoClose(); } catch (e) { }
+    document.body.classList.add('v30-tag-mode');
+    var b = barEl();
+    if (b) { b.hidden = false; }
+    barMsg('🏷️ 메모 딱지 — 붙일 곳을 클릭하세요');
+    status('🏷️ 화면에서 딱지를 붙일 곳을 클릭하세요… (Esc·[끝내기]로 끝)');
+    try { window.focus(); } catch (e) { }
+  }
+  function stop(quiet) {
+    document.body.classList.remove('v30-tag-mode');
+    if (bar) bar.hidden = true;
+    if (form) form.hidden = true;
+    hit = null;
+    if (!quiet) status('딱지 붙이기를 끝냈습니다.');
+  }
+  window.v30TagStart = function () { start(); };
+  window.v30TagStop = function () { stop(); };
+
+  /* ---------- 삭제 ---------- */
+  function delTag(x, el) {
+    if (busy) return;
+    var m = TAG_RE.exec(String(x.memo || '')) || [];
+    var line = String(m[4] || '').slice(0, 80);
+    if (!confirm('이 딱지를 지울까요?\n\n[' + line + ']\n\n구글 시트에서도 지워지며 되돌릴 수 없습니다.')) return;
+    if (el) el.style.display = 'none';        /* 누르자마자 화면에서 사라지게 (시트 확인은 뒤에서) */
+    busy = true;
+    status('딱지를 지우는 중…');
+    v29ok().then(function (ok) {
+      if (!ok) { busy = false; if (el) el.style.display = ''; status('⚠️ 시트 프로그램이 v29가 아닙니다 — 딱지를 지울 수 없습니다.'); return; }
+      return post({
+        action: 'delete', row: parseInt(x.row, 10) || 0, timestamp: x.time || '',
+        page: x.page || '', memo: x.memo || ''
+      }).then(function () {
+        return reloadUntil(function (list) {
+          return !(list || []).some(function (y) { return String(y.memo || '') === String(x.memo || ''); });
+        }).then(function (list) {
+          var still = (list || []).some(function (y) { return String(y.memo || '') === String(x.memo || ''); });
+          status(still ? '⚠️ 삭제가 확인되지 않았습니다 — 잠시 뒤 [↻ 새로고침]해 주세요.' : '🗑️ 딱지를 지웠습니다.');
+          toast(still ? '⚠️ 삭제가 확인되지 않았습니다 — 잠시 뒤 [↻ 새로고침]해 주세요.' : '🗑️ 딱지를 지웠습니다.');
+        });
+      });
+    }).catch(function (e) {
+      if (el) el.style.display = '';
+      status('⚠️ 딱지를 지우지 못했습니다 — ' + ((e && e.message) || '연결 오류'));
+      toast('⚠️ 딱지를 지우지 못했습니다 — ' + ((e && e.message) || '연결 오류'));
+    }).then(function () { busy = false; });
+  }
+
+  /* ---------- 검수표시 ON/OFF ---------- */
+  function qaHidden() { return document.body.classList.contains('hide-qa'); }
+  function syncQaBtn() {
+    var on = !qaHidden();
+    var b1 = $('btn-qa-toggle'); if (b1) b1.textContent = on ? '👁️ 검수표시 ON' : '👁️ 검수표시 OFF';
+    var b2 = $('v30-qa-toggle'); if (b2) b2.textContent = on ? '👁️ 검수표시 ON' : '👁️ 검수표시 OFF';
+  }
+  function pushQa() {
+    try { if (window.v26MemoQaPush) window.v26MemoQaPush(qaHidden()); } catch (e) { }
+  }
+  function setQa(show) {
+    document.body.classList.toggle('hide-qa', !show);
+    syncQaBtn();
+    pushQa();
+    status(show ? '👁️ 검수표시 ON — 딱지가 보입니다.' : '👁️ 검수표시 OFF — 딱지를 모두 숨겼습니다.');
+  }
+  window.v30QaToggle = function () { setQa(qaHidden()); };
+  var baseQa = window.toggleQaBadges;
+  window.toggleQaBadges = function () {
+    if (typeof baseQa === 'function') { baseQa.apply(this, arguments); }
+    syncQaBtn();
+    pushQa();
+    status(qaHidden() ? '👁️ 검수표시 OFF — 딱지를 모두 숨겼습니다.' : '👁️ 검수표시 ON — 딱지가 보입니다.');
+  };
+
+  /* ---------- 클릭·키 ---------- */
+  document.addEventListener('click', function (e) {
+    if (!document.body.classList.contains('v30-tag-mode')) return;
+    var t = e.target;
+    if (!t) return;
+    if (t.closest && (t.closest('#v22-memo-bg') || t.closest('#v30-tag-layer') ||
+      t.closest('#v30-tag-form') || t.closest('#v30-tag-bar') || t.closest('#v29-pin-layer') ||
+      t.closest('#v29-pin-bar') || t.closest('#v27-lb'))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openForm(e.clientX, e.clientY, t);
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('v30-tag-mode')) {
+      if (form && !form.hidden) { form.hidden = true; e.stopPropagation(); return; }
+      stop();
+      e.stopPropagation();
+    }
+  }, true);
+
+  /* ---------- 새 창 메모장과 연동 ---------- */
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.type === 'pickle-memo-tag-request') {
+      srcWin = e.source || null;
+      start();
+    } else if (d.type === 'pickle-memo-qa-toggle') {
+      setQa(qaHidden());
+    } else if (d.type === 'pickle-memo-qa-ask') {
+      pushQa();
+    }
+  });
+
+  /* ---------- 시작 ---------- */
+  function boot() {
+    var L = document.createElement('div');
+    L.id = 'v30-tag-layer';
+    L.setAttribute('aria-hidden', 'true');
+    var host = document.querySelector('.v22-memo-bg') || document.body;
+    if (host && host.parentNode) host.parentNode.insertBefore(L, host.nextSibling);
+    else document.body.appendChild(L);
+    syncQaBtn();
+    reload().catch(function () { });
+    var shown = '';
+    setInterval(function () {
+      var now = pageName();
+      if (now !== shown) { shown = now; render(); }
+    }, 700);
+    setInterval(function () { reload().catch(function () { }); }, 60000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
