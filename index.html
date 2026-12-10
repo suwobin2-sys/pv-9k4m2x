@@ -3,68 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<!-- [미구현 · 할 일 목록 (2026-12-07 기준, 코드 반영 대기)]
-[2026-12-07 v29 반영 완료 — 구글 메모장 4건]
-- 메모장 행 수정·삭제 (구글 메모장 52행·피클 211번): 카드마다 [✏️ 수정] [🗑️ 삭제]
-  · Apps Script v29 doPost action:"update"/"delete" (row → timestamp+내용 → 페이지+내용 순서로 행 확인)
-- 화면 위 핀 [📍 화면 짚기] (구글 107·199행·피클 196번): 번호 핀 📍1·📍2 + 요소명·좌표를 메모에 자동 기록
-  · 본 창과 [↗ 새 창으로] 메모장 연동(postMessage) — 새 창에서 누르면 본 화면에서 짚는다
-- 사진 여러 장 한 번에 (구글 188행): 파일 선택 multiple · 개별 ✕ · 장당 4만 자 이하 압축
-  · 사진마다 시트 행 하나(글은 첫 행, 나머지는 "📷 사진 2/3") — v28 서버와도 호환
-- 화면 위 작은 메모 딱지 (구글 116·200행): .memo-sticky-tag — body:not(.hide-qa)에서만 보이고 인쇄·고객 화면 숨김
-[2026-12-07 v30 반영 완료 — 새 창 전면 개편 · 메모 딱지 직접 부착]
-- [↗ 새 창으로]에 본창과 같은 모든 메뉴: 🏷️ 메모 딱지 붙이기 · 👁️ 검수표시 ON/OFF · 📷 사진(여러 장) · 📍 화면 짚기 · 🎙️ 음성입력 · ✏️ 수정 · 🗑️ 삭제 · 저장 · ↻ 새로고침 · 페이지 선택칸
-  · 🏷️·👁️는 postMessage 로 본 화면에 부탁한다(새 창은 본 화면을 그릴 수 없음)
-- 고정 예시 딱지 4개(#search_screen h1·.search-bar·#r-signal-big·#v22-memo-btn) 완전 삭제 — 이제 사용자가 붙인 딱지만 보인다
-- 사용자가 화면 위치를 클릭해 직접 붙이는 메모 딱지(🏷️): 클릭 → 짧은 글 → 노란 포스트잇, 딱지마다 [✕] 삭제
-  · 구글 시트 v29 그대로 add/delete 사용, 메모 칸 머리표 [🏷️ 딱지 | x=.. y=.. | 요소] 내용 → 새로고침·재방문에도 유지
-[대표 사이트]
-- 3D·드론뷰 샘플 (메모 131·136: 1p 나대지 건축·3D·드론뷰 샘플)
-- AI 강제집행 영상 (메모 134: 강제집행 절차 AI 영상)
-- X-Ray 투시 (메모 154: 3p X-Ray 투시 권리표시)
-- 짜장·짬뽕 비교 카드 (메모 209③·210③: 소유자 4번 카드 비교 카드 2장)
-- 낙찰가율 가로 막대 (메모 156: 3p 낙찰가율 분포 가로 막대 전환)
-- 변동 사항 깜빡임 (메모 159: 마이페이지 변동 사항 빨간 깜빡임)
-- 오피스텔 용도 문구 (메모 160: 3p 오피스텔 용도 전환 쉬운 설명)
-- 휴대폰 본인인증 (메모 172: 1p 정식 회원가입 휴대폰 인증)
-- 유형별 테스트 팝업 (메모 164: 1p/마이페이지 유형별 실제 사건 8건 테스트 팝업)
-- 신호등 3색 깜빡임 (메모 200: 3p 주의·위험·매우위험 깜빡임)
-- 3p 조회/명세서 배지 (메모 173: 3p 사건번호 조회 / 명세서 무료 분석 배지)
 
-[공통 규칙]
-- 접속 IP 처리방침 안내 (시트 130행: 개인정보 처리방침에 접속 IP·지역 기록 한 줄 추가)
-
-[공통 작성 기준 — 항상 적용]
-1. 용어 일치·혼용 금지 (표준_용어_금지어_기준.md)
-   - 기본 4~5글자 이하 원칙, 같은 의미 용어 혼용 금지
-   - 최초매각가(감정가 X), 최저매각가(최저가 X), 최선순위 설정/설정일(말소기준권리 X), 임차보증금(보증금·전세금 단독 X), 낙찰일(낙찰일자 X), 배당종기/배당신청일(배당요구종기일 X), 등기부등본(혼용 X), 낙찰자/매수인(혼용 X), 상태(안전·주의·위험)
-2. 같은 페이지 내 동일 표현 반복 금지·디자인 원칙 (디자인_작성시_유의사항_메모장.md)
-   - 같은 화면·문단 내 동일 표현/안내문 반복 금지, 오타·금지어 0건
-   - 쇼윈도 진열(핵심 기능 전면에), 습관적 바깥 박스·좌우 세로 테두리선 금지, 가로·세로 줄맞춤 편차 0.000px
-   - 송달 표기 시 도달(교부·보충송달) / 송달간주(발송·우편송달) / 공시송달 구분
-3. 네이버 비교 글꼴·크기·농도·행간 기준 (글자_기준표.md, 2026-12-06 확정)
-   - 전 화면 명조(Noto Serif KR 등 serif) 통일, 본문 13.5~14px(#20293A), 제목 23~24px/17.5px(#1B3654), 보조·안내문 12.6~12.8px(#333B47)
-   - 본문(네이버 PC 12~13px·#333보다 한 단계 크고 짙음)은 줄이지 않고 그대로 유지, 글씨 키움·농도 변경 시 줄바꿈·높이 변동 0
-[작업·검수·보고 규칙 — 항상 적용]
-1. 쇼윈도·조명·제작검수 원칙 (쇼윈도_조명_제작검수_원칙.md): 핵심 기능·데이터는 전면 배치, 수정 후 눈으로 직접 확인
-2. 버전 관리 전파 규칙 (버전_관리_규칙.md): 새 버전 확정 시 예약 액션·[작업중] 미리보기·연결 문서를 최신으로 함께 갱신(배포는 사용자 허락 후)
-3. 7단계 검수·보고 형식 (작업_보고_형식.md): 1.메모장 2.항목 3.이행(적용 위치 수) 4.결과 5.화면 6.작동 7.환경배포 — 1~7번 번호로 보고
-
-[6개 문서 보완 — 미구현·공통 기준]
-- 마이페이지 B2C·B2B 구성 기준 (마이페이지_B2C_B2B_구성_메모장.md): 내 사건함·B2B 유치·총괄 관리자 5대 메뉴 유지
-- 5단계 관리자모드 미구현 (5단계_관리자모드_임시메모장.md): B2C 의견·오류 보내기 및 무료 쿠폰 지급, 기준 변경 이력 아코디언, 회원 목록 가입일자 열
-- 복수데이터 필드표시 표준안 (복수데이터_필드표시_표준안.md): 소유자 외 N명 명단보기, 건물만/토지만 매각, 대지·답 혼합 및 농취증 배지, 임차인 아코디언
-- 물건유형별 테스트 12대 분류 (물건유형별_테스트_분류표.md): 초단순·다수임차인·건물만·토지만·농지·대지권하자·공유지분·유치권·선순위가처분가등기·복수건물·임차인경매·신탁부동산 12종 검증
-
-[참고 · 환경·안내 문서 (18개 문서 100% 일치)]
-1. 프로젝트 개요·로컬 실행 (README.md): 권리분석 리포트(right-analysis-site) · 데모 계정(박근하 법률사무소) 및 무료 체험 잠금 구조
-2. GitHub Pages 배포 정보 (github_pages_info.md): 저장소 suwobin2-sys/pv-9k4m2x, 라이브 https://suwobin2-sys.github.io/pv-9k4m2x/ (main 브랜치, robots.txt 검색 차단)
-3. 경매 데이터 API 4곳 비교 (경매_데이터_API_4곳_비교_결과.md): 1순위 하이픈(경매다, 월 10만+건당 150원, 재배포 서면 승인 필요), 지지옥션·엔트릭·태인경매 비교 및 변호사법(법률사무소 문곡 명의/사실정보만 제공) 제약
-
-[2026-12-07 사용자 확정 사항]
-- (3번) 오늘(12-07) 밤 수집분부터 건물·토지 면적 및 청구금액 추출 적용(이전 분은 별도 지시 시)
-- (4번) 대표 사이트 파일 분리는 현재 보류, 기능 완성·상용화 시점에 피클이 사용자에게 먼저 다시 물어볼 것
--->
 <title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v48 (2026-12-10 · 소유자·채무자 화면)</title>
 <style>
   :root {
@@ -6134,10 +6073,10 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
 
 <main class="wrap">
 
-  <!-- 로그인 · 회원가입 : 진짜 로그인 화면은 이 1곳뿐 (2. 로그인 탭) -->
+  
 <section id="login_screen" style="display:none;">
   <div class="v20-auth">
-    <!-- 로그인 -->
+    
     <div id="auth-login">
       <div class="field"><label for="li-id">아이디</label><input id="li-id" value="b2c" placeholder="b2c · b2b · admin" autocomplete="username" /></div>
       <div class="field"><label for="li-pw">비밀번호</label><input id="li-pw" type="password" value="1234" placeholder="기본 1234" autocomplete="current-password" /></div>
@@ -6154,7 +6093,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
       </div>
     </div>
 
-    <!-- 회원가입: B2C 단일 간편 가입 (B2B 구분 탭 없음) -->
+    
     <div id="auth-signup" style="display:none;">
       <h1 class="v20-auth-h">회원가입</h1>
       <div class="field"><label for="su-email">이메일 (아이디)</label><input id="su-email" placeholder="hong@example.com" /></div>
@@ -6194,7 +6133,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   </div>
 </section>
 
-<!-- 1번 화면: 사건 입력 (구글형 검색 · 첫 화면) -->
+
 <section id="search_screen" style="display:none;">
   <div style="text-align:center; margin-top:26px;">
     <h1 style="margin-bottom:8px;">경매 부동산 권리분석</h1>
@@ -6305,7 +6244,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   </div>
 </section>
 
-<!-- 임시 부가기능 모음 (20 · 29번: 3페이지에서 분리) -->
+
 <section id="addon_screen" style="display:none;">
   <div style="margin-bottom:8px; text-align:left;"><span class="qa-badge qa-later" style="font-size:13px; font-weight:800; padding:4px 10px;">부가기능 모음 (임시 · 정식 오픈 시 하나씩 연결)</span></div>
 
@@ -6332,10 +6271,10 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
 </section>
 
 
-<!-- 3페이지: 권리분석 결과 (v3 · 두괄식 결론 우선 · 1~8번) -->
+
   <section id="result_screen" style="display:none;">
 
-    <!-- 26번: 여러 건 동시 분석 시 사건 이동 바 -->
+    
     <div class="queue-bar" id="queue-bar" style="display:none;">
       <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
         <strong class="qb-idx" id="q-idx">1 / 1</strong>
@@ -6361,9 +6300,9 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
         <div class="tiny" id="r-title-sub">조회 기준일시 · 공적 공부 및 매각물건명세서 기준</div>
       </div>
 
-      <!-- 44 · 45 · 48번: 1. 물건 기본 정보를 맨 위에 고정 (접기 없음 · 스크롤해도 제목 줄 유지) -->
+      
       <div class="basic-wrap" id="r-basic">
-        <!-- 82번: 고정(스티키) 범위 = 제목 ~ 매각 대상 -->
+        
         <div class="basic-sticky-v9" id="r-basic-sticky">
           <div class="basic-head" id="r-basic-bar">
             <span class="t">물건 기본 정보</span>
@@ -6375,7 +6314,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
         <div class="basic-grid basic-grid-rest" id="r-basic-body-rest"></div>
       </div>
 
-      <!-- 60번: 2. 핵심 결론 (큰 번호 ② · 2~3줄 핵심 요약) -->
+      
       <div class="item v7item concl safe" id="item-1" data-no="1">
         <div class="item-head concl-head" id="r-concl-head">
           <span class="no n-green" id="r-concl-no">1</span>
@@ -6400,7 +6339,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
         <button class="btn sm" id="btn-open-all" onclick="toggleAllItems()">전체 펼치기</button>
       </div>
 
-      <!-- 22 · 28번: 1~8번 항목 -->
+      
       <div id="r-items"></div>
 
       <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);" class="export-row">
@@ -6434,7 +6373,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   </section>
 
 
-  <!-- 3단계 하위: 임차인 전체 보기 -->
+  
   <section id="tenants_screen" style="display:none;">
     <div style="margin-bottom:8px; text-align:left;"><span class="qa-badge qa-later" style="font-size:13px; font-weight:800; padding:4px 10px;">3-1. 임차인 전체 보기</span></div>
     <div class="card">
@@ -6448,7 +6387,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
     </div>
   </section>
 
-  <!-- 3단계 하위: 제시외 물건 전체 보기 -->
+  
   <section id="extrabldg_screen" style="display:none;">
     <div style="margin-bottom:8px; text-align:left;"><span class="qa-badge qa-later" style="font-size:13px; font-weight:800; padding:4px 10px;">3-2. 제시외 물건 전체 보기</span></div>
     <div class="card">
@@ -6462,7 +6401,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
     </div>
   </section>
 
-  <!-- 3단계 하위: 매각 제외 물건 전체 보기 -->
+  
   <section id="excl_screen" style="display:none;">
     <div style="margin-bottom:8px; text-align:left;"><span class="qa-badge qa-later" style="font-size:13px; font-weight:800; padding:4px 10px;">3-3. 매각 제외 물건 전체 보기</span></div>
     <div class="card">
@@ -6476,7 +6415,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
     </div>
   </section>
 
-  <!-- 4페이지: 출력 리포트 (v3 · 공식 서류 격식 · 부동산 목록 기본 첨부 · 별지 자동 분리) -->
+  
   <section id="print_screen" style="display:none;">
     <div class="no-print" id="print-demo-note" style="display:none; margin-bottom:10px; padding:9px 12px; border:1px solid #C6D8FA; background:#F5F9FF; border-radius:9px; font-size:12.5px; font-weight:700; color:#1B4D9B;">지금은 <strong>예시 사건</strong> 출력물입니다. 내 사건으로 출력하려면 1. 사건검색에서 사건을 선택하세요.</div>
 
@@ -6505,7 +6444,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   </section>
 
 
-  <!-- 5. 마이페이지 · 관리자 (B2C / B2B / 총괄 관리자 분리) -->
+  
 <section id="mypage_screen" style="display:none;">
   <div class="card v4-mp-head">
     <div class="v4-headline">
@@ -6520,7 +6459,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
       <button class="btn sm" onclick="openMyPage('admin')">← 총괄 관리자로 돌아가기</button>
     </div>
 
-    <!-- B2C 상단 1줄 요약 바 -->
+    
     <div class="v4-sumbar" id="v4-sum-b2c">
       <span>남은 유료 이용권 <strong class="num" id="v4-b2c-paid-tickets">3</strong>건</span>
       <span class="dot">·</span>
@@ -6530,7 +6469,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
       <button class="btn sm" onclick="openModal('modal-b2b-register')">🏢 B2B 거래처 등록 / 전환</button>
     </div>
 
-    <!-- B2B 상단 요약 바 -->
+    
     <div class="v4-sumbar" id="v4-sum-b2b" style="display:none;">
       <span>보유 이용권 <strong class="num">999</strong>건</span>
       <span class="dot">·</span>
@@ -6540,7 +6479,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
       <span class="chip">B2B 거래처 · 무료 초대 링크 발급 가능</span>
     </div>
 
-    <!-- 총괄 관리자 요약 바 -->
+    
     <div class="v4-sumbar" id="v4-sum-admin" style="display:none; background:#FFF7F7; border-color:#F2B5B5;">
       <span style="color:#991B1B;">피라미드 최상단 · B2C 기본 기능 + B2B 전용 기능 전체 포함</span>
       <span class="sp"></span>
@@ -6549,7 +6488,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
       <button class="btn sm primary" id="v4-dm-shortcut" onclick="openModal('modal-dm-shortcut')">✉️ DM 메일머지 바로가기</button>
     </div>
 
-    <!-- 탭 (진입 시 첫 탭이 메인) -->
+    
     <div class="v4-tabs" id="v4-tabs-b2c">
       <button class="active" data-v4tab="cases" onclick="v4Tab('b2c','cases')">📁 내 사건함</button>
       <button data-v4tab="pay" onclick="v4Tab('b2c','pay')">💳 결제·이용권</button>
@@ -6572,7 +6511,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
     </div>
   </div>
 
-  <!-- ================= B2C 마이페이지 (4탭) ================= -->
+  
   <div id="mp-view-b2c" style="display:none;">
 
     <div class="card v4-pane mp-money" id="mp-money-b2c"></div>
@@ -6671,7 +6610,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
     </div>
   </div>
 
-  <!-- ================= B2B 마이페이지 (4탭) ================= -->
+  
   <div id="mp-view-b2b" style="display:none;">
 
     <div class="card v4-pane" id="v4-pane-b2b-cases">
@@ -6805,7 +6744,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
     </div>
   </div>
 
-  <!-- ================= 총괄 관리자 (조상길 님 전용 5메뉴) ================= -->
+  
   <div id="mp-view-admin" style="display:none;">
 
     <div class="card v4-pane" id="v4-pane-admin-sales">
@@ -6884,7 +6823,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   </div>
 </section>
 
-<!-- 모달: 다시 보기 기준일 경고 -->
+
 <div class="modal-bg" id="modal-again"><div class="modal" style="max-width:560px;">
   <div style="margin-bottom:6px;"><span class="badge b-yellow">⚠️ 기준일 경고</span></div>
   <h2>과거 조회 자료입니다</h2>
@@ -6896,7 +6835,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   <button class="btn" style="width:100%; margin-top:8px;" onclick="closeModal('modal-again')">닫기</button>
 </div></div>
 
-<!-- 모달: DM 메일머지 바로가기 -->
+
 <div class="modal-bg" id="modal-dm-shortcut"><div class="modal" style="max-width:520px;">
   <div style="margin-bottom:6px;"><span class="badge b-blue">✉️ 별도 단독 프로그램</span></div>
   <h2>DM 메일머지 바로가기</h2>
@@ -6912,12 +6851,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
 
 </main>
 
-<!-- ===================================================================
-     v21 (2026-12-04) — 192번: '작업중' > 📑 등기부등본 보기 (독립 화면)
-     · 2026-12-10 사장님 지시 — srcdoc 복사본을 걷어내고 «registry-sample.html» 파일을 직접 부른다
-       (파일을 고치면 이 화면이 그대로 바뀐다. 예전에는 복사본이 있어 고쳐도 화면이 그대로였다)
-     · iframe 안에서만 샘플의 CSS·JS 가 돈다 → 기존 1~5페이지와 충돌 0건
-     =================================================================== -->
+
 <section id="registry_sample_screen" aria-label="등기부등본 요약 샘플 (독립 화면)"
          style="display:none; margin:0; padding:0;">
   <iframe id="registry_sample_frame"
@@ -6926,7 +6860,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
           src="registry-sample.html"></iframe>
 </section>
 
-<!-- 모달: 약관 / 결제 / 피클 전화하기 -->
+
 <div class="modal-bg" id="modal-invite"><div class="modal">
   <div style="margin-bottom:6px;"><span class="qa-badge qa-later" style="font-size:11.5px;">[임시 팝업 #00-P1] 내 초대 현황 (추천인)</span></div>
   <h2>내 초대 현황 (지인 소개 피드백)</h2>
@@ -7178,7 +7112,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   </div>
 </div></div>
 
-<!-- 21번: 검색 결과 별도 팝업창 -->
+
 <div class="modal-bg" id="modal-search-results"><div class="modal" style="max-width:680px;">
   <div id="sr-head"></div>
   <div id="sr-list" style="margin-top:10px;"></div>
@@ -7191,7 +7125,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   </div>
 </div></div>
 
-<!-- 23번: 최초 1회 입찰자 / 소유자·채무자 분기 -->
+
 <div class="modal-bg" id="modal-role-select"><div class="modal" style="max-width:540px;">
   <div style="margin-bottom:6px;"><span class="qa-badge qa-later" style="font-size:11.5px;">[최초 1회] 이용 목적 선택</span></div>
   <h2>어떤 목적으로 오셨나요?</h2>
@@ -22710,25 +22644,7 @@ function removeBatchCase(uid, ev) {
   else bindFrame();
 })();
 </script>
-<!-- ===================================================================
-     v29 (2026-12-05) — '작업중' > 🚇 소유자·채무자 화면 v5 (4단락 · 확정 13개 역 ·
-       타원 밖 역명/날짜 · 7일 막대 · 공탁금 3중 연출 · 흐르는 진행 방향 · 빨간 안내문)
-     · srcdoc iframe 안에서만 샘플의 CSS·JS 가 돈다 → 기존 1~5페이지와 충돌 0건
-     · 샘플 HTML(downloads/소유자_노선도_샘플_v5.html)을
-       통째로 넣고, 겹치는 [📝 메모장] 버튼 하나만 CSS 로 감췄다
-       (본 페이지 우측 상단 메모장이 이 화면에서 '소유자·채무자 화면' 으로 기록한다 — v50: 이름표에서 버전 숫자를 뺐다)
-     · 2026-12-05 2차 수정 — 작은 열차가 1→2→3번을 지나 4번 앞에 1.8초 정지한 뒤
-       1번으로 돌아가 끝없이 반복 주행(무한 루프). 고객용 owner-sample.html 은 메모 UI 완전 숨김
-       v28b — iframe 안 내용만 v4b 로 교체(공탁금 금액 병기 표기). 1~5페이지 코드는 v28 그대로
-       v29 — iframe 안 내용만 실사건(수원지방법원 2025타경58287) v5 로 교체. 1~5페이지 코드는 v28b 그대로
-       v33 — iframe 안 내용만 v32 조회 화면(사건번호 + 본인 확인 → [조회] · QR · 물건 여러 개)으로 교체.
-             버전 표기 4곳(제목·작업중 배지·메뉴 라벨·페이지 제목)과 메모장 페이지 이름을 v33 으로 통일. 1~5페이지 코드는 v32 그대로
-       v34 — iframe 안 내용만 v34(시트 85~89행 + 유튜브 6개 + 19:34 미통과 전건)로 교체. 버전 표기·메모장 페이지 이름 v34. 1~5페이지 코드는 그대로
-       v37 — iframe 안 내용만 v37(고유번호 용어 통일)로 교체. 버전 표기·메모장 페이지 이름 v37. 샘플에 관리자 메모 UI 가 없어 감출 버튼 0개. 1~5페이지 코드는 그대로
-       v38 — iframe 안 내용만 v38(노선도 전면 개편: 슬라이드 바 1~13 · 당구공 3색/2색 · 말풍선 · 주황 카드 · 낙찰 전 사건)로 교체. 버전 표기·메모장 페이지 이름 v38. 1~5페이지 코드는 그대로
-       v39 — iframe 안 내용만 v39(역 번호 동그라미 통일 · 공 아래 이름 줄 정렬 · 큰 당구공 하나가 2.2초마다 색 전환 · 날짜 줄 통일 · 카드 높이 고정)로 교체. 버전 표기는 v39, 메모장 페이지 이름은 기존 저장분 보존을 위해 v38 그대로. 1~5페이지 코드는 그대로
-       v40 — iframe 안 내용만 v40(Ⅰ 안내문 말풍선 · 4·5번 글씨 150% · 회생·파산·주황 7일 막대 감춤 · 영상 미리보기 말풍선 · 날짜 띄어쓰기 · 숫자 칸 폭 고정 · 면적 수집분 · 카드 바닥 «관련 질문으로 바로 가기» · 상담 연결 네이버 폼 · 당구공 눌러 멈춤)로 교체. 버전 표기는 v40, 메모장 페이지 이름은 기존 저장분 보존을 위해 v38
-     =================================================================== -->
+
 <section id="owner_sample_screen" aria-label="소유자·채무자 화면 (독립 화면)"
          style="display:none; margin:0; padding:0;">
   <iframe id="owner_sample_frame"
@@ -22738,7 +22654,7 @@ function removeBatchCase(uid, ev) {
           src="owner-sample.html"></iframe>
 </section>
 
-<!-- ================= v27 194·195·197·198·199·203번 [📝 메모장] 2중 메모장 (공통 + 이 페이지 · 사진 첨부) ================= -->
+
 <div class="v22-memo-bg" id="v22-memo-bg" hidden>
   <div class="v22-memo" role="dialog" aria-modal="false" aria-labelledby="v22-memo-title">
     <div class="v22-memo-head" id="v26-memo-head" title="이곳을 잡고 끌면 창을 옮길 수 있습니다 (뒷배경은 가리지 않습니다)">
@@ -22819,7 +22735,7 @@ function removeBatchCase(uid, ev) {
   </div>
 </div>
 
-<!-- ================= v27 195번 첨부 사진 크게 보기(라이트박스) ================= -->
+
 <div class="v27-lb" id="v27-lb" hidden>
   <div class="v27-lb-box">
     <img id="v27-lb-img" alt="첨부한 사진 크게 보기">
@@ -22832,7 +22748,7 @@ function removeBatchCase(uid, ev) {
 <div id="v29-pin-layer" aria-hidden="true"></div>
 <div id="v29-tag-layer" aria-hidden="true"></div>
 
-<!-- ================= v22 178번 ④ 현황조사서 원문 보기 ================= -->
+
 <div class="v22-memo-bg" id="modal-v22-survey" hidden>
   <div class="v22-memo v22-sv" role="dialog" aria-modal="true" aria-labelledby="v22-survey-title">
     <div class="v22-memo-head">
