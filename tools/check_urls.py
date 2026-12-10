@@ -31,11 +31,21 @@ UA = 'Mozilla/5.0 (pickle url checker)'
 # ---------- 배포 전(--local) 검사 규칙 ----------
 #  사장님 지시(2026-12-10): «미리보기 iframe 안에 옛 화면을 srcdoc 로 복사해 두면 파일을 고쳐도 화면이 안 바뀐다.
 #  그래서 배포 전에 ① srcdoc 0곳 ② 파일을 직접 부름 ③ 남색 v48 ④ 두 파일 버전 일치 ⑤ 부르는 파일이 실제로 있음 을 본다.»
+#  사장님 결정(2026-12-10 ③): 이름표(«소유자·채무자 화면 v48»)에서 버전 숫자를 뻈다.
+#  → ④ 의 대조값은 «사이트 전체 버전 표기(전체 통합 프로토타입 vNN)» 로 읽고, 이름표에 버전 숫자가 남아 있으면(⑤-b) 막는다.
+#  사장님 지시(2026-12-10 v51): srcdoc 복사본을 «모든» iframe 에서 걷어낸다 — 소유자 화면뿐 아니라 «등기부등본 보기»(registry_sample_frame)까지.
+#  → ② srcdoc 0곳은 index.html 안 모든 iframe 을 본다. ⑥ 등기부등본 틀은 registry-sample.html 을 직접 부르고, 그 파일이 저장소에 있으며
+#     지금 화면의 내용(🟡 확인 필요 3대 경로 구역 = class="guide3")을 잃지 않았는지까지 본다(옛 33,272바이트 판본으로 되돌아가는 것을 막는 장치).
 LOCAL_DEF = {
     'index': 'index.html',
     'owner': 'owner-sample.html',
     'frame_id': 'owner_sample_frame',
     'frame_src': 'owner-sample.html',
+    'registry': 'registry-sample.html',
+    'reg_frame_id': 'registry_sample_frame',
+    'reg_frame_src': 'registry-sample.html',
+    'registry_min_bytes': 20000,
+    'registry_markers': ['class="guide3"', 'v22 덧씌움'],
     'navy': '#0F1B2D',
     'navy_min': 4,
     'require_version_match': True,
@@ -110,24 +120,46 @@ def _has_attr(pairs, name):
     return any(k == name for k, _ in pairs)
 
 
+OWNER_LABEL = r'소유자\s*[·ㆍ\.]?\s*채무자\s*화면'
+# 이름표(화면 이름) 바로 뒤에 버전 숫자가 붙은 꼴 — «소유자·채무자 화면 v48», «소유자·채무자 화면 (v48 · …)»
+LABEL_VERSION = OWNER_LABEL + r'\s*(?:\(\s*|\[\s*|[가-힣]{0,4}\s*)v(\d{1,3})'
+
+
+def _strip_comments(text):
+    """주석을 지운다 — 지난 이력에 남은 옛 이름표(«소유자·채무자 화면 v38»)는 검사 대상이 아니다.
+    HTML 주석 <!-- --> 와 CSS/JS 덩어리 주석 /* */ 를 지운다."""
+    text = re.sub(r'<!--.*?-->', '', text, flags=re.S)
+    text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
+    return text
+
+
 def _owner_own_version(text):
     """owner-sample.html 이 스스로 적은 최신 버전 번호 (v48 (2026-12-10) 같은 꼴)."""
     hits = re.findall(r'\bv(\d{1,3})\s*\(\d{4}-\d{2}-\d{2}\)', text)
     return max(int(h) for h in hits) if hits else None
 
 
-def _index_stated_owner_version(index_text, frame_title):
-    """index.html 이 «소유자·채무자 화면 vNN» 이라고 적은 버전. 미리보기 틀 제목을 먼저 본다."""
-    pat = r'소유자\s*[·ㆍ\.]?\s*채무자\s*화면\s*\(?\s*v(\d{1,3})'
+def _index_stated_version(index_text, frame_title):
+    """index.html 이 적은 소유자 화면 버전 → (버전 또는 None, 어디서 읽었는지).
+    ① 이름표에 버전이 남아 있으면 그 값(옛 방식)  ② 사장님 결정(2026-12-10 ③)으로 이름표에서 숫자를 뺐으므로
+    사이트 전체 버전 표기(«전체 통합 프로토타입 vNN» · «현재 화면 버전 vNN»)로 대조한다."""
+    bare = _strip_comments(index_text)
     if frame_title:
-        m = re.search(pat, frame_title)
+        m = re.search(LABEL_VERSION, frame_title)
         if m:
-            return int(m.group(1))
-    hits = [int(x) for x in re.findall(pat, index_text)]
-    if not hits:
-        return None
-    # 여러 값이 있으면 가장 많이 적힌 것 (같으면 큰 값)
-    return max(set(hits), key=lambda v: (hits.count(v), v))
+            return int(m.group(1)), '이름표(미리보기 틀 제목)'
+    hits = [int(x) for x in re.findall(LABEL_VERSION, bare)]
+    if hits:
+        # 여러 값이 있으면 가장 많이 적힌 것 (같으면 큰 값)
+        return max(set(hits), key=lambda v: (hits.count(v), v)), '이름표'
+    for where, pat in (('사이트 버전 표기(제목의 «전체 통합 프로토타입»)',
+                        r'전체\s*통합\s*프로토타입\s*v(\d{1,3})'),
+                       ('사이트 버전 표기(«현재 화면 버전»)',
+                        r'현재\s*화면\s*버전\s*v(\d{1,3})')):
+        m = re.search(pat, bare)
+        if m:
+            return int(m.group(1)), where
+    return None, None
 
 
 def _local_refs(tags):
@@ -227,6 +259,61 @@ def check_local(root, cfg=None):
         '미리보기 틀이 «src="%s"» 로 파일을 직접 부름 — 1곳 이상이어야 함, 실측 %d곳%s'
         % (want_src, src_ok, ('' if not frame_srcs else ' (src=%r)' % frame_srcs)))
 
+    # ②-b index.html 안 «모든» iframe 에 srcdoc 0곳 (2026-12-10 v51 — 등기부등본 복사본까지 포함)
+    all_frames = [pairs for tag, pairs in scan.tags if tag == 'iframe']
+    srcdoc_any = sum(1 for p in all_frames if _has_attr(p, 'srcdoc'))
+    srcdoc_attr = len(re.findall(r'\ssrcdoc\s*=', _strip_comments(index_text), re.I))
+    facts['iframe_count'] = len(all_frames)
+    facts['iframe_srcdoc'] = max(srcdoc_any, srcdoc_attr)
+    add('any-srcdoc', srcdoc_any == 0 and srcdoc_attr == 0,
+        'index.html 안 모든 iframe 의 srcdoc — 0곳이어야 함, 실측 %d곳(iframe %d개 중 %d개·원문 %d곳)'
+        % (max(srcdoc_any, srcdoc_attr), len(all_frames), srcdoc_any, srcdoc_attr))
+
+    # ③-b 등기부등본 틀(id=registry_sample_frame) — 파일 직접 호출 + 그 파일이 저장소에 있음 + 화면 내용 보존
+    reg_id = c.get('reg_frame_id') or 'registry_sample_frame'
+    reg_frames = [pairs for pairs in all_frames if _attrs(pairs).get('id') == reg_id]
+    facts['registry_frame_count'] = len(reg_frames)
+    if not reg_frames:
+        add('reg-frame', False, '등기부등본 틀(id="%s")을 %s 안에서 찾지 못했습니다' % (reg_id, c['index']))
+    else:
+        reg_want = c.get('reg_frame_src') or 'registry-sample.html'
+        reg_srcs = [_attrs(p).get('src', '') for p in reg_frames]
+        reg_ok = sum(1 for u in reg_srcs if _norm(u) == reg_want)
+        add('reg-frame-src', reg_ok >= 1,
+            '등기부등본 틀이 «src="%s"» 로 파일을 직접 부름 — 1곳 이상이어야 함, 실측 %d곳%s'
+            % (reg_want, reg_ok, ('' if not reg_srcs else ' (src=%r)' % reg_srcs)))
+        if len(reg_frames) > 1:
+            add('reg-frame-dup', False, '등기부등본 틀 id="%s" 가 %d개입니다 — 1개여야 함' % (reg_id, len(reg_frames)))
+        i2 = index_text.find('id="%s"' % reg_id)
+        if i2 >= 0:
+            j2 = index_text.find('</iframe>', i2)
+            reg_block = index_text[i2:(j2 + 9 if j2 >= 0 else i2 + 200000)]
+            reg_raw = reg_block.count('srcdoc')
+            add('reg-frame-srcdoc', reg_raw == 0,
+                '등기부등본 틀 구역 안 srcdoc — 0곳이어야 함, 실측 %d곳' % reg_raw)
+
+    reg_name = c.get('registry') or 'registry-sample.html'
+    facts['registry'] = reg_name
+    reg_path = os.path.join(root, reg_name)
+    if not os.path.isfile(reg_path):
+        add('registry', False, '%s 이 없습니다 — 등기부등본 틀이 이 파일을 부르므로 화면이 비어 버립니다' % reg_name)
+    else:
+        reg_min = int(c.get('registry_min_bytes', 20000))
+        reg_bytes = os.path.getsize(reg_path)
+        facts['registry_bytes'] = reg_bytes
+        add('registry-size', reg_bytes >= reg_min,
+            '%s 이 실제로 있음 — %s바이트 이상이어야 함, 실측 %s바이트'
+            % (reg_name, format(reg_min, ','), format(reg_bytes, ',')))
+        with open(reg_path, encoding='utf-8', errors='replace') as f:
+            reg_text = f.read()
+        mr = re.search(r'<title[^>]*>(.*?)</title>', reg_text, re.S | re.I)
+        facts['registry_title'] = re.sub(r'\s+', ' ', mr.group(1)).strip() if mr else ''
+        miss = [m for m in (c.get('registry_markers') or []) if m not in reg_text]
+        facts['registry_missing'] = miss
+        add('registry-content', not miss,
+            '%s 이 지금 화면의 내용을 지녔는가(옛 판본으로 되돌아가지 않았는가) — 없는 표시 %d개%s'
+            % (reg_name, len(miss), (': ' + ', '.join(miss)) if miss else ''))
+
     # ④ owner-sample.html 이 있는가 · 남색 v48 표기 4곳 이상
     if not os.path.isfile(owner_path):
         add('owner', False, '%s 이 없습니다' % c['owner'])
@@ -246,18 +333,33 @@ def check_local(root, cfg=None):
     # ⑤ 두 파일 버전 표기가 어긋나지 않는가
     if owner_text:
         own = _owner_own_version(owner_text)
-        stated = _index_stated_owner_version(index_text, frame_title)
+        stated, where = _index_stated_version(index_text, frame_title)
         facts['owner_version'] = own
         facts['index_stated_owner_version'] = stated
+        facts['index_stated_where'] = where
         if c.get('require_version_match', True):
             if own is None:
                 add('version', False, '%s 안에서 스스로 적은 버전(vNN (날짜))을 찾지 못했습니다' % c['owner'])
             elif stated is None:
-                add('version', False, '%s 안에서 «소유자·채무자 화면 vNN» 표기를 찾지 못했습니다' % c['index'])
+                add('version', False, '%s 안에서 버전 표기(«전체 통합 프로토타입 vNN» 또는 «소유자·채무자 화면 vNN»)를 찾지 못했습니다' % c['index'])
             else:
                 add('version', own == stated,
-                    '버전 표기 — %s 는 v%d, %s 가 적은 소유자 화면은 %s, %s'
-                    % (c['owner'], own, c['index'], ('v%d' % stated), '일치' if own == stated else '어긋남'))
+                    '버전 표기 — %s 는 v%d, %s 가 적은 버전은 %s(%s), %s'
+                    % (c['owner'], own, c['index'], ('v%d' % stated), where,
+                       '일치' if own == stated else '어긋남'))
+
+    # ⑤-b 이름표(화면 이름)에 버전 숫자가 붙어 있지 않은가 — 사장님 결정 2026-12-10 ③
+    label_hits = re.findall(LABEL_VERSION, _strip_comments(index_text))
+    facts['label_version'] = len(label_hits)
+    sample = ''
+    if label_hits:
+        bare = _strip_comments(index_text)
+        for m in re.finditer(LABEL_VERSION, bare):
+            sample = bare[max(0, m.start() - 12):m.end() + 12].replace('\n', ' ')
+            break
+        sample = ' (예: %s…)' % sample
+    add('label-version', len(label_hits) == 0,
+        '이름표에 버전 숫자 — 0곳이어야 함, 실측 %d곳%s' % (len(label_hits), sample))
 
     # ⑥ index.html 이 부르는 파일이 실제로 있는가
     missing_block, missing_warn = [], []
@@ -309,9 +411,16 @@ def run_local(a):
     print('본 파일: %s — 제목 「%s」' % (facts.get('index'), (facts.get('index_title') or '')[:100]))
     if facts.get('owner_title') is not None:
         print('         %s — 제목 「%s」' % (facts.get('owner'), (facts.get('owner_title') or '')[:100]))
-    print('         버전 — %s 는 v%s, %s 가 적은 소유자 화면은 v%s'
+    print('         버전 — %s 는 v%s, %s 가 적은 버전은 v%s (%s)'
           % (facts.get('owner'), facts.get('owner_version'), facts.get('index'),
-             facts.get('index_stated_owner_version')))
+             facts.get('index_stated_owner_version'), facts.get('index_stated_where')))
+    print('         이름표에 버전 숫자 — %s곳' % facts.get('label_version'))
+    print('         모든 iframe 의 srcdoc — %s곳 (iframe %s개)'
+          % (facts.get('iframe_srcdoc'), facts.get('iframe_count')))
+    if facts.get('registry_bytes') is not None:
+        print('         %s — %s바이트 · 제목 「%s」'
+              % (facts.get('registry') or 'registry-sample.html', format(facts['registry_bytes'], ','),
+                 (facts.get('registry_title') or '')[:80]))
     checks = [r for r in res if r['block']]
     print('=' * 78)
     print('결과: 차단 조건 %d개 중 통과 %d개 · 실패 %d개 → %s'

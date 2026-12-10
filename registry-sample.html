@@ -33,7 +33,7 @@
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
-    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    background:var(--bg); color:var(--ink); font-family:var(--serif);
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
     font-size:15px; line-height:1.55;
   }
@@ -56,7 +56,7 @@
     font-family:var(--serif); font-weight:700; color:var(--navy);
     font-size:31px; line-height:1.28; letter-spacing:-.01em; margin:12px 0 6px;
   }
-  h1.title .case{font-family:var(--sans); font-weight:800; letter-spacing:0;}
+  h1.title .case{font-family:var(--serif); font-weight:800; letter-spacing:0;}
   .addr{font-size:15px; color:var(--sub); margin:0;}
   .meta{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none;}
   .meta li{
@@ -109,7 +109,7 @@
   .seg{display:inline-flex; background:#FFFFFF; border:1px solid var(--line); border-radius:11px; padding:4px; gap:4px;}
   .seg button{
     appearance:none; border:0; background:transparent; cursor:pointer;
-    font-family:var(--sans); font-size:14px; font-weight:700; color:var(--navy-soft);
+    font-family:var(--serif); font-size:14px; font-weight:700; color:var(--navy-soft);
     padding:9px 16px; border-radius:8px; line-height:1.2; white-space:nowrap;
     transition:background .15s ease, color .15s ease, box-shadow .15s ease;
   }
@@ -197,7 +197,7 @@
   /* ── 하단 버튼 ───────────────────────────── */
   .actions{display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 0;}
   .btn{
-    appearance:none; cursor:pointer; font-family:var(--sans); font-size:13px; font-weight:700;
+    appearance:none; cursor:pointer; font-family:var(--serif); font-size:13px; font-weight:700;
     color:var(--navy); background:#FFFFFF; border:1px solid var(--line); border-radius:9px;
     padding:10px 15px; line-height:1.2; display:inline-flex; align-items:center; gap:7px;
     transition:background .15s ease, border-color .15s ease;
@@ -207,7 +207,7 @@
   .btn[aria-expanded="true"]{background:var(--navy); color:#FFFFFF; border-color:var(--navy);}
   .panel{margin-top:12px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 18px;}
   .panel[hidden]{display:none;}
-  .panel h3{margin:0 0 6px; font-size:13.5px; color:var(--navy); font-family:var(--sans);}
+  .panel h3{margin:0 0 6px; font-size:13.5px; color:var(--navy); font-family:var(--serif);}
   .panel p{margin:0; font-size:13px; color:var(--sub); line-height:1.62;}
   .panel .hint{margin-top:8px; font-size:12px; color:var(--muted);}
 
@@ -272,6 +272,46 @@
     .seg button{font-size:12.5px; padding:9px 6px;}
     .stat .l{font-size:11px;}
   }
+</style>
+<style>
+/* ==========================================================================
+   v22 덧씌움 (2026-12-04) — 190 · 191 · 193번
+   ① 겉 박스·맨 왼쪽/오른쪽 세로 테두리선 제거, 행 강조 왼쪽 세로막대도 제거
+   ② 표·리스트 행간(line-height)·줄 간격(padding) 축소 — 스크롤 최소화
+   ③ 표 머리(필드명) 스크롤 시 상단 고정, 단어 중간 끊김 방지
+   ④ 선순위 가등기·전세권 「확인 필요」 안내 + 3대 확인 경로
+   ========================================================================== */
+  html, body { font-family: var(--serif); }
+  .tbl { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .thead {
+    height: 36px; background: var(--bg);
+    border-top: 1.6px solid var(--navy); border-bottom: 1px solid var(--line);
+    position: -webkit-sticky; position: sticky; top: 0; z-index: 6;
+  }
+  .row { padding-top: 9px; padding-bottom: 9px; }
+  .row.r-assume, .row.r-check { box-shadow: none; }
+  .cell { line-height: 1.4; word-break: keep-all; }
+  .cell .line2 { margin-top: 1px; line-height: 1.32; }
+  .ghead { padding-top: 7px; padding-bottom: 7px; }
+  .baseline { padding-top: 5px; padding-bottom: 6px; }
+  .tnote { padding-top: 9px; padding-bottom: 11px; line-height: 1.45; }
+  .foot ul { line-height: 1.5; }
+  .foot li { margin: 0; }
+  .seg button, .btn, .panel h3 { font-family: var(--serif); }
+  .row .prior-tag { color: var(--amber); font-weight: 700; font-size: 10.5px; }
+
+  /* 193번 — 확인 필요(노랑)와 3대 확인 경로 (겉 박스·좌우 세로선 없음) */
+  .guide3 { margin: 15px 0 0; padding: 11px 0 2px; border-top: 1px solid var(--line); }
+  .g3-h { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .g3-h b {
+    font-size: 12.5px; color: var(--amber); background: var(--amber-bg);
+    border: 1px solid #FDE68A; border-radius: 6px; padding: 2px 8px; white-space: nowrap;
+  }
+  .g3-h span { font-size: 12px; color: var(--sub); }
+  .g3-b { margin: 8px 0 4px; font-size: 12.5px; color: var(--sub); }
+  .g3-l { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--sub); line-height: 1.55; }
+  .g3-l li { margin: 1px 0; }
+  .g3-l b { color: var(--ink); }
 </style>
 </head>
 <body>
@@ -367,6 +407,17 @@
     <div class="tnote" id="tnote">
       표시 원칙: 등기부등본에 기재된 권리만 표시합니다. 순위번호는 공개 자료에서 확인된 <b>갑구 2번(가처분)</b> 외에는 등기부 원문 확인 대상입니다.
     </div>
+  </section>
+
+  <!-- v22 193번 — 「확인 필요」(노랑) 판정과 3대 확인 경로 -->
+  <section class="guide3" aria-label="확인 필요 판정 기준과 3대 확인 경로">
+    <div class="g3-h"><b>🟡 확인 필요</b><span>선순위 가등기 · 선순위 전세권 — 등기부등본만으로 소멸·인수가 확정되지 않는 권리</span></div>
+    <div class="g3-b">위 표에서 <b>노란색 [확인 필요]</b>로 표시된 권리는 아래 <b>3곳</b>까지 확인해야 결론이 납니다.</div>
+    <ol class="g3-l">
+      <li><b>매각물건명세서</b> — 매각으로 소멸되지 않는 권리·비고란 기재</li>
+      <li><b>문건/송달내역</b> — 권리신고·채권계산서·배당요구 신청서 접수 여부</li>
+      <li><b>등기부 갑구 경매개시결정 · 사건기본내역</b> — 신청채권자 이름 대조(직접 경매신청 여부)</li>
+    </ol>
   </section>
 
   <!-- ④ 하단 -->
@@ -649,6 +700,44 @@
   });
 
   render('date');
+})();
+</script>
+<script>
+/* ==========================================================================
+   v22 193번 — 선순위 가등기·전세권은 등기부만으로 확정되지 않으므로
+   「경매로 소멸」로 적혀 있어도 노랑(확인 필요)으로 되돌리고 3대 경로 확인을 붙인다.
+   ========================================================================== */
+(function () {
+  var tb = document.getElementById('tbody');
+  if (!tb || !window.MutationObserver) return;
+  function tag() {
+    var rows = tb.querySelectorAll('.row');
+    Array.prototype.forEach.call(rows, function (row) {
+      var p = row.querySelector('.purpose');
+      if (!p || !/가등기|전세권/.test(p.textContent || '')) return;
+      var b = row.querySelector('.badge');
+      if (!b) return;
+      if (b.classList.contains('assume') || b.classList.contains('base')) return;
+      if (!b.classList.contains('check')) {
+        b.classList.remove('gone');
+        b.classList.add('check');
+        b.textContent = '확인 필요';
+        row.classList.remove('r-gone');
+        row.classList.add('r-check');
+      }
+      if (!row.querySelector('.prior-tag')) {
+        var v = row.querySelector('.cell.res .v');
+        if (v) {
+          var s = document.createElement('span');
+          s.className = 'line2 prior-tag';
+          s.textContent = '3대 경로 확인 필요';
+          v.appendChild(s);
+        }
+      }
+    });
+  }
+  new MutationObserver(function () { tag(); }).observe(tb, { childList: true, subtree: false });
+  tag();
 })();
 </script>
 </body>
