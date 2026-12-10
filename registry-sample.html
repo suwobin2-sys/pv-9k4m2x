@@ -40,7 +40,7 @@
   .wrap{max-width:1180px; margin:0 auto; padding:0 32px 56px;}
   .num{font-variant-numeric:tabular-nums;}
 
-  /* ── 헤더 ───────────────────────────────── */
+  
   .top{border-top:5px solid var(--navy); background:var(--bg);}
   .top-in{border-bottom:1px solid var(--line); padding:26px 0 22px;}
   .brandline{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
@@ -64,7 +64,7 @@
     border:1px solid var(--line); border-radius:6px; padding:4px 9px; line-height:1.3;
   }
 
-  /* ── 요약 카드 3 ─────────────────────────── */
+  
   .cards{display:grid; grid-template-columns:1fr 1.18fr 1fr; gap:14px; margin:20px 0 0;}
   .card{
     background:var(--paper); border:1px solid var(--line); border-radius:14px;
@@ -104,7 +104,7 @@
   .card-foot.alert{color:var(--red-deep); font-weight:600;}
   .card-foot b.strong{color:#374151;}
 
-  /* ── 보기 전환 ───────────────────────────── */
+  
   .bar{display:flex; align-items:center; justify-content:space-between; gap:16px; margin:26px 0 12px; flex-wrap:wrap;}
   .seg{display:inline-flex; background:#FFFFFF; border:1px solid var(--line); border-radius:11px; padding:4px; gap:4px;}
   .seg button{
@@ -124,7 +124,7 @@
   .dot.c{background:#D97706;}
   .dot.g{background:#0E9F6E;}
 
-  /* ── 표 ─────────────────────────────────── */
+  
   .tbl{background:var(--paper); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 1px 2px rgba(15,39,68,.04);}
   .thead,.row{
     display:grid;
@@ -161,7 +161,7 @@
   .badge.base{background:#EEF1F5; color:var(--navy-soft); border-color:#DCE3EA;}
   .res .line2{text-align:right;}
 
-  /* 판정별 행 강조 */
+  
   .row.r-assume{background:var(--red-row); box-shadow:inset 3px 0 0 var(--red);}
   .row.r-assume .purpose,.row.r-assume .holder{color:var(--red);}
   .row.r-assume .amount,.row.r-assume .cell .line2{color:#9C3B3B;}
@@ -172,14 +172,14 @@
   .row.r-gone .holder{color:#4B5563; font-weight:600;}
   .row.r-base{background:#FCFBF6;}
 
-  /* 기준선 */
+  
   .baseline{display:flex; align-items:center; justify-content:space-between; gap:12px;
     margin:0 22px 0; padding:7px 0 8px; border-top:2px dashed rgba(15,39,68,.42); background:transparent;}
   .baseline .t{font-size:11.5px; font-weight:800; color:var(--navy); letter-spacing:.03em;}
   .baseline .v{font-size:11.5px; font-weight:700; color:var(--navy-soft);}
   .baseline .v b{color:var(--navy);}
 
-  /* 그룹 머리 */
+  
   .ghead{display:flex; align-items:center; justify-content:flex-start; gap:10px;
     padding:10px 22px; border-top:1px solid var(--line); border-bottom:1px solid var(--line-soft);}
   .ghead .gl{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; letter-spacing:.02em;}
@@ -194,7 +194,7 @@
   .tnote{padding:11px 22px 13px; border-top:1px solid var(--line-soft); background:#FCFBF6;
     font-size:11.5px; color:var(--muted); line-height:1.5;}
 
-  /* ── 하단 버튼 ───────────────────────────── */
+  
   .actions{display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 0;}
   .btn{
     appearance:none; cursor:pointer; font-family:var(--serif); font-size:13px; font-weight:700;
@@ -211,7 +211,7 @@
   .panel p{margin:0; font-size:13px; color:var(--sub); line-height:1.62;}
   .panel .hint{margin-top:8px; font-size:12px; color:var(--muted);}
 
-  /* ── 하단 원칙 ───────────────────────────── */
+  
   .foot{margin-top:26px; border-top:1px solid var(--line); padding-top:16px;}
   .foot .rule{display:flex; gap:9px; font-size:12.5px; color:var(--sub); line-height:1.62; margin:0 0 10px;}
   .foot .rule b{
@@ -223,7 +223,7 @@
   .foot li{margin:1px 0;}
   .foot li b{color:#4B5563; font-weight:700;}
 
-  /* ── 모달 ───────────────────────────────── */
+  
   .modal[hidden]{display:none;}
   .modal{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:24px;}
   .modal .bd{position:absolute; inset:0; background:rgba(15,23,38,.46);}
@@ -238,7 +238,7 @@
   .modal ol b{color:var(--ink);}
   .modal .mfoot{display:flex; justify-content:flex-end; margin-top:16px; padding-top:14px; border-top:1px solid var(--line);}
 
-  /* ── 모바일 ─────────────────────────────── */
+  
   @media (max-width:880px){
     .wrap{padding:0 16px 40px;}
     h1.title{font-size:23px;}
@@ -274,13 +274,13 @@
   }
 </style>
 <style>
-/* ==========================================================================
-   v22 덧씌움 (2026-12-04) — 190 · 191 · 193번
-   ① 겉 박스·맨 왼쪽/오른쪽 세로 테두리선 제거, 행 강조 왼쪽 세로막대도 제거
-   ② 표·리스트 행간(line-height)·줄 간격(padding) 축소 — 스크롤 최소화
-   ③ 표 머리(필드명) 스크롤 시 상단 고정, 단어 중간 끊김 방지
-   ④ 선순위 가등기·전세권 「확인 필요」 안내 + 3대 확인 경로
-   ========================================================================== */
+
+
+
+
+
+
+
   html, body { font-family: var(--serif); }
   .tbl { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
   .thead {
@@ -300,7 +300,7 @@
   .seg button, .btn, .panel h3 { font-family: var(--serif); }
   .row .prior-tag { color: var(--amber); font-weight: 700; font-size: 10.5px; }
 
-  /* 193번 — 확인 필요(노랑)와 3대 확인 경로 (겉 박스·좌우 세로선 없음) */
+  
   .guide3 { margin: 15px 0 0; padding: 11px 0 2px; border-top: 1px solid var(--line); }
   .g3-h { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
   .g3-h b {
@@ -465,7 +465,7 @@
 (function () {
   'use strict';
 
-  /* ── 등기부 기재 내역 (공개 구조화 자료 대조) ── */
+  
   var OWNER = {
     gu: '갑구', rank: '1번',
     date: '', dateLabel: '원문 확인',
@@ -561,13 +561,13 @@
       return c;
     }
 
-    /* 구분 · 순위 */
+    
     var c1 = cell('구분');
     var v1 = c1.firstChild;
     v1.appendChild(el('span', 'gu' + (d.gu === '미확정' ? ' unknown' : ''), d.gu === '미확정' ? '갑/을구 미확정' : d.gu));
     if (d.rank) v1.appendChild(el('span', 'rank', d.rank));
 
-    /* 접수일자 */
+    
     var c2 = cell('접수일');
     var v2 = c2.firstChild;
     if (d.date) {
@@ -578,13 +578,13 @@
       v2.appendChild(dt);
     }
 
-    /* 등기목적 */
+    
     var c3 = cell('등기목적');
     var v3 = c3.firstChild;
     v3.appendChild(el('span', 'purpose', d.purpose));
     if (d.purposeNote) v3.appendChild(el('span', 'line2', d.purposeNote));
 
-    /* 권리자 / 금액 */
+    
     var c4 = cell('권리자·금액');
     var v4 = c4.firstChild;
     v4.appendChild(el('span', 'holder', d.holder));
@@ -600,7 +600,7 @@
       v4.appendChild(el('span', 'line2', d.amountNote));
     }
 
-    /* 매각 후 결과 */
+    
     var c5 = cell('매각 후 결과', 'res');
     var v5 = c5.firstChild;
     var meta = VD[d.verdict];
@@ -676,7 +676,7 @@
     if (e.key === 'ArrowLeft') { render('date'); btnDate.focus(); }
   });
 
-  /* 말소사항 토글 */
+  
   var btnErased = document.getElementById('btn-erased');
   var panelErased = document.getElementById('panel-erased');
   btnErased.addEventListener('click', function () {
@@ -685,7 +685,7 @@
     panelErased.hidden = open;
   });
 
-  /* 원문 안내 모달 */
+  
   var modal = document.getElementById('modal');
   var btnOriginal = document.getElementById('btn-original');
   var btnClose = document.getElementById('btn-close');
@@ -703,10 +703,10 @@
 })();
 </script>
 <script>
-/* ==========================================================================
-   v22 193번 — 선순위 가등기·전세권은 등기부만으로 확정되지 않으므로
-   「경매로 소멸」로 적혀 있어도 노랑(확인 필요)으로 되돌리고 3대 경로 확인을 붙인다.
-   ========================================================================== */
+
+
+
+
 (function () {
   var tb = document.getElementById('tbody');
   if (!tb || !window.MutationObserver) return;

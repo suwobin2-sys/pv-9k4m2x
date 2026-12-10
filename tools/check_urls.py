@@ -45,9 +45,12 @@ LOCAL_DEF = {
     'reg_frame_id': 'registry_sample_frame',
     'reg_frame_src': 'registry-sample.html',
     'registry_min_bytes': 20000,
-    'registry_markers': ['class="guide3"', 'v22 덧씌움'],
+    # 2026-12-10 밤: registry-sample.html 의 CSS·JS 주석을 0으로 지우면서 «v22 덧씌움» 글자(주석)가 사라졌다.
+    #   그래서 같은 뜻을 «코드»로 본다 — v22 ③의 표 머리 상단 고정(position: -webkit-sticky).
+    'registry_markers': ['class="guide3"', 'position: -webkit-sticky'],
     'navy': '#0F1B2D',
-    'navy_min': 4,
+    # 2026-12-10 밤 주석 제거로 4번째이던 «주석 안 #0F1B2D» 가 사라져 코드 실측이 3곳이다(규칙의 뜻: 남색 바탕이 코드에 살아 있는가).
+    'navy_min': 3,
     'require_version_match': True,
 }
 
@@ -134,9 +137,18 @@ def _strip_comments(text):
 
 
 def _owner_own_version(text):
-    """owner-sample.html 이 스스로 적은 최신 버전 번호 (v48 (2026-12-10) 같은 꼴)."""
+    """owner-sample.html 이 스스로 적은 최신 버전 번호 (v48 (2026-12-10) 같은 꼴).
+
+    2026-12-10 밤 «CSS·JS 주석 0» 작업 뒤로는 버전을 <meta name="pv-version"> 로 적는다
+    (예전에는 CSS 주석 안에 적었는데, 주석을 지우라는 지시 때문에 그 글자가 사라졌다).
+    옛 방식(vNN (날짜) 글자)도 계속 읽는다 — 둘 중 큰 값.
+    """
     hits = re.findall(r'\bv(\d{1,3})\s*\(\d{4}-\d{2}-\d{2}\)', text)
-    return max(int(h) for h in hits) if hits else None
+    nums = [int(h) for h in hits]
+    m = re.search(r'<meta\s+name=["\']pv-version["\']\s+content=["\']v(\d{1,3})\s*\(\d{4}-\d{2}-\d{2}\)', text, re.I)
+    if m:
+        nums.append(int(m.group(1)))
+    return max(nums) if nums else None
 
 
 def _index_stated_version(index_text, frame_title):

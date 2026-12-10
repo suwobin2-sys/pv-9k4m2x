@@ -7,7 +7,7 @@
 # ⑤ 60~120초 기다린 뒤 라이브 주소 검사  ⑥ 실패면 크게 경고
 #
 # 쓰는 법:  tools/deploy.sh -m "커밋 메시지" [올릴 파일·폴더...]
-#           (파일을 안 적으면 index.html index-v40.html tools .github 를 올린다)
+#           (파일을 안 적으면 index.html tools .github 를 올린다 — 2026-12-10 옛 판 정리로 index-v40.html 등은 지웠다)
 # 환경값:   PV_WAIT=90  (푸시 뒤 기다리는 초)
 # ─────────────────────────────────────────────────────────────────────────────
 set -eu
@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
         *) FILES="$FILES $1"; shift ;;
     esac
 done
-[ -n "$FILES" ] || FILES=" index.html index-v40.html tools .github"
+[ -n "$FILES" ] || FILES=" index.html tools .github"
 
 echo "── ① 훅 확인·설치"
 sh tools/install-hooks.sh
