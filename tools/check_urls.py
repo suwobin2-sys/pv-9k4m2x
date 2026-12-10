@@ -1,0 +1,471 @@
+# -*- coding: utf-8 -*-
+"""웹 주소 검수 장치 — 정본. 이 파일 하나뿐이며, 워크스페이스 tools/check_urls.py 는 이 파일을 부르는 껍데기다.
+
+  python3 tools/check_urls.py                        # 대장에 적힌 실제 주소(인터넷)로 검사
+  python3 tools/check_urls.py --origin http://127.0.0.1:8971   # 주소의 호스트만 바꿔 로컬 시험
+  python3 tools/check_urls.py --local                # 배포 전(인터넷 없이) 저장소 안 파일을 직접 검사
+  python3 tools/check_urls.py --local --root ../pv-deploy
+  python3 tools/check_urls.py --ledger 다른대장.json            # 다른 대장(정책자금 사이트 등)
+  python3 tools/check_urls.py --only memo-index --verbose
+
+규칙
+ · 하나라도 어긋나면(필수 항목) 종료 코드 1. 어긋난 줄은 «FAIL» 로 한 줄씩 찍는다.
+ · required=false 인 항목이 아직 없으면 «대기(⏳)» 로만 알리고 종료 코드에는 넣지 않는다.
+ · 대장은 주소마다 ① 응답 코드 ② <title> ③ 버전 표기 ④ 필수 요소 개수 ⑤ 있으면 안 되는 것 을 적는다.
+ · --local 은 네트워크를 쓰지 않는다. 그래서 pre-push 훅(푸시 직전)과 GitHub Actions 첫 단계에서도 돌 수 있다.
+   검사 항목은 아래 LOCAL_DEF 이며, 대장의 "local" 칸으로 일부만 바꿀 수 있다.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from html.parser import HTMLParser
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEF_LEDGER = os.path.join(HERE, 'url-ledger.json')
+UA = 'Mozilla/5.0 (pickle url checker)'
+
+# ---------- 배포 전(--local) 검사 규칙 ----------
+#  사장님 지시(2026-12-10): «미리보기 iframe 안에 옛 화면을 srcdoc 로 복사해 두면 파일을 고쳐도 화면이 안 바뀐다.
+#  그래서 배포 전에 ① srcdoc 0곳 ② 파일을 직접 부름 ③ 남색 v48 ④ 두 파일 버전 일치 ⑤ 부르는 파일이 실제로 있음 을 본다.»
+LOCAL_DEF = {
+    'index': 'index.html',
+    'owner': 'owner-sample.html',
+    'frame_id': 'owner_sample_frame',
+    'frame_src': 'owner-sample.html',
+    'navy': '#0F1B2D',
+    'navy_min': 4,
+    'require_version_match': True,
+}
+
+
+# ---------- 받아 오기 ----------
+def fetch(url, timeout=60):
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Cache-Control': 'no-cache'})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = r.read()
+            return r.status, body
+    except urllib.error.HTTPError as e:
+        try:
+            body = e.read()
+        except Exception:
+            body = b''
+        return e.code, body
+    except Exception as e:                      # 연결 실패·시간 초과
+        return None, str(e).encode('utf-8')
+
+
+def decode(body):
+    for enc in ('utf-8', 'cp949', 'euc-kr'):
+        try:
+            return body.decode(enc)
+        except Exception:
+            continue
+    return body.decode('utf-8', 'replace')
+
+
+# ---------- 대장 읽기 ----------
+def load_ledger(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception as e:
+        print('대장을 읽지 못했습니다 — %s: %s' % (path, e))
+        return None
+
+
+# =====================================================================
+#  배포 전 검사 (--local) — 인터넷 없이 저장소 안 파일만 읽는다
+# =====================================================================
+WANT_TAGS = ('iframe', 'script', 'img', 'source', 'video', 'audio', 'embed', 'link', 'a')
+
+
+class _TagScan(HTMLParser):
+    """태그와 속성만 뽑는다. srcdoc 안의 글(또 다른 HTML)은 «글»이라 태그로 세지 않는다."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tags = []                 # [(tag, [(attr, value), ...]), ...]
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() in WANT_TAGS:
+            self.tags.append((tag.lower(), [(k.lower(), '' if v is None else v) for k, v in attrs]))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+
+def _attrs(pairs):
+    d = {}
+    for k, v in pairs:
+        d.setdefault(k, v)              # 같은 속성이 두 번이면 첫 값
+    return d
+
+
+def _has_attr(pairs, name):
+    return any(k == name for k, _ in pairs)
+
+
+def _owner_own_version(text):
+    """owner-sample.html 이 스스로 적은 최신 버전 번호 (v48 (2026-12-10) 같은 꼴)."""
+    hits = re.findall(r'\bv(\d{1,3})\s*\(\d{4}-\d{2}-\d{2}\)', text)
+    return max(int(h) for h in hits) if hits else None
+
+
+def _index_stated_owner_version(index_text, frame_title):
+    """index.html 이 «소유자·채무자 화면 vNN» 이라고 적은 버전. 미리보기 틀 제목을 먼저 본다."""
+    pat = r'소유자\s*[·ㆍ\.]?\s*채무자\s*화면\s*\(?\s*v(\d{1,3})'
+    if frame_title:
+        m = re.search(pat, frame_title)
+        if m:
+            return int(m.group(1))
+    hits = [int(x) for x in re.findall(pat, index_text)]
+    if not hits:
+        return None
+    # 여러 값이 있으면 가장 많이 적힌 것 (같으면 큰 값)
+    return max(set(hits), key=lambda v: (hits.count(v), v))
+
+
+def _local_refs(tags):
+    """화면이 직접 불러오는 파일 목록. (tag, url, 차단여부)"""
+    out = []
+    for tag, pairs in tags:
+        d = _attrs(pairs)
+        if tag in ('link', 'a'):
+            u = d.get('href')
+        else:
+            u = d.get('src')
+        if not u:
+            continue
+        if tag in ('iframe', 'script', 'img', 'source', 'video', 'audio', 'embed', 'link'):
+            out.append((tag, u, True))          # 화면이 뜨는 데 꼭 필요한 것 → 없으면 차단
+        elif tag == 'a':
+            out.append((tag, u, False))         # 눌러서 가는 곳 → 없으면 경고만
+    return out
+
+
+def _is_local(url):
+    u = url.strip()
+    if not u:
+        return False
+    if u.startswith(('http://', 'https://', '//', '#', 'data:', 'javascript:', 'mailto:', 'tel:')):
+        return False
+    if '${' in u or '{{' in u or '<%' in u:      # 화면이 그때그때 만드는 주소
+        return False
+    return True
+
+
+def check_local(root, cfg=None):
+    """(결과 목록, 참고값) 을 돌려준다. 결과는 dict(id, ok, block, msg)."""
+    c = dict(LOCAL_DEF)
+    c.update(cfg or {})
+    res = []
+
+    def add(cid, ok, msg, block=True):
+        res.append({'id': cid, 'ok': ok, 'block': block, 'msg': msg})
+
+    root = os.path.abspath(root)
+    index_path = os.path.join(root, c['index'])
+    owner_path = os.path.join(root, c['owner'])
+    facts = {'root': root, 'index': c['index'], 'owner': c['owner']}
+
+    # ① index.html 이 있는가
+    if not os.path.isfile(index_path):
+        add('index', False, '%s 이 없습니다 — 검사할 화면이 없습니다' % c['index'])
+        return res, facts
+    with open(index_path, encoding='utf-8', errors='replace') as f:
+        index_text = f.read()
+    facts['index_bytes'] = os.path.getsize(index_path)
+
+    scan = _TagScan()
+    try:
+        scan.feed(index_text)
+        scan.close()
+    except Exception as e:
+        add('index-parse', False, '%s 을 읽는 중 오류 — %s' % (c['index'], e))
+
+    m = re.search(r'<title[^>]*>(.*?)</title>', index_text, re.S | re.I)
+    facts['index_title'] = re.sub(r'\s+', ' ', m.group(1)).strip() if m else ''
+
+    # ② 미리보기 틀(id=owner_sample_frame) 안 srcdoc 0곳
+    frames = [pairs for tag, pairs in scan.tags if tag == 'iframe' and _attrs(pairs).get('id') == c['frame_id']]
+    facts['frame_count'] = len(frames)
+    if not frames:
+        add('frame', False, '미리보기 틀(id="%s")을 %s 안에서 찾지 못했습니다' % (c['frame_id'], c['index']))
+        frame_title = ''
+        frame_srcs = []
+        srcdoc_n = -1
+    else:
+        frame_title = _attrs(frames[0]).get('title', '')
+        frame_srcs = [_attrs(p).get('src', '') for p in frames]
+        srcdoc_n = sum(1 for p in frames if _has_attr(p, 'srcdoc'))
+        # 이중 확인: 틀 구역의 원문을 그대로 잘라 srcdoc 글자 수를 센다
+        i = index_text.find('id="%s"' % c['frame_id'])
+        block_txt = ''
+        if i >= 0:
+            j = index_text.find('</iframe>', i)
+            block_txt = index_text[i:(j + 9 if j >= 0 else i + 200000)]
+        srcdoc_raw = block_txt.count('srcdoc')
+        facts['srcdoc_raw'] = srcdoc_raw
+        add('frame-srcdoc', srcdoc_n == 0 and srcdoc_raw == 0,
+            '미리보기 틀 안 srcdoc — 0곳이어야 함, 실측 %d곳(틀 %d개 중 %d개·원문 %d곳)'
+            % (max(srcdoc_n, srcdoc_raw), len(frames), srcdoc_n, srcdoc_raw))
+        if len(frames) > 1:
+            add('frame-dup', False, '미리보기 틀 id="%s" 가 %d개입니다 — 1개여야 함' % (c['frame_id'], len(frames)))
+    facts['frame_title'] = frame_title
+
+    # ③ 미리보기 틀이 owner-sample.html 을 직접 부르는가
+    want_src = c['frame_src']
+    def _norm(u):
+        return u.strip().split('?')[0].split('#')[0].lstrip('./')
+    src_ok = sum(1 for u in frame_srcs if _norm(u) == want_src)
+    add('frame-src', src_ok >= 1,
+        '미리보기 틀이 «src="%s"» 로 파일을 직접 부름 — 1곳 이상이어야 함, 실측 %d곳%s'
+        % (want_src, src_ok, ('' if not frame_srcs else ' (src=%r)' % frame_srcs)))
+
+    # ④ owner-sample.html 이 있는가 · 남색 v48 표기 4곳 이상
+    if not os.path.isfile(owner_path):
+        add('owner', False, '%s 이 없습니다' % c['owner'])
+        owner_text = ''
+    else:
+        with open(owner_path, encoding='utf-8', errors='replace') as f:
+            owner_text = f.read()
+        facts['owner_bytes'] = os.path.getsize(owner_path)
+        n_navy = owner_text.count(c['navy'])
+        facts['navy'] = n_navy
+        add('owner-navy', n_navy >= int(c['navy_min']),
+            '%s 안 «%s»(진한 남색) — %d곳 이상이어야 함, 실측 %d곳'
+            % (c['owner'], c['navy'], int(c['navy_min']), n_navy))
+        mo = re.search(r'<title[^>]*>(.*?)</title>', owner_text, re.S | re.I)
+        facts['owner_title'] = re.sub(r'\s+', ' ', mo.group(1)).strip() if mo else ''
+
+    # ⑤ 두 파일 버전 표기가 어긋나지 않는가
+    if owner_text:
+        own = _owner_own_version(owner_text)
+        stated = _index_stated_owner_version(index_text, frame_title)
+        facts['owner_version'] = own
+        facts['index_stated_owner_version'] = stated
+        if c.get('require_version_match', True):
+            if own is None:
+                add('version', False, '%s 안에서 스스로 적은 버전(vNN (날짜))을 찾지 못했습니다' % c['owner'])
+            elif stated is None:
+                add('version', False, '%s 안에서 «소유자·채무자 화면 vNN» 표기를 찾지 못했습니다' % c['index'])
+            else:
+                add('version', own == stated,
+                    '버전 표기 — %s 는 v%d, %s 가 적은 소유자 화면은 %s, %s'
+                    % (c['owner'], own, c['index'], ('v%d' % stated), '일치' if own == stated else '어긋남'))
+
+    # ⑥ index.html 이 부르는 파일이 실제로 있는가
+    missing_block, missing_warn = [], []
+    for tag, url, block in _local_refs(scan.tags):
+        if not _is_local(url):
+            continue
+        rel = _norm(url)
+        if not rel:
+            continue
+        if rel.startswith('..'):
+            missing_warn.append('<%s> %s (폴더 밖 주소)' % (tag, url))
+            continue
+        p = os.path.join(root, rel)
+        if not os.path.exists(p):
+            (missing_block if block else missing_warn).append('<%s> %s' % (tag, url))
+    facts['missing_block'] = missing_block
+    facts['missing_warn'] = missing_warn
+    add('refs', not missing_block,
+        '화면이 직접 부르는 파일 — 모두 있어야 함, 없는 것 %d개%s'
+        % (len(missing_block), (': ' + ', '.join(missing_block)) if missing_block else ''))
+    if missing_warn:
+        res.append({'id': 'refs-warn', 'ok': True, 'block': False,
+                    'msg': '눌러서 가는 곳(링크) 중 파일이 없는 것 %d개: %s — 차단하지 않음'
+                           % (len(missing_warn), ', '.join(missing_warn))})
+    return res, facts
+
+
+def run_local(a):
+    ledger = load_ledger(a.ledger) if os.path.isfile(a.ledger) else {}
+    cfg = (ledger or {}).get('local') or {}
+    root = a.root
+    if not root:
+        parent = os.path.dirname(HERE)
+        root = parent if os.path.isfile(os.path.join(parent, LOCAL_DEF['index'])) else os.getcwd()
+
+    print('배포 전(저장소) 검사 — 뿌리 %s' % os.path.abspath(root))
+    print('=' * 78)
+    res, facts = check_local(root, cfg)
+    fails = []
+    for r in res:
+        if not r['block']:
+            print('경고 ⚠ %s' % r['msg'])          # 차단하지 않는 알림
+        elif r['ok']:
+            print('PASS %s' % r['msg'])
+        else:
+            fails.append(r)
+            print('FAIL ✗ %s' % r['msg'])
+    print('-' * 78)
+    print('본 파일: %s — 제목 「%s」' % (facts.get('index'), (facts.get('index_title') or '')[:100]))
+    if facts.get('owner_title') is not None:
+        print('         %s — 제목 「%s」' % (facts.get('owner'), (facts.get('owner_title') or '')[:100]))
+    print('         버전 — %s 는 v%s, %s 가 적은 소유자 화면은 v%s'
+          % (facts.get('owner'), facts.get('owner_version'), facts.get('index'),
+             facts.get('index_stated_owner_version')))
+    checks = [r for r in res if r['block']]
+    print('=' * 78)
+    print('결과: 차단 조건 %d개 중 통과 %d개 · 실패 %d개 → %s'
+          % (len(checks), len(checks) - len(fails), len(fails), 'FAIL' if fails else 'PASS'))
+    return 1 if fails else 0
+
+
+# =====================================================================
+#  배포 뒤 검사 (인터넷 주소)
+# =====================================================================
+def check_entry(entry, origin=None, verbose=False):
+    url = entry['url']
+    if origin:
+        url = re.sub(r'^https?://[^/]+', origin.rstrip('/'), url)
+    exp = entry.get('expect') or {}
+    required = entry.get('required', True)
+    results = []                     # (ok, 짧은설명)
+    facts = {}
+
+    status, body = fetch(url)
+    facts['status'] = status
+    if status is None:
+        results.append((False, '응답 없음 — %s' % decode(body)[:120]))
+        return results, facts, url
+
+    want_status = exp.get('status')
+    if want_status is not None:
+        results.append((status == want_status, '응답 코드 기대 %s, 실측 %s' % (want_status, status)))
+    if status != 200:
+        # 200 이 아니면 본문 검사는 의미가 없다 (404 안내문이 «통과» 하는 일을 막는다)
+        if want_status is None or status != want_status:
+            pass
+        return results, facts, url
+
+    text = decode(body)
+    facts['bytes'] = len(body)
+
+    # ② <title>
+    m = re.search(r'<title[^>]*>(.*?)</title>', text, re.S | re.I)
+    title = re.sub(r'\s+', ' ', m.group(1)).strip() if m else ''
+    facts['title'] = title
+    for want in exp.get('title_contains', []):
+        results.append((want in title, '<title> 에 «%s» (실측 「%s」)' % (want, title[:90])))
+
+    # ③ 화면 버전 표기
+    vr = exp.get('version_regex')
+    if vr:
+        n = len(re.findall(vr, text))
+        want_n = exp.get('version_min', 1)
+        facts['version_hits'] = n
+        results.append((n >= want_n, '버전 표기 /%s/ 기대 %d곳 이상, 실측 %d곳' % (vr, want_n, n)))
+
+    # ④ 필수 요소 개수
+    for c in exp.get('contains', []):
+        t = c['text']
+        n = text.count(t)
+        lo = c.get('min', 1)
+        hi = c.get('max')
+        label = c.get('label') or t
+        ok = n >= lo and (hi is None or n <= hi)
+        if hi is None:
+            results.append((ok, '%s — «%s» 기대 %d곳 이상, 실측 %d곳' % (label, t[:40], lo, n)))
+        else:
+            results.append((ok, '%s — «%s» 기대 %d~%d곳, 실측 %d곳' % (label, t[:40], lo, hi, n)))
+
+    # ⑤ 있으면 안 되는 것 (글 전체 / 특정 구역 안)
+    for a in exp.get('absent', []):
+        n = text.count(a['text'])
+        results.append((n == 0, '%s — «%s» 0곳이어야 함, 실측 %d곳' % (a.get('label') or a['text'], a['text'][:40], n)))
+    for a in exp.get('absent_in', []):
+        start, end, t = a['start'], a['end'], a['text']
+        i = text.find(start)
+        block = ''
+        if i >= 0:
+            j = text.find(end, i)
+            block = text[i:(j if j >= 0 else i + 200000)]
+        found = block.count(t)
+        label = a.get('label') or t
+        if i < 0:
+            results.append((False, '%s — «%s» 구역을 찾지 못했습니다(기준 «%s» 없음)' % (label, start, start)))
+        else:
+            results.append((found == 0, '%s — «%s» 구역 안 «%s» 0곳이어야 함, 실측 %d곳' % (label, start[:30], t, found)))
+    return results, facts, url
+
+
+def run_live(a):
+    ledger = load_ledger(a.ledger)
+    if ledger is None:
+        return 2
+    entries = ledger.get('entries') or ledger.get('urls') or []
+    if a.only:
+        entries = [e for e in entries if e.get('id') == a.only]
+    if not entries:
+        print('대장에 검사할 주소가 없습니다 — %s' % a.ledger)
+        return 2
+
+    print('웹 주소 검수 — 대장 %s · 주소 %d개%s' % (a.ledger, len(entries), (' · 호스트 %s' % a.origin) if a.origin else ''))
+    print('=' * 78)
+    fails, pends, passes = [], [], 0
+    for k, e in enumerate(entries, 1):
+        results, facts, url = check_entry(e, a.origin, a.verbose)
+        required = e.get('required', True)
+        bad = [msg for ok, msg in results if not ok]
+        head = '[%d] %s  %s' % (k, e.get('name') or e.get('id'), url)
+        if not bad:
+            passes += 1
+            extra = []
+            if facts.get('bytes') is not None:
+                extra.append('%s bytes' % format(facts['bytes'], ','))
+            if facts.get('title'):
+                extra.append('title 「%s」' % facts['title'][:70])
+            if facts.get('version_hits') is not None:
+                extra.append('버전 표기 %d곳' % facts['version_hits'])
+            print('PASS %s' % head)
+            print('     %s' % (' · '.join(extra) if extra else '검사 %d개 통과' % len(results)))
+            if a.verbose:
+                for ok, msg in results:
+                    print('       %s %s' % ('O' if ok else 'X', msg))
+        elif not required:
+            pends.append((k, e, bad))
+            print('대기 ⏳ %s' % head)
+            print('     아직 배포 전이라 통과하지 못했습니다 (필수 아님) — %s' % (e.get('pending_note') or ''))
+            for msg in bad:
+                print('       · %s' % msg)
+        else:
+            fails.append((k, e, bad))
+            print('FAIL ✗ %s' % head)
+            for msg in bad:
+                print('       · %s' % msg)
+            if a.verbose:
+                for ok, msg in results:
+                    if ok:
+                        print('       O %s' % msg)
+
+    req_total = len([e for e in entries if e.get('required', True)])
+    print('=' * 78)
+    print('결과: 필수 %d개 중 통과 %d개 · 실패 %d개 · 대기 %d개 → %s'
+          % (req_total, req_total - len(fails), len(fails), len(pends), 'FAIL' if fails else 'PASS'))
+    return 1 if fails else 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--ledger', default=DEF_LEDGER)
+    ap.add_argument('--origin', default=None, help='주소의 호스트만 바꿔 검사 (예: http://127.0.0.1:8971)')
+    ap.add_argument('--only', default=None, help='이 id 하나만 검사')
+    ap.add_argument('--verbose', action='store_true')
+    ap.add_argument('--local', action='store_true', help='배포 전 검사 — 인터넷 없이 저장소 안 파일을 직접 읽는다')
+    ap.add_argument('--root', default=None, help='--local 검사할 폴더 (기본: 이 파일이 든 저장소 뿌리)')
+    a = ap.parse_args()
+    if a.local:
+        return run_local(a)
+    return run_live(a)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
