@@ -5371,6 +5371,11 @@ html, body, body * { font-family: var(--serif) !important; }
 .v22-memo-btn:hover { color: #000; border-bottom-color: #000; }
 .v22-memo-btn:focus-visible { outline: 2px solid #0F2238; outline-offset: 3px; }
 
+body:not(.admin-mode) #v22-memo-btn,
+body:not(.admin-mode) #v19-work,
+body:not(.admin-mode) #proto-bar,
+body:not(.admin-mode) #v26-pop-memo-btn { display: none !important; }
+
 
 .v22-memo-bg {
   position: fixed; inset: 0; z-index: 90; padding: 18px;
@@ -5987,7 +5992,8 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
 }
 </style>
 </head>
-<body>
+<body class="hide-qa">
+<script>(function(){try{if(new URLSearchParams(location.search).get('admin')==='1')document.body.classList.add('admin-mode');}catch(e){}})();</script>
 
 <div class="proto-bar no-print" id="proto-bar">
   <div class="pb-left">
@@ -6042,7 +6048,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
 
         <div class="v19-p-sec">화면 표시</div>
         <div class="v19-p-row">
-          <button class="btn sm" id="btn-qa-toggle" onclick="toggleQaBadges()">👁️ 검수표시 ON</button>
+          <button class="btn sm" id="btn-qa-toggle" onclick="toggleQaBadges()">👁️ 검수표시 OFF</button>
           <button class="btn sm" id="btn-mode" style="display:none;" onclick="toggleModeQuick()" title="한 번 누르면 입찰자 ↔ 소유자·채무자 모드로 바뀝니다">현재: 입찰자 모드 ⇄</button>
         </div>
 
@@ -22672,7 +22678,7 @@ function removeBatchCase(uid, ev) {
 
     <div class="v30-bar">
       <button type="button" id="v30-tag-add" onclick="v30TagStart()" title="누른 뒤 화면에서 딱지를 붙일 곳을 클릭하고 짧은 글을 적으면 그 자리에 노란 딱지가 붙습니다 (구글 시트에 함께 저장)">🏷️ 메모 딱지 붙이기</button>
-      <button type="button" class="qa" id="v30-qa-toggle" onclick="v30QaToggle()" title="화면 위의 🏷️ 딱지를 모두 켜거나 끕니다">👁️ 검수표시 ON</button>
+      <button type="button" class="qa" id="v30-qa-toggle" onclick="v30QaToggle()" title="화면 위의 🏷️ 딱지를 모두 켜거나 끕니다">👁️ 검수표시 OFF</button>
       <span class="bh" id="v30-bar-hint">딱지는 지금 화면에만 붙고 구글 시트에 함께 저장됩니다 · 검수표시 OFF면 숨겨집니다</span>
     </div>
     <div class="v22-memo-grid">
@@ -24283,7 +24289,7 @@ function removeBatchCase(uid, ev) {
     '<span class="guide">① 공통은 모든 페이지에 · ② 이 페이지는 “<i id="pg"></i>”에만</span>',
     '<span class="state" id="st">불러오는 중…</span>',
     '<button type="button" id="tagadd" title="누른 뒤 본 화면에서 딱지를 붙일 곳을 클릭합니다">🏷️ 메모 딱지 붙이기</button>',
-    '<button type="button" id="qa" title="본 화면 위의 🏷️ 딱지를 모두 켜고 끕니다">👁️ 검수표시 ON</button>',
+    '<button type="button" id="qa" title="본 화면 위의 🏷️ 딱지를 모두 켜고 끕니다">👁️ 검수표시 OFF</button>',
     '<button type="button" id="rf">↻ 새로고침</button>',
     '</div>',
     '<div class="grid">',
