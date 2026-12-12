@@ -4202,7 +4202,7 @@ body.hide-qa .v10-mark { outline: none !important; }
 
 
 #v16-root .v16-pin {
-  position: sticky; top: var(--v16-top, 58px); z-index: 15;
+  position: sticky; top: var(--v16-pin-top, var(--v16-top, 58px)); z-index: 15;
   background: #fff; padding: 2px 0 0; margin: 0;
   transition: box-shadow 0.15s ease;
 }
@@ -4411,6 +4411,66 @@ body.hide-qa .v10-mark { outline: none !important; }
   border-left: 3px solid var(--v16-danger); border-radius: 0 6px 6px 0;
   font-size: 12.9px; font-weight: 800; color: #8A2B22; line-height: 1.65;
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+
+/* ── 위험·주의 카카오톡 상담 단추 (2026-12-13) ─────────────── */
+#v16-root .v16-foot.v16-cta { margin: 0 0 9px; padding: 8px 12px; }
+#v16-root .v16-foot.is-y {
+  background: #FFFBF0; border-left-color: #C08A00; color: #8A5A00;
+}
+#v16-root .v16-foot .v16-foot-t { flex: 1 1 220px; }
+#v16-root .v16-foot .vk-cta-btn {
+  margin-left: auto; flex: 0 0 auto;
+  background: #FFFFFF !important; border: 1px solid #E0CFC9 !important;
+  color: #0F2238 !important; font-weight: 900; white-space: nowrap; padding: 3px 11px !important;
+}
+#v16-root .v16-foot.is-y .vk-cta-btn { border-color: #E3C88A !important; color: #6B4600 !important; }
+#v16-root .v16-foot .vk-cta-btn:hover { background: #F7F3EA !important; }
+
+#v16-root .vk-band {
+  position: sticky; top: var(--v16-top, 58px); z-index: 16;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 11px; padding: 10px 14px; border-radius: 9px; color: #FFFFFF;
+  box-shadow: 0 10px 18px -14px rgba(15, 34, 56, 0.6);
+}
+#v16-root .vk-band.is-red { background: #C0392B; }
+#v16-root .vk-band.is-yellow { background: #C08A00; }
+#v16-root .vk-band .vk-t { font-size: 13.4px; font-weight: 800; line-height: 1.55; letter-spacing: -0.01em; }
+#v16-root .vk-band .vk-t strong { font-weight: 900; }
+@media (max-width: 640px) {
+  #v16-root .vk-band { padding: 9px 12px; gap: 8px 10px; }
+  #v16-root .vk-band .vk-t { font-size: 12.6px; }
+  #v16-root .vk-band .vk-t .vk-sub { display: none; }
+  #v16-root .vk-band .vk-btn { font-size: 11.8px; padding: 3px 10px !important; }
+  #v16-root .v16-foot .v16-foot-t { flex: 1 1 0; font-size: 11.6px; line-height: 1.5; }
+  #v16-root .v16-foot .vk-cta-btn { font-size: 11.4px; padding: 2px 8px !important; }
+  #v16-root .v16-foot.v16-cta { padding: 7px 10px; }
+}
+#v16-root .vk-band { min-height: 44px; }
+#v16-root .vk-band .vk-btn {
+  background: #FFFFFF !important; border: 0 !important; color: #0F2238 !important;
+  font-weight: 900; white-space: nowrap;
+}
+#v16-root .vk-band .vk-btn:hover { background: #F4F0E6 !important; }
+
+.vk-lband {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; color: #FFFFFF;
+  font-size: 12.6px; font-weight: 800; line-height: 1.5; letter-spacing: -0.01em;
+}
+.vk-lband.is-red { background: #C0392B; }
+.vk-lband.is-yellow { background: #C08A00; }
+.vk-lband .vk-t { flex: 1 1 260px; }
+.vk-lband .vk-t strong { font-size: 12.6px; font-weight: 900; }
+.vk-lband .vk-btn {
+  margin-left: auto; background: #FFFFFF !important; border: 0 !important;
+  color: #0F2238 !important; font-weight: 900; white-space: nowrap;
+}
+.vk-lband .vk-btn:hover { background: #F4F0E6 !important; }
+@media (max-width: 640px) {
+  .vk-lband { padding: 7px 11px; gap: 6px 9px; font-size: 12px; }
+  .vk-lband .vk-t .vk-sub { display: none; }
+  .vk-lband .vk-btn { font-size: 11.6px; padding: 3px 9px !important; }
 }
 
 
@@ -6035,6 +6095,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
           <button type="button" class="v19-p-tab" data-nav="mypage_screen" onclick="v19Go('mypage_screen')">5. 마이페이지·관리자</button>
           <button type="button" class="v19-p-tab" id="v21-registry-open" data-nav="registry_sample_screen" onclick="v21RegistryOpen()">📑 등기부등본 보기</button>
           <button type="button" class="v19-p-tab" id="v24-owner-open" data-nav="owner_sample_screen" onclick="v24OwnerOpen()" title="소유자·채무자 화면 (독립 화면 · 샘플)">🚇 소유자·채무자 화면</button>
+          <button type="button" class="v19-p-tab" id="v25-policy-open" data-nav="policy_fund_screen" onclick="v25PolicyOpen()" title="정책자금 B2B 화면 (독립 화면 · 표본 300건)">🏛️ 정책자금 B2B</button>
         </div>
 
         <div class="v19-p-sec">이동 · 테스트</div>
@@ -7017,13 +7078,10 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   <h2>소유자·채무자 경매 정지·연기·이의신청 상담</h2>
   <p id="owner-case-txt" style="font-size:13px; color:var(--blue); font-weight:700; margin:6px 0 10px;"></p>
   <p style="font-size:13px; line-height:1.6; color:var(--muted); margin:0 0 12px;">소유자·채무자 등 이해관계인 상담은 <strong>무료 횟수 차감 없이</strong> 법률사무소 문곡의 경매 정지·연기·이의신청 안내로 바로 연결됩니다.</p>
-  <div class="field">
-    <label>상담 받으실 전화번호</label>
-    <input id="owner-phone" placeholder="010-1234-5678" />
-  </div>
+  <p style="font-size:13px; line-height:1.6; color:var(--blue); font-weight:700; margin:0 0 12px;">💬 카카오톡 오픈채팅으로 바로 연결됩니다.</p>
   <div style="display:flex; gap:8px; justify-content:flex-end;">
     <button class="btn" onclick="closeModal('modal-owner-consult')">취소</button>
-    <button class="btn primary" onclick="requestOwnerConsult()">📞 피클 전화 상담 신청</button>
+    <button class="btn primary" onclick="requestOwnerConsult()">💬 카카오톡 상담하기</button>
   </div>
 </div></div>
 
@@ -7054,18 +7112,6 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
     <button class="btn primary" onclick="closeModal('modal-bldg-ledger')">닫기</button>
   </div>
 </div></div>
-
-<div class="modal-bg" id="modal-phone"><div class="modal">
-  <div style="margin-bottom:6px;"><span class="qa-badge qa-later" style="font-size:11.5px;">[임시 팝업 #03-P2] 📞 피클 전화하기</span></div>
-  <h2>📞 피클 전화하기</h2>
-  <p style="font-size:13px; color:var(--muted); margin:6px 0 12px;">본인 번호가 기본 입력되어 있습니다. 다른 분께 들려주시려면 그분의 번호로 고쳐서 눌러 주세요.</p>
-  <div class="field"><label>전화받을 번호</label><input id="call-num" /></div>
-  <div style="display:flex; gap:8px; justify-content:flex-end;">
-    <button class="btn" onclick="closeModal('modal-phone')">취소</button>
-    <button class="btn primary" onclick="doPickleCall()">이 번호로 전화 안내 요청</button>
-  </div>
-</div></div>
-
 
 <div class="modal-bg" id="modal-use-info"><div class="modal" style="max-width:620px;">
   <div style="margin-bottom:6px;"><span class="qa-badge qa-later" style="font-size:11.5px;">[부가서비스 17] 영업·활용 가능 업종 / 건축 가능 건물</span></div>
@@ -7732,10 +7778,9 @@ function choosePurpose(kind) {
 }
 
 function requestOwnerConsult() {
-  const num = (document.getElementById('owner-phone').value || '').trim();
-  if (!num) return showNotice('상담 받으실 전화번호를 입력해 주세요.');
   closeModal('modal-owner-consult');
-  showNotice(`이해관계인(소유자·채무자) 상담 요청 완료! (무료 횟수 차감 없음)\n입력하신 번호(${num})로 법률사무소 문곡 AI 비서가 즉시 경매 정지·연기·이의신청 안내 전화를 연결합니다.`);
+  showNotice('카카오톡 상담으로 연결합니다.');
+  kakaoConsult();
 }
 
 function proceedOpenCase(id) {
@@ -7977,16 +8022,18 @@ function actNeedPaid(fn) {
   fn();
 }
 
+var KAKAO_URL = 'https://open.kakao.com/o/sQNhLb4h';
+function kakaoConsult() {
+  try { window.open(KAKAO_URL, '_blank', 'noopener'); } catch (e) {}
+}
+window.kakaoConsult = kakaoConsult;
+
 function openPhoneModal() {
-  document.getElementById('call-num').value = state.user.phone || '';
-  openModal('modal-phone');
+  kakaoConsult();
 }
 
 function doPickleCall() {
-  const num = document.getElementById('call-num').value.trim();
-  if (!num) return showNotice('전화번호를 입력해 주세요.');
-  closeModal('modal-phone');
-  showNotice(`[피클 전화하기 요청 완료]\n발신 대상 번호: ${num}\n사건: ${state.curCase.court} ${state.curCase.id}\n위 번호로 5단계 표준 안내 순서대로 전화를 겁니다!`);
+  kakaoConsult();
 }
 
 function completePay() {
@@ -9507,7 +9554,6 @@ function reAnalyze(uid) {
 function openOwnerConsult() {
   const c = state.curCase || CASES[0];
   document.getElementById('owner-case-txt').innerHTML = c.court + ' ' + c.id + ' · ' + c.addr;
-  document.getElementById('owner-phone').value = (state.user && state.user.phone) || '';
   openModal('modal-owner-consult');
 }
 
@@ -10395,6 +10441,19 @@ function chooseMode(m) {
 }
 
 
+/* 검색 결과 목록 — 위험·주의 사건 줄 맨 위에 상담 띠 (2026-12-13) */
+function kakaoListBand(c) {
+  var k = 'green';
+  try {
+    var s = window.v7DerivedSig ? window.v7DerivedSig(c) : null;
+    k = (s === 'red' || s === 'danger') ? 'red' : (s === 'yellow' || s === 'caution') ? 'yellow' : 'green';
+  } catch (e) { k = 'green'; }
+  if (k === 'green') return '';
+  var word = k === 'red' ? '위험' : '주의';
+  return '<div class="vk-lband no-print is-' + k + '" data-vk="1">' +
+    '<div class="vk-t">⚠️ <strong>' + word + ' 사건입니다.</strong><span class="vk-sub"> 입찰 전 변호사에게 심층 검토를 권합니다.</span></div>' +
+    '<button type="button" class="btn sm vk-btn" onclick="kakaoConsult()">💬 카카오톡 상담하기</button></div>';
+}
 function searchResultsRow(c) {
   return '<div class="case-item" style="cursor:default;">' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
@@ -15363,7 +15422,7 @@ function removeBatchCase(uid, ev) {
     el.className = 'v9-consult-band v9-mark no-print ' + (word === '위험' ? 'is-red' : 'is-yellow');
     el.setAttribute('data-sig', word === '위험' ? 'red' : 'yellow');
     el.innerHTML = '<div class="cb-text">' + NEW + ' <strong>' + word + ' 사건입니다.</strong> 입찰 전 변호사에게 심층 검토를 권합니다.</div>' +
-      '<button class="btn sm cb-phone" onclick="openModal(\'modal-phone\')">📞 피클 전화하기</button>';
+      '<button class="btn sm cb-phone" onclick="kakaoConsult()">💬 카카오톡 상담하기</button>';
     row.parentNode.insertBefore(el, row);
     void dsig;
   }
@@ -17007,7 +17066,7 @@ function removeBatchCase(uid, ev) {
       d.innerHTML = '<span class="txt">' + (kind === 'red'
         ? '위험 항목입니다. 혼자 판단하지 말고 입찰 전에 확인하세요.'
         : '주의 항목입니다. 애매하면 입찰 전에 물어보세요.') + '</span>' +
-        '<button class="btn sm primary" onclick="event.stopPropagation(); openModal(\'modal-phone\')">📞 피클 전화하기</button>';
+        '<button class="btn sm primary" onclick="event.stopPropagation(); kakaoConsult()">💬 카카오톡 상담하기</button>';
       body.appendChild(d);
     });
   }
@@ -17119,7 +17178,7 @@ function removeBatchCase(uid, ev) {
         '<div class="ow-seg"><button class="on" type="button">소유자 · 채무자 (이의분석)</button><button type="button" onclick="v12GoBidder()">입찰자 · 낙찰자 (권리분석)</button></div>' +
         '<span>상세 사유·신청서 초안은 2단계 유료 분석과 변호사 검수로 이어집니다.</span>' +
         '<span class="sp"></span>' +
-        '<button class="btn sm primary" onclick="openModal(\'modal-phone\')">📞 피클 전화하기</button>' +
+        '<button class="btn sm primary" onclick="kakaoConsult()">💬 카카오톡 상담하기</button>' +
         '<button class="btn sm" onclick="goScreen(\'search_screen\')">사건 다시 조회</button>' +
       '</div>';
     var main = document.querySelector('main.wrap') || document.body;
@@ -17195,7 +17254,7 @@ function removeBatchCase(uid, ev) {
       '<div class="vlock"><b>2단계에서 열리는 내용</b> — 이 역의 구체적인 이의신청 사유, 근거 서류, 신청서(1차 매각불허가신청서 · 2차 즉시항고장) 초안은 유료 분석과 변호사 검수 후에 제공됩니다. 지금은 등급과 결론만 보여 드립니다.</div>' +
       '<div class="vbtns">' +
         '<button class="btn sm primary" onclick="openModal(\'modal-pay\')">💳 2단계 상세 분석 신청</button>' +
-        '<button class="btn sm" onclick="openModal(\'modal-phone\')">📞 변호사 상담 연결</button>' +
+        '<button class="btn sm" onclick="kakaoConsult()">💬 카카오톡 상담하기</button>' +
       '</div></div>';
   }
 
@@ -19160,7 +19219,7 @@ function removeBatchCase(uid, ev) {
       ph.className = 'v12-item-phone is-' + kind;
       var word = kind === 'red' ? '위험' : '주의';
       ph.innerHTML = '<span class="txt">' + word + ' 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.</span>' +
-        '<button class="btn sm primary" onclick="event.stopPropagation(); openModal(\'modal-phone\')">📞 피클 전화기</button>';
+        '<button class="btn sm primary" onclick="event.stopPropagation(); kakaoConsult()">💬 카카오톡 상담하기</button>';
     });
   }
 
@@ -21483,15 +21542,7 @@ function removeBatchCase(uid, ev) {
       item.setAttribute('data-g', g);
       var gv = item.querySelector('.v16-gv');
       if (gv) gv.textContent = LABEL[g];
-      var body = item.querySelector('.v16-body');
-      var foot = item.querySelector('.v16-foot');
-      if (!foot && body && (g === 'r' || g === 'v')) {
-        foot = document.createElement('div');
-        foot.className = 'v16-foot';
-        foot.textContent = '⚠️ 위험 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.';
-        body.appendChild(foot);
-      }
-      if (foot) foot.style.display = (g === 'r' || g === 'v') ? '' : 'none';
+      try { applyItemCta16(item, g); } catch (e) { }
     }
     var html = q3LampsInner();
     Array.prototype.forEach.call(document.querySelectorAll('#v16-root .v16-lamps'), function (sp) {
@@ -22025,6 +22076,66 @@ function removeBatchCase(uid, ev) {
     return h.replace(SIM_HEAD_RE, '$1$2');
   }
 
+  /* 위험·주의 사건 판정 — 기존 규칙(v7DerivedSig) 그대로, 안전이면 띠 없음 */
+  function kakaoSig16(c) {
+    var s = 'green';
+    try { s = window.v7DerivedSig(c) || 'green'; } catch (e) { }
+    return (s === 'red' || s === 'danger') ? 'red' : (s === 'yellow' || s === 'caution') ? 'yellow' : 'green';
+  }
+  function kakaoBand16(c) {
+    var k = kakaoSig16(c);
+    if (k === 'green') return '';
+    var word = k === 'red' ? '위험' : '주의';
+    return '<div class="vk-band vk-mark no-print is-' + k + '" id="v16-kakao-band" data-sig="' + k + '">' +
+      '<div class="vk-t">⚠️ <strong>' + word + ' 사건입니다.</strong><span class="vk-sub"> 입찰 전 변호사에게 심층 검토를 권합니다.</span></div>' +
+      '<button type="button" class="btn sm vk-btn" onclick="kakaoConsult()">💬 카카오톡 상담하기</button>' +
+      '</div>';
+  }
+
+  /* Ⅱ 항목별 요약 — 위험·주의 항목 줄을 접힌 상태에서도 보이게 하고 단추를 붙인다 */
+  function applyItemCta16(item, g) {
+    if (!item) return;
+    var head = item.querySelector('.v16-item-h');
+    var body = item.querySelector('.v16-body');
+    var foot = item.querySelector('.v16-foot');
+    var want = (g === 'r' || g === 'v' || g === 'y');
+    if (!want) {
+      if (foot) { foot.style.display = 'none'; foot.classList.remove('is-y', 'v16-cta'); }
+      return;
+    }
+    if (!foot) {
+      foot = document.createElement('div');
+      foot.className = 'v16-foot';
+      if (head && head.parentNode) head.parentNode.insertBefore(foot, head.nextSibling);
+      else if (body && body.parentNode) body.parentNode.insertBefore(foot, body);
+    } else {
+      if (head && head.parentNode && head.nextSibling !== foot) head.parentNode.insertBefore(foot, head.nextSibling);
+    }
+    foot.classList.add('v16-cta');
+    foot.classList.toggle('is-y', g === 'y');
+    foot.style.display = '';
+    foot.innerHTML = '<span class="v16-foot-t">⚠️ ' + (g === 'y' ? '주의' : '위험') + ' 항목입니다. ' +
+      (g === 'y' ? '입찰 전에 변호사에게 한 번 더 확인해 보세요.' : '혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.') + '</span>' +
+      '<button type="button" class="btn sm vk-cta-btn no-print" onclick="kakaoConsult()">💬 카카오톡 상담하기</button>';
+  }
+  function mountCta16() {
+    var root = document.getElementById('v16-root');
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.v16-item'), function (it) {
+      applyItemCta16(it, it.getAttribute('data-g'));
+    });
+  }
+  /* 고정 띠 높이만큼 Ⅰ 기본정보 붙박이(pin)를 아래로 내려 겹치지 않게 한다 */
+  function syncKakao16() {
+    var root = document.getElementById('v16-root');
+    if (!root) return;
+    var top = 0;
+    try { top = parseFloat(getComputedStyle(root).getPropertyValue('--v16-top')) || 0; } catch (e) { }
+    var band = document.getElementById('v16-kakao-band');
+    if (band) root.style.setProperty('--v16-pin-top', (top + (band.offsetHeight || 0)) + 'px');
+    else root.style.removeProperty('--v16-pin-top');
+  }
+
   function page16(c, locked) {
     var items = items16(c);
     var n = count16(items);
@@ -22064,7 +22175,7 @@ function removeBatchCase(uid, ev) {
       : '';
 
     return '<div id="v16-root" data-locked="' + (locked ? '1' : '0') + '">' +
-      docbar16(c) + s1 + mid + lockBadge +
+      kakaoBand16(c) + docbar16(c) + s1 + mid + lockBadge +
       '<div class="v16-zone' + (locked ? ' v16-locked' : '') + '" id="v16-zone">' + s2 + s3 + s4 + s5 + s6 + '</div>' +
       '</div>';
   }
@@ -22104,6 +22215,8 @@ function removeBatchCase(uid, ev) {
     try { bindHover16(); } catch (e) { }
     if (!locked) { try { VC('simRender'); } catch (e) { } }
     try { setTop16(); } catch (e) { }
+    try { mountCta16(); } catch (e) { }
+    try { syncKakao16(); } catch (e) { }
     try { fitAddr16(); } catch (e) { }
     try { pinWatch16(); } catch (e) { }
     try { patchAuthUI(); } catch (e) { }
@@ -22138,11 +22251,12 @@ function removeBatchCase(uid, ev) {
     var pin = document.getElementById('v16-pin');
     if (!pin) return;
     var root = document.getElementById('v16-root');
-    var top = parseFloat(getComputedStyle(root).getPropertyValue('--v16-top')) || 0;
+    var cs = getComputedStyle(root);
+    var top = parseFloat(cs.getPropertyValue('--v16-pin-top')) || parseFloat(cs.getPropertyValue('--v16-top')) || 0;
     pin.classList.toggle('is-pin', pin.getBoundingClientRect().top <= top + 1.5);
   }
   window.addEventListener('scroll', function () { try { pinWatch16(); } catch (e) { } }, { passive: true });
-  window.addEventListener('resize', function () { try { setTop16(); fitAddr16(); } catch (e) { } });
+  window.addEventListener('resize', function () { try { setTop16(); fitAddr16(); syncKakao16(); } catch (e) { } });
 
   
   function fitAddr16() {
@@ -22362,6 +22476,30 @@ function removeBatchCase(uid, ev) {
     if (typeof prevRender16 === 'function') prevRender16.apply(this, arguments);
     try { after16(); } catch (e) { if (W.console) console.error('v16 render', e); }
   };
+
+  /* 검색 목록 띠 — 마지막 목록 렌더 뒤에 각 줄 맨 위에 끼워 넣는다 */
+  var prevRenderSearchVk = W.renderSearchList;
+  W.renderSearchList = function () {
+    if (typeof prevRenderSearchVk === 'function') prevRenderSearchVk.apply(this, arguments);
+    try { mountListBandVk(); } catch (e) { }
+  };
+  function mountListBandVk() {
+    var list = document.getElementById('sr-list');
+    if (!list) return;
+    Array.prototype.forEach.call(list.querySelectorAll('.sr-row'), function (row) {
+      var main = row.querySelector('.sr-main');
+      if (!main) return;
+      var old = main.querySelector('.vk-lband');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var c = null;
+      try { c = resolveCase(row.getAttribute('data-uid')); } catch (e) { }
+      if (!c) return;
+      var html = '';
+      try { html = kakaoListBand(c); } catch (e) { html = ''; }
+      if (!html) return;
+      main.insertAdjacentHTML('afterbegin', html);
+    });
+  }
 
   var prevGo16 = W.goScreen;
   W.goScreen = function (id) {
@@ -22661,6 +22799,16 @@ function removeBatchCase(uid, ev) {
           src="owner-sample.html"></iframe>
 </section>
 
+<section id="policy_fund_screen" aria-label="정책자금 B2B 화면 (독립 화면)"
+         style="display:none; margin:0; padding:0; border:0;">
+  <iframe id="policy_fund_frame"
+          title="정책자금 B2B · 검색 · 마이페이지 (독립 화면 · 표본 300건)"
+          loading="lazy"
+          scrolling="yes"
+          style="display:block; width:100%; margin:0; padding:0; border:0; background:#DDE1E6; height:calc(100vh - 68px); min-height:520px;"
+          src="policy-fund-b2b.html"></iframe>
+</section>
+
 
 <div class="v22-memo-bg" id="v22-memo-bg" hidden>
   <div class="v22-memo" role="dialog" aria-modal="false" aria-labelledby="v22-memo-title">
@@ -22844,7 +22992,6 @@ function removeBatchCase(uid, ev) {
     'modal-owner-consult': '소유자 상담',
     'modal-pay': '결제',
     'modal-bldg-ledger': '건축물대장 보기',
-    'modal-phone': '피클 전화하기',
     'modal-use-info': '이용 안내',
     'modal-svc': '부가서비스',
     'modal-b2b-register': 'B2B 등록',
@@ -24053,6 +24200,146 @@ function removeBatchCase(uid, ev) {
       return r;
     };
   }
+
+  window.addEventListener('resize', function () { setTimeout(fitFrame, 80); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindFrame);
+  else bindFrame();
+})();
+</script>
+<style>
+
+
+
+
+
+#v25-policy-open { grid-column: 1 / -1; }
+#policy_fund_screen { margin: 0 !important; padding: 0 !important; border: 0; }
+</style>
+<script>
+
+
+
+
+
+
+(function () {
+  'use strict';
+  var POLICY_ID = 'policy_fund_screen';
+  var FRAME_ID = 'policy_fund_frame';
+  var OTHER_IDS = ['login_screen', 'search_screen', 'result_screen', 'addon_screen',
+                   'print_screen', 'mypage_screen', 'tenants_screen', 'extrabldg_screen',
+                   'excl_screen', 'registry_sample_screen', 'owner_sample_screen'];
+
+  function byId(id) { return document.getElementById(id); }
+
+  // 틀 높이 — 내용이 짧으면 내용만큼, 길면 화면 높이까지만 늘리고 그 안에서 세로로 굴린다.
+  function fitFrame() {
+    var f = byId(FRAME_ID);
+    if (!f) return;
+    var d = null;
+    try { d = f.contentDocument; } catch (e) { return; }
+    if (!d || !d.body) return;
+    var h = Math.max(d.documentElement ? d.documentElement.scrollHeight : 0, d.body.scrollHeight || 0);
+    if (h < 200) return;
+    var room = Math.max(420, window.innerHeight - 68);
+    var want = Math.min(h + 2, room);
+    var cur = parseInt(f.style.height, 10) || 0;
+    if (Math.abs(want - cur) > 4) f.style.height = want + 'px';
+  }
+
+  var watchTimer = null;
+
+  function bindFrame() {
+    var f = byId(FRAME_ID);
+    if (!f) return;
+    f.addEventListener('load', function () {
+      fitFrame();
+      try {
+        var d = f.contentDocument;
+        d.addEventListener('click', function () {
+          setTimeout(fitFrame, 60);
+          setTimeout(fitFrame, 360);
+        }, true);
+        if (window.ResizeObserver && d.body) {
+          new ResizeObserver(function () { fitFrame(); }).observe(d.body);
+        }
+      } catch (e) { }
+      setTimeout(fitFrame, 120);
+      setTimeout(fitFrame, 480);
+      setTimeout(fitFrame, 1200);
+    });
+    fitFrame();
+    if (!watchTimer) {
+      watchTimer = setInterval(function () {
+        var el = byId(POLICY_ID);
+        if (!el || getComputedStyle(el).display === 'none') return;
+        fitFrame();
+      }, 400);
+    }
+  }
+
+  function hidePolicy() {
+    var el = byId(POLICY_ID);
+    if (el) el.style.display = 'none';
+  }
+
+  function showPolicy(fromPanel) {
+    if (fromPanel) {
+      try {
+        if (typeof state !== 'undefined' && state) {
+          if (state.curStep && state.curStep !== POLICY_ID) state.historyStack.push(state.curStep);
+          state.forwardStack.length = 0;
+        }
+      } catch (e) { }
+    }
+    OTHER_IDS.forEach(function (sid) {
+      var el = byId(sid);
+      if (el) el.style.display = 'none';
+    });
+    var mn = document.querySelector('body > main.wrap');
+    if (mn) mn.style.display = 'none';
+    var el = byId(POLICY_ID);
+    if (el) el.style.display = 'block';
+    try { if (typeof state !== 'undefined' && state) state.curStep = POLICY_ID; } catch (e) { }
+    try { if (typeof markNav === 'function') markNav(POLICY_ID); } catch (e) { }
+    try { if (typeof syncStickyTop === 'function') syncStickyTop(); } catch (e) { }
+    window.scrollTo(0, 0);
+    setTimeout(fitFrame, 60);
+    setTimeout(fitFrame, 400);
+    setTimeout(fitFrame, 1200);
+  }
+
+  window.v25PolicyOpen = function () {
+    try { if (typeof v19Panel === 'function') v19Panel(false); } catch (e) { }
+    showPolicy(true);
+  };
+
+  var prevGo = window.goScreen;
+  if (typeof prevGo === 'function') {
+    window.goScreen = function (id) {
+      if (id === POLICY_ID) { showPolicy(false); return; }
+      var r = prevGo.apply(this, arguments);
+      hidePolicy();
+      var mn = document.querySelector('body > main.wrap');
+      if (mn) mn.style.display = '';
+      return r;
+    };
+  }
+
+  // 다른 독립 화면(등기부등본·소유자·채무자)을 누를 때도 이 화면을 걷어낸다.
+  function wrapScreenOpeners() {
+    ['v24OwnerOpen', 'v21RegistryOpen'].forEach(function (n) {
+      var f = window[n];
+      if (typeof f !== 'function' || f.__v25HidePolicy) return;
+      var w = function () { hidePolicy(); return f.apply(this, arguments); };
+      w.__v25HidePolicy = true;
+      window[n] = w;
+    });
+  }
+  wrapScreenOpeners();
+  window.addEventListener('load', wrapScreenOpeners);
+  setTimeout(wrapScreenOpeners, 0);
+  setTimeout(wrapScreenOpeners, 300);
 
   window.addEventListener('resize', function () { setTimeout(fitFrame, 80); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindFrame);
