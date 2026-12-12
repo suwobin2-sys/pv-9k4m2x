@@ -4208,6 +4208,11 @@ body.hide-qa .v10-mark { outline: none !important; }
 }
 #v16-root .v16-pin.is-pin { padding-bottom: 7px; box-shadow: 0 10px 16px -12px rgba(15, 34, 56, 0.55); }
 
+@media print {
+  #v16-root .v16-pin { position: static !important; top: auto !important; }
+  #v16-root .v16-pin.is-pin { padding-bottom: 0 !important; box-shadow: none !important; }
+}
+
 #v16-root .v16-tbl {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr) 108px minmax(0, 1.04fr);
@@ -22863,6 +22868,7 @@ function removeBatchCase(uid, ev) {
             <option value="4페이지">4페이지</option>
             <option value="5페이지">5페이지</option>
             <option value="DM 머지">DM 머지</option>
+            <option value="정책자금 B2B">정책자금 B2B</option>
           </select></div>
         <div class="v22-list" id="v22-list-page" aria-live="polite"><div class="v22-empty">불러오는 중…</div></div>
         <div class="v22-row">
@@ -24607,6 +24613,7 @@ function removeBatchCase(uid, ev) {
     '<option value="4페이지">4페이지</option>',
     '<option value="5페이지">5페이지</option>',
     '<option value="DM 머지">DM 머지</option>',
+    '<option value="정책자금 B2B">정책자금 B2B</option>',
     '</select></div>',
     '<div class="list" id="l-page"></div>',
     '<div class="row"><label for="t-page">이 페이지만 고칠 내용</label>',
@@ -24711,7 +24718,7 @@ function removeBatchCase(uid, ev) {
     'document.getElementById("s-page").addEventListener("click",function(){save("page");});',
     'document.getElementById("rf").addEventListener("click",function(){load().catch(function(){});});',
     '/* v34 — 새 창 페이지 선택칸: 지금 페이지를 보여 주고, 고르면 그 페이지 메모를 바로 보여 준다 */',
-    'var PGOPTS=["","소유자·채무자 화면","등기부등본 보기","1페이지","2페이지","3페이지","4페이지","5페이지","DM 머지"];',
+    'var PGOPTS=["","소유자·채무자 화면","등기부등본 보기","1페이지","2페이지","3페이지","4페이지","5페이지","DM 머지","정책자금 B2B"];',
     'function pgLabel(v){return v===""?"지금 화면 따라가기":v;}',
     'function pgSync(sel){var s=$("pgsel");if(!s)return;var v=String(sel==null?PAGE:sel);var list=PGOPTS.slice();if(v&&list.indexOf(v)<0)list.push(v);',
     's.innerHTML="";for(var i=0;i<list.length;i++){var o=document.createElement("option");o.value=list[i];o.textContent=pgLabel(list[i]);if(list[i]===v)o.selected=true;s.appendChild(o);}s.value=v;}',
