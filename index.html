@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>(function(){var K="pkh_admin",on=false;try{var v=new URLSearchParams(location.search).get("admin");if(location.hash==="#admin"){on=true;try{localStorage.setItem(K,"1");}catch(e){}}else if(v==="0"){on=false;try{localStorage.removeItem(K);}catch(e){}}else if(v==="1"){on=true;try{localStorage.setItem(K,"1");}catch(e){}}else{try{on=localStorage.getItem(K)==="1";}catch(e){on=false;}}}catch(e){on=false;}window.PKH_ADMIN=on;if(on){document.documentElement.className=(document.documentElement.className+" pkh-admin").replace(/\s+/g," ").replace(/^\s|\s$/g,"");}window.addEventListener("hashchange",function(){try{if(location.hash==="#admin"&&!document.documentElement.classList.contains("pkh-admin")){try{localStorage.setItem(K,"1");}catch(e){}location.reload();}}catch(e){}});})();</script>
 
 <title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v48 (2026-12-10 · 소유자·채무자 화면)</title>
 <style>
@@ -5371,10 +5372,10 @@ html, body, body * { font-family: var(--serif) !important; }
 .v22-memo-btn:hover { color: #000; border-bottom-color: #000; }
 .v22-memo-btn:focus-visible { outline: 2px solid #0F2238; outline-offset: 3px; }
 
-body:not(.admin-mode) #v22-memo-btn,
-body:not(.admin-mode) #v19-work,
-body:not(.admin-mode) #proto-bar,
-body:not(.admin-mode) #v26-pop-memo-btn { display: none !important; }
+html:not(.pkh-admin) #v22-memo-btn,
+html:not(.pkh-admin) #v19-work,
+html:not(.pkh-admin) #proto-bar,
+html:not(.pkh-admin) #v26-pop-memo-btn { display: none !important; }
 
 
 .v22-memo-bg {
@@ -5993,7 +5994,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
 </style>
 </head>
 <body class="hide-qa">
-<script>(function(){try{if(new URLSearchParams(location.search).get('admin')==='1')document.body.classList.add('admin-mode');}catch(e){}})();</script>
+<script>(function(){try{if(window.PKH_ADMIN===true)document.body.classList.add('admin-mode');}catch(e){}})();</script>
 
 <div class="proto-bar no-print" id="proto-bar">
   <div class="pb-left">
