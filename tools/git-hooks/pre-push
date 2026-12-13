@@ -92,7 +92,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 
     # 올라갈 커밋 안의 화면 파일을 그대로 꺼내 검사한다
     #   (registry-sample.html — 2026-12-10 v51: 등기부등본 보기 틀이 이 파일을 직접 부르므로 함께 꺼내야 «파일이 없다»는 거짓 실패가 나지 않는다)
-    for f in index.html owner-sample.html registry-sample.html; do
+    #   (policy-fund-b2b.html — 2026-12-13: 작업중 메뉴의 정책자금 틀이 이 파일을 직접 부르므로 같은 이유로 함께 꺼낸다)
+    for f in index.html owner-sample.html registry-sample.html policy-fund-b2b.html; do
         if git cat-file -e "$local_sha:$f" 2>/dev/null; then
             git show "$local_sha:$f" > "$work/$f" || {
                 echo "🔴 pre-push: 커밋에서 $f 를 꺼내지 못했습니다 — push 를 막습니다."
