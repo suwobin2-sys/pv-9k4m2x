@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정책자금 B2B — 표준 봉투 · 표준 속지</title>
+<style>
+:root{
+  --ink:#111111; --ink2:#242424; --ink3:#3A4048; --ink4:#5F656C;
+  --line:#B7BEC6; --line2:#E1E5E9;
+  --red:#BF2318; --redbg:#FDF1EF; --amber:#8A5200; --amberbg:#FFF8E0;
+  --blue:#0E3C73; --bluebg:#EAF1F9;
+  --green:#136233; --greenbg:#E8F3EC; --gray:#5F656C; --graybg:#ECEEF1;
+  --paper-white:#FAF7F1; --paper-pink:#EEAEC0;
+  --top:54px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+body{background:#DDE1E6;color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','맑은 고딕',sans-serif;
+  word-break:keep-all;line-break:strict;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.app{width:min(1600px,100%);margin:0 auto;background:#fff;min-height:100vh}
+
+/* ── 머리 */
+.hd{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:18px;
+  height:var(--top);padding:0 22px;background:#111;color:#fff}
+.hd .brand{font-size:19px;font-weight:900;letter-spacing:-.6px;white-space:nowrap}
+.hd .brand small{font-size:11.5px;font-weight:700;color:#C9CFD5;margin-left:8px;letter-spacing:0}
+.hd .tabs{display:flex;gap:4px;margin-left:10px}
+.hd .tabs button{height:34px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:800;color:#C9CFD5;letter-spacing:-.3px}
+.hd .tabs button.on{background:#fff;color:#111}
+.hd .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.hd .badge{font-size:12px;font-weight:800;color:#111;background:#FFD84D;border-radius:999px;padding:5px 11px;letter-spacing:-.2px}
+.hd .gbadge{font-size:12px;font-weight:800;color:#fff;background:#2A2F36;border:1px solid #454C55;border-radius:999px;padding:5px 11px;letter-spacing:-.2px}
+
+.wrap{padding:18px 24px 40px}
+h1.pt{font-size:21px;font-weight:900;letter-spacing:-.7px;display:flex;align-items:baseline;gap:10px}
+h1.pt span.sub{font-size:13px;font-weight:700;color:var(--ink4);letter-spacing:-.2px}
+p.lead{font-size:13.5px;color:var(--ink3);margin:6px 0 16px;line-height:1.55}
+
+/* ── 카드 */
+.card{background:#fff;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.card>.ch{display:flex;align-items:center;gap:10px;height:42px;padding:0 16px;border-bottom:1px solid var(--line2);background:#F7F8FA}
+.card>.ch b{font-size:13.5px;font-weight:900;letter-spacing:-.3px}
+.card>.ch span{font-size:11.5px;color:var(--ink4);font-weight:700}
+.card>.cb{padding:16px}
+
+/* ── 탭1 배치 */
+.cols-env{display:grid;grid-template-columns:1fr 520px;gap:20px;align-items:start}
+.colorbar{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.colorbar .cl{font-size:12.5px;font-weight:800;color:var(--ink4);margin-right:2px}
+.cbtn{height:34px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;font-size:13px;font-weight:800;color:var(--ink3);display:flex;align-items:center;gap:7px;background:#fff}
+.cbtn .sw{width:14px;height:14px;border-radius:50%;border:1px solid #9AA2AA;background:var(--paper-white)}
+.cbtn[data-color="pink"] .sw{background:var(--paper-pink)}
+.cbtn.on{border-color:#111;color:#111;box-shadow:0 0 0 3px rgba(17,17,17,.08)}
+#envSvg{width:100%;height:auto;display:block}
+#envSvg .paper{fill:var(--paper-white);stroke:#8A929B;stroke-width:.5}
+#envSvg[data-color="pink"] .paper{fill:var(--paper-pink);stroke:#B07A88}
+#envSvg .win{fill:#fff;fill-opacity:.62;stroke:#6F7883;stroke-width:.45}
+#envSvg[data-color="pink"] .win{fill:#fff;fill-opacity:.5;stroke:#9A6675}
+#envSvg .wtxt{fill:#5F656C;font-size:3.4px;font-weight:700;letter-spacing:.02px}
+#envSvg .dl{stroke:#7A828C;stroke-width:.32}
+#envSvg .ext{stroke:#AEB5BC;stroke-width:.28}
+#envSvg .dtxt{fill:#242424;font-size:3.5px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:1.5px;stroke-linejoin:round}
+#envSvg .note{fill:#8A5200;font-size:3.2px;font-weight:800}
+
+table.dim{width:100%;border-collapse:collapse;font-size:13px}
+table.dim th{background:#F4F6F8;border-bottom:1px solid var(--line2);text-align:left;padding:8px 10px;font-size:12px;color:var(--ink4);font-weight:800;white-space:nowrap}
+table.dim td{border-bottom:1px solid #EDF0F3;padding:9px 10px;vertical-align:top;line-height:1.45}
+table.dim td.n{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.dim tr:last-child td{border-bottom:none}
+.tag{display:inline-block;font-size:11px;font-weight:900;padding:2px 7px;border-radius:5px;letter-spacing:-.2px}
+.tag.r{background:var(--redbg);color:var(--red)}
+.tag.b{background:var(--bluebg);color:var(--blue)}
+.tag.a{background:var(--amberbg);color:var(--amber)}
+.hintmsg{font-size:12.5px;color:var(--ink3);line-height:1.6;background:#F7F8FA;border:1px solid var(--line2);border-radius:9px;padding:11px 13px;margin-top:12px}
+.hintmsg b{color:var(--ink)}
+.btn{height:40px;padding:0 16px;border-radius:9px;font-size:13.5px;font-weight:900;border:1.5px solid var(--line);color:var(--ink3);background:#fff;display:inline-flex;align-items:center;gap:8px;letter-spacing:-.2px}
+.btn.pri{background:#111;border-color:#111;color:#fff}
+.btn.big{height:48px;padding:0 22px;font-size:15px}
+.btn:hover{filter:brightness(.97)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ── 탭2 배치 */
+.cols-sheet{display:grid;grid-template-columns:470px 1fr;gap:22px;align-items:start;padding:16px 24px 44px}
+.panel{background:#fff;border:1px solid var(--line2);border-radius:12px}
+.panel .sec{padding:13px 15px 15px;border-top:1px solid #EDF0F3}
+.panel .sec:first-child{border-top:none}
+.panel .sec h3{font-size:13px;font-weight:900;letter-spacing:-.3px;display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.panel .sec h3 .num{width:19px;height:19px;border-radius:6px;background:#111;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.panel .sec h3 .lock{font-size:10.5px;font-weight:800;color:var(--red);background:var(--redbg);border-radius:5px;padding:2px 6px}
+.frow{display:flex;gap:8px;margin-bottom:7px}
+.frow .fg{flex:1;min-width:0}
+.fl{display:block;font-size:11.5px;font-weight:800;color:var(--ink4);margin-bottom:4px}
+.in{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font-size:13px;background:#fff}
+.in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(14,60,115,.1)}
+textarea.in{height:auto;min-height:118px;padding:8px 10px;line-height:1.55;resize:vertical}
+.ro{background:#F4F6F8;color:var(--ink3)}
+.tgrow{display:flex;align-items:center;gap:9px;margin:2px 0 8px}
+.tg{width:52px;height:28px;border-radius:999px;background:#CBD1D8;position:relative;transition:background .12s}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .12s}
+.tg[aria-pressed="true"]{background:var(--blue)}
+.tg[aria-pressed="true"]::after{transform:translateX(24px)}
+.tgl{font-size:13px;font-weight:800}
+.tgv{font-size:11.5px;font-weight:900;color:var(--ink4);margin-left:auto}
+.bubble{display:flex;gap:7px;align-items:flex-start;background:var(--bluebg);border:1px solid #C6D8EC;border-radius:9px;padding:8px 10px;font-size:12px;color:#123D6E;line-height:1.45;font-weight:700}
+.bubble .ii{flex:none;width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.counter{display:flex;gap:12px;font-size:11.5px;font-weight:800;color:var(--ink4);margin-top:6px}
+.counter b{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.counter .over{color:var(--red)}
+.qrmeta{font-size:11.5px;color:var(--ink4);font-weight:700;margin-top:6px}
+.qprev{margin-top:8px;display:flex;align-items:center;gap:10px}
+.qprev svg{width:84px;height:84px;border:1px solid var(--line2);border-radius:6px;background:#fff;padding:3px}
+.qprev .cap{font-size:11px;font-weight:700;color:var(--ink4);line-height:1.45}
+.acts{display:flex;gap:8px;padding:13px 15px;border-top:1px solid var(--line2);background:#F7F8FA;border-radius:0 0 12px 12px}
+.acts .btn.pri{flex:1;justify-content:center}
+
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;font-size:11.5px;font-weight:800;color:var(--ink3);align-items:center}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px dashed var(--red);vertical-align:middle;margin-right:5px}
+.legend i.b{border-color:var(--blue)}
+.calcnote{font-size:12px;color:var(--ink3);font-weight:700;background:#F7F8FA;border:1px solid var(--line2);border-radius:8px;padding:7px 11px;margin:-2px 0 12px;letter-spacing:-.2px}
+.calcnote b{color:var(--ink);font-weight:900}
+body.printview .calcnote{display:none}
+.stbadge{font-size:12px;font-weight:900;padding:5px 11px;border-radius:999px;background:var(--greenbg);color:var(--green);border:1px solid #C6E2D1}
+.stbadge.off{background:var(--graybg);color:var(--ink4);border-color:#D8DEE4}
+
+.sheetwrap{background:#E7EAEE;border:1px solid var(--line2);border-radius:12px;padding:22px;display:flex;justify-content:center;overflow:hidden}
+.sheet{width:21cm;height:29.7cm;background:#fff;position:relative;box-shadow:0 6px 20px rgba(15,20,26,.2);flex:none;font-family:'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif}
+.sheet .plimit{position:absolute;left:.5cm;top:.5cm;right:.5cm;bottom:.5cm;border:1.1px dashed #BF2318;pointer-events:none}
+.sheet .zone{position:absolute;border:1.4px dashed var(--red);background:rgba(191,35,24,.045);pointer-events:none}
+.sheet .blue{position:absolute;border:1.4px dashed var(--blue);background:rgba(14,60,115,.04);pointer-events:none}
+.sheet .zl,.sheet .bl{position:absolute;white-space:nowrap;font-size:6.4pt;font-weight:900;letter-spacing:-.1px;padding:1px 4px;border-radius:3px;background:#fff;line-height:1.3}
+.sheet .zl{color:var(--red);border:1px solid rgba(191,35,24,.35)}
+.sheet .bl{color:var(--blue);border:1px solid rgba(14,60,115,.35)}
+.sheet .zone>.zl,.sheet .blue>.bl{top:2px;left:2px}
+.sheet .zl.tr,.sheet .bl.tr{left:auto;right:2px}
+.sheet .zl.up,.sheet .bl.up{top:-.42cm;left:0}
+.sheet .zl.dn,.sheet .bl.dn{top:auto;bottom:-.34cm;left:0}
+.sheet .zl.in-b,.sheet .bl.in-b{top:auto;bottom:2px;left:2px}
+.sheet .fold{position:absolute;left:.5cm;right:.5cm;border-top:1.4px dashed #8A5200;pointer-events:none}
+.sheet .fold b{position:absolute;right:0;top:-.34cm;font-size:6.4pt;font-weight:900;color:#8A5200;background:#fff;padding:0 4px;border-radius:3px;border:1px solid rgba(138,82,0,.35)}
+.sheet .fold .fm{position:absolute;left:-.06cm;top:-.12cm;width:.24cm;height:.24cm;border-radius:50%;background:#8A5200}
+
+/* 인쇄 내용 */
+.sheet .sender{position:absolute;left:1.6cm;top:.5cm;width:9.9cm;height:2.5cm;display:flex;align-items:center;gap:.22cm;padding:0 .18cm;color:#111}
+.sheet .sender .stxt{min-width:0;flex:1 1 auto}
+.sheet.s-many .sender .s1{font-size:8.4pt}
+.sheet.s-many .sender .s2,.sheet.s-many .sender .s3{font-size:6.2pt;line-height:1.2;margin-top:0}
+.sheet .sender .sqr{flex:none;margin-left:auto;width:1.78cm;height:1.78cm;display:flex;align-items:center;justify-content:center;background:#fff}
+.sheet .sender .sqr .qi2{width:100%}
+.sheet .sender .sqr svg{display:block;width:1.78cm;height:1.78cm}
+.sheet .sender .logo{display:none;flex:none;width:1.45cm;height:1.45cm;border:.02cm solid #111;border-radius:.06cm;font-size:6.5pt;font-weight:900;color:#555;align-items:center;justify-content:center;letter-spacing:-.3px}
+.sheet.s-logo .sender .logo{display:flex}
+.sheet .sender .s1{font-size:9pt;font-weight:900;letter-spacing:-.3px;line-height:1.25}
+.sheet .sender .s2,.sheet .sender .s3{font-size:6.8pt;font-weight:700;color:#333;line-height:1.35;margin-top:.02cm}
+.sheet .receiver{position:absolute;left:6.3cm;top:3.9cm;width:13.5cm;height:4cm;padding:.22cm .26cm;color:#111}
+.sheet .receiver .rzip{position:absolute;right:.26cm;top:.18cm;font-size:8pt;font-weight:800;letter-spacing:.3px}
+.sheet .receiver .r2{font-size:13pt;font-weight:900;letter-spacing:-.5px;line-height:1.2;padding-right:2.4cm}
+.sheet .receiver .r3{font-size:7.4pt;font-weight:800;color:#333;margin-top:.04cm}
+.sheet .receiver .r4{font-size:9pt;font-weight:700;line-height:1.3;margin-top:.06cm}
+.sheet .bodytxt{position:absolute;left:1.6cm;top:10.42cm;width:14cm;bottom:1.1cm;color:#111;overflow:hidden}
+.sheet .bodytxt .bt{font-size:12.5pt;font-weight:900;letter-spacing:-.6px;line-height:1.3;margin-bottom:.3cm}
+.sheet .bodytxt .bb{font-size:8.6pt;line-height:1.62;font-weight:500;color:#1A1A1A;white-space:pre-line}
+.sheet .bodytxt .bb b{font-weight:900}
+.sheet .qrbox{position:absolute;left:16.15cm;top:10.5cm;width:4.25cm;text-align:center;color:#111}
+.sheet .qrbox .qi{width:2.5cm;height:2.5cm;margin:0 auto;display:flex;align-items:center;justify-content:center;border:.02cm solid #D5D9DE;padding:.06cm;background:#fff}
+.sheet .qrbox .qi svg{width:100%;height:100%;display:block}
+.sheet .qrbox .qc{font-size:6.6pt;font-weight:800;color:#333;line-height:1.35;margin-top:.1cm}
+.sheet .qrbox .qn{font-size:5.6pt;color:#777;font-weight:700;margin-top:.04cm}
+.sheet .stamp{position:absolute;right:.55cm;top:.62cm;font-size:6.6pt;font-weight:900;color:#fff;background:var(--green);border-radius:.06cm;padding:.04cm .12cm;display:none}
+.sheet.sampled .stamp{display:block}
+.sheet .zone,.sheet .blue,.sheet .plimit,.sheet .fold{display:none}
+.sheet:not(.sampled) .zone,.sheet:not(.sampled) .blue,.sheet:not(.sampled) .plimit,.sheet:not(.sampled) .fold{display:block}
+.sheet.sampled.showguides .zone,.sheet.sampled.showguides .blue,.sheet.sampled.showguides .plimit,.sheet.sampled.showguides .fold{display:block}
+
+/* 인쇄용 보기 */
+body.printview{background:#fff}
+body.printview .hd,body.printview .panel,body.printview .toolbar,body.printview .pgttl{display:none}
+body.printview .cols-sheet{display:block;padding:0}
+body.printview .sheetwrap{background:#fff;border:none;padding:0;display:block}
+body.printview .sheet{box-shadow:none;margin:0 auto}
+.printback{display:none}
+body.printview .printback{display:flex;position:fixed;top:14px;right:18px;z-index:99;background:#111;color:#fff;border:none;height:38px;padding:0 16px;border-radius:9px;font-size:13px;font-weight:900;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+@media print{
+  body{background:#fff}
+  .hd,.panel,.toolbar,.pgttl{display:none !important}
+  .cols-sheet{display:block !important;padding:0 !important}
+  .sheetwrap{background:#fff !important;border:none !important;padding:0 !important}
+  .sheet{box-shadow:none !important;margin:0 !important}
+  .sheet .zone,.sheet .blue,.sheet .plimit,.sheet .fold{display:none !important}
+  @page{size:A4;margin:0}
+}
+.pgttl{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+
+@media (max-width:1200px){
+  .app{width:100%}
+  .cols-env{grid-template-columns:1fr}
+  .cols-sheet{grid-template-columns:minmax(0,1fr);padding:12px}
+  .panel{min-width:0}
+  .sheetwrap{padding:10px;min-width:0}
+  .sheet{zoom:.62}
+  .hd{height:auto;flex-wrap:wrap;padding:8px 12px;gap:8px}
+  .hd .tabs{margin-left:0}
+  .wrap{padding:14px 12px 30px}
+  table.dim{font-size:12px}
+  .dimbox{overflow-x:auto}
+  .pgttl{flex-wrap:wrap;gap:8px}
+  h1.pt{font-size:16px;flex-wrap:wrap;letter-spacing:-.4px}
+  h1.pt span.sub{font-size:11.5px}
+  #sheetNote{display:none}
+  .legend{gap:8px;font-size:11px}
+  .toolbar{gap:8px}
+}
+@media (max-width:520px){
+  .sheet{zoom:.42}
+  .hd .brand small{display:none}
+}
+/* 내 봉투·속지 */
+.minecard{background:#fff;border:1px solid var(--line2);border-radius:12px;padding:16px 18px;margin-top:12px}
+.minecard h3{font-size:16px;font-weight:900;letter-spacing:-.4px;margin:0 0 4px 0}
+.minecard .sub{font-size:12px;font-weight:700;color:var(--ink4);margin-bottom:10px}
+.mrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.mrow .fg{flex:1 1 180px;min-width:150px}
+.mrow label{display:block;font-size:11.5px;font-weight:900;color:var(--ink4);margin-bottom:3px}
+.mrow input,.mrow select{width:100%;height:34px;border:1px solid var(--line2);background:#fff;padding:0 9px;font-size:13px;font-weight:800}
+.mprev{width:100%;height:150px;background:#F4F6F8;border:1px dashed #C7CDD4;margin-top:12px;position:relative}
+.mprev i{position:absolute;display:block;background:#fff;border:1px dashed #111}
+.mprev b{position:absolute;font-size:10px;font-weight:900;color:#555}
+.mtable{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;font-weight:800}
+.mtable th,.mtable td{border-bottom:1px solid var(--line2);padding:8px 6px;text-align:left}
+.mtable th{font-size:11.5px;font-weight:900;color:var(--ink4)}
+.mtable td.n{text-align:right;font-variant-numeric:tabular-nums}
+.mnote{font-size:12px;font-weight:800;color:#8A5200;background:#FFF7E6;padding:9px 11px;border-radius:8px;margin-top:12px}
+</style>
+</head>
+<body>
+<button class="printback" id="btnPrint2">↩ 편집 화면으로</button>
+<div class="app">
+
+  <header class="hd">
+    <div class="brand">정책자금 B2B<small>컨설팅 사무실 · 영업 담당</small></div>
+    <nav class="tabs" role="tablist">
+      <button data-tab="env" class="on" role="tab" aria-selected="true">① 표준 봉투</button>
+      <button data-tab="sheet" role="tab" aria-selected="false">② 표준 속지</button>
+      <button data-tab="mine" role="tab" aria-selected="false">③ 내 봉투·속지 · 주문</button>
+    </nav>
+    <div class="right">
+      <span class="gbadge">봉투 21.9 × 10.5cm</span>
+      <span class="badge">표준 템플릿 · 인쇄용</span>
+    </div>
+  </header>
+
+  <!-- ══════════ ① 표준 봉투 ══════════ -->
+  <main id="v-env">
+    <div class="wrap">
+      <div class="colorbar">
+        <span class="cl">봉투 색</span>
+        <button class="cbtn on" data-color="white" id="cWhite"><i class="sw"></i>흰 봉투</button>
+        <button class="cbtn" data-color="pink" id="cPink"><i class="sw"></i>분홍 봉투</button>
+        <span style="font-size:12px;font-weight:700;color:var(--ink4);margin-left:6px">색만 바뀌고 창 자리·치수는 그대로입니다</span>
+      </div>
+
+      <div class="cols-env">
+        <section class="card">
+          <div class="ch"><b>실물 비례 도면</b><span>숫자 단위 cm · 창 두 개는 실제로 뚫린 자리</span></div>
+          <div class="cb">
+            <svg id="envSvg" data-color="white" viewBox="-46 -44 290 184" role="img" aria-label="표준 봉투 21.9 곱하기 10.5센티미터 도면"></svg>
+            <div class="hintmsg" style="margin-top:14px">
+              <b>이 봉투 하나로 정해집니다.</b> 위 작은 창에는 <b>보내는 사람</b>(B2B 상호·주소·전화)이, 아래 큰 창에는 <b>받는 사람</b>(DB에 있는 업체 주소)이 보입니다.
+              두 창의 자리는 봉투가 정한 값이라 옮길 수 없고, 그 위에 찍히는 <b>속지 내용만</b> B2B가 바꿉니다.
+            </div>
+          </div>
+        </section>
+
+        <aside>
+          <section class="card">
+            <div class="ch"><b>치수표</b><span>실물 사진(2026-12-13)과 같은 값</span></div>
+            <div class="cb dimbox" style="padding:0">
+              <table class="dim">
+                <thead><tr><th>구분</th><th>크기 (cm)</th><th>mm</th><th>여백·위치</th></tr></thead>
+                <tbody>
+                  <tr><td><b>봉투 전체</b></td><td class="n">21.9 × 10.5</td><td class="n">219 × 105</td><td>—</td></tr>
+                  <tr><td>보내는 사람 창 (위)</td><td class="n">9.9 × 2.5</td><td class="n">99 × 25</td><td>위 1.2 · 왼 1.6 · 오른 10.4</td></tr>
+                  <tr><td>두 창 사이 세로 간격</td><td class="n">0.9</td><td class="n">9</td><td>—</td></tr>
+                  <tr><td>받는 사람 창 (아래)</td><td class="n">13.5 × 4.0</td><td class="n">135 × 40</td><td>왼 6.3 · 오른 2.1 · 아래 1.8</td></tr>
+                  <tr><td>세로 합계</td><td class="n">10.4 + 여유 0.1</td><td class="n">104 + 1</td><td>1.2+2.5+0.9+4.0+1.8 = 10.4</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="hintmsg" style="margin-top:12px">
+            <b>세로 합계가 10.4cm이고 봉투는 10.5cm입니다.</b> 남는 0.1cm(1mm)는 재단·접착 여유로 두었습니다. 재단 오차가 1mm 안쪽이면 두 창 모두 봉투 안에 들어갑니다.
+          </div>
+
+          <div class="acts" style="border-radius:12px;border:1px solid var(--line2);margin-top:12px;background:#fff">
+            <button class="btn pri big" id="goSheet" style="width:100%;justify-content:center">
+              이 규격으로 속지 만들기 →
+            </button>
+          </div>
+          <div class="hintmsg" style="margin-top:10px">
+            누르면 ② 표준 속지로 넘어갑니다. 속지의 주소 칸은 이 봉투의 두 창 자리에 맞춰 이미 놓여 있습니다.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════ ② 표준 속지 ══════════ -->
+  <main id="v-sheet" hidden>
+    <div class="cols-sheet">
+
+      <div class="panel">
+        <div class="sec">
+          <h3><span class="num">1</span>보내는 사람 <span class="tag b">B2B 입력</span></h3>
+          <div class="tgrow">
+            <button class="tg" id="tgLogo" aria-pressed="true" aria-label="로고 넣기"></button>
+            <span class="tgl">로고 넣기 / 빼기</span>
+            <span class="tgv" id="logoState">넣음</span>
+          </div>
+          <div class="bubble" style="margin-bottom:8px">
+            <span class="ii">i</span>
+            <span>로고를 넣으면 상호·주소가 오른쪽으로 밀리고, 빼면 왼쪽에 붙어 창 안에서 가운데 정렬됩니다.</span>
+          </div>
+          <div class="frow"><div class="fg"><label class="fl" for="fName">상호</label><input class="in" id="fName" value="한빛정책자금센터"></div></div>
+          <div class="frow"><div class="fg"><label class="fl" for="fAddr">주소</label><input class="in" id="fAddr" value="서울 강남구 테헤란로 152, 5층"></div></div>
+          <div class="frow"><div class="fg"><label class="fl" for="fTel">연락처 (꼭 넣음)</label><input class="in" id="fTel" value="02-555-0137"></div></div>
+          <div class="frow">
+            <div class="fg"><label class="fl" for="fFax">팩스 (넣고 싶을 때만)</label><input class="in" id="fFax" placeholder="비우면 인쇄되지 않습니다"></div>
+            <div class="fg"><label class="fl" for="fMail">이메일 (넣고 싶을 때만)</label><input class="in" id="fMail" placeholder="비우면 인쇄되지 않습니다"></div>
+          </div>
+          <div class="frow"><div class="fg"><label class="fl" for="fKakao">카카오톡 아이디 (넣고 싶을 때만)</label><input class="in" id="fKakao" placeholder="비우면 인쇄되지 않습니다"></div></div>
+          <div class="bubble" style="margin-top:2px">
+            <span class="ii">i</span>
+            <span>연락처는 늘 인쇄되고, 팩스·이메일·카카오톡은 적은 것만 연락처 아래 줄에 붙습니다. 세 칸 다 비우면 연락처 한 줄만 인쇄됩니다.</span>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3><span class="num">2</span>받는 사람 <span class="lock">DB 자동 · 수정 불가</span></h3>
+          <div class="frow"><div class="fg"><label class="fl">상호</label><input class="in ro" id="rNameIn" value="한빛테크" readonly></div></div>
+          <div class="frow">
+            <div class="fg"><label class="fl">대표자</label><input class="in ro" id="rCeoIn" value="홍길동" readonly></div>
+            <div class="fg" style="max-width:120px"><label class="fl">우편번호</label><input class="in ro" id="rZipIn" value="06236" readonly></div>
+          </div>
+          <div class="frow"><div class="fg"><label class="fl">주소</label><input class="in ro" id="rAddrIn" value="서울 강남구 테헤란로 152, 5층" readonly></div></div>
+          <div class="bubble" style="margin-top:2px">
+            <span class="ii">i</span>
+            <span>받는 사람 칸은 3단계에서 고른 업체가 자동으로 들어갑니다. 손으로 고치는 칸이 아닙니다.</span>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3><span class="num">3</span>QR 코드</h3>
+          <div class="tgrow">
+            <button class="tg" id="tgQr" aria-pressed="true" aria-label="아래쪽 QR 넣기"></button>
+            <span class="tgl">아래쪽 QR 넣기 / 빼기</span>
+            <span class="tgv" id="qrState">넣음</span>
+          </div>
+          <div class="bubble" id="qrTip">
+            <span class="ii">i</span>
+            <span>QR은 두 자리에 놓입니다. 보내는 사람 주소 오른쪽은 <b>고정</b>(뻐꾸지 않음), 속지 맨 아래 오른쪽은 <b>선택</b>입니다.</span>
+          </div>
+          <div class="frow" style="margin-top:8px"><div class="fg"><label class="fl" for="fCode">업체 고유번호 (QR에 들어감)</label><input class="in" id="fCode" value="PF-2026-0137"></div></div>
+          <div class="qrmeta" id="qrMeta">QR 준비 완료</div>
+          <div class="qprev" id="qrPrev"></div>
+        </div>
+
+        <div class="sec">
+          <h3><span class="num">4</span>안내문</h3>
+          <div class="frow"><div class="fg"><label class="fl" for="fTitle">제목</label><input class="in" id="fTitle" value="정책자금 한도, 무료로 확인해 드립니다"></div></div>
+          <div class="frow"><div class="fg"><label class="fl" for="fBody">본문</label>
+            <textarea class="in" id="fBody">안녕하세요. 한빛정책자금센터입니다.
+
+사장님 사업장에 맞는 정책자금을 무료로 찾아 드립니다.
+
+· 소상공인 정책자금 — 최대 1억 5천만원
+· 운전자금 · 시설자금 동시 검토
+· 신청 서류 작성부터 접수까지 함께합니다
+
+상담은 무료이고, 받으실 자금이 없으면 비용도 없습니다.
+
+아래 QR을 찍거나 02-555-0137로 전화 주시면
+3분 안에 가능한 자금부터 안내해 드립니다.</textarea>
+          </div></div>
+          <div class="counter">
+            <span>제목 <b id="cntTitle">0</b> / 40자</span>
+            <span>본문 <b id="cntBody">0</b> / 700자</span>
+            <span>줄 <b id="cntLine">0</b> / 22줄</span>
+          </div>
+        </div>
+
+        <div class="acts">
+          <button class="btn pri" id="btnConfirm">확인 (샘플 만들기)</button>
+          <button class="btn" id="btnGuide">가이드라인 다시 보기</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="pgttl">
+          <h1 class="pt" style="font-size:18px">② 표준 속지 <span class="sub">A4 21.0 × 29.7cm · 실제 인쇄 비율</span></h1>
+          <span class="stbadge off" id="stateBadge">편집 중 · 가이드라인 보임</span>
+          <span style="font-size:12px;color:var(--ink4);font-weight:700" id="sheetNote">왼쪽에서 입력하고 «확인 (샘플 만들기)»를 누르면 완성본으로 바뀝니다.</span>
+        </div>
+        <div class="toolbar">
+          <div class="legend">
+            <span><i></i>빨간 점선 = 크기·자리 고정 (수정 불가)</span>
+            <span><i class="b"></i>파란 점선 = B2B 입력 가능</span>
+          </div>
+          <button class="btn" id="btnPrint" style="margin-left:auto;height:34px;font-size:12.5px">🖨 인쇄용 보기</button>
+        </div>
+        <div class="calcnote">접이 계산 — 1단 <b>10.2cm</b> + 2단 <b>10.2cm</b> + 3단 <b>9.3cm</b> = 29.7cm · 가장 긴 단 10.2cm가 봉투 높이 10.5cm 안에 들어갑니다 · 주소는 종이 위 0.5cm부터, 본문은 10.2cm(1차 접이선)부터</div>
+
+        <div class="sheetwrap">
+          <div class="sheet" id="sheet">
+            <div class="plimit"><span class="zl tr" style="left:auto;right:2px;top:2px">인쇄 한계선 · 상하좌우 0.5cm</span></div>
+
+            <div class="zone" id="zSend" style="left:1.6cm;top:.5cm;width:9.9cm;height:2.5cm">
+              <span class="zl up">보내는 사람 창 9.9 × 2.5 · 수정 불가</span>
+            </div>
+            <div class="zone" id="zRecv" style="left:6.3cm;top:3.9cm;width:13.5cm;height:4cm">
+              <span class="zl up">받는 사람 창 13.5 × 4.0 · DB 자동 입력</span>
+            </div>
+            <div class="zone" id="zBlock" style="left:.5cm;top:7.9cm;width:20cm;height:1.8cm">
+              <span class="zl in-b">아래창 끝 아래 1.8cm — 본문 글씨 금지 (바깥 비침 차단)</span>
+            </div>
+
+            <div class="blue" id="bSend" style="left:1.74cm;top:.64cm;width:9.62cm;height:2.22cm">
+              <span class="bl dn">보내는 사람 내용 · 입력 가능</span>
+            </div>
+            <div class="blue" id="bQr" style="left:16.15cm;top:10.42cm;width:4.25cm;height:3.42cm">
+              <span class="bl dn">QR · 넣기/빼기</span>
+            </div>
+            <div class="blue" id="bBody" style="left:1.6cm;top:10.26cm;width:14cm;height:18.94cm">
+              <span class="bl in-b">안내문 제목·본문 · 입력 가능</span>
+            </div>
+
+            <div class="fold" style="top:10.2cm"><span class="fm"></span><b>1차 접이선 · 10.2cm · 본문 시작선</b></div>
+            <div class="fold" style="top:20.4cm"><span class="fm"></span><b>2차 접이선 · 20.4cm · 아래 단 9.3cm</b></div>
+
+            <div class="stamp">샘플 완성</div>
+
+            <div class="sender">
+              <div class="logo">LOGO</div>
+              <div class="stxt">
+                <div class="s1" id="sName">한빛정책자금센터</div>
+                <div class="s2" id="sAddr">서울 강남구 테헤란로 152, 5층</div>
+                <div class="s3" id="sTel">02-555-0137</div>
+                <div class="s3" id="sFax" hidden></div>
+                <div class="s3" id="sMail" hidden></div>
+                <div class="s3" id="sKakao" hidden></div>
+              </div>
+              <div class="sqr" id="sqrBox"><div class="qi2" id="qrImg2"></div></div>
+            </div>
+
+            <div class="receiver">
+              <div class="rzip" id="rZip">(06236)</div>
+              <div class="r2" id="rName">한빛테크</div>
+              <div class="r3" id="rCeo">대표 홍길동</div>
+              <div class="r4" id="rAddr">서울 강남구 테헤란로 152, 5층</div>
+            </div>
+
+            <div class="bodytxt">
+              <div class="bt" id="bTitle">정책자금 한도, 무료로 확인해 드립니다</div>
+              <div class="bb" id="bText"></div>
+            </div>
+
+            <div class="qrbox" id="qrBox">
+              <div class="qi" id="qrImg"></div>
+              <div class="qc">고객 전용 QR<br>찍으면 바로 상담</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════ ③ 내 봉투·속지 · 주문 ══════════ -->
+  <main id="v-mine" hidden>
+    <div class="wrap">
+      <div class="colorbar">
+        <span class="cl">내 봉투·속지</span>
+        <button class="cbtn on" data-mine="mybag">내 봉투</button>
+        <button class="cbtn" data-mine="mysheet">내 속지</button>
+        <button class="cbtn" data-mine="order">표준봉투 주문하기</button>
+        <button class="cbtn" data-mine="orders">주문 내역</button>
+        <span style="font-size:12px;font-weight:700;color:var(--ink4);margin-left:6px">표본 화면 — 실제 주문·결제는 아직 연결되지 않았습니다</span>
+      </div>
+      <div id="mineBody"></div>
+    </div>
+  </main>
+</div>
+
+<script>/* 표준 QR 생성기 (바이트 모드 · 버전 1~10 · L/M/Q/H) — 외부 라이브러리 없이 이 파일 안에서 동작 */
+var QRLIB = (function () {
+  var RS = [
+[1,26,19],
+[1,26,16],
+[1,26,13],
+[1,26,9],
+[1,44,34],
+[1,44,28],
+[1,44,22],
+[1,44,16],
+[1,70,55],
+[1,70,44],
+[2,35,17],
+[2,35,13],
+[1,100,80],
+[2,50,32],
+[2,50,24],
+[4,25,9],
+[1,134,108],
+[2,67,43],
+[2,33,15,2,34,16],
+[2,33,11,2,34,12],
+[2,86,68],
+[4,43,27],
+[4,43,19],
+[4,43,15],
+[2,98,78],
+[4,49,31],
+[2,32,14,4,33,15],
+[4,39,13,1,40,14],
+[2,121,97],
+[2,60,38,2,61,39],
+[4,40,18,2,41,19],
+[4,40,14,2,41,15],
+[2,146,116],
+[3,58,36,2,59,37],
+[4,36,16,4,37,17],
+[4,36,12,4,37,13],
+[2,86,68,2,87,69],
+[4,69,43,1,70,44],
+[6,43,19,2,44,20],
+[6,43,15,2,44,16]
+  ];
+  var LEVELS = ['L', 'M', 'Q', 'H'];
+  var LEVEL_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+  var EXP = new Array(512), LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11D; }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+  })();
+  function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+  function rsGen(n) {
+    var g = [1];
+    for (var i = 0; i < n; i++) {
+      var g2 = new Array(g.length + 1); for (var z = 0; z < g2.length; z++) g2[z] = 0;
+      for (var j = 0; j < g.length; j++) { g2[j] ^= g[j]; g2[j + 1] ^= gmul(g[j], EXP[i]); }
+      g = g2;
+    }
+    return g;
+  }
+  function rsEcc(data, n) {
+    var gen = rsGen(n), res = data.concat(new Array(n));
+    for (var k = data.length; k < res.length; k++) res[k] = 0;
+    for (var i = 0; i < data.length; i++) {
+      var c = res[i];
+      if (c) for (var j = 1; j < gen.length; j++) res[i + j] ^= gmul(gen[j], c);
+    }
+    return res.slice(data.length);
+  }
+  function blocksOf(v, level) {
+    var flat = RS[(v - 1) * 4 + LEVELS.indexOf(level)], groups = [];
+    for (var i = 0; i < flat.length; i += 3) groups.push([flat[i], flat[i + 1], flat[i + 2]]);
+    var total = 0, data = 0;
+    for (var g = 0; g < groups.length; g++) { total += groups[g][0] * groups[g][1]; data += groups[g][0] * groups[g][2]; }
+    return { groups: groups, total: total, data: data, ec: groups[0][1] - groups[0][2] };
+  }
+  function capacity(v, level) {
+    var b = blocksOf(v, level), cci = v < 10 ? 8 : 16;
+    return Math.floor((b.data * 8 - 4 - cci) / 8);
+  }
+  var ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
+  function bch(data, g, check) {
+    var v = data << check, gl = 0, gg = g;
+    while (gg) { gl++; gg >>= 1; }
+    while (true) {
+      var bl = 0, t = v;
+      while (t) { bl++; t >>>= 1; }
+      if (bl < gl) break;
+      v ^= g << (bl - gl);
+    }
+    return v;
+  }
+  function utf8(str) {
+    var enc = new TextEncoder().encode(str), out = [];
+    for (var i = 0; i < enc.length; i++) out.push(enc[i]);
+    return out;
+  }
+  var MASKS = [
+    function (r, c) { return (r + c) % 2 === 0; },
+    function (r, c) { return r % 2 === 0; },
+    function (r, c) { return c % 3 === 0; },
+    function (r, c) { return (r + c) % 3 === 0; },
+    function (r, c) { return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0; },
+    function (r, c) { return (r * c) % 2 + (r * c) % 3 === 0; },
+    function (r, c) { return ((r * c) % 2 + (r * c) % 3) % 2 === 0; },
+    function (r, c) { return ((r + c) % 2 + (r * c) % 3) % 2 === 0; }
+  ];
+  function make(text, level, forceVersion, forceMask) {
+    level = level || 'M';
+    var data = utf8(text), v = forceVersion || 1;
+    if (!forceVersion) { while (v <= 10 && capacity(v, level) < data.length) v++; }
+    if (v > 10) return null;
+    var b = blocksOf(v, level), cci = v < 10 ? 8 : 16;
+    var bits = [];
+    function put(val, n) { for (var i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+    put(4, 4); put(data.length, cci);
+    for (var i = 0; i < data.length; i++) put(data[i], 8);
+    var cap = b.data * 8;
+    for (var t = 0; t < Math.min(4, cap - bits.length); t++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var cws = [];
+    for (var p = 0; p < bits.length; p += 8) { var val = 0; for (var q = 0; q < 8; q++) val = (val << 1) | bits[p + q]; cws.push(val); }
+    var pads = [0xEC, 0x11], pi = 0;
+    while (cws.length < b.data) { cws.push(pads[pi % 2]); pi++; }
+    var dblocks = [], eblocks = [], pos = 0;
+    for (var gi = 0; gi < b.groups.length; gi++) {
+      var n = b.groups[gi][0], dc = b.groups[gi][2];
+      for (var g2 = 0; g2 < n; g2++) {
+        var blk = cws.slice(pos, pos + dc); pos += dc;
+        dblocks.push(blk); eblocks.push(rsEcc(blk, b.ec));
+      }
+    }
+    var out = [], maxd = 0;
+    for (var d2 = 0; d2 < dblocks.length; d2++) maxd = Math.max(maxd, dblocks[d2].length);
+    for (var i2 = 0; i2 < maxd; i2++) for (var b2 = 0; b2 < dblocks.length; b2++) if (i2 < dblocks[b2].length) out.push(dblocks[b2][i2]);
+    for (var i3 = 0; i3 < b.ec; i3++) for (var b3 = 0; b3 < eblocks.length; b3++) out.push(eblocks[b3][i3]);
+    var allBits = [];
+    for (var c2 = 0; c2 < out.length; c2++) for (var k2 = 7; k2 >= 0; k2--) allBits.push((out[c2] >> k2) & 1);
+
+    var size = v * 4 + 17, mat = [], func = [];
+    for (var r0 = 0; r0 < size; r0++) { mat.push(new Array(size)); func.push(new Array(size)); for (var c0 = 0; c0 < size; c0++) { mat[r0][c0] = false; func[r0][c0] = false; } }
+    function setf(r, c, val) { if (r >= 0 && r < size && c >= 0 && c < size) { mat[r][c] = !!val; func[r][c] = true; } }
+    var corners = [[0, 0], [0, size - 7], [size - 7, 0]];
+    for (var ci = 0; ci < 3; ci++) {
+      for (var r = -1; r <= 7; r++) for (var c = -1; c <= 7; c++) {
+        var rr = corners[ci][0] + r, cc = corners[ci][1] + c;
+        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+        var inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        var dark = inside && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+        setf(rr, cc, dark);
+      }
+    }
+    for (var i4 = 8; i4 < size - 8; i4++) { setf(6, i4, i4 % 2 === 0); setf(i4, 6, i4 % 2 === 0); }
+    var ap = ALIGN[v];
+    for (var ar = 0; ar < ap.length; ar++) for (var ac = 0; ac < ap.length; ac++) {
+      var R = ap[ar], C = ap[ac];
+      if ((R < 9 && C < 9) || (R < 9 && C > size - 9) || (R > size - 9 && C < 9)) continue;
+      for (var dr = -2; dr <= 2; dr++) for (var dc2 = -2; dc2 <= 2; dc2++) setf(R + dr, C + dc2, Math.max(Math.abs(dr), Math.abs(dc2)) !== 1);
+    }
+    setf(size - 8, 8, true);
+    for (var i5 = 0; i5 < 9; i5++) if (i5 !== 6) { setf(8, i5, false); setf(i5, 8, false); }
+    for (var i6 = 0; i6 < 8; i6++) { setf(8, size - 1 - i6, false); setf(size - 1 - i6, 8, false); }
+    if (v >= 7) {
+      var vw = (v << 12) | bch(v, 0x1F25, 12);
+      for (var i7 = 0; i7 < 18; i7++) {
+        var bit = ((vw >> i7) & 1) === 1, r7 = Math.floor(i7 / 3), c7 = i7 % 3;
+        setf(size - 11 + c7, r7, bit); setf(r7, size - 11 + c7, bit);
+      }
+    }
+    var idx = 0, col = size - 1, up = true;
+    while (col > 0) {
+      if (col === 6) col -= 1;
+      for (var s = 0; s < size; s++) {
+        var row = up ? size - 1 - s : s;
+        for (var cc2 = 0; cc2 < 2; cc2++) {
+          var cell = col - cc2;
+          if (!func[row][cell]) { mat[row][cell] = idx < allBits.length ? allBits[idx] === 1 : false; idx++; }
+        }
+      }
+      up = !up; col -= 2;
+    }
+    function copy(m) { var o = []; for (var r8 = 0; r8 < size; r8++) o.push(m[r8].slice()); return o; }
+    function masked(m, mk) {
+      var o = copy(m), f = MASKS[mk];
+      for (var r9 = 0; r9 < size; r9++) for (var c9 = 0; c9 < size; c9++) if (!func[r9][c9] && f(r9, c9)) o[r9][c9] = !o[r9][c9];
+      return o;
+    }
+    function penalty(m) {
+      var p = 0, r10, c10, line, i10;
+      for (var dir = 0; dir < 2; dir++) {
+        for (var n10 = 0; n10 < size; n10++) {
+          line = [];
+          for (var k10 = 0; k10 < size; k10++) line.push(dir === 0 ? m[n10][k10] : m[k10][n10]);
+          var run = 1;
+          for (i10 = 1; i10 < size; i10++) { if (line[i10] === line[i10 - 1]) run++; else { if (run >= 5) p += 3 + (run - 5); run = 1; } }
+          if (run >= 5) p += 3 + (run - 5);
+          for (i10 = 0; i10 + 10 < size; i10++) {
+            var seg = line.slice(i10, i10 + 11).join('');
+            if (seg === '10111010000' || seg === '00001011101') p += 40;
+          }
+        }
+      }
+      for (r10 = 0; r10 < size - 1; r10++) for (c10 = 0; c10 < size - 1; c10++) {
+        var v0 = m[r10][c10];
+        if (v0 === m[r10][c10 + 1] && v0 === m[r10 + 1][c10] && v0 === m[r10 + 1][c10 + 1]) p += 3;
+      }
+      var dark = 0;
+      for (r10 = 0; r10 < size; r10++) for (c10 = 0; c10 < size; c10++) if (m[r10][c10]) dark++;
+      var ratio = Math.floor(dark * 100 / (size * size));
+      p += 10 * Math.min(Math.floor(Math.abs(ratio - 50) / 5), 9);
+      return p;
+    }
+    function fmt(level, mk) { var d = (LEVEL_BITS[level] << 3) | mk; return ((d << 10) | bch(d, 0x537, 10)) ^ 0x5412; }
+    var best = null;
+    var masks = forceMask === undefined || forceMask === null ? [0, 1, 2, 3, 4, 5, 6, 7] : [forceMask];
+    for (var mi = 0; mi < masks.length; mi++) {
+      var mk2 = masks[mi], m2 = masked(mat, mk2), fw = fmt(level, mk2);
+      for (var i11 = 0; i11 < 15; i11++) {
+        var bit2 = ((fw >> i11) & 1) === 1;
+        if (i11 < 6) m2[i11][8] = bit2; else if (i11 < 8) m2[i11 + 1][8] = bit2; else m2[size - 15 + i11][8] = bit2;
+        if (i11 < 8) m2[8][size - 1 - i11] = bit2; else if (i11 < 9) m2[8][7] = bit2; else m2[8][14 - i11] = bit2;
+      }
+      m2[size - 8][8] = true;
+      var sc = penalty(m2);
+      if (!best || sc < best.score) best = { score: sc, mask: mk2, m: m2 };
+    }
+    return { version: v, mask: best.mask, size: size, modules: best.m };
+  }
+  function svgPath(res, quiet) {
+    var n = res.size, q = quiet === undefined ? 4 : quiet, d = [];
+    for (var r = 0; r < n; r++) {
+      var c = 0;
+      while (c < n) {
+        if (!res.modules[r][c]) { c++; continue; }
+        var start = c;
+        while (c < n && res.modules[r][c]) c++;
+        d.push('M' + (start + q) + ' ' + (r + q) + 'h' + (c - start) + 'v1h-' + (c - start) + 'z');
+      }
+    }
+    return { viewBox: '0 0 ' + (n + 2 * q) + ' ' + (n + 2 * q), d: d.join(''), size: n };
+  }
+  return { make: make, svgPath: svgPath };
+})();
+</script>
+<script>
+/* ───────────────────────── 표준 봉투 도면 ───────────────────────── */
+var ENV = { w: 219, h: 105, win: { s: { x: 16, y: 12, w: 99, h: 25 }, r: { x: 63, y: 46, w: 135, h: 40 } } };
+var NS = 'http://www.w3.org/2000/svg';
+
+function mkEl(tag, at, text) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in at) e.setAttribute(k, at[k]);
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+
+function drawEnvelope() {
+  var svg = document.getElementById('envSvg');
+  svg.innerHTML = '';
+  var W = ENV.w, H = ENV.h;
+  var g = mkEl('g', {});
+  svg.appendChild(g);
+
+  g.appendChild(mkEl('rect', { x: 0, y: 0, width: W, height: H, rx: 1.6, 'class': 'paper' }));
+
+  [[ENV.win.s, '보내는 사람 (위창)'], [ENV.win.r, '받는 사람 (아래창)']].forEach(function (pair) {
+    var w = pair[0];
+    g.appendChild(mkEl('rect', { x: w.x, y: w.y, width: w.w, height: w.h, rx: 1.2, 'class': 'win' }));
+    g.appendChild(mkEl('text', { x: w.x + w.w / 2, y: w.y + w.h / 2 + 1.2, 'text-anchor': 'middle', 'class': 'wtxt' }, pair[1]));
+  });
+
+  var dims = [
+    { a: [0, -26], b: [219, -26], label: '21.9cm', ext: [[0, 0, 0, -28], [219, 0, 219, -28]] },
+    { a: [-38, 0], b: [-38, 105], label: '10.5cm', v: true, ext: [[-2, 0, -41, 0], [-2, 105, -41, 105]] },
+    { a: [0, -11], b: [16, -11], label: '1.6', ext: [[0, 12, 0, -13]] },
+    { a: [16, -11], b: [115, -11], label: '9.9', ext: [[115, 12, 115, -13]] },
+    { a: [115, -11], b: [219, -11], label: '10.4' },
+    { a: [-16, 0], b: [-16, 12], label: '1.2', v: true, ext: [[0, 12, -18, 12]] },
+    { a: [-16, 12], b: [-16, 37], label: '2.5', v: true, ext: [[0, 37, -18, 37]] },
+    { a: [128, 37], b: [128, 46], label: '0.9', v: true },
+    { a: [54, 46], b: [54, 86], label: '4.0', v: true, ext: [[63, 46, 51, 46], [63, 86, 51, 86]] },
+    { a: [128, 86], b: [128, 104], label: '1.8', v: true },
+    { a: [0, 116], b: [63, 116], label: '6.3', ext: [[63, 86, 63, 118]] },
+    { a: [63, 116], b: [198, 116], label: '13.5', ext: [[198, 86, 198, 118]] },
+    { a: [198, 116], b: [219, 116], label: '2.1' }
+  ];
+
+  dims.forEach(function (d) {
+    (d.ext || []).forEach(function (e) {
+      g.appendChild(mkEl('line', { x1: e[0], y1: e[1], x2: e[2], y2: e[3], 'class': 'ext' }));
+    });
+    g.appendChild(mkEl('line', { x1: d.a[0], y1: d.a[1], x2: d.b[0], y2: d.b[1], 'class': 'dl' }));
+    [d.a, d.b].forEach(function (p) {
+      g.appendChild(mkEl('line', { x1: p[0] - 1.7, y1: p[1] + 1.7, x2: p[0] + 1.7, y2: p[1] - 1.7, 'class': 'dl' }));
+    });
+    var mx = (d.a[0] + d.b[0]) / 2, my = (d.a[1] + d.b[1]) / 2;
+    if (d.v) {
+      g.appendChild(mkEl('text', { x: d.a[0] - 2.9, y: my + 1.2, 'text-anchor': 'middle', 'class': 'dtxt', transform: 'rotate(-90 ' + (d.a[0] - 2.9) + ' ' + my + ')' }, d.label));
+    } else {
+      g.appendChild(mkEl('text', { x: mx, y: d.a[1] - 2.2, 'text-anchor': 'middle', 'class': 'dtxt' }, d.label));
+    }
+  });
+
+  g.appendChild(mkEl('text', { x: 110, y: 126, 'text-anchor': 'middle', 'class': 'note' }, '세로 합계 10.4 + 여유 0.1 = 10.5cm · 단위 cm'));
+}
+
+/* ───────────────────────── 탭 전환 ───────────────────────── */
+function showTab(name) {
+  var isEnv = name === 'env';
+  document.getElementById('v-env').hidden = !isEnv;
+  document.getElementById('v-sheet').hidden = name !== 'sheet';
+  document.getElementById('v-mine').hidden = name !== 'mine';
+  Array.prototype.forEach.call(document.querySelectorAll('.hd .tabs button'), function (b) {
+    var on = b.dataset.tab === name;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if (name === 'sheet') apply();
+  if (name === 'mine') mineRender();
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('.hd .tabs button').forEach(function (b) {
+  b.addEventListener('click', function () { showTab(b.dataset.tab); });
+});
+
+/* 봉투 색 */
+document.querySelectorAll('.cbtn').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.cbtn').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    document.getElementById('envSvg').dataset.color = b.dataset.color;
+  });
+});
+
+/* ───────────────────────── 속지 ───────────────────────── */
+var S = { logo: true, qr: true };
+var QR_BASE = 'https://suwobin2-sys.github.io/pv-deploy/policy-fund-b2b.html?co=';
+
+function qrText() { return QR_BASE + (document.getElementById('fCode').value || 'PF-2026-0000'); }
+
+function drawQR() {
+  var box = document.getElementById('qrImg');
+  var meta = document.getElementById('qrMeta');
+  if (!S.qr) {
+    box.innerHTML = '<span style="font-size:7pt;color:#9AA2AA;font-weight:800">QR 없음</span>';
+    var pv0 = document.getElementById('qrPrev'); if (pv0) pv0.innerHTML = '<span class="cap">QR을 빼면 이 자리는 비워 둡니다.</span>';
+    meta.textContent = 'QR 빼기 — 파란 영역은 여백으로 둡니다';
+    document.getElementById('qrBox').style.display = 'none';
+    return;
+  }
+  document.getElementById('qrBox').style.display = '';
+  var res = QRLIB.make(qrText(), 'M');
+  if (!res) {
+    box.innerHTML = '<span style="font-size:7pt;color:#BF2318;font-weight:800">주소가 너무 김</span>';
+    meta.textContent = 'QR에 넣을 주소가 너무 깁니다 — 고유번호를 짧게';
+    return;
+  }
+  var p = QRLIB.svgPath(res, 4);
+  var svgStr = '<svg viewBox="' + p.viewBox + '" shape-rendering="crispEdges" role="img" aria-label="QR 코드"><rect x="0" y="0" width="' + (res.size + 8) + '" height="' + (res.size + 8) + '" fill="#fff"/><path d="' + p.d + '" fill="#111"/></svg>';
+  box.innerHTML = svgStr;
+  var box2 = document.getElementById('qrImg2');
+  if (box2) box2.innerHTML = svgStr;
+  var pv = document.getElementById('qrPrev');
+  if (pv) pv.innerHTML = svgStr + '<span class="cap">이 QR이 그대로 인쇄됩니다<br>누르면 고객이 바로 상담 화면으로 옵니다</span>';
+  meta.textContent = 'QR 버전 ' + res.version + ' · ' + res.size + '×' + res.size + ' 모듈 · 오류정정 M · 실제로 찍히는 코드';
+}
+
+function apply() {
+  var sheet = document.getElementById('sheet');
+  sheet.classList.toggle('s-logo', S.logo);
+  document.getElementById('sName').textContent = document.getElementById('fName').value || '(상호)';
+  document.getElementById('sAddr').textContent = document.getElementById('fAddr').value || '(주소)';
+  document.getElementById('sTel').textContent = document.getElementById('fTel').value || '(연락처)';
+  [['fFax', 'sFax', '팩스 '], ['fMail', 'sMail', ''], ['fKakao', 'sKakao', '카카오톡 ']].forEach(function (p) {
+    var inp = document.getElementById(p[0]), el = document.getElementById(p[1]);
+    var v = (inp && inp.value || '').trim();
+    el.hidden = !v;
+    el.textContent = v ? (p[2] + v) : '';
+  });
+  var extraN = ['sFax', 'sMail', 'sKakao'].filter(function (id) { return !document.getElementById(id).hidden; }).length;
+  document.getElementById('sheet').classList.toggle('s-many', extraN >= 2);
+  document.getElementById('bTitle').textContent = document.getElementById('fTitle').value || '(제목)';
+  document.getElementById('bText').textContent = document.getElementById('fBody').value;
+  var ln = document.getElementById('rAddrIn').value;
+  document.getElementById('rAddr').textContent = ln;
+  document.getElementById('rName').textContent = document.getElementById('rNameIn').value;
+  document.getElementById('rCeo').textContent = '대표 ' + document.getElementById('rCeoIn').value;
+  document.getElementById('rZip').textContent = '(' + document.getElementById('rZipIn').value + ')';
+  // 글자수·줄수
+  var t = document.getElementById('fTitle').value, b = document.getElementById('fBody').value;
+  var ct = document.getElementById('cntTitle'), cb = document.getElementById('cntBody'), cl = document.getElementById('cntLine');
+  ct.textContent = t.length; cb.textContent = b.length;
+  ct.classList.toggle('over', t.length > 40);
+  cb.classList.toggle('over', b.length > 700);
+  var el = document.getElementById('bText');
+  var lineH = parseFloat(getComputedStyle(el).lineHeight) || 18;
+  var lines = Math.round(el.scrollHeight / lineH);
+  cl.textContent = lines;
+  cl.classList.toggle('over', lines > 22 || el.scrollHeight > el.clientHeight + 2);
+  drawQR();
+}
+
+document.getElementById('tgLogo').addEventListener('click', function () {
+  S.logo = !S.logo;
+  this.setAttribute('aria-pressed', S.logo ? 'true' : 'false');
+  document.getElementById('logoState').textContent = S.logo ? '넣음' : '뺌';
+  apply();
+});
+document.getElementById('tgQr').addEventListener('click', function () {
+  S.qr = !S.qr;
+  this.setAttribute('aria-pressed', S.qr ? 'true' : 'false');
+  document.getElementById('qrState').textContent = S.qr ? '넣음' : '뺌';
+  apply();
+});
+['fName', 'fAddr', 'fTel', 'fFax', 'fMail', 'fKakao', 'fTitle', 'fBody', 'fCode'].forEach(function (id) {
+  document.getElementById(id).addEventListener('input', apply);
+});
+
+/* 확인 → 샘플 만들기 */
+document.getElementById('btnConfirm').addEventListener('click', function () {
+  var sheet = document.getElementById('sheet');
+  sheet.classList.add('sampled');
+  sheet.classList.remove('showguides');
+  document.getElementById('stateBadge').textContent = '샘플 완성 · 가이드라인 감춤';
+  document.getElementById('stateBadge').classList.remove('off');
+  document.getElementById('sheetNote').textContent = '빨간·파란 점선을 걷어낸 실제 인쇄 모습입니다. QR은 지금 화면에 찍힌 그대로 인쇄됩니다.';
+  document.getElementById('btnGuide').dataset.mode = 'show';
+  apply();
+});
+document.getElementById('btnGuide').addEventListener('click', function () {
+  var sheet = document.getElementById('sheet');
+  var showing = sheet.classList.toggle('showguides');
+  document.getElementById('btnGuide').textContent = showing ? '가이드라인 다시 감추기' : '가이드라인 다시 보기';
+  document.getElementById('stateBadge').textContent = showing ? '샘플 완성 · 가이드라인 보임' : '샘플 완성 · 가이드라인 감춤';
+  document.getElementById('stateBadge').classList.remove('off');
+});
+document.getElementById('btnPrint').addEventListener('click', function () {
+  document.body.classList.toggle('printview');
+  this.textContent = document.body.classList.contains('printview') ? '↩ 편집 화면으로' : '🖨 인쇄용 보기';
+});
+document.getElementById('goSheet').addEventListener('click', function () { showTab('sheet'); });
+document.getElementById('btnPrint2').addEventListener('click', function () {
+  document.body.classList.remove('printview');
+  document.getElementById('btnPrint').textContent = '🖨 인쇄용 보기';
+});
+
+/* 시작 */
+drawEnvelope();
+apply();
+</script>
+
+<script>
+(function () {
+  var M = { tab: 'mybag', bag: { w: 21.9, h: 10.5, cw: 13.5, ch: 4.0, ct: 3.9, cl: 6.3 }, sheet: { top: 0.5, left: 1.5, paper: 'A4' }, order: { qty: 500, color: 'white', to: '' } };
+  var ORDERS = [
+    ['2026-12-02', 500, '흰 봉투', '도착', '한빛정책자금센터 · 서울 강남구 테헤란로 152'],
+    ['2026-11-18', 300, '분홍 봉투', '도착', '한빛정책자금센터 · 서울 강남구 테헤란로 152'],
+    ['2026-10-27', 1000, '흰 봉투', '취소', '한빛정책자금센터 · 서울 강남구 테헤란로 152']
+  ];
+
+  function card(title, sub, body) {
+    return '<section class="minecard"><h3>' + title + '</h3><div class="sub">' + sub + '</div>' + body + '</section>';
+  }
+  function num(id, lab, v, step) {
+    return '<div class="fg"><label for="' + id + '">' + lab + '</label><input id="' + id + '" type="number" step="' + (step || 0.1) + '" value="' + v + '"></div>';
+  }
+
+  function bagPanel() {
+    var b = M.bag;
+    var body = '<div class="mrow">' + num('mbW', '봉투 가로 (cm)', b.w) + num('mbH', '봉투 세로 (cm)', b.h) + '</div>' +
+      '<div class="mrow">' + num('mbCW', '받는 사람 창 가로 (cm)', b.cw) + num('mbCH', '받는 사람 창 세로 (cm)', b.ch) + '</div>' +
+      '<div class="mrow">' + num('mbCT', '창 위쪽 여백 (cm)', b.ct) + num('mbCL', '창 왼쪽 여백 (cm)', b.cl) + '</div>' +
+      '<div class="mprev" id="mbPrev"></div>' +
+      '<div class="mnote">우리 사무실 봉투를 재어 넣으면 그 봉투에 맞춰 속지의 주소 칸 자리를 다시 잡습니다. 표준(21.9 × 10.5)과 다르면 인쇄 전에 자로 한 번 더 재어 주세요.</div>' +
+      '<div class="acts" style="margin-top:12px"><button class="btn pri" id="mbApply">이 봉투 규격 저장 (표본)</button></div>';
+    return card('내 봉투 규격', '우리 사무실에서 쓰는 봉투를 그대로 씁니다', body);
+  }
+
+  function sheetPanel() {
+    var s = M.sheet;
+    var body = '<div class="mrow"><div class="fg"><label for="msPaper">종이</label><select id="msPaper"><option value="A4">A4 21.0 × 29.7cm</option><option value="LETTER">Letter 21.6 × 27.9cm</option></select></div>' +
+      num('msTop', '위 여백 (cm)', s.top) + num('msLeft', '왼쪽 여백 (cm)', s.left) + '</div>' +
+      '<div class="mnote">속지 여백은 우리 프린터가 종이를 얼마나 물고 들어가는지에 맞춰 조정합니다. 세로로 밀리면 위 여백만 고치면 됩니다.</div>' +
+      '<div class="acts" style="margin-top:12px"><button class="btn pri" id="msApply">이 속지 규격 저장 (표본)</button></div>';
+    return card('내 속지 규격', '우리 프린터·서식에 맞춰 인쇄합니다', body);
+  }
+
+  function orderPanel() {
+    var o = M.order;
+    var body = '<div class="mrow"><div class="fg" style="max-width:150px"><label for="moQty">수량 (장)</label><input id="moQty" type="number" step="100" min="100" value="' + o.qty + '"></div>' +
+      '<div class="fg" style="max-width:180px"><label for="moColor">색</label><select id="moColor"><option value="white">흰 봉투</option><option value="pink">분홍 봉투</option></select></div>' +
+      '<div class="fg"><label for="moTo">받는 곳</label><input id="moTo" placeholder="사무실 주소" value="' + (o.to || '') + '"></div></div>' +
+      '<div class="mnote">단가는 주문처가 정해지면 여기에 표시합니다. 지금은 수량·색·받는 곳만 정하는 표본이라 «주문서 만들기»는 잠겨 있습니다.</div>' +
+      '<div class="acts" style="margin-top:12px"><button class="btn" disabled style="opacity:.45">주문서 만들기 (표본)</button><button class="btn pri" id="moSave">장바구니에 담기 (표본)</button></div>';
+    return card('표준봉투 주문하기', '표준 규격 창봉투를 인쇄소에 주문합니다', body);
+  }
+
+  function ordersPanel() {
+    var rows = ORDERS.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td class="n">' + r[1].toLocaleString('en-US') + '장</td><td>' + r[2] +
+        '</td><td>' + r[3] + '</td><td>' + r[4] + '</td></tr>';
+    }).join('');
+    var body = '<table class="mtable"><thead><tr><th>주문일</th><th style="text-align:right">수량</th><th>색</th><th>상태</th><th>받는 곳</th></tr></thead><tbody>' +
+      rows + '</tbody></table><div class="mnote">표본 세 줄입니다. 실제 주문은 결제 수단과 인쇄소가 정해진 뒤 이 표에 쌓입니다.</div>';
+    return card('주문 내역', '지난 주문과 배송 상태', body);
+  }
+
+  function drawPrev() {
+    var el = document.getElementById('mbPrev');
+    if (!el) return;
+    var b = M.bag;
+    var maxW = el.clientWidth - 24, maxH = el.clientHeight - 24;
+    var s = Math.min(maxW / b.w, maxH / b.h);
+    var w = b.w * s, h = b.h * s;
+    var left = (el.clientWidth - w) / 2, top = (el.clientHeight - h) / 2;
+    var cw = Math.min(b.cw * s, w), ch = Math.min(b.ch * s, h);
+    el.innerHTML = '<i style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px;background:#fff;border-style:solid;border-color:#111"></i>' +
+      '<i style="left:' + (left + b.cl * s) + 'px;top:' + (top + b.ct * s) + 'px;width:' + cw + 'px;height:' + ch + 'px"></i>' +
+      '<b style="left:' + (left + 4) + 'px;top:' + (top + 4) + 'px">' + b.w + ' × ' + b.h + 'cm</b>';
+  }
+
+  function mineRender() {
+    var body = M.tab === 'mybag' ? bagPanel() : M.tab === 'mysheet' ? sheetPanel() : M.tab === 'order' ? orderPanel() : ordersPanel();
+    var box = document.getElementById('mineBody');
+    box.innerHTML = body;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mine]'), function (b) {
+      b.classList.toggle('on', b.dataset.mine === M.tab);
+    });
+    if (M.tab === 'mybag') {
+      drawPrev();
+      ['mbW', 'mbH', 'mbCW', 'mbCH', 'mbCT', 'mbCL'].forEach(function (id) {
+        var inp = document.getElementById(id);
+        if (!inp) return;
+        inp.addEventListener('input', function () {
+          M.bag[{ mbW: 'w', mbH: 'h', mbCW: 'cw', mbCH: 'ch', mbCT: 'ct', mbCL: 'cl' }[id]] = parseFloat(this.value) || 0;
+          drawPrev();
+        });
+      });
+    }
+    if (M.tab === 'order') {
+      var q = document.getElementById('moQty'); if (q) q.addEventListener('input', function () { M.order.qty = +this.value || 0; });
+      var c = document.getElementById('moColor'); if (c) c.addEventListener('change', function () { M.order.color = this.value; });
+      var t2 = document.getElementById('moTo'); if (t2) t2.addEventListener('input', function () { M.order.to = this.value; });
+      var sv = document.getElementById('moSave');
+      if (sv) sv.addEventListener('click', function () { alert('표본입니다 — 실제 주문은 아직 연결되지 않았습니다.'); });
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mine]');
+    if (!b) return;
+    M.tab = b.dataset.mine;
+    mineRender();
+  });
+
+  window.mineRender = mineRender;
+  document.querySelectorAll('[data-tab="mine"]').forEach(function (b) {
+    b.addEventListener('click', function () { M.tab = 'mybag'; mineRender(); });
+  });
+  var h = (location.hash || '').replace('#', '');
+  if (h === 'sheet') { document.querySelector('[data-tab="sheet"]').click(); }
+  if (['mybag', 'mysheet', 'order', 'orders'].indexOf(h) >= 0) {
+    M.tab = h;
+    document.querySelector('[data-tab="mine"]').click();
+  }
+})();
+</script>
+</body>
+</html>
