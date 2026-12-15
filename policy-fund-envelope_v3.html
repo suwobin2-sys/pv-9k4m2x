@@ -164,6 +164,7 @@ body.printview .calcnote{display:none}
 .sheet .bodytxt .bt{font-size:12.5pt;font-weight:900;letter-spacing:-.6px;line-height:1.3;margin-bottom:.3cm}
 .sheet .bodytxt .bb{font-size:8.6pt;line-height:1.62;font-weight:500;color:#1A1A1A;white-space:pre-line}
 .sheet .bodytxt .bb b{font-weight:900}
+.sheet .qrbox{display:none !important}  /* 279 (2026-12-15) — 본문 오른쪽 QR 삭제. QR은 보내는 사람 주소 옆 한 자리에만. 본문 폭을 넓게 쓰기 */
 .sheet .qrbox{position:absolute;left:16.15cm;top:10.5cm;width:4.25cm;text-align:center;color:#111}
 .sheet .qrbox .qi{width:2.5cm;height:2.5cm;margin:0 auto;display:flex;align-items:center;justify-content:center;border:.02cm solid #D5D9DE;padding:.06cm;background:#fff}
 .sheet .qrbox .qi svg{width:100%;height:100%;display:block}
@@ -365,6 +366,8 @@ body.printview .printback{display:flex;position:fixed;top:14px;right:18px;z-inde
           </div>
           <div class="frow" style="margin-top:8px"><div class="fg"><label class="fl" for="fCode">업체 고유번호 (QR에 들어감)</label><input class="in" id="fCode" value="PF-2026-0137"></div></div>
           <div class="qrmeta" id="qrMeta">QR 준비 완료</div>
+          <div style="margin-top:6px"><button type="button" id="qrSave" style="appearance:none;border:1px solid #C9C2B4;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer">QR 그림 저장 (PNG)</button>
+            <span style="font-size:11.5px;color:#6B7280;margin-left:6px">저장한 그림을 속지·문서 어디든 붙여 넣을 수 있습니다.</span></div>
           <div class="qprev" id="qrPrev"></div>
         </div>
 
@@ -1061,6 +1064,35 @@ apply();
     M.tab = h;
     document.querySelector('[data-tab="mine"]').click();
   }
+})();
+</script>
+<script>
+/* 279 (2026-12-15) — QR 그림을 파일(PNG)로 저장해 어디든 붙여넣을 수 있게 한다. */
+(function () {
+  var b = document.getElementById('qrSave');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var svg = document.querySelector('#qrImg2 svg');
+    if (!svg) { alert('먼저 업체 고유번호를 넣어 QR을 만들어 주세요.'); return; }
+    var str = new XMLSerializer().serializeToString(svg);
+    if (str.indexOf('xmlns=') < 0) str = str.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    var img = new Image();
+    img.onload = function () {
+      var n = 800, c = document.createElement('canvas');
+      c.width = n; c.height = n;
+      var x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, n, n);
+      x.drawImage(img, 0, 0, n, n);
+      c.toBlob(function (bl) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(bl);
+        a.download = 'QR_' + ((document.getElementById('fCode') || {}).value || 'PF') + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+    };
+    img.onerror = function () { alert('QR 그림을 만들지 못했습니다. 고유번호를 확인해 주세요.'); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+  });
 })();
 </script>
 </body>
