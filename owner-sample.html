@@ -1012,6 +1012,8 @@ body.no-anim #rails .train{display:none;}
 .cam-pop{position:fixed; z-index:92; width:300px; background:#fff; border:1px solid var(--rule2);
   border-radius:12px; box-shadow:0 16px 36px rgba(8,20,35,.24); padding:10px 11px; display:none;}
 .cam-pop.on{display:block;}
+.cam-pop .cp-x{position:absolute; top:6px; right:6px; width:26px; height:26px; padding:0; border:1px solid var(--rule2); border-radius:7px; background:#fff; color:var(--ink); font-size:12px; line-height:24px; text-align:center; cursor:pointer;}
+.cam-pop .cp-h{padding-right:30px;}
 .cam-pop .cp-h{font-size:12px; font-weight:900; color:var(--ink); margin-bottom:6px;}
 .cam-pop .cp-row{display:flex; gap:8px;}
 .cam-pop .cp-item{flex:1 1 0; min-width:0;}
@@ -1892,7 +1894,7 @@ html.adm .qa-q{padding-left:10px;}
 
 
 .kakao-float{
-  position:fixed; right:0; top:50%; transform:translateY(-50%); z-index:92;
+  position:absolute; right:0; top:120px; z-index:92;
   display:flex; flex-direction:column; align-items:center; gap:5px; width:66px; padding:9px 4px 8px;
   background:#FEE500; color:#191600; text-decoration:none;
   border-radius:14px 0 0 14px; box-shadow:0 8px 22px rgba(0,0,0,.24);
@@ -1905,7 +1907,7 @@ html.adm .qa-q{padding-left:10px;}
 .kakao-float .kf-tx{white-space:nowrap;}
 @media (max-width:1099px){
   .kakao-float{top:auto; bottom:14px; transform:none; flex-direction:row; border-radius:999px;
-    width:auto; padding:8px 13px 8px 8px; font-size:11.6px; gap:6px;}
+    width:auto; padding:8px 13px 8px 8px; font-size:11.6px; gap:6px; position:absolute; right:8px; top:110px; bottom:auto;}
   .kakao-float .kf-tx br{display:none;}
 }
 
@@ -2236,6 +2238,7 @@ html:not(.pkh-admin) #pv-tools{display:none !important;}
 
       <div class="cam-pop" id="cam-pop" role="dialog" aria-label="강제집행 영상 미리보기">
         <div class="cp-h"><span class="pl-tri" aria-hidden="true">▶</span> 강제집행 현장 — 미리 보기</div>
+        <button type="button" class="cp-x" id="cam-pop-x" aria-label="닫기">✕</button>
         <div class="cp-row" id="cam-pop-row"></div>
         <div class="cp-n">누르면 큰 화면으로 재생됩니다.</div>
       </div>
@@ -2685,7 +2688,14 @@ var BALL = {
 };
 
 
-function ballsFor(k) { return (k >= 1 && k <= 5) ? ['red', 'orange'] : (k === 6 ? ['red', 'green', 'orange'] : ['red', 'green']); }
+function isPreCase() {
+  try {
+    if (typeof CASE === 'undefined' || !CASE) return false;
+    var p = (typeof PRE === 'object' && PRE) ? PRE[CASE.rawCaseNo] : null;
+    return !!(p || (CASE.startDate && !CASE.firstPrice && !CASE.minPrice && !CASE.bidPrice));
+  } catch (e) { return false; }
+}
+function ballsFor(k) { if (k >= 1 && k <= 5) return isPreCase() ? ['red', 'orange', 'green'] : ['red', 'orange']; return (k === 6) ? ['red', 'green', 'orange'] : ['red', 'green']; }
 function togCapText() {
   if (BSEL === 'green') return '회생·파산';
   if (BSEL === 'orange') return '채무 변제 · 매매';
@@ -4923,6 +4933,19 @@ window.__camBind = function () {
     pop.style.top = top + 'px';
   }
   function hide() { pop.classList.remove('on'); }
+  var xb = document.getElementById('cam-pop-x');
+  if (xb && !xb.__bound) {
+    xb.__bound = true;
+    xb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); hide(); });
+  }
+  if (!window.__campopOutside) {
+    window.__campopOutside = true;
+    document.addEventListener('pointerdown', function (e) {
+      if (!pop.classList.contains('on')) return;
+      if (pop.contains(e.target)) return;
+      hide();
+    }, true);
+  }
   [12, 4, 5].forEach(function (k) {
     var st = document.querySelector('.stn[data-k="' + k + '"]');
     if (!st) return;
