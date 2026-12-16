@@ -6,6 +6,8 @@
 #  · git push 를 치면 **푸시되기 전에** 저장소 내용을 검사하고, 어긋나면 push 를 거부한다(exit 1).
 #  · 검사 대상은 «이번에 올라갈 커밋의 내용»이다(작업 폴더가 아니다).
 #    작업 폴더만 고쳐 두고 깨진 커밋을 올리는 구멍을 막기 위해서다.
+#  · 2026-12-16 «창고 전체 검사»로 고침 — 이번에 바뀐 파일만이 아니라 올라갈 커밋의 화면·문서 전부를
+#    tools/gate.py --auto 로 잰다(옛 판 -before-, -vNN 은 뺀다). 지난번부터 깨져 있던 화면이 그대로 나가는 것을 막는다.
 #  · 인터넷을 쓰지 않는다(tools/check_urls.py --local). 푸시 시점의 라이브는 아직 옛 버전이라 의미가 없기 때문이다.
 #  · 통과하지 못하면 이유를 한 줄씩 찍는다. 우회는 «git push --no-verify» 로만 가능하다(사람이 직접 쳐야만 지나간다).
 #  · --no-verify 로 우회해도 GitHub Actions(.github/workflows/check-urls.yml)가 배포 뒤 60초 뒤에 같은 검사를 한다.
@@ -124,6 +126,51 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     if [ "$rc" -ne 0 ]; then
         fail=1
         echo "🔴 위 검사에서 걸렸습니다 — 이 커밋($(git rev-parse --short "$local_sha" 2>/dev/null || echo "$local_sha"))은 올리지 않습니다."
+    fi
+
+    # ── 4) 나가는 파일 전부 — 프로그램 검사 (사장님 지시 2026-12-14)
+    #   «무엇으로 만들었든 결과값이 정상인지»를 커밋 안의 파일에서 직접 잰다.
+    #   파일 이름으로 검사 표를 고르고(gate.py --auto), 표가 없는 나가는 파일은 막는다.
+    #   검사기·항목표는 워크스페이스 정본을 쓴다. 환경값 PF_GATE 로 바꿀 수 있다.
+    # ── ③ 작업 시작 장치 — 메모장 규칙을 최근 24시간 안에 읽고 통과했는가
+    #   rule_gate check 를 통과하면 /workspace/work_gate/last_check_ok 에 도장이 찍힌다.
+    STAMP="${PF_STAMP:-/workspace/work_gate/last_check_ok}"
+    if [ -z "$(find "$STAMP" -mmin -1440 2>/dev/null)" ]; then
+        echo "🔴 push 를 막습니다 — 메모장 규칙을 24시간 안에 읽고 통과한 기록이 없습니다."
+        echo "   먼저: python3 tools/rule_gate.py start && python3 tools/rule_gate.py check"
+        fail=1
+    fi
+
+    PF_GATE="${PF_GATE:-/workspace/tools/gate.py}"
+    if [ -f "$PF_GATE" ]; then
+        # ── «창고 전체 검사» (사장님 지시 2026-12-16 · 규칙 32번)
+        #   «이번에 바뀐 파일만» 재면, 지난번부터 깨져 있던 화면이 그대로 나간다.
+        #   올라갈 커밋에 들어 있는 나가는 화면·문서를 «전부» 잰다.
+        #   빼는 것: 도구 폴더(tools·.github)와 옛 판(-before-, -vNN.html) — 지금 쓰지 않는 파일.
+        ALL=$(git ls-tree -r --name-only "$local_sha")
+        DELIV=$(printf '%s\n' "$ALL" \
+            | grep -E '\.(html|docx|hwpx|hwp|pdf)$' \
+            | grep -Ev '^(tools|\.github)/' \
+            | grep -Ev -- '-before-|-v[0-9]+\.html$' || true)
+        nfile=$(printf '%s\n' "$DELIV" | grep -c '[^[:space:]]' 2>/dev/null)
+        nfile=${nfile:-0}
+        echo "  · 창고 전체 검사 — 이 커밋의 화면·문서 ${nfile}개"
+        for pf in $DELIV; do
+            mkdir -p "$work/$(dirname "$pf")" 2>/dev/null || true
+            if ! git show "$local_sha:$pf" > "$work/$pf" 2>/dev/null; then
+                echo "🔴 pre-push: 커밋에서 $pf 를 꺼내지 못했습니다 — push 를 막습니다."
+                fail=1
+                continue
+            fi
+            echo "  · 프로그램 검사: $pf"
+            if ! "$PY" "$PF_GATE" --auto "$work/$pf"; then
+                fail=1
+                echo "🔴 $pf 가 프로그램 검사를 통과하지 못했습니다 — 올리지 않습니다."
+            fi
+        done
+    else
+        echo "🔴 pre-push: 검사기를 찾지 못했습니다($PF_GATE) — 확인 없이 올릴 수 없어 push 를 막습니다."
+        fail=1
     fi
 done
 
