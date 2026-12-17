@@ -106,6 +106,9 @@ button{font-family:inherit;}
 }
 .info .v .sub{font-size:12.2px; color:#42688F; font-weight:400; margin-left:5px;}
 .info .v.key{font-weight:700; color:#0B4FB3;}
+.info .v.due-now{color:var(--red); font-weight:800; animation:blinkSoft 1.4s ease-in-out infinite;}
+.info .v.due-now .sub{color:var(--red);}
+.info .v.due-now .trial-when{color:var(--red);}
 .info .v .tick{font-size:12.2px; color:var(--gold); font-weight:700; margin-left:5px;}
 .info-foot{margin-top:5px; font-size:12px; color:var(--muted); line-height:1.45;}
 .info-foot b{color:var(--ink2);}
@@ -434,6 +437,12 @@ button{font-family:inherit;}
 .qa-search input::-webkit-search-cancel-button,.qa-search input::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none;}
 .qa-search .clr{appearance:none; border:0; background:none; cursor:pointer; color:var(--muted); font-size:15px; line-height:1; padding:4px 2px; display:none;}
 .qa-search.has .clr{display:block;}
+.qa-search input{flex:1 1 auto; min-width:0;}
+.qa-search .go{flex:0 0 auto; appearance:none; -webkit-appearance:none; border:0; border-radius:7px;
+  background:var(--ink); color:#fff; font-family:inherit; font-size:12.8px; font-weight:900;
+  letter-spacing:-.02em; line-height:1; padding:8px 12px; cursor:pointer; white-space:nowrap;}
+.qa-search .go:hover{background:var(--ink2);}
+.qa-search .go:active{transform:translateY(1px);}
 .qa-tabs{display:flex; flex-wrap:wrap; gap:6px;}
 .qa-tab{
   appearance:none; cursor:pointer; border:1px solid var(--rule2); background:#fff; color:var(--ink2);
@@ -574,7 +583,9 @@ button{font-family:inherit;}
   .xpanel .xp-ic{width:38px; height:38px; font-size:17px;}
   .xpanel .xp-p{font-size:11.8px;}
   .qa-tools{flex-direction:column; align-items:stretch;}
-  .qa-search{flex:1 1 auto;}
+  .qa-search{flex:0 0 auto; padding:0 9px; gap:7px;}
+  .qa-search input{font-size:13.6px;}
+  .qa-search .go{font-size:12.2px; padding:8px 10px;}
   .qa-tab{font-size:12.2px; padding:6px 11px;}
   .qa-q .qt{font-size:13.8px;}
   .cta button{font-size:15.2px; padding:14px 16px;}
@@ -1260,6 +1271,7 @@ body.no-anim #rails .train{display:none;}
 .qa-tools{justify-content:flex-start;}
 .qa-combo{order:0;}
 .qa-search{flex:1 1 260px;}
+@media (max-width:1099px){ .qa-search{flex:0 0 auto;} }
 
 
 .move-line{color:var(--red);}
@@ -1277,6 +1289,7 @@ body.no-anim #rails .train{display:none;}
 
 
 .srows.green-mode .rail.future,.srows.green-mode .flow,.srows.green-mode .chev{opacity:0; transition:opacity .5s ease;}
+.map-card.train-off #rails .train{display:none;}
 .srows.green-mode.hide-barb .bgrp.bar-b{opacity:0; transition:opacity .5s ease;}
 
 
@@ -1895,7 +1908,7 @@ html.adm .qa-q{padding-left:10px;}
 
 
 .kakao-float{
-  position:absolute; right:0; top:120px; z-index:92;
+  position:fixed; right:0; top:120px; z-index:92;
   display:flex; flex-direction:column; align-items:center; gap:5px; width:66px; padding:9px 4px 8px;
   background:#FEE500; color:#191600; text-decoration:none;
   border-radius:14px 0 0 14px; box-shadow:0 8px 22px rgba(0,0,0,.24);
@@ -1906,9 +1919,10 @@ html.adm .qa-q{padding-left:10px;}
   border-radius:50%; background:#191600;}
 .kakao-float .kf-ic svg{display:block;}
 .kakao-float .kf-tx{white-space:nowrap;}
+.kakao-float.kf-hide{opacity:0; visibility:hidden; pointer-events:none; transition:opacity .18s ease;}
 @media (max-width:1099px){
   .kakao-float{top:auto; bottom:14px; transform:none; flex-direction:row; border-radius:999px;
-    width:auto; padding:8px 13px 8px 8px; font-size:11.6px; gap:6px; position:absolute; right:8px; top:110px; bottom:auto;}
+    width:auto; padding:8px 13px 8px 8px; font-size:11.6px; gap:6px; position:fixed; right:8px; bottom:14px; top:auto;}
   .kakao-float .kf-tx br{display:none;}
 }
 
@@ -1957,6 +1971,8 @@ html.adm .qa-q{padding-left:10px;}
 @media (min-width:1100px){
   .srows .stn[data-k="4"] .under .nmcap,.srows .stn[data-k="5"] .under .nmcap{font-size:14.9px; margin:0 5px;}
   .srows .stn.past[data-k="4"] .under .nmcap,.srows .stn.past[data-k="5"] .under .nmcap{font-size:10.7px;}
+  .srows .stn[data-k="8"] .lbl{padding-right:34px;}
+  .srows .stn[data-k="8"] .nm3{white-space:nowrap;}
 }
 </style>
 <style>
@@ -2028,7 +2044,7 @@ html:not(.pkh-admin) #pv-tools{display:none !important;}
 .pv-ta{min-height:58px;}
 .pv-memo-foot{padding:7px 13px 9px;font-size:11px;flex-wrap:wrap;}
 }
-@media print{.pv-tools,.pv-memo-bg{display:none !important;}}
+@media print{.pv-tools,.pv-memo-bg,.kakao-float{display:none !important;}}
 </style>
 </head>
 <body>
@@ -2290,6 +2306,7 @@ html:not(.pkh-admin) #pv-tools{display:none !important;}
         <span class="ic" aria-hidden="true">🔍</span>
         <input type="search" id="qa-search" placeholder="궁금한 말이나 번호(예: 17, 공탁금, 이사)" aria-label="질의응답 키워드·번호 검색" />
         <button type="button" class="clr" id="qa-clear" aria-label="검색어 지우기">✕</button>
+        <button type="button" class="go" id="qa-go">검색</button>
       </div>
     </div>
 
@@ -2806,6 +2823,10 @@ function CHK(v) {
         : '')
     : chk());
   cell('fixed', D[5] ? y(5) : chk());
+  var dcEl = document.querySelector('[data-cell="decision"]');
+  var fxEl = document.querySelector('[data-cell="fixed"]');
+  if (dcEl) dcEl.classList.toggle('due-now', CUR === 4);
+  if (fxEl) fxEl.classList.toggle('due-now', CUR === 5);
   
   cell('paydue', D[7] ? fs(D[7]) + ' <span class="tick">(예상)</span>' : chk());
   cell('paiddate', '해당 사항 없음');
@@ -3279,7 +3300,7 @@ function buildMap() {
 
 window.addEventListener('resize', function () {
   clearTimeout(window.__mt);
-  window.__mt = setTimeout(buildMap, 120);
+  window.__mt = setTimeout(function () { buildMap(); placeBallBubble(); }, 120);
 });
 window.addEventListener('load', buildMap);
 if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { setTimeout(buildMap, 30); }); }
@@ -4518,6 +4539,31 @@ document.querySelectorAll('.qa-tab').forEach(function (b) {
   b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
 });
 document.getElementById('qa-search').addEventListener('input', syncSearch);
+document.getElementById('qa-go').addEventListener('click', function () {
+  syncSearch();
+  var input = document.getElementById('qa-search');
+  if (input) input.blur();
+});
+document.getElementById('qa-search').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); syncSearch(); this.blur(); }
+});
+(function () {
+  var kb = document.getElementById('kakao-float');
+  var wrap = document.getElementById('qa-search-wrap');
+  if (!kb || !wrap) return;
+  var raf = 0;
+  function upd() {
+    raf = 0;
+    if (window.innerWidth > 1099) { kb.classList.remove('kf-hide'); return; }
+    var a = kb.getBoundingClientRect(), b = wrap.getBoundingClientRect();
+    var hit = !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+    kb.classList.toggle('kf-hide', hit);
+  }
+  function queue() { if (!raf) raf = requestAnimationFrame(upd); }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  queue();
+})();
 document.getElementById('qa-clear').addEventListener('click', function () {
   var input = document.getElementById('qa-search');
   input.value = '';
@@ -4691,8 +4737,12 @@ function applyMapMode(mode) {
   document.querySelectorAll('.stn.gone').forEach(function (el) { el.classList.remove('gone'); });
   if (srows) srows.classList.toggle('green-mode', !!cut);
   var mc0 = document.querySelector('.map-card');
-  if (mc0) mc0.classList.toggle('green-mode', !!cut);
-  if (!cut) return;
+  var routeEnd = (CUR > 1) ? CUR : 2;
+  if (mc0) {
+    mc0.classList.toggle('green-mode', !!cut);
+    mc0.classList.toggle('train-off', !!cut && routeEnd > cut - 1);
+  }
+  if (!cut) { placeBallBubble(); return; }
   var step = ANIM.off ? 0 : 110;
   for (var k = cut; k <= 13; k++) {
     (function (kk, i) {
@@ -4703,11 +4753,14 @@ function applyMapMode(mode) {
       if (step) MAP_TIMERS.push(setTimeout(run, i * step)); else run();
     })(k, k - cut);
   }
+  placeBallBubble();
 }
 
 function resetMap() {
   MAP_TIMERS.forEach(clearTimeout); MAP_TIMERS = [];
   document.querySelectorAll('.stn.gone').forEach(function (el) { el.classList.remove('gone'); });
+  var mcR = document.querySelector('.map-card');
+  if (mcR) mcR.classList.remove('train-off');
   var srows = document.getElementById('srows');
   if (srows) srows.classList.remove('green-mode');
 }
@@ -4747,6 +4800,70 @@ function updateBadge() {
 
 
 
+function placeBallBubble() {
+  var host = document.getElementById('map-bub-host');
+  var card = document.querySelector('.map-card');
+  if (!host || !card) return;
+  host.style.left = ''; host.style.top = ''; host.style.right = '';
+  var bub = host.querySelector('.ballbub');
+  if (!bub) return;
+  if (window.innerWidth <= 1099) return;
+  var cur = card.querySelector('.stn.cur');
+  if (!cur) return;
+  var lbl = cur.querySelector('.lbl'), dot = cur.querySelector('.dot'), und = cur.querySelector('.under');
+  if (!lbl || !dot) return;
+  var cr = card.getBoundingClientRect();
+  var lr = lbl.getBoundingClientRect(), dr = dot.getBoundingClientRect();
+  var ur = und ? und.getBoundingClientRect() : dr;
+  var bw = bub.offsetWidth, bh = bub.offsetHeight, PAD = 10;
+  var stTop = Math.min(lr.top, dr.top) - cr.top;
+  var stLeft = Math.min(lr.left, dr.left) - cr.left;
+  var stRight = Math.max(lr.right, dr.right) - cr.left;
+  var stBottom = Math.max(lr.bottom, dr.bottom, ur.bottom) - cr.top;
+  var cands = [
+    { l: stRight + 12, t: stTop },
+    { l: stRight + 12, t: dr.top - cr.top - 6 },
+    { l: stLeft, t: stBottom + 10 },
+    { l: stLeft - bw - 12, t: stTop },
+    { l: cr.width - bw - 20, t: 6 }
+  ];
+  var cut = card.classList.contains('green-mode');
+  var obs = [];
+  card.querySelectorAll('.stn').forEach(function (el) {
+    if (el === cur) return;
+    var k = Number(el.getAttribute('data-k'));
+    if (cut && k > CUR) return;
+    if (el.classList.contains('gone')) return;
+    ['.lbl', '.under', '.dot'].forEach(function (s) {
+      var e = el.querySelector(s);
+      if (!e) return;
+      var b = e.getBoundingClientRect();
+      if (b.width < 1 || b.height < 1) return;
+      obs.push({ l: b.left - cr.left, t: b.top - cr.top, r: b.right - cr.left, b: b.bottom - cr.top });
+    });
+  });
+  var mt = card.querySelector('.map-top');
+  if (mt) { var mb = mt.getBoundingClientRect(); obs.push({ l: mb.left - cr.left, t: mb.top - cr.top, r: mb.right - cr.left, b: mb.bottom - cr.top }); }
+  function cost(c) {
+    var box = { l: c.l, t: c.t, r: c.l + bw, b: c.t + bh }, a = 0;
+    if (box.l < PAD || box.t < PAD || box.r > cr.width - PAD || box.b > cr.height - PAD) a += 1e7;
+    obs.forEach(function (o) {
+      var w = Math.min(box.r, o.r) - Math.max(box.l, o.l);
+      var h = Math.min(box.b, o.b) - Math.max(box.t, o.t);
+      if (w > 0 && h > 0) a += w * h;
+    });
+    return a;
+  }
+  var best = cands[0], bc = cost(best);
+  for (var i = 1; i < cands.length; i++) {
+    var c2 = cost(cands[i]);
+    if (c2 < bc - 1) { bc = c2; best = cands[i]; }
+  }
+  host.style.left = Math.round(Math.max(PAD, Math.min(best.l, cr.width - bw - PAD))) + 'px';
+  host.style.top = Math.round(Math.max(PAD, Math.min(best.t, cr.height - bh - PAD))) + 'px';
+  host.style.right = 'auto';
+}
+
 function selectBall(mode, opts) {
   if (ballsFor(CUR).indexOf(mode) < 0) return;
   var auto = !!(opts && opts.auto);
@@ -4782,6 +4899,7 @@ function selectBall(mode, opts) {
   
   if (!auto) { stopAutoBall(); applyMapMode(mode); }
   updateBadge();
+  placeBallBubble();
   var key = (mode === 'red') ? String(CUR) : (mode === 'green' ? 'xfer' : 'orange');
   
   if (!(auto && CARD_HOLD)) pick(key, { animate: !auto, stable: true });
@@ -4800,6 +4918,8 @@ function toggleBallFlow() {
     selectBall(BSEL, {});
   } else {                             
     BUB.on = false;
+    var bh0 = document.getElementById('map-bub-host');
+    if (bh0) bh0.innerHTML = '';
     applyMapMode('red');               
     startAutoBall();
     updateHoldBtn();
