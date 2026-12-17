@@ -1652,6 +1652,77 @@ def owner_preNoExtraRows(ctx):
     return []
 
 
+def owner_preNoDebtorChk(ctx):
+    """경매개시(낙찰 전) 건 제목 줄에 «채무자 확인 필요»가 보이면 차단 — 낙찰 건은 그대로 둔다 (2026-12-18)"""
+    _get_page(ctx["path"])
+    abs_p = os.path.abspath(ctx["path"])
+    cnt = {}
+    for r in ctx["cases"]:
+        k = (r[0], r[1])
+        cnt[k] = cnt.get(k, 0) + 1
+    one = lambda r: cnt.get((r[0], r[1]), 0) == 1
+    pre = [r for r in ctx["cases"] if r[13] == "" and (r[12] or 0) == 0 and one(r)]
+    sold = [r for r in ctx["cases"] if r[13] and str(r[9] or "").strip() == "확인 필요" and one(r)]
+    if not pre:
+        return [("제목 줄", "경매개시 건이 한 건도 없어 확인할 수 없음")]
+    picks = pre[:5] + pre[-2:]
+    js = "() => { var e = document.getElementById('case-line'); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; }"
+    bad = []
+    pg = _BROWSER.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        for r in picks:
+            bub = ctx["courts"][r[0]][2]
+            pg.goto("file://" + abs_p + "?court=%s&case=%s" % (bub, r[1]), wait_until="load")
+            pg.wait_for_timeout(350)
+            t = pg.evaluate(js)
+            if "채무자" in t:
+                bad.append("%s %s «…%s»" % (ctx["courts"][r[0]][1], r[1], t[-30:]))
+            elif "소유자" not in t:
+                bad.append("%s %s 제목 줄이 비어 있음" % (ctx["courts"][r[0]][1], r[1]))
+        if sold:
+            r = sold[0]
+            pg.goto("file://" + abs_p + "?court=%s&case=%s" % (ctx["courts"][r[0]][2], r[1]), wait_until="load")
+            pg.wait_for_timeout(350)
+            if "채무자" not in pg.evaluate(js):
+                bad.append("낙찰 건 %s 제목 줄에서 «채무자»가 사라짐(낙찰 건은 그대로 두어야 함)" % r[1])
+    finally:
+        pg.close()
+    if bad:
+        return [("제목 줄", "개시 건 제목 줄 «채무자 확인 필요» 노출 %d곳 — %s" % (len(bad), "; ".join(bad[:4])))]
+    return []
+
+
+_PRE_SURNAME = set("김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진나지엄채원천방공현함변염여추도석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예경봉사부가복태목형계피두감빈동온호범좌팽승간상시갈")
+_PRE_BIZ_RE = re.compile(r'(주식회사|유한회사|합자회사|㈜|\(주\)|조합|신협|금고|은행|공사|재단|법인|학교|교회|사단|위원회|관리단|농협|수협|축협|캐피탈|저축|대부|인베스트|자산|신탁|홀딩스|개발|건설|산업|엔지니어링|테크|코리아|유동화|보험|카드|증권|기금|공단|마트|상사|물산|기업|전문|뱅크|파트너스|인터내셔널|웰푸드|시장|스페이스|플러스|아스콘|레미콘|공원|피에프브이|푸드|통상|종합|상회|센터|클럽|호텔|리조트|건재|철강|시멘트|중공업|전자|통신|소프트|시스템|솔루션|주유소|가스|에너지|전력|수산|축산|원예|청과|농산|유통|물류|운수|택시|버스|여객|화물)')
+
+
+def owner_preNoRealName(ctx):
+    """경매개시 case-pre «채권자» 칸에 개인 실명이 가려지지 않고 남았는지 검사 (성 1글자 + 나머지 ○) — 2026-12-18"""
+    txt = open(ctx["path"], encoding="utf-8").read()
+    pre, _dates = _pre_tables(txt)
+    if not pre:
+        return [("채권자", "case-pre 표가 없음")]
+    bad = []
+    for key, v in pre.items():
+        if not isinstance(v, dict):
+            continue
+        cr = str(v.get("cr") or "")
+        if not cr or "○" in cr:
+            continue
+        why = ""
+        if re.match(r'^[가-힣]{2,4}\d$', cr) and not _PRE_BIZ_RE.search(cr):
+            why = "이름 뒤에 숫자가 붙은 실명"
+        elif "관재인" in cr:
+            why = "파산관재인 이름이 그대로"
+        elif re.fullmatch(r'[가-힣]{2,3}', cr) and cr[0] in _PRE_SURNAME and not _PRE_BIZ_RE.search(cr):
+            why = "성씨로 시작하는 개인 이름"
+        if why:
+            bad.append("%s(«%s» %s)" % (key, cr, why))
+    if bad:
+        return [("채권자", "개시 건 채권자 실명 미가림 %d곳 — %s" % (len(bad), ", ".join(bad[:5])))]
+    return []
+
+
 def owner_kakaoScroll(ctx):
     """카카오톡 버튼이 PC·휴대폰 모두 화면에 고정되어 스크롤을 따라오는지 검사"""
     txt = open(ctx["path"], encoding="utf-8").read()
@@ -4503,6 +4574,8 @@ FUNCS = {
     "owner_preCourtKey": (owner_preCourtKey, True),
     "owner_preHasDetail": (owner_preHasDetail, True),
     "owner_preNoExtraRows": (owner_preNoExtraRows, True),
+    "owner_preNoDebtorChk": (owner_preNoDebtorChk, True),
+    "owner_preNoRealName": (owner_preNoRealName, True),
     "owner_mapBotPad": (owner_mapBotPad, True),
     "search_hasCases": (search_hasCases, True),
     "search_hideAdmin": (search_hideAdmin, True),
