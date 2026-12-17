@@ -1,0 +1,33 @@
+name: Gate Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check live HTML files exist
+        run: |
+          for f in index.html owner-sample.html policy-fund-b2b.html dm-bid.html dm-pre.html; do
+            test -s "$f" || { echo "Missing or empty: $f"; exit 1; }
+          done
+
+      - name: Run gate.py when present
+        if: hashFiles('tools/gate.py') != ''
+        run: |
+          pip install -q opencv-python-headless numpy qrcode playwright
+          playwright install chromium
+          for f in owner-sample.html policy-fund-b2b.html dm-bid.html dm-pre.html; do
+            python3 tools/gate.py --auto "$f"
+          done
