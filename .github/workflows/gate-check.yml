@@ -1,5 +1,8 @@
 name: Gate Check
 
+# GitHub 두 번째 자물쇠 — 저장소에 올라온 화면 7개를 서버에서 한 번 더 검사한다.
+# 2026-12-18 사장님 결정: 7개 화면 전부(첫 대문·등기부·4장 샘플 포함)를 잠근다.
+#   검사는 피클 쪽 첫 번째 자물쇠(pre-push)와 같은 검사기(tools/gate.py)를 쓴다.
 on:
   push:
     branches: [ main ]
@@ -17,17 +20,21 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Check live HTML files exist
+      - name: Check live HTML files exist (7개)
         run: |
-          for f in index.html owner-sample.html policy-fund-b2b.html dm-bid.html dm-pre.html; do
+          set -e
+          for f in index.html owner-sample.html policy-fund-b2b.html registry-sample.html 4p-sample.html dm-bid.html dm-pre.html; do
             test -s "$f" || { echo "Missing or empty: $f"; exit 1; }
+            echo "OK  $f  ($(wc -c < "$f") bytes)"
           done
 
-      - name: Run gate.py when present
+      - name: Run gate.py when present (7개 화면 전부)
         if: hashFiles('tools/gate.py') != ''
         run: |
+          set -e
           pip install -q opencv-python-headless numpy qrcode playwright
           playwright install chromium
-          for f in owner-sample.html policy-fund-b2b.html dm-bid.html dm-pre.html; do
+          for f in index.html owner-sample.html policy-fund-b2b.html registry-sample.html 4p-sample.html dm-bid.html dm-pre.html; do
+            echo "── 검사: $f"
             python3 tools/gate.py --auto "$f"
           done
