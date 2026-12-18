@@ -2747,6 +2747,794 @@ def search_ledDash(ctx):
     return out
 
 
+_SIM_READ_JS = r"""() => {
+  const q = id => document.getElementById(id);
+  const v = id => { const e = q(id); return e ? e.value : null; };
+  const t = id => { const e = q(id); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
+  const sec = document.getElementById('v16-s3');
+  if (!sec) return {err: 'v16-s3 없음'};
+  const sim = document.getElementById('v16sim');
+  if (!sim) return {err: 'v16sim 없음'};
+  const sh = sec.querySelector('.v16-sh');
+  const norm = s => (s || '').replace(/\s+/g, ' ').trim();
+  const colOf = sel => { const e = sim.querySelector(sel); return e ? getComputedStyle(e).color : null; };
+  const cs = el => el ? getComputedStyle(el) : null;
+  const reds = [], redsOk = [];
+  Array.prototype.forEach.call(sim.querySelectorAll('*'), el => {
+    const c = getComputedStyle(el).color || '';
+    const m = c.match(/\d+/g);
+    if (!m || m.length < 3) return;
+    const r = +m[0], g = +m[1], b = +m[2];
+    if (r >= 120 && r - Math.max(g, b) >= 60) {
+      const nm = (el.className || el.tagName) + ' ' + c + ' «' + (el.textContent || '').trim().slice(0, 14) + '»';
+      if (el.closest('.v16sim-warn') || el.closest('.v16sim-warnbtn') || el.closest('.v16sim-def.v16sim-red')) redsOk.push(nm);
+      else reds.push(nm);
+    }
+  });
+  const R = el => { const r = el.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height}; };
+  const left = document.getElementById('v16sim-left'), right = document.querySelector('.v16sim-right');
+  const taxBtn = sim.querySelector('.v16sim-row[data-f="tax"] .v16sim-warnbtn');
+  const taxBadge = sim.querySelector('.v16sim-row[data-f="tax"] .v16sim-def.v16sim-red');
+  const warnBtn = sim.querySelector('#v16sim-warn .v16sim-warnbtn');
+  return {
+    head: norm(sh ? sh.innerText : ''),
+    secText: norm(sec.innerText),
+    rows: Array.prototype.map.call(sim.querySelectorAll('#v16sim-left .v16sim-row'), r => r.getAttribute('data-f') || ''),
+    labels: Array.prototype.map.call(sim.querySelectorAll('#v16sim-left .v16sim-row .v16sim-kl'), e => norm(e.textContent)),
+    oldSim: !!document.getElementById('v15-sim'),
+    sale: v('sim-sale'), bid: v('sim-bid'), bidPh: q('sim-bid') ? q('sim-bid').placeholder : null,
+    bidp: v('sim-bid-p'), tax: v('sim-tax'), taxp: v('sim-tax-p'),
+    deliv: v('sim-deliv'), delivp: v('sim-deliv-p'), repair: v('sim-repair'), repairp: v('sim-repair-p'),
+    comm: v('sim-comm'), commp: v('sim-comm-p'), take: v('sim-take'), takep: v('sim-take-p'),
+    other: v('sim-other'), otherp: v('sim-other-p'),
+    int: t('sim-int'), intp: t('sim-int-p'), total: t('sim-total'), totalp: t('sim-total-p'),
+    profit: t('sim-profit'), profitp: t('sim-profit-p'), loan: v('sim-loan'), loanp: v('sim-loan-p'),
+    rate: v('sim-rate'), yearint: t('sim-yearint'), equity: t('sim-equity'), profit2: t('sim-profit2'),
+    roi: t('sim-roi'), cap: t('sim-profcap'), roi3: t('sim-roi-3'), roi6: t('sim-roi-6'), roi12: t('sim-roi-12'),
+    on: [3, 6, 12].filter(function (p) { const b = q('sim-b' + p); return b && b.classList.contains('is-on'); }),
+    colorInt: colOf('#v16sim-left .v16sim-row[data-f="int"] .v16sim-k'),
+    colorBid: colOf('#v16sim-left .v16sim-row[data-f="bid"] .v16sim-k'),
+    colorLoanTitle: colOf('#sim-loan-title'),
+    colorRoiTitle: colOf('#sim-roi-title'),
+    loanTitle: norm(t('sim-loan-title') || ''),
+    roiTitle: norm((q('sim-roi-title') ? q('sim-roi-title').textContent : '') + ' ' + (sim.querySelector('#v16sim-roi .v16sim-pre') ? sim.querySelector('#v16sim-roi .v16sim-pre').textContent : '')),
+    reds: reds, redsOk: redsOk,
+    taxDefCls: q('sim-tax') ? q('sim-tax').className : null,
+    saleDefCls: q('sim-sale') ? q('sim-sale').className : null,
+    blinkTax: cs(taxBtn) ? cs(taxBtn).animationName : null,
+    blinkWarn: cs(warnBtn) ? cs(warnBtn).animationName : null,
+    blinkBadge: cs(taxBadge) ? cs(taxBadge).animationName : null,
+    taxBlinkColor: cs(taxBtn) ? cs(taxBtn).color : null,
+    warnText: norm((document.getElementById('v16sim-warn') || {}).innerText || ''),
+    warnBtnColor: cs(warnBtn) ? cs(warnBtn).color : null,
+    taxBubKey: taxBtn ? taxBtn.getAttribute('data-bub') : null,
+    warnBubKey: warnBtn ? warnBtn.getAttribute('data-bub') : null,
+    taxBadgeVis: (function () { const e = document.getElementById('sim-badge-tax'); return e ? (getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0) : null; })(),
+    taxBtnVis: (function () { const e = taxBtn; return e ? (getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0) : null; })(),
+    taxPh: q('sim-tax') ? q('sim-tax').placeholder : null,
+    taxpPh: q('sim-tax-p') ? q('sim-tax-p').placeholder : null,
+    note1: norm((sim.querySelector('#v16sim-left .v16sim-note') || {}).innerText || ''),
+    pctExists: {
+      bid: !!sim.querySelector('.v16sim-row[data-f="bid"] .v16sim-pct input'),
+      tax: !!sim.querySelector('.v16sim-row[data-f="tax"] .v16sim-pct input'),
+      comm: !!sim.querySelector('.v16sim-row[data-f="comm"] .v16sim-pct input'),
+      deliv: !!sim.querySelector('.v16sim-row[data-f="deliv"] .v16sim-pct'),
+      repair: !!sim.querySelector('.v16sim-row[data-f="repair"] .v16sim-pct'),
+      int: !!sim.querySelector('.v16sim-row[data-f="int"] .v16sim-pct'),
+      take: !!sim.querySelector('.v16sim-row[data-f="take"] .v16sim-pct'),
+      other: !!sim.querySelector('.v16sim-row[data-f="other"] .v16sim-pct'),
+      total: !!sim.querySelector('#v16sim-totalrow .v16sim-pct'),
+      profit: !!sim.querySelector('#v16sim-profitrow .v16sim-pct')
+    },
+    leftH: left ? R(left).h : null, rightH: right ? R(right).h : null
+  };
+}
+"""
+
+_SIM_FLOW_JS = r"""() => {
+  const q = id => document.getElementById(id);
+  const set = (id, val) => { const e = q(id); e.value = val; e.dispatchEvent(new Event('input', {bubbles: true})); };
+  const blur = id => { const e = q(id); e.dispatchEvent(new Event('change', {bubbles: true})); };
+  const t = id => { const e = q(id); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
+  const v = id => { const e = q(id); return e ? e.value : null; };
+  const cls = id => { const e = q(id); return e ? e.className : null; };
+  const snap = () => ({
+    bid: v('sim-bid'), bidp: v('sim-bid-p'), tax: v('sim-tax'), taxp: v('sim-tax-p'),
+    deliv: v('sim-deliv'), delivp: v('sim-deliv-p'), repair: v('sim-repair'), repairp: v('sim-repair-p'), comm: v('sim-comm'),
+    take: v('sim-take'), takep: v('sim-take-p'), other: v('sim-other'), otherp: v('sim-other-p'),
+    loan: v('sim-loan'), loanp: v('sim-loan-p'), rate: v('sim-rate'),
+    yearint: t('sim-yearint'), int: t('sim-int'), intp: t('sim-int-p'),
+    total: t('sim-total'), totalp: t('sim-total-p'), profit: t('sim-profit'), profitp: t('sim-profit-p'),
+    equity: t('sim-equity'), profit2: t('sim-profit2'), roi: t('sim-roi'),
+    roi3: t('sim-roi-3'), roi6: t('sim-roi-6'), roi12: t('sim-roi-12'), cap: t('sim-profcap'),
+    on: [3, 6, 12].filter(function (p) { const b = q('sim-b' + p); return b && b.classList.contains('is-on'); }),
+    taxDef: cls('sim-tax'), saleDef: cls('sim-sale'),
+    taxBadge: (function () { const e = document.getElementById('sim-badge-tax'); return e ? (getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0) : null; })(),
+    taxBtnVis: (function () { const e = document.querySelector('#v16sim .v16sim-row[data-f="tax"] .v16sim-warnbtn'); return e ? (getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0) : null; })(),
+    blinkTax: (function () { const e = document.querySelector('#v16sim .v16sim-row[data-f="tax"] .v16sim-warnbtn'); return e ? getComputedStyle(e).animationName : null; })(),
+    blinkBadge: (function () { const e = document.querySelector('#v16sim .v16sim-row[data-f="tax"] .v16sim-def'); return e ? getComputedStyle(e).animationName : null; })(),
+    taxBtnColor: (function () { const e = document.querySelector('#v16sim .v16sim-row[data-f="tax"] .v16sim-warnbtn'); return e ? getComputedStyle(e).color : null; })(),
+    nan: (function () { const sq = document.getElementById('v16sim'); if (!sq) return false; const tx = (sq.innerText || '') + ' ' + Array.prototype.map.call(sq.querySelectorAll('input'), function (i) { return i.value; }).join(' '); return /NaN|Infinity|undefined/.test(tx); })()
+  });
+  const o = {};
+  o.init = snap();
+  q('sim-b3').click(); o.m3 = snap();
+  q('sim-b12').click(); o.m12 = snap();
+  q('sim-b6').click(); o.back6 = snap();
+
+  set('sim-bid', '80000000'); o.b80 = snap();
+  set('sim-bid', '700000000'); o.b7 = snap();
+  set('sim-bid', '1000000000'); o.b10 = snap();
+  set('sim-bid', ''); o.bBlank = snap();
+  blur('sim-bid'); o.bBlankBlur = snap();
+  o.bBlankPh = q('sim-bid') ? q('sim-bid').placeholder : '';
+
+  // 입찰가 공란 상태에서 취득세 칸을 직접 고쳐도 오류(NaN 등) 없이 안전하게 동작하는지
+  set('sim-tax', '1000000'); o.taxAmtBlank = snap();
+  set('sim-tax', ''); o.taxAmtBlankClear = snap();
+  set('sim-tax-p', '8.4'); o.taxPctBlank = snap();
+  q('sim-b3').click(); o.taxPctBlankRender = snap(); q('sim-b6').click();
+  set('sim-bid', '80000000'); o.bidAfterBlankEdit = snap();
+  set('sim-bid', ''); o.blankAfterBidEdit = snap();
+
+  set('sim-bid', '80000000');
+  set('sim-tax', '1000000'); o.taxEdit = snap();
+  set('sim-deliv', '1000000'); o.taxEditDeliv = snap();
+  set('sim-bid', '700000000'); o.b7AfterEdit = snap();
+
+  set('sim-bid', '80000000'); set('sim-deliv', ''); o.re80 = snap();
+  set('sim-loan', '50000000'); o.loan50 = snap();
+  set('sim-loan-p', '75'); o.loanPct75 = snap();
+  set('sim-rate', '4.5'); o.rate45 = snap();
+  q('sim-b3').click(); o.rate45m3 = snap();
+  q('sim-b6').click(); o.rate45m6 = snap();
+
+  set('sim-tax-p', '10'); o.taxPct10 = snap();
+  set('sim-tax-p', '8.4'); o.taxPct84 = snap();
+  set('sim-bid', '700000000'); o.b7Reset = snap();
+  set('sim-tax-p', '12.4'); o.taxPct124 = snap();
+  set('sim-bid', '80000000'); o.back80AfterPct = snap();
+  set('sim-tax', '2000000'); o.taxAmt2 = snap();
+  set('sim-sale', '200000000'); o.sale200 = snap();
+  set('sim-deliv', '500000'); o.delivSet = snap();
+  set('sim-deliv', ''); o.delivBlank = snap();
+  set('sim-tax', ''); o.taxBlank = snap();
+  set('sim-bid', ''); o.allBlank = snap();
+  blur('sim-bid'); o.allBlankBlur = snap();
+
+  set('sim-bid', '80000000');
+  const tb = document.querySelector('#v16sim .v16sim-row[data-f="tax"] .v16sim-warnbtn');
+  if (tb) tb.click();
+  const bub = document.getElementById('v16-bub');
+  o.bubTax = bub ? bub.innerText.replace(/\s+/g, ' ').trim() : null;
+  o.bubKey = bub ? bub.getAttribute('data-k') : null;
+  if (bub) { const x = bub.querySelector('.x'); if (x) x.click(); }
+  const wb = document.querySelector('#v16sim-warn .v16sim-warnbtn');
+  if (wb) wb.click();
+  const bub2 = document.getElementById('v16-bub');
+  o.bubWarn = bub2 ? bub2.innerText.replace(/\s+/g, ' ').trim() : null;
+  if (bub2) { const x2 = bub2.querySelector('.x'); if (x2) x2.click(); }
+
+  o.hLeftBid = Math.round(q('v16sim-left').getBoundingClientRect().height * 10) / 10;
+  o.hRightBid = Math.round(document.querySelector('.v16sim-right').getBoundingClientRect().height * 10) / 10;
+  return o;
+}
+"""
+
+_SIM_H1024_JS = r"""() => {
+  const L = document.getElementById('v16sim-left'), R = document.querySelector('.v16sim-right');
+  if (!L || !R) return {err: '없음'};
+  return {leftH: Math.round(L.getBoundingClientRect().height * 10) / 10, rightH: Math.round(R.getBoundingClientRect().height * 10) / 10};
+}
+"""
+
+_SIM_NONHOUSE_JS = r"""() => {
+  const q = id => document.getElementById(id);
+  const t = id => { const e = q(id); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
+  const o = {};
+  o.sale = q('sim-sale') ? q('sim-sale').value : null;
+  o.tax = q('sim-tax') ? q('sim-tax').value : null;
+  o.taxp = q('sim-tax-p') ? q('sim-tax-p').value : null;
+  o.take = q('sim-take') ? q('sim-take').value : null;
+  o.badge = (function () { const b = document.getElementById('sim-badge-tax'); return b ? (getComputedStyle(b).display !== 'none' && b.getClientRects().length > 0) : null; })();
+  const e = q('sim-bid'); e.value = '500000000'; e.dispatchEvent(new Event('input', {bubbles: true}));
+  o.taxAfterBid = q('sim-tax') ? q('sim-tax').value : null;
+  o.taxpAfterBid = q('sim-tax-p') ? q('sim-tax-p').value : null;
+  o.badgeAfterBid = (function () { const b = document.getElementById('sim-badge-tax'); return b ? (getComputedStyle(b).display !== 'none' && b.getClientRects().length > 0) : null; })();
+  o.pct5 = ['deliv', 'repair', 'int', 'take', 'other'].filter(function (f) { return !!document.querySelector('#v16sim-left .v16sim-row[data-f="' + f + '"] .v16sim-pct'); }).length;
+  const btn = document.querySelector('#v16sim .v16sim-row[data-f="tax"] .v16sim-warnbtn');
+  if (btn) btn.click();
+  const bub = document.getElementById('v16-bub');
+  o.bubTax = bub ? bub.innerText.replace(/\s+/g, ' ').trim() : null;
+  if (bub) { const x = bub.querySelector('.x'); if (x) x.click(); }
+  o.int = t('sim-int'); o.total = t('sim-total'); o.profit = t('sim-profit');
+  return o;
+}
+"""
+
+_SIM_GEO_JS = r"""() => {
+  const root = document.getElementById('v16sim');
+  if (!root) return {err: 'v16sim 없음'};
+  const R = el => { const r = el.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height}; };
+  const ov = (a, b) => (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1) && (Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1);
+  const out = {docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth, overlaps: [], outside: [], clip: []};
+  const left = document.getElementById('v16sim-left'), loan = document.getElementById('v16sim-loan'), roi = document.getElementById('v16sim-roi');
+  const right = document.querySelector('.v16sim-right');
+  const sec = document.getElementById('v16-s3');
+  const sh = sec.querySelector('.v16-sh');
+  const sim = document.getElementById('v16sim');
+  const s2 = document.getElementById('v16-s2'), s4 = document.getElementById('v16-s4');
+  const LB = R(left), QB = R(loan), RB = R(roi), SB = R(sh), MB = R(sim);
+  if (ov(LB, QB)) out.overlaps.push('left-loan');
+  if (ov(LB, RB)) out.overlaps.push('left-roi');
+  if (ov(QB, RB)) out.overlaps.push('loan-roi');
+  if (ov(SB, MB)) out.overlaps.push('head-sim');
+  if (s2 && ov(R(s2), R(sec))) out.overlaps.push('s2-s3');
+  if (s4 && ov(R(sec), R(s4))) out.overlaps.push('s3-s4');
+  out.layout = {left: LB, loan: QB, roi: RB, right: right ? R(right) : null, sh: SB, sim: MB, sec: R(sec), s2: s2 ? R(s2) : null, s4: s4 ? R(s4) : null};
+  Array.prototype.forEach.call(root.querySelectorAll('.v16sim-row, .v16sim-sum, .v16sim-lrow, .v16sim-rrow, .v16sim-res, .v16sim-pbtns, .v16sim-ph, .v16sim-warn'), row => {
+    const ch = Array.prototype.slice.call(row.children).filter(el => el.getBoundingClientRect().width > 0);
+    const rb = R(row);
+    ch.forEach((c, i) => {
+      const cb = R(c);
+      if (cb.l < rb.l - 1 || cb.r > rb.r + 1) out.outside.push((row.className.split(' ').pop()) + ':' + i + ' x ' + cb.l.toFixed(0) + '~' + cb.r.toFixed(0) + ' / row ' + rb.l.toFixed(0) + '~' + rb.r.toFixed(0));
+      ch.slice(i + 1).forEach(d => { if (ov(cb, R(d))) out.overlaps.push(row.className.split(' ').pop() + ' ch' + i + '/' + ch.indexOf(d)); });
+    });
+  });
+  [['left', left], ['loan', loan], ['roi', roi]].forEach(pair => {
+    const nm = pair[0], card = pair[1];
+    const cb = R(card);
+    Array.prototype.forEach.call(card.querySelectorAll('*'), el => {
+      const r = R(el);
+      if (r.w === 0 || r.h === 0) return;
+      if (r.l < cb.l - 1 || r.r > cb.r + 1 || r.t < cb.t - 1 || r.b > cb.b + 1) out.outside.push(nm + ' child out: ' + el.tagName + '.' + (el.className || '') + ' ' + r.l.toFixed(0) + '~' + r.r.toFixed(0) + ' / card ' + cb.l.toFixed(0) + '~' + cb.r.toFixed(0));
+    });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('span, b, button, p'), el => {
+    if (el.children.length > 0) return;
+    if (el.getClientRects().length === 0) return;
+    if (el.scrollWidth > el.clientWidth + 1) out.clip.push((el.className || el.tagName) + ' «' + (el.textContent || '').trim().slice(0, 20) + '» ' + el.scrollWidth + '>' + el.clientWidth);
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('input'), el => {
+    if (el.scrollWidth > el.clientWidth + 1) out.clip.push('input#' + el.id + ' ' + el.scrollWidth + '>' + el.clientWidth);
+  });
+  return out;
+}
+"""
+
+_SIM_EXPECT_HEAD = "Ⅲ. 예상수익 분석"
+_SIM_BAD_LABEL = "취·등록세"
+_SIM_EXPECT_ROWS = ["sale", "bid", "tax", "deliv", "repair", "int", "comm", "take", "other"]
+_SIM_EXPECT_LABELS = ["① 예상매도가(최초매각가)", "입찰가(낙찰가)", "취득세 등", "인도비용", "수리비(인테리어)",
+                      "대출이자", "부동산중개수수료", "인수금(보증금 등)", "기타(미납관리비 등)"]
+
+
+def _sim_rgb(col):
+    m = re.findall(r"\d+", col or "")
+    return tuple(int(x) for x in m[:3]) if len(m) >= 3 else None
+
+
+def _sim_reddish(col):
+    rgb = _sim_rgb(col)
+    if not rgb:
+        return False
+    r, g, b = rgb
+    return r >= 120 and r - max(g, b) >= 60
+
+
+def _sim_blink_on(name):
+    """깜빡임이 실제로 걸려 있는지 — animation-name 이 none/빈값이면 안 됨."""
+    return bool(name) and str(name).strip().lower() not in ("none", "initial", "unset", "")
+
+
+def _sim_default_probs(r):
+    """기본 상태 — 입찰가 공란·디폴트 ①③④⑤·나머지 공란·'—' 표시·빨간 깜빡임 경고·박스 높이."""
+    out = []
+    if r.get("err"):
+        return [("전체", r["err"])]
+    if _SIM_EXPECT_HEAD.replace(" ", "") not in (r.get("head") or "").replace(" ", ""):
+        out.append(("제목", "Ⅲ 구역 제목이 «Ⅲ. 예상수익 분석»이 아닙니다: %s" % (r.get("head") or "")[:60]))
+    if r.get("oldSim"):
+        out.append(("계기판", "옛 자동차 계기판(#v15-sim)이 아직 화면에 남아 있습니다"))
+    for tok in ("슬라이더를 움직이면", "시뮬레이션 · 추천가 아님", "🏎️"):
+        if tok in (r.get("secText") or ""):
+            out.append(("계기판", "옛 자동차 계기판 글씨(«%s»)가 Ⅲ 구역에 남아 있습니다" % tok))
+    sec_txt = r.get("secText") or ""
+    for tok in ("없으면 최저매각가", "최저매각가 기준"):
+        if tok in sec_txt:
+            out.append(("최저매각가 기준 제거", "Ⅲ 구역에 «%s» 표현이 남아 있습니다" % tok))
+    for tok in ("NaN", "Infinity", "undefined"):
+        if tok in sec_txt:
+            out.append(("깨진 값", "Ⅲ 구역 화면 글씨에 «%s»가 보입니다" % tok))
+    note1 = r.get("note1") or ""
+    if "입력한 입찰가" not in note1:
+        out.append(("주석", "표 아래 주석에 «입력한 입찰가 기준» 표현이 없습니다: %s" % note1[:80]))
+    if "최저매각가" in note1:
+        out.append(("주석", "표 아래 주석에 «최저매각가» 표현이 남아 있습니다: %s" % note1[:80]))
+    rows = r.get("rows") or []
+    if rows != _SIM_EXPECT_ROWS:
+        out.append(("지출 8개", "왼쪽 표 줄이 예상과 다릅니다: %s" % (" → ".join(rows) or "(없음)")))
+    labels = r.get("labels") or []
+    for want in _SIM_EXPECT_LABELS:
+        if not any(want == lb or lb.endswith(want) for lb in labels):
+            out.append(("지출 8개", "왼쪽 표에 «%s» 항목이 없습니다" % want))
+    if any(_SIM_BAD_LABEL in lb for lb in labels):
+        out.append(("명칭", "«취·등록세» 이름이 남아 있습니다 — «취득세 등»이어야 합니다"))
+    # % 칸 정리 — 5곳은 % 칸이 없고(금액만), 4곳은 % 칸이 있어야 한다
+    px = r.get("pctExists") or {}
+    for k in ("deliv", "repair", "int", "take", "other"):
+        if px.get(k):
+            out.append(("5곳 % 없음", "«%s» 줄에 오른쪽 %% 칸이 아직 있습니다 — 금액만 표시해야 합니다" % k))
+    for k in ("bid", "tax", "comm", "total", "profit"):
+        if not px.get(k):
+            out.append(("4곳 % 유지", "«%s» 줄의 오른쪽 %% 칸이 없습니다" % k))
+    for k in ("delivp", "repairp", "takep", "otherp", "intp"):
+        if r.get(k) is not None:
+            out.append(("5곳 % 없음", "%s 칸이 아직 있습니다(«%s»)" % (k, r.get(k))))
+    # 기본 상태 — 2025타경22180 (단독주택 · 감정가 320,510,000 · 최저매각가 224,360,000)
+    # 입찰가가 공란일 때는 취득세 등 금액·% 모두 공란(placeholder «금액»/«%»), 기본값 딱지·⚠ 숨김
+    exp = {
+        "sale": "320,510,000", "bid": "", "bidp": "", "tax": "", "taxp": "",
+        "deliv": "", "repair": "", "comm": "", "commp": "",
+        "take": "0", "other": "0",
+        "int": "—", "total": "—", "totalp": "—", "profit": "—", "profitp": "—",
+        "loan": "", "loanp": "", "rate": "", "yearint": "—", "equity": "—", "profit2": "—",
+        "roi": "—", "roi3": "—", "roi6": "—", "roi12": "—",
+        "cap": "② 예상수익 (6개월 이자 반영)",
+    }
+    for k, want in exp.items():
+        got = r.get(k)
+        if got != want:
+            out.append(("기본값", "%s 가 «%s»이어야 하는데 «%s»입니다" % (k, want, got)))
+    if r.get("taxBadgeVis") is not False:
+        out.append(("입찰가 공란", "입찰가가 공란일 때 취득세 등 «기본값» 딱지·⚠ 가 숨겨져 있어야 하는데 보입니다(%s)" % r.get("taxBadgeVis")))
+    if r.get("taxBtnVis") is not False:
+        out.append(("입찰가 공란", "입찰가가 공란일 때 취득세 등 ⚠ 단추가 숨겨져 있어야 하는데 보입니다(%s)" % r.get("taxBtnVis")))
+    if r.get("on") != [6]:
+        out.append(("기본값", "처음 선택된 보유기간 버튼이 6개월이 아닙니다(%s)" % r.get("on")))
+    if "금액" not in (r.get("bidPh") or ""):
+        out.append(("입찰가 공란", "입찰가 칸에 placeholder(«금액»)가 없습니다: %s" % r.get("bidPh")))
+    if "is-def" in (r.get("taxDefCls") or ""):
+        out.append(("입찰가 공란", "입찰가가 공란일 때 취득세 등 칸이 «기본값(회색 is-def)»으로 표시됐습니다: %s" % r.get("taxDefCls")))
+    for k, want in {"taxPh": "금액", "taxpPh": "%"}.items():
+        if r.get(k) != want:
+            out.append(("입찰가 공란", "입찰가가 공란일 때 %s placeholder 가 «%s»이어야 하는데 «%s»입니다" % (k, want, r.get(k))))
+    if "is-def" not in (r.get("saleDefCls") or ""):
+        out.append(("기본값 표시", "처음 예상매도가 칸이 «기본값(회색 is-def)»으로 표시되지 않았습니다: %s" % r.get("saleDefCls")))
+    if "대출이자" not in (r.get("loanTitle") or ""):
+        out.append(("대출이자", "오른쪽 위 박스 제목이 «[대출이자]»가 아닙니다: %s" % r.get("loanTitle")))
+    if "투자 수익률" not in (r.get("roiTitle") or "") or "세전 기준" not in (r.get("roiTitle") or ""):
+        out.append(("투자 수익률", "오른쪽 아래 박스 제목이 «[투자 수익률] (세전 기준)»가 아닙니다: %s" % r.get("roiTitle")))
+    # 대출이자 — 다른 항목과 같은 일반 글자색(빨간색 금지)
+    ci, cb = r.get("colorInt"), r.get("colorBid")
+    if not ci or ci != cb:
+        out.append(("색깔", "왼쪽 «대출이자» 글자색(%s)이 다른 항목 «입찰가»(%s)와 다릅니다" % (ci, cb)))
+    if _sim_reddish(ci) or _sim_reddish(r.get("colorLoanTitle")):
+        out.append(("색깔", "«대출이자»(왼쪽 %s / 오른쪽 제목 %s)에 빨간 글자가 남아 있습니다" % (ci, r.get("colorLoanTitle"))))
+    if _sim_reddish(r.get("colorLoanTitle")) or (r.get("colorLoanTitle") and r.get("colorRoiTitle") and r.get("colorLoanTitle") != r.get("colorRoiTitle")):
+        out.append(("색깔", "오른쪽 «[대출이자]» 제목 색(%s)이 «[투자 수익률]» 제목(%s)과 다릅니다" % (r.get("colorLoanTitle"), r.get("colorRoiTitle"))))
+    for red in (r.get("reds") or [])[:3]:
+        out.append(("색깔", "Ⅲ 구역 빨간 글자가 경고 밖에 %d곳: %s" % (len(r.get("reds") or []), red)))
+    # 빨간 깜빡임 경고 — 입찰가 공란 상태에서는 취득세 등 경고(⚠·기본값 딱지)는 숨김, 왼쪽 카드 전체 경고만 보임
+    if not _sim_blink_on(r.get("blinkWarn")):
+        out.append(("깜빡임", "왼쪽 카드 전체 경고(⚠)에 깜빡임이 없습니다(animation-name=%s)" % r.get("blinkWarn")))
+    if not _sim_reddish(r.get("warnBtnColor")):
+        out.append(("경고 색", "전체 경고 ⚠ 가 빨간색이 아닙니다(%s)" % r.get("warnBtnColor")))
+    if not (r.get("redsOk") or []):
+        out.append(("경고 색", "Ⅲ 구역에 빨간 경고 표시가 하나도 없습니다"))
+    if r.get("taxBubKey") != "sim_tax":
+        out.append(("말풍선", "취득세 등 경고 ⚠ 에 말풍선 연결(data-bub)이 없습니다(%s)" % r.get("taxBubKey")))
+    if r.get("warnBubKey") != "sim_warn":
+        out.append(("말풍선", "전체 경고 ⚠ 에 말풍선 연결(data-bub)이 없습니다(%s)" % r.get("warnBubKey")))
+    wt = r.get("warnText") or ""
+    for tok in ("기본값", "실제와 다를 수", "확인 후 고쳐"):
+        if tok not in wt:
+            out.append(("전체 경고", "왼쪽 카드 전체 경고 글씨에 «%s»가 없습니다: %s" % (tok, wt[:60])))
+    # 왼쪽·오른쪽 박스 높이
+    lh, rh = r.get("leftH"), r.get("rightH")
+    if lh is None or rh is None:
+        out.append(("높이", "왼쪽·오른쪽 박스 높이를 재지 못했습니다(%s / %s)" % (lh, rh)))
+    elif abs(lh - rh) > 1.5:
+        out.append(("높이", "왼쪽 박스 높이 %.1fpx 가 오른쪽 박스 %.1fpx 와 %+.1fpx 어긋납니다(1400)" % (lh, rh, lh - rh)))
+    return out
+
+
+def _sim_flow_probs(f):
+    """입찰가 입력 → 취득세 재계산 · 3/6/12개월 · 금액↔% 쌍방향 · 공란 처리 — 문제 목록."""
+    out = []
+    def chk(tag, got, want, key):
+        if got != want:
+            out.append((tag, "%s 가 «%s»이어야 하는데 «%s»입니다" % (key, want, got)))
+    def has(tag, got, needle, key):
+        if needle not in (got or ""):
+            out.append((tag, "%s 에 «%s»가 없습니다: %s" % (key, needle, (got or "")[:80])))
+
+    for k, v in f.items():
+        if isinstance(v, dict) and v.get("nan"):
+            out.append(("깨진 값", "%s 상태에서 화면에 NaN·Infinity·undefined 가 보입니다" % k))
+
+    m3 = f.get("m3") or {}
+    for k, want in {"on": [3], "int": "—", "roi": "—", "roi3": "—", "cap": "② 예상수익 (3개월 이자 반영)"}.items():
+        chk("3개월 클릭", m3.get(k), want, k)
+    chk("3개월 클릭", (m3.get("tax")), "", "입찰가 공란 시 취득세 등 공란 유지")
+    m12 = f.get("m12") or {}
+    for k, want in {"on": [12], "roi": "—", "cap": "② 예상수익 (1년 이자 반영)"}.items():
+        chk("1년 클릭", m12.get(k), want, k)
+    b6 = f.get("back6") or {}
+    for k, want in {"on": [6], "cap": "② 예상수익 (6개월 이자 반영)"}.items():
+        chk("6개월 클릭", b6.get(k), want, k)
+
+    # 입찰가 80,000,000 — 6억 이하 1% → 취득세 800,000 + 지방교육세 80,000 = 880,000
+    d = f.get("b80") or {}
+    for k, want in {"bidp": "25.0", "tax": "880,000", "taxp": "1.1", "total": "80,880,000", "totalp": "25.2",
+                    "profit": "239,630,000", "profitp": "74.8", "equity": "80,880,000", "profit2": "239,630,000",
+                    "roi": "296.3", "roi3": "296.3%", "roi6": "296.3%", "roi12": "296.3%"}.items():
+        chk("입찰가 8천만", d.get(k), want, k)
+    has("입찰가 8천만", d.get("taxDef"), "is-def", "입찰가에 따른 취득세 등은 기본값(회색)")
+    chk("입찰가 8천만", d.get("taxBadge"), True, "입찰가 8천만 뒤 취득세 등 기본값 딱지")
+    chk("입찰가 8천만", d.get("taxBtnVis"), True, "입찰가 입력 뒤 취득세 등 ⚠ 단추(보임)")
+    if not _sim_blink_on(d.get("blinkTax")):
+        out.append(("깜빡임", "입찰가 입력 뒤 취득세 등 ⚠ 표시에 깜빡임이 없습니다(animation-name=%s)" % d.get("blinkTax")))
+    if not _sim_blink_on(d.get("blinkBadge")):
+        out.append(("깜빡임", "입찰가 입력 뒤 취득세 등 «기본값» 딱지에 깜빡임이 없습니다(animation-name=%s)" % d.get("blinkBadge")))
+    if not _sim_reddish(d.get("taxBtnColor")):
+        out.append(("경고 색", "입찰가 입력 뒤 취득세 등 경고 ⚠ 가 빨간색이 아닙니다(%s)" % d.get("taxBtnColor")))
+
+    # 입찰가 700,000,000 — 6억 초과~9억 이하 누진세율 1.6667% → 11,666,667 + 1,166,667 = 12,833,334
+    # 오른쪽 % 는 입찰가 기준 실제 세율 12,833,334 ÷ 700,000,000 = 1.83% → «1.8»
+    d = f.get("b7") or {}
+    for k, want in {"bidp": "218.4", "tax": "12,833,334", "taxp": "1.8", "total": "712,833,334",
+                    "profit": "-392,323,334", "equity": "712,833,334", "roi": "-55.0"}.items():
+        chk("입찰가 7억(누진세율)", d.get(k), want, k)
+    has("입찰가 7억", d.get("taxDef"), "is-def", "취득세 등 기본값(회색)")
+
+    # 입찰가 1,000,000,000 — 9억 초과 3% → 30,000,000 + 3,000,000 = 33,000,000 · 세율 3.3%
+    d = f.get("b10") or {}
+    for k, want in {"bidp": "312.0", "tax": "33,000,000", "taxp": "3.3", "total": "1,033,000,000",
+                    "profit": "-712,490,000"}.items():
+        chk("입찰가 10억(3%%)", d.get(k), want, k)
+
+    # 입찰가 지우면 취득세 등 금액·% 도 다시 공란으로 돌아가고(기본값 딱지·⚠ 숨김), 값은 '—'
+    d = f.get("bBlank") or {}
+    for k, want in {"bid": "", "bidp": "", "tax": "", "taxp": "", "total": "—", "totalp": "—",
+                    "profit": "—", "profitp": "—", "equity": "—", "profit2": "—", "roi": "—",
+                    "roi3": "—", "roi6": "—", "roi12": "—"}.items():
+        chk("입찰가 공란", d.get(k), want, k)
+    if "is-def" in (d.get("taxDef") or ""):
+        out.append(("입찰가 공란", "입찰가를 지운 뒤 취득세 등 칸에 기본값(회색 is-def) 표시가 남아 있습니다: %s" % d.get("taxDef")))
+    chk("입찰가 공란", d.get("taxBadge"), False, "입찰가를 지우면 취득세 등 «기본값» 딱지(숨김)")
+    chk("입찰가 공란", d.get("taxBtnVis"), False, "입찰가를 지우면 취득세 등 ⚠ 단추(숨김)")
+    d = f.get("bBlankBlur") or {}
+    chk("입찰가 공란", d.get("bid"), "", "blur 뒤에도 빈칸 유지")
+    if not (f.get("bBlankPh") or ""):
+        out.append(("입찰가 공란", "입찰가 칸 placeholder 가 없습니다"))
+
+    # 입찰가 공란 상태에서 취득세 칸을 직접 고쳐도 NaN·Infinity 없이 안전
+    d = f.get("taxAmtBlank") or {}
+    for k, want in {"bid": "", "tax": "1000000", "taxp": "", "total": "—", "profit": "—"}.items():
+        chk("입찰가 공란 + 취득세 금액 직접", d.get(k), want, k)
+    if "is-def" in (d.get("taxDef") or ""):
+        out.append(("입찰가 공란 + 취득세 금액 직접", "입찰가 공란 중 직접 넣은 취득세에 기본값(회색 is-def) 표시가 붙었습니다: %s" % d.get("taxDef")))
+    chk("입찰가 공란 + 취득세 금액 직접", d.get("taxBadge"), False, "입찰가 공란 중 직접 넣은 취득세 «기본값» 딱지(숨김)")
+    d = f.get("taxAmtBlankClear") or {}
+    for k, want in {"tax": "", "taxp": ""}.items():
+        chk("입찰가 공란 + 취득세 금액 지움", d.get(k), want, k)
+    d = f.get("taxPctBlank") or {}
+    for k, want in {"bid": "", "tax": "", "taxp": "8.4", "total": "—"}.items():
+        chk("입찰가 공란 + 취득세 % 직접", d.get(k), want, k)
+    if "is-def" in (d.get("taxDef") or ""):
+        out.append(("입찰가 공란 + 취득세 % 직접", "입찰가 공란 중 직접 넣은 %에 기본값(회색 is-def) 표시가 붙었습니다: %s" % d.get("taxDef")))
+    chk("입찰가 공란 + 취득세 % 직접", d.get("taxBadge"), False, "입찰가 공란 중 직접 넣은 % «기본값» 딱지(숨김)")
+    d = f.get("taxPctBlankRender") or {}
+    chk("입찰가 공란 + 취득세 % 직접", d.get("tax"), "", "입찰가 공란 중 % 직접 입력 뒤 다시 그려도 취득세 금액은 공란")
+    chk("입찰가 공란 + 취득세 % 직접", d.get("nan"), False, "취득세 % 직접 입력 뒤 NaN 없음")
+    # 그 뒤 입찰가를 입력하면 새 입찰가 기준 기본 세율·금액으로 다시 계산되고 딱지·⚠ 표시
+    d = f.get("bidAfterBlankEdit") or {}
+    for k, want in {"bid": "80000000", "tax": "880,000", "taxp": "1.1", "total": "80,880,000"}.items():
+        chk("공란 중 직접 고친 뒤 입찰가 입력", d.get(k), want, k)
+    has("공란 중 직접 고친 뒤 입찰가 입력", d.get("taxDef"), "is-def", "새 입찰가 기준 기본값(회색)")
+    chk("공란 중 직접 고친 뒤 입찰가 입력", d.get("taxBadge"), True, "다시 계산된 «기본값» 딱지(보임)")
+    d = f.get("blankAfterBidEdit") or {}
+    for k, want in {"bid": "", "tax": "", "taxp": ""}.items():
+        chk("입찰가 다시 지움", d.get(k), want, k)
+    chk("입찰가 다시 지움", d.get("taxBadge"), False, "입찰가를 다시 지우면 «기본값» 딱지(숨김)")
+
+    # 취득세 등 직접 고침 → 다른 칸을 고쳐도 유지, 입찰가를 바꾸면 다시 계산
+    # 오른쪽 % 는 입찰가 80,000,000 기준 1,000,000 ÷ 80,000,000 = 1.25% → «1.3»
+    d = f.get("taxEdit") or {}
+    for k, want in {"bid": "80,000,000", "tax": "1000000", "taxp": "1.3", "total": "81,000,000", "profit": "239,510,000"}.items():
+        chk("취득세 직접 고침", d.get(k), want, k)
+    if "is-def" in (d.get("taxDef") or ""):
+        out.append(("취득세 직접 고침", "손으로 고친 취득세에 기본값(회색 is-def) 표시가 남아 있습니다"))
+    chk("취득세 직접 고침", d.get("taxBadge"), False, "손으로 고친 취득세 등 «기본값» 딱지(숨김)")
+    d = f.get("taxEditDeliv") or {}
+    for k, want in {"tax": "1,000,000", "taxp": "1.3", "deliv": "1000000", "total": "82,000,000", "profit": "238,510,000"}.items():
+        chk("다른 칸 고침", d.get(k), want, k)
+    chk("다른 칸 고침", d.get("taxBadge"), False, "다른 칸을 고쳐도 취득세 등 딱지(숨김 유지)")
+    d = f.get("b7AfterEdit") or {}
+    for k, want in {"tax": "12,833,334", "taxp": "1.8", "total": "713,833,334"}.items():
+        chk("직접 고친 뒤 입찰가 변경", d.get(k), want, k)
+    has("직접 고친 뒤 입찰가 변경", d.get("taxDef"), "is-def", "다시 계산된 취득세 등 기본값(회색)")
+    chk("직접 고친 뒤 입찰가 변경", d.get("taxBadge"), True, "입찰가를 바꾸면 돌아오는 «기본값» 딱지")
+
+    d = f.get("re80") or {}
+    for k, want in {"bid": "80,000,000", "tax": "880,000", "taxp": "1.1", "deliv": "", "total": "80,880,000"}.items():
+        chk("다시 입찰가 8천만", d.get(k), want, k)
+
+    # 대출금액 · 연이율 · 기간
+    d = f.get("loan50") or {}
+    for k, want in {"loan": "50000000", "loanp": "62.5", "yearint": "—", "int": "—", "equity": "30,880,000", "roi": "776.0"}.items():
+        chk("대출금액 5천만", d.get(k), want, k)
+    d = f.get("loanPct75") or {}
+    for k, want in {"loan": "60,000,000", "loanp": "75", "equity": "20,880,000", "roi": "1147.7"}.items():
+        chk("대출 % 75", d.get(k), want, k)
+    d = f.get("rate45") or {}
+    for k, want in {"rate": "4.5", "yearint": "2,700,000", "int": "1,350,000",
+                    "total": "82,230,000", "totalp": "25.7", "profit": "238,280,000", "profitp": "74.3",
+                    "equity": "22,230,000", "roi": "1071.9"}.items():
+        chk("연이율 4.5", d.get(k), want, k)
+    chk("연이율 4.5", d.get("intp"), None, "대출이자 줄 오른쪽 % 없음")
+    d = f.get("rate45m3") or {}
+    for k, want in {"on": [3], "int": "675,000", "total": "81,555,000", "profit": "238,955,000",
+                    "equity": "21,555,000", "roi": "1108.6"}.items():
+        chk("연이율 4.5 · 3개월", d.get(k), want, k)
+    d = f.get("rate45m6") or {}
+    for k, want in {"on": [6], "int": "1,350,000", "roi": "1071.9"}.items():
+        chk("연이율 4.5 · 6개월", d.get(k), want, k)
+
+    # 금액↔% 쌍방향 — 취득세 등 % 는 과세표준(입찰가 80,000,000) 기준 세율
+    # 10% → 80,000,000 × 10% = 8,000,000
+    d = f.get("taxPct10") or {}
+    for k, want in {"bid": "80,000,000", "tax": "8,000,000", "taxp": "10", "total": "89,350,000", "totalp": "27.9",
+                    "profit": "231,160,000", "profitp": "72.1", "equity": "29,350,000", "roi": "787.6"}.items():
+        chk("취득세 %→금액(10%)", d.get(k), want, k)
+    if "is-def" in (d.get("taxDef") or ""):
+        out.append(("취득세 %→금액(10%)", "손으로 %를 넣은 취득세에 기본값(회색) 표시가 남아 있습니다"))
+    chk("취득세 %→금액(10%)", d.get("taxBadge"), False, "손으로 %를 넣으면 «기본값» 딱지(숨김)")
+    # 8.4% (다주택·법인 예시) → 80,000,000 × 8.4% = 6,720,000
+    d = f.get("taxPct84") or {}
+    for k, want in {"bid": "80,000,000", "tax": "6,720,000", "taxp": "8.4", "total": "88,070,000", "totalp": "27.5",
+                    "profit": "232,440,000", "profitp": "72.5", "equity": "28,070,000", "roi": "828.1"}.items():
+        chk("취득세 %→금액(8.4%)", d.get(k), want, k)
+    if "is-def" in (d.get("taxDef") or ""):
+        out.append(("취득세 %→금액(8.4%)", "손으로 8.4%를 넣은 취득세에 기본값(회색) 표시가 남아 있습니다"))
+    chk("취득세 %→금액(8.4%)", d.get("taxBadge"), False, "8.4% 입력 뒤 «기본값» 딱지(숨김)")
+    # 입찰가를 바꾸면 손으로 넣은 세율을 버리고 새 입찰가 기준 기본 세율로 다시 계산
+    d = f.get("b7Reset") or {}
+    for k, want in {"bid": "700000000", "tax": "12,833,334", "taxp": "1.8", "total": "714,183,334"}.items():
+        chk("입찰가 변경 후 기본 세율 복귀", d.get(k), want, k)
+    has("입찰가 변경 후 기본 세율 복귀", d.get("taxDef"), "is-def", "입찰가 변경 뒤 기본값(회색)")
+    chk("입찰가 변경 후 기본 세율 복귀", d.get("taxBadge"), True, "입찰가 변경 뒤 «기본값» 딱지(다시 보임)")
+    # 12.4% (법인 중과 예시) → 700,000,000 × 12.4% = 86,800,000
+    d = f.get("taxPct124") or {}
+    for k, want in {"bid": "700,000,000", "tax": "86,800,000", "taxp": "12.4", "total": "788,150,000",
+                    "profit": "-467,640,000", "equity": "728,150,000", "roi": "-64.2"}.items():
+        chk("취득세 %→금액(12.4%)", d.get(k), want, k)
+    chk("취득세 %→금액(12.4%)", d.get("taxBadge"), False, "12.4% 입력 뒤 «기본값» 딱지(숨김)")
+    d = f.get("back80AfterPct") or {}
+    for k, want in {"bid": "80000000", "tax": "880,000", "taxp": "1.1", "total": "82,230,000"}.items():
+        chk("입찰가 8천만으로 복귀", d.get(k), want, k)
+    has("입찰가 8천만으로 복귀", d.get("taxDef"), "is-def", "입찰가 복귀 뒤 기본값(회색)")
+    d = f.get("taxAmt2") or {}
+    for k, want in {"tax": "2000000", "taxp": "2.5", "total": "83,350,000", "profit": "237,160,000", "roi": "1015.7"}.items():
+        chk("취득세 금액→%", d.get(k), want, k)
+    chk("취득세 금액→%", d.get("taxBadge"), False, "금액을 직접 고치면 «기본값» 딱지(숨김)")
+    d = f.get("sale200") or {}
+    for k, want in {"bidp": "40.0", "taxp": "2.5", "loanp": "75.0", "total": "83,350,000",
+                    "totalp": "41.7", "profit": "116,650,000", "profitp": "58.3", "roi": "499.6"}.items():
+        chk("예상매도가 2억", d.get(k), want, k)
+    chk("예상매도가 2억", d.get("intp"), None, "예상매도가를 바꿔도 대출이자 줄 오른쪽 % 없음")
+    d = f.get("delivSet") or {}
+    for k, want in {"deliv": "500000", "total": "83,850,000", "profit": "116,150,000"}.items():
+        chk("인도비용 입력", d.get(k), want, k)
+    chk("인도비용 입력", d.get("delivp"), None, "인도비용 오른쪽 % 없음")
+    d = f.get("delivBlank") or {}
+    for k, want in {"deliv": "", "total": "83,350,000", "profit": "116,650,000"}.items():
+        chk("인도비용 공란", d.get(k), want, k)
+    chk("인도비용 공란", d.get("delivp"), None, "인도비용 오른쪽 % 없음")
+    d = f.get("taxBlank") or {}
+    for k, want in {"tax": "", "taxp": "", "total": "81,350,000", "profit": "118,650,000"}.items():
+        chk("취득세 공란", d.get(k), want, k)
+    if "is-def" in (d.get("taxDef") or ""):
+        out.append(("취득세 공란", "손으로 지운 취득세에 기본값(회색) 표시가 남아 있습니다"))
+    d = f.get("allBlank") or {}
+    for k, want in {"bid": "", "bidp": "", "tax": "", "taxp": "", "total": "—", "profit": "—",
+                    "roi": "—", "equity": "—", "yearint": "2,700,000", "int": "—"}.items():
+        chk("입찰가 공란 복귀", d.get(k), want, k)
+    if "is-def" in (d.get("taxDef") or ""):
+        out.append(("입찰가 공란 복귀", "입찰가를 지운 뒤 취득세 등 칸에 기본값(회색 is-def) 표시가 남아 있습니다: %s" % d.get("taxDef")))
+    chk("입찰가 공란 복귀", d.get("taxBadge"), False, "입찰가를 지우면 «기본값» 딱지(숨김)")
+    chk("입찰가 공란 복귀", d.get("taxBtnVis"), False, "입찰가를 지우면 취득세 등 ⚠ 단추(숨김)")
+    chk("입찰가 공란 복귀", (f.get("allBlankBlur") or {}).get("bid"), "", "blur 뒤 빈칸 유지")
+
+    # 말풍선
+    chk("말풍선", f.get("bubKey"), "sim_tax", "취득세 등 말풍선 열림")
+    bt = f.get("bubTax") or ""
+    for tok in ("취득세 등", "기본값", "다주택", "법인", "특별감면", "입력한 입찰가 80,000,000원", "85㎡", "0.2%", "합계 1.1%", "직접 넣어", "확정된 금액이 아니고"):
+        if tok not in bt:
+            out.append(("말풍선", "취득세 등 말풍선 글씨에 «%s»가 없습니다: %s" % (tok, bt[:100])))
+    if "최저매각가" in bt:
+        out.append(("말풍선", "취득세 등 말풍선에 «최저매각가» 표현이 남아 있습니다: %s" % bt[:100]))
+    wt = f.get("bubWarn") or ""
+    for tok in ("기본값", "회색 숫자", "확인 후 고쳐"):
+        if tok not in wt:
+            out.append(("말풍선", "전체 경고 말풍선 글씨에 «%s»가 없습니다: %s" % (tok, wt[:100])))
+
+    # 입찰가를 넣은 뒤에도 왼쪽·오른쪽 높이 일치
+    lh, rh = f.get("hLeftBid"), f.get("hRightBid")
+    if lh is not None and rh is not None and abs(lh - rh) > 1.5:
+        out.append(("높이", "입찰가 입력 뒤 왼쪽 박스 %.1fpx 와 오른쪽 박스 %.1fpx 가 %+.1fpx 어긋납니다" % (lh, rh, lh - rh)))
+    return out
+
+
+def _sim_geo_probs(tag, g):
+    """겹침·넘침·글자 잘림 — 문제 목록."""
+    out = []
+    if g.get("err"):
+        return [("배치", "[%s] %s" % (tag, g["err"]))]
+    if g.get("docSW", 0) > g.get("docCW", 0) + 1:
+        out.append(("넘침", "[%s] 화면에서 가로로 넘칩니다(문서 %d > 창 %d)" % (tag, g["docSW"], g["docCW"])))
+    for o in (g.get("overlaps") or [])[:5]:
+        out.append(("겹침", "[%s] 칸끼리 겹칩니다: %s" % (tag, o)))
+    for o in (g.get("outside") or [])[:5]:
+        out.append(("넘침", "[%s] 칸 밖으로 넘칩니다: %s" % (tag, o)))
+    for c in (g.get("clip") or [])[:5]:
+        out.append(("잘림", "[%s] 글자가 칸에 잘립니다: %s" % (tag, c)))
+    L = g.get("layout") or {}
+    if L.get("sh") and L.get("sim") and L["sh"]["b"] > L["sim"]["t"] + 1:
+        out.append(("겹침", "[%s] 제목과 계산기 윗변이 겹칩니다" % tag))
+    if tag == "PC":
+        if not (L.get("left") and L.get("loan") and L["loan"]["l"] >= L["left"]["r"] - 1):
+            out.append(("배치", "[%s] 왼쪽 표와 오른쪽 [대출이자] 박스가 나란히 있지 않습니다" % tag))
+        if L.get("left") and L.get("right") and abs(L["left"]["h"] - L["right"]["h"]) > 1.5:
+            out.append(("높이", "[%s] 왼쪽 박스 높이 %.1fpx 가 오른쪽 박스 %.1fpx 와 %+.1fpx 어긋납니다" % (tag, L["left"]["h"], L["right"]["h"], L["left"]["h"] - L["right"]["h"])))
+    else:
+        if not (L.get("left") and L.get("loan") and L["loan"]["t"] >= L["left"]["b"] - 1):
+            out.append(("배치", "[%s] 왼쪽 표 아래에 [대출이자] 박스가 이어지지 않습니다" % tag))
+        if not (L.get("loan") and L.get("roi") and L["roi"]["t"] >= L["loan"]["b"] - 1):
+            out.append(("배치", "[%s] [대출이자] 아래에 [투자 수익률] 박스가 이어지지 않습니다" % tag))
+    return out
+
+
+def search_incomeCalc(ctx):
+    """Ⅲ. 예상수익 분석 — 제목·「취득세 등」·% 칸 정리(5곳 없음·4곳 유지)·입찰가 공란 시 취득세 등 금액·% 공란(딱지·⚠ 숨김)·입찰가 입력 시 입력한 입찰가 기준 자동 계산(기본값 회색·빨간 깜빡임 딱지)·% 직접 입력 시 입찰가×세율 재계산·직접 고치면 기본값 딱지 해제·입찰가 변경 시 기본 세율 복귀·지우면 다시 공란·박스 높이·3/6/12개월·겹침 0을 잰다."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    if _SIM_BAD_LABEL in raw:
+        out.append(("명칭", "«취·등록세»가 파일에 %d곳 남아 있습니다 — «취득세 등»으로 바꿔야 합니다" % raw.count(_SIM_BAD_LABEL)))
+    if "없으면 최저매각가" in raw:
+        out.append(("최저매각가 기준 제거", "«없으면 최저매각가» 표현이 파일에 %d곳 남아 있습니다 — «입력한 입찰가 기준»으로 바꿔야 합니다" % raw.count("없으면 최저매각가")))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("계산기", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    mp = None
+    sp = None
+    hp = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(1000)
+        ok = pg.evaluate(_LED_OPEN_JS)
+        if ok != "ok":
+            return out + [("계산기", "2025타경22180 화면을 열지 못했습니다(%s)" % ok)]
+        pg.wait_for_timeout(500)
+        r = pg.evaluate(_SIM_READ_JS)
+        out.extend(_sim_default_probs(r))
+        if not r.get("err"):
+            f = pg.evaluate(_SIM_FLOW_JS)
+            out.extend(_sim_flow_probs(f))
+            g = pg.evaluate(_SIM_GEO_JS)
+            out.extend(_sim_geo_probs("PC", g))
+            if not g.get("err"):
+                _note(ctx, "Ⅲ. 예상수익 분석(PC 1400): 기본 — 예상매도가 320,510,000(감정가) · 입찰가 공란 · 취득세 등 공란(금액·%% 빈칸, placeholder 금액·%%, ⚠·기본값 딱지 숨김) · 5곳 %% 칸 없음 · 4곳 %% 칸 유지 · 인수금 0 · 지출 계/예상수익 '—' · 빨간 깜빡임 경고(전체) · 왼쪽 %.1fpx = 오른쪽 %.1fpx · 겹침 %d · 넘침 %d · 잘림 %d · 가로넘침 %d"
+                      % (r.get("leftH") or 0, r.get("rightH") or 0, len(g.get("overlaps") or []), len(g.get("outside") or []), len(g.get("clip") or []), max(0, g.get("docSW", 0) - g.get("docCW", 0))))
+            if errs:
+                out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        pg.close()
+        pg = None
+
+        # 1024px — 왼쪽·오른쪽 박스 높이 확인
+        hp = _BROWSER.new_page(viewport={"width": 1024, "height": 900})
+        hp.goto(url, wait_until="load")
+        hp.wait_for_timeout(900)
+        okh = hp.evaluate(_LED_OPEN_JS)
+        if okh == "ok":
+            hp.wait_for_timeout(400)
+            h = hp.evaluate(_SIM_H1024_JS)
+            if h.get("err"):
+                out.append(("높이", "[1024] %s" % h["err"]))
+            else:
+                if abs(h["leftH"] - h["rightH"]) > 1.5:
+                    out.append(("높이", "[1024] 왼쪽 박스 높이 %.1fpx 가 오른쪽 박스 %.1fpx 와 %+.1fpx 어긋납니다" % (h["leftH"], h["rightH"], h["leftH"] - h["rightH"])))
+                _note(ctx, "Ⅲ. 예상수익 분석(PC 1024): 왼쪽 박스 %.1fpx · 오른쪽 박스 %.1fpx · 차이 %+.1fpx" % (h["leftH"], h["rightH"], h["leftH"] - h["rightH"]))
+        hp.close()
+        hp = None
+
+        # 비주택(인천 2025타경1422 · 근린상가) — 주택 외 4% + 지방교육세 0.4%
+        sp = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        serrs = []
+        sp.on("console", lambda m: serrs.append(m.text) if m.type == "error" else None)
+        sp.on("pageerror", lambda e: serrs.append("pageerror: " + str(e)))
+        sp.goto(url, wait_until="load")
+        sp.wait_for_timeout(900)
+        oks = sp.evaluate("""() => {
+            try {
+                if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
+                var c = CASES.find(function (x) { return x.id === '2025타경1422' && x.court === '인천지방법원'; });
+                if (!c) return 'case_not_found';
+                state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+                document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+                return 'ok';
+            } catch (e) { return 'err:' + String(e).slice(0, 120); }
+        }""")
+        if oks == "ok":
+            sp.wait_for_timeout(500)
+            nh = sp.evaluate(_SIM_NONHOUSE_JS)
+            for k, want in {"sale": "280,000,000", "tax": "", "taxp": "", "take": "90,000,000", "badge": False,
+                            "taxAfterBid": "22,000,000", "taxpAfterBid": "4.4", "badgeAfterBid": True, "pct5": 0, "int": "—",
+                            "total": "612,000,000", "profit": "-332,000,000"}.items():
+                if nh.get(k) != want:
+                    out.append(("비주택(근린상가)", "%s 가 «%s»이어야 하는데 «%s»입니다" % (k, want, nh.get(k))))
+            bt = nh.get("bubTax") or ""
+            for tok in ("주택 아님", "4%", "0.4%", "합계 4.4%", "기본값", "입력한 입찰가 500,000,000원"):
+                if tok not in bt:
+                    out.append(("비주택(근린상가)", "말풍선 글씨에 «%s»가 없습니다: %s" % (tok, bt[:100])))
+            if "최저매각가" in bt:
+                out.append(("비주택(근린상가)", "말풍선에 «최저매각가» 표현이 남아 있습니다: %s" % bt[:100]))
+            if serrs:
+                out.append(("콘솔", "비주택 화면 브라우저 오류 %d건 — %s" % (len(serrs), str(serrs[0])[:80])))
+            _note(ctx, "Ⅲ. 예상수익 분석(비주택 2025타경1422 근린상가): 기본 — 예상매도가 280,000,000 · 입찰가 공란 → 취득세 등 공란(⚠·기본값 딱지 숨김) · 인수금 90,000,000 · 입찰가 5억 → 취득세 등 22,000,000(입력한 입찰가 기준 세율 4.4%, 딱지 보임) · 5곳 % 칸 없음")
+        else:
+            out.append(("비주택(근린상가)", "2025타경1422 사건을 열지 못했습니다(%s)" % oks))
+        sp.close()
+        sp = None
+
+        mp = _BROWSER.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        merrs = []
+        mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
+        mp.on("pageerror", lambda e: merrs.append("pageerror: " + str(e)))
+        mp.goto(url, wait_until="load")
+        mp.wait_for_timeout(1000)
+        okm = mp.evaluate(_LED_OPEN_JS)
+        if okm != "ok":
+            out.append(("모바일", "2025타경22180 화면을 열지 못했습니다(%s)" % okm))
+        else:
+            mp.wait_for_timeout(500)
+            mr = mp.evaluate(_SIM_READ_JS)
+            if mr.get("err"):
+                out.append(("모바일", mr["err"]))
+            else:
+                if mr.get("bid") != "" or mr.get("tax") != "" or mr.get("taxp") != "" or mr.get("roi") != "—":
+                    out.append(("모바일", "모바일 기본 상태가 다릅니다(입찰가 «%s» · 취득세 «%s» · 세율 «%s» · 수익률 «%s»)" % (mr.get("bid"), mr.get("tax"), mr.get("taxp"), mr.get("roi"))))
+                mg = mp.evaluate(_SIM_GEO_JS)
+                out.extend(_sim_geo_probs("모바일", mg))
+                if not mg.get("err"):
+                    _note(ctx, "Ⅲ. 예상수익 분석(모바일 390): 폭 %.0fpx · 세로 배치(왼쪽 표→[대출이자]→[투자 수익률]) · 겹침 %d · 넘침 %d · 잘림 %d · 가로넘침 %d"
+                          % (mg["layout"]["sec"]["r"] - mg["layout"]["sec"]["l"], len(mg.get("overlaps") or []), len(mg.get("outside") or []), len(mg.get("clip") or []), max(0, mg.get("docSW", 0) - mg.get("docCW", 0))))
+            if merrs:
+                out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
+    except Exception as e:
+        out.append(("계산기", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        for p in (pg, mp, sp, hp):
+            try:
+                if p is not None:
+                    p.close()
+            except Exception:
+                pass
+    return out
+
+
 def load_registry(path):
     """등기부 열람 화면(registry-sample.html) 읽기"""
     pg = _get_page(path)
@@ -5668,6 +6456,7 @@ FUNCS = {
     "search_noBrokenText": (search_noBrokenText, True),
     "search_works": (search_works, True),
     "search_ledDash": (search_ledDash, True),
+    "search_incomeCalc": (search_incomeCalc, True),
     "reg_hasCards": (reg_hasCards, True),
     "reg_hasRows": (reg_hasRows, True),
     "reg_verdictMatch": (reg_verdictMatch, True),

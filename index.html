@@ -5579,6 +5579,228 @@ html { background: var(--bg); }
   #v16-root #v16led { display: none !important; }
 }
 </style>
+
+<style id="v16sim-style">
+#v16-root .v16sim { margin-top: 2px; }
+#v16-root .v16sim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+#v16-root .v16sim-card {
+  min-width: 0;
+  border: 1px solid #C5CFDD;
+  border-radius: 14px;
+  background: #FFFFFF;
+  padding: 13px 16px 13px;
+  color: #16150F;
+}
+#v16-root .v16sim-right { display: grid; gap: 12px; min-width: 0; }
+#v16-root .v16sim-right .v16sim-roi { border-color: #9DB7EA; background: #F8FBFF; }
+
+#v16-root .v16sim-row,
+#v16-root .v16sim-sum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px 66px;
+  column-gap: 8px;
+  align-items: center;
+  min-height: 29px;
+}
+#v16-root .v16sim-row.v16sim-sale {
+  grid-template-columns: minmax(0, 1fr) 144px 34px;
+  border-bottom: 1px solid #DCE3ED;
+  padding-bottom: 5px;
+  margin-bottom: 4px;
+  min-height: 32px;
+}
+#v16-root .v16sim-k {
+  min-width: 0;
+  font-size: 14.4px;
+  font-weight: 700;
+  color: #16150F;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+#v16-root .v16sim-k .v16sim-no { font-weight: 800; }
+#v16-root .v16sim-bul { display: inline-block; width: 17px; color: #7C8797; font-size: 13px; }
+#v16-root .v16sim-ref { font-size: 12.4px; font-weight: 700; color: #596374; text-align: right; white-space: nowrap; }
+
+#v16-root .v16sim-amt,
+#v16-root .v16sim-pct { display: flex; align-items: baseline; justify-content: flex-end; gap: 3px; min-width: 0; }
+#v16-root .v16sim-u { flex: none; font-size: 12.4px; font-weight: 700; color: #596374; }
+#v16-root .v16sim-par { flex: none; font-size: 13px; font-weight: 700; color: #596374; line-height: 1; }
+#v16-root .v16sim-in {
+  appearance: none; -webkit-appearance: none;
+  flex: 1 1 0;
+  width: auto; min-width: 0;
+  margin: 0; padding: 2px 1px 2px 0;
+  border: 0; border-bottom: 1px solid #9BABC0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit; font-size: 15px; font-weight: 800; color: #14140F; line-height: 1.2;
+  text-align: right; letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+#v16-root .v16sim-in:focus { border-bottom-color: #1D4ED8; background: #F2F7FF; }
+#v16-root .v16sim-pct .v16sim-in { font-size: 14px; }
+#v16-root .v16sim-out b { font-size: 15px; font-weight: 800; color: #14140F; font-variant-numeric: tabular-nums; }
+
+#v16-root .v16sim-sum.v16sim-total {
+  margin-top: 3px; padding: 1px 8px;
+  background: #F4F6F9;
+  border-top: 1px solid #DCE2EA;
+  border-bottom: 1px solid #DCE2EA;
+}
+#v16-root .v16sim-sum.v16sim-profit {
+  margin-top: 4px; padding: 2px 8px;
+  background: #EDF3FE;
+  border: 1px solid #A9C4F5;
+  border-radius: 10px;
+}
+#v16-root .v16sim-sum .v16sim-k { font-weight: 800; }
+
+#v16-root .v16sim-note {
+  margin: 8px 0 0; padding: 0;
+  font-size: 12px; font-weight: 600; line-height: 1.62; color: #596374; letter-spacing: -0.01em;
+}
+#v16-root .v16sim-left .v16sim-note { margin: 4px 0 0; line-height: 1.36; }
+
+#v16-root .v16sim-def {
+  display: inline-block; margin-left: 3px; padding: 0 4px;
+  border: 1px solid #D9B24C; border-radius: 5px; background: #FFF6D9;
+  color: #6B4E00; font-size: 10px; font-weight: 800; line-height: 1.5; vertical-align: 1px; white-space: nowrap;
+}
+#v16-root .v16sim-warnbtn {
+  width: auto !important; height: auto !important; min-width: 14px; margin-left: 2px; padding: 0 2px !important;
+  border: 1px solid #C81E1E !important; border-radius: 5px !important; background: #FFF1F1 !important;
+  color: #C81E1E !important; font-family: inherit; font-size: 11px !important; font-weight: 900 !important;
+  line-height: 1.35 !important; cursor: pointer; vertical-align: 1px;
+}
+#v16-root .v16sim-warnbtn:hover, #v16-root .v16sim-warnbtn:focus-visible { background: #C81E1E !important; color: #FFFFFF !important; }
+#v16-root .v16sim-red { color: #C81E1E; }
+#v16-root .v16sim-def.v16sim-red { background: #FFF1F1; border-color: #E58A8A; }
+#v16-root .v16sim-blink { animation: v16simBlink 1.05s ease-in-out infinite; }
+@keyframes v16simBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.18; } }
+#v16-root .v16sim-warn {
+  display: flex; align-items: flex-start; gap: 4px; margin: 6.6px 0 0; padding: 3px 6px;
+  border: 1px solid #EAA7A7; border-radius: 7px; background: #FFF6F6;
+  color: #B42318; font-size: 11.4px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em;
+}
+#v16-root .v16sim-warn .v16sim-warnbtn { flex: none; margin-left: 0; }
+#v16-root .v16sim-warnt { min-width: 0; }
+#v16-root .v16sim-in.is-def { color: #4A5568; }
+#v16-root .v16sim-in::placeholder { color: #98A2B3; font-size: 12.5px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  #v16-root .v16sim-blink { animation: none !important; opacity: 1 !important; }
+}
+@media print {
+  #v16-root .v16sim-blink { animation: none !important; opacity: 1 !important; }
+  #v16-root .v16sim-warnbtn, #v16-root .v16sim-def { background: #FFFFFF !important; color: #444444 !important; border-color: #999999 !important; }
+  #v16-root .v16sim-warn { background: #FFFFFF !important; border-color: #BBBBBB !important; color: #333333 !important; }
+  #v16-root .v16sim-in.is-def { color: #333333; }
+}
+#v16-root .v16sim-taxnote { text-align: right; }
+
+#v16-root .v16sim-ph {
+  display: flex; align-items: baseline; justify-content: center; gap: 5px; flex-wrap: wrap;
+  margin: 0 0 8px; padding: 0 0 8px;
+  border-bottom: 1px solid #DCE3ED;
+  font-size: 15.4px; font-weight: 900; color: #16150F; letter-spacing: -0.02em;
+}
+#v16-root .v16sim-pre { font-size: 12.6px; font-weight: 700; color: #596374; letter-spacing: 0; }
+
+#v16-root .v16sim-lrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 70px;
+  column-gap: 6px;
+  align-items: center;
+  min-height: 34px;
+}
+#v16-root .v16sim-lrow .v16sim-lk { min-width: 0; font-size: 14px; font-weight: 700; color: #16150F; line-height: 1.3; letter-spacing: -0.02em; }
+#v16-root .v16sim-lrow .v16sim-lv { grid-column: 2 / -1; justify-self: end; font-size: 14.4px; font-weight: 700; color: #16150F; white-space: nowrap; }
+#v16-root .v16sim-lv b { font-size: 15.4px; font-weight: 900; font-variant-numeric: tabular-nums; }
+#v16-root .v16sim-lsep { height: 0; margin: 5px 0 4px; border: 0; border-top: 1px dashed #9BABC0; }
+
+#v16-root .v16sim-rrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+}
+#v16-root .v16sim-rrow .v16sim-lk { min-width: 0; font-size: 14px; font-weight: 700; color: #16150F; line-height: 1.3; letter-spacing: -0.02em; }
+#v16-root .v16sim-rrow .v16sim-lv { font-size: 14.4px; font-weight: 700; color: #16150F; white-space: nowrap; }
+#v16-root .v16sim-rrow .v16sim-lv b { font-size: 15.4px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+#v16-root .v16sim-pbtns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 9px 0 10px; }
+#v16-root .v16sim-pbtn {
+  appearance: none; -webkit-appearance: none;
+  display: block; width: 100%; min-width: 0;
+  margin: 0; padding: 7px 3px 6px;
+  border: 1px solid #C7D2E3;
+  border-radius: 10px;
+  background: #FFFFFF; color: #16150F;
+  font: inherit; cursor: pointer; text-align: center; line-height: 1.34;
+}
+#v16-root .v16sim-pbtn:hover { border-color: #86A6E0; }
+#v16-root .v16sim-pb1 { display: block; font-size: 12.6px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+#v16-root .v16sim-pb2 { display: block; font-size: 11.4px; font-weight: 700; color: #596374; white-space: nowrap; }
+#v16-root .v16sim-pb2 b { font-weight: 900; color: #1D4ED8; font-variant-numeric: tabular-nums; }
+#v16-root .v16sim-chk { display: none; }
+#v16-root .v16sim-pbtn.is-on { background: #1D4ED8; border-color: #1D4ED8; }
+#v16-root .v16sim-pbtn.is-on .v16sim-pb1 { color: #FFFFFF; }
+#v16-root .v16sim-pbtn.is-on .v16sim-pb2 { color: #DBE7FF; }
+#v16-root .v16sim-pbtn.is-on .v16sim-pb2 b { color: #FFFFFF; }
+#v16-root .v16sim-pbtn.is-on .v16sim-chk { display: inline; }
+
+#v16-root .v16sim-res {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin: 0; padding: 8px 12px;
+  border: 1px solid #9DB7EA;
+  border-radius: 10px;
+  background: #EEF4FF;
+}
+#v16-root .v16sim-resk { font-size: 14.4px; font-weight: 800; color: #16150F; letter-spacing: -0.02em; }
+#v16-root .v16sim-resv { margin-left: auto; white-space: nowrap; font-size: 22px; font-weight: 900; color: #1D4ED8; font-variant-numeric: tabular-nums; line-height: 1.1; }
+#v16-root .v16sim-resv .v16sim-u { font-size: 14px; font-weight: 800; color: #1D4ED8; }
+
+@media (max-width: 860px) {
+  #v16-root .v16sim-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  #v16-root .v16sim-card { padding: 11px 12px; border-radius: 12px; }
+  #v16-root .v16sim-row,
+  #v16-root .v16sim-sum { grid-template-columns: minmax(0, 1fr) 100px 58px; column-gap: 5px; }
+  #v16-root .v16sim-row.v16sim-sale { grid-template-columns: minmax(0, 1fr) 112px 30px; }
+  #v16-root .v16sim-k { font-size: 12.4px; }
+  #v16-root .v16sim-bul { width: 13px; font-size: 11px; }
+  #v16-root .v16sim-in { font-size: 12.6px; }
+  #v16-root .v16sim-pct .v16sim-in { font-size: 12.2px; }
+  #v16-root .v16sim-out b { font-size: 13px; }
+  #v16-root .v16sim-u { font-size: 11.4px; }
+  #v16-root .v16sim-ref { font-size: 11.4px; }
+  #v16-root .v16sim-lrow { grid-template-columns: minmax(0, 1fr) 94px 62px; column-gap: 4px; }
+  #v16-root .v16sim-lrow .v16sim-lk,
+  #v16-root .v16sim-rrow .v16sim-lk { font-size: 12.4px; }
+  #v16-root .v16sim-lrow .v16sim-lv,
+  #v16-root .v16sim-rrow .v16sim-lv { font-size: 12.6px; }
+  #v16-root .v16sim-lv b,
+  #v16-root .v16sim-rrow .v16sim-lv b { font-size: 13px; }
+  #v16-root .v16sim-ph { font-size: 14.4px; }
+  #v16-root .v16sim-pb1 { font-size: 11.4px; }
+  #v16-root .v16sim-pb2 { font-size: 10.4px; }
+  #v16-root .v16sim-res { padding: 7px 9px; }
+  #v16-root .v16sim-resk { font-size: 12.6px; }
+  #v16-root .v16sim-resv { font-size: 19px; }
+  #v16-root .v16sim-note { font-size: 11px; }
+  #v16-root .v16sim-taxnote { text-align: left; }
+  #v16-root .v16sim-def { font-size: 9px; padding: 0 3px; }
+  #v16-root .v16sim-warn { font-size: 10.6px; }
+  #v16-root .v16sim-warnbtn { font-size: 10px !important; }
+}
+</style>
 <style>
 
 
@@ -22327,11 +22549,417 @@ function removeBatchCase(uid, ev) {
   
 
 
-  var SIM_HEAD_RE = /(<div class="v15-sim-h">)[\s\S]*?(<span class="rt">)/;
+  var SIM16 = null;
+  var SIM16_C = null;
+  var SIM16_FIELDS = ['bid', 'tax', 'deliv', 'repair', 'comm', 'take', 'other'];
+  var SIM16_PLABEL = { 3: '3개월', 6: '6개월', 12: '1년' };
+  var SIM16_KIND = {
+    '수원지방법원|2025타경54777': '다세대주택 (빌라)',
+    '인천지방법원|2025타경1422': '근린상가 (건물만)',
+    '서울중앙지방법원|2025타경102711': '토지 (대지)',
+    '부산지방법원|2025타경22080': '아파트',
+    '대구지방법원|2025타경31045': '아파트',
+    '수원지방법원|2025타경38412': '아파트 (지분 1/2)',
+    '제주지방법원|2025타경1970': '단독주택',
+    '창원지방법원 통영지원|2025타경22180': '단독주택',
+    '서울동부지방법원|2024타경1234': '다세대주택',
+    '대전지방법원|2022타경31234': '아파트',
+    '춘천지방법원|2024타경41234': '단독주택',
+    '광주지방법원|2023타경1234': '오피스텔',
+    '울산지방법원|2021타경21234': '아파트',
+    '대전지방법원 천안지원|2025타경649': '연립주택 (집합건물 · 5층 504호)',
+    '부산지방법원|2025타경1422': '근린생활시설'
+  };
+  function v16SimKind(c) {
+    if (!c) return '';
+    var k = String(c.v15kind || '');
+    if (!k) k = String(SIM16_KIND[c.uid] || c.kind || '');
+    if (!k) {
+      var m = String(c.addr || '').match(/\(([^)]+)\)\s*$/);
+      if (m) k = m[1];
+    }
+    return k;
+  }
+  function v16SimIsHouse(c) {
+    var k = v16SimKind(c);
+    if (/오피스텔/.test(k)) return false;
+    if (/주택|아파트|빌라|다세대|연립|다가구/.test(k)) return true;
+    if (/상가|근린|토지|대지|공장|창고|사무|업무/.test(k)) return false;
+    var a = String((c && c.addr) || '');
+    if (/오피스텔/.test(a)) return false;
+    return /주택|아파트|빌라|다세대|연립|다가구/.test(a);
+  }
+  function v16SimTax(c, base) {
+    var house = v16SimIsHouse(c);
+    var b = Math.max(0, Number(base) || 0);
+    var rate, acq, edu;
+    if (house) {
+      if (b <= 600000000) rate = 1;
+      else if (b <= 900000000) rate = b / 300000000 * 2 - 3;
+      else rate = 3;
+      acq = Math.round(b * rate / 100);
+      edu = Math.round(acq * 0.1);
+    } else {
+      rate = 4;
+      acq = Math.round(b * 0.04);
+      edu = Math.round(b * 0.004);
+    }
+    return { base: b, house: house, rate: rate, acq: acq, edu: edu, total: acq + edu };
+  }
+  function v16SimTake(c) {
+    var t = String((c && c.sumAssume) || '');
+    if (!t) return 0;
+    var head = t.split('(')[0];
+    if (/확인\s*불가|미상/.test(head)) return 0;
+    var s = head.replace(/\s+/g, '');
+    var eok = 0, man = 0, m;
+    m = s.match(/(\d[\d,]*(?:\.\d+)?)억/);
+    if (m) eok = parseFloat(m[1].replace(/,/g, '')) || 0;
+    m = s.match(/(\d[\d,]*(?:\.\d+)?)만/);
+    if (m) man = parseFloat(m[1].replace(/,/g, '')) || 0;
+    if (!eok && !man) {
+      m = s.match(/(\d[\d,]*)원/);
+      if (m) return Number(m[1].replace(/,/g, '')) || 0;
+      return 0;
+    }
+    return Math.round(eok * 100000000 + man * 10000);
+  }
+  function v16SimDefault(c) {
+    var sale = (c && Number(c.appraisal) > 0) ? Number(c.appraisal) : 0;
+    return { sale: sale, bid: null, tax: null, deliv: null, repair: null, comm: null,
+      take: v16SimTake(c), other: 0, loan: null, rate: null, period: 6,
+      def: { sale: true, tax: true, take: true, other: true } };
+  }
+  function v16SimDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+  function v16SimInt(v) { var d = v16SimDigits(v); return d ? Number(d) : 0; }
+  function v16SimDec(v) {
+    var s = String(v == null ? '' : v).replace(/[^0-9.]/g, '');
+    var i = s.indexOf('.');
+    if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '');
+    var n = parseFloat(s);
+    return isFinite(n) ? n : 0;
+  }
+  function v16SimFmt(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function v16SimP1(n) { return (Math.round(Number(n || 0) * 10) / 10).toFixed(1); }
+  function v16SimRoiTxt(v) { return v == null ? '—' : v16SimP1(v); }
+  function v16SimNum(v) { return (typeof v === 'number' && isFinite(v)) ? v : 0; }
+  function v16SimRaw(s) { return (typeof s === 'number' && isFinite(s)) ? s : 0; }
+
+  function v16SimCalc(st) {
+    var s = st || SIM16;
+    if (!s) return null;
+    var hasBid = s.bid !== null;
+    var hasLoanRate = (s.loan !== null && s.rate !== null);
+    var annual = hasLoanRate ? Math.round(v16SimNum(s.loan) * v16SimNum(s.rate) / 100) : null;
+    var part = function (per) {
+      var interest = (hasLoanRate && hasBid) ? Math.round((annual || 0) * per / 12) : null;
+      var expense = v16SimNum(s.bid) + v16SimNum(s.tax) + v16SimNum(s.deliv) + v16SimNum(s.repair) + (interest || 0) + v16SimNum(s.comm) + v16SimNum(s.take) + v16SimNum(s.other);
+      var profit = v16SimRaw(s.sale) - expense;
+      var equity = expense - v16SimNum(s.loan);
+      return { per: per, interest: interest, expense: expense, profit: profit, equity: equity,
+        roi: (hasBid && equity > 0) ? (profit / equity * 100) : null };
+    };
+    var cur = part(s.period);
+    cur.annual = annual;
+    cur.hasBid = hasBid;
+    cur.p3 = part(3);
+    cur.p6 = part(6);
+    cur.p12 = part(12);
+    return cur;
+  }
+
+  function v16SimSetText(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+  function v16SimSetVal(id, val, skip) { if (id === skip) return; var el = document.getElementById(id); if (el) el.value = val; }
+  function v16SimSetDef(id, on) { var el = document.getElementById(id); if (el) el.classList.toggle('is-def', !!on); }
+  function v16SimSetBadge(key, on) { var el = document.getElementById('sim-badge-' + key); if (el) el.style.display = on ? '' : 'none'; }
+
+  function v16SimBase16() {
+    if (!SIM16) return { base: 0, src: '' };
+    if (SIM16.bid !== null && SIM16.bid > 0) return { base: SIM16.bid, src: 'bid' };
+    return { base: 0, src: '' };
+  }
+  function v16SimTaxSync() {
+    if (!SIM16) return;
+    var b = v16SimBase16();
+    SIM16.tax = b.base > 0 ? v16SimTax(SIM16_C, b.base).total : null;
+    if (SIM16.def) SIM16.def.tax = true;
+  }
+  function v16SimBubs() {
+    if (!SIM16) return;
+    var c = SIM16_C || {};
+    var house = v16SimIsHouse(c);
+    var b = v16SimBase16();
+    var t = v16SimTax(c, b.base);
+    var rt = Math.round(t.rate * 100) / 100;
+    var eff = t.base > 0 ? v16SimP1(t.total / t.base * 100) : '0.0';
+    var kindTxt = '물건 종류(' + (house ? '주택' : '주택 아님') + ')';
+    BUB.sim_tax = {
+      t: '취득세 등 — 기본값 (확정 아님)',
+      b: (b.base > 0
+          ? kindTxt + '과 입력한 입찰가 ' + v16SimFmt(t.base) + '원만 보고 계산한 기본값입니다. ' +
+            (house
+              ? '주택 세율 ' + rt + '% + 지방교육세(취득세의 10%) 합계 ' + eff + '% 기준입니다. '
+              : '주택 외 세율 취득세 4% + 지방교육세 0.4% 합계 ' + eff + '% 기준입니다. ')
+          : kindTxt + '과 입력한 입찰가를 기준으로 계산합니다. 입찰가(낙찰가)를 입력하면 그 금액 기준 취득세 등을 자동으로 채웁니다. ' +
+            (house
+              ? '주택은 6억 원 이하 1%, 6억 초과~9억 이하 누진, 9억 초과 3%에 지방교육세(취득세의 10%)가 붙습니다. '
+              : '주택 외는 취득세 4% + 지방교육세 0.4% 합계 4.4% 기준입니다. ')) +
+        '<b class="rd">다주택·법인·조정대상지역·특별감면 등에 따라 달라집니다.</b>' +
+        ' 본인 세율이 다르면 오른쪽 % 칸에 세율을 직접 넣어 고칠 수 있습니다.' +
+        (house ? ' 85㎡ 초과 주택은 농어촌특별세 0.2%가 더 붙습니다.' : '') +
+        ' 확정된 금액이 아니고 변경될 수 있습니다.'
+    };
+    BUB.sim_sale = {
+      t: '예상매도가 — 기본값',
+      b: '사건 자료의 감정가(최초매각가)를 기본값으로 넣었습니다. 실제 매도 금액은 다를 수 있으니 확인 후 고쳐 주세요.'
+    };
+    BUB.sim_take = {
+      t: '인수금 — 기본값',
+      b: (c.sumAssume ? '「' + ESC(String(c.sumAssume)) + '」' : '예상 인수 임차보증금') +
+        ' 내용을 기본값(' + v16SimFmt(SIM16.take) + '원)으로 넣었습니다. <b class="rd">확정 금액이 아니고 변경될 수 있습니다.</b>'
+    };
+    BUB.sim_other = {
+      t: '기타 — 기본값',
+      b: '미납관리비 등은 사이트 시연 자료에 금액이 없어 0원으로 두었습니다. <b class="rd">확정 금액이 아니고 변경될 수 있습니다.</b> 확인 후 직접 입력해 주세요.'
+    };
+    BUB.sim_warn = {
+      t: '기본값 경고',
+      b: '<b class="rd">회색 숫자(예상매도가·취득세 등·인수금·기타)는 미리 채워 둔 기본값입니다.</b> 실제와 다를 수 있으니 확인 후 고쳐 주세요. 입찰가·인도비용·수리비·부동산중개수수료·대출금액·연이율은 비어 있으니 직접 입력해 주세요.'
+    };
+  }
+
+  function v16SimRender(skip) {
+    var s = SIM16;
+    if (!s) return;
+    var r = v16SimCalc(s);
+    if (!r) return;
+    var sale = (s.sale !== null && s.sale > 0) ? s.sale : 0;
+    var bid = (s.bid !== null && s.bid > 0) ? s.bid : 0;
+    var D = '—';
+    var taxBase = (s.bid !== null && s.bid > 0) ? s.bid : 0;
+    var pctField = function (f, v) {
+      if (v === null) return '';
+      if (f === 'tax') return taxBase > 0 ? v16SimP1(v / taxBase * 100) : '';
+      return sale > 0 ? v16SimP1(v / sale * 100) : '';
+    };
+    var pctOut = function (v) { return (v !== null && sale > 0) ? v16SimP1(v / sale * 100) : D; };
+    var hasBid = s.bid !== null;
+
+    v16SimSetVal('sim-sale', s.sale === null ? '' : v16SimFmt(s.sale), skip);
+    v16SimSetDef('sim-sale', !!(s.def && s.def.sale) && s.sale !== null);
+    v16SimSetBadge('sale', !!(s.def && s.def.sale) && s.sale !== null);
+    SIM16_FIELDS.forEach(function (f) {
+      var v = s[f];
+      v16SimSetVal('sim-' + f, v === null ? '' : v16SimFmt(v), skip);
+      v16SimSetVal('sim-' + f + '-p', pctField(f, v), skip);
+      v16SimSetDef('sim-' + f, !!(s.def && s.def[f]) && v !== null);
+      v16SimSetBadge(f, !!(s.def && s.def[f]) && v !== null);
+    });
+    v16SimSetVal('sim-loan', s.loan === null ? '' : v16SimFmt(s.loan), skip);
+    v16SimSetVal('sim-loan-p', (s.loan !== null && bid > 0) ? v16SimP1(s.loan / bid * 100) : '', skip);
+    v16SimSetVal('sim-rate', s.rate === null ? '' : String(Math.round(s.rate * 100) / 100), skip);
+
+    v16SimSetText('sim-int', (hasBid && r.interest !== null) ? v16SimFmt(r.interest) : D);
+    v16SimSetText('sim-total', hasBid ? v16SimFmt(r.expense) : D);
+    v16SimSetText('sim-total-p', hasBid ? pctOut(r.expense) : D);
+    v16SimSetText('sim-profit', hasBid ? v16SimFmt(r.profit) : D);
+    v16SimSetText('sim-profit-p', hasBid ? pctOut(r.profit) : D);
+    v16SimSetText('sim-yearint', r.annual === null ? D : v16SimFmt(r.annual));
+    v16SimSetText('sim-equity', hasBid ? v16SimFmt(r.equity) : D);
+    v16SimSetText('sim-profit2', hasBid ? v16SimFmt(r.profit) : D);
+    v16SimSetText('sim-roi', v16SimRoiTxt(r.roi));
+    v16SimSetText('sim-profcap', '② 예상수익 (' + (SIM16_PLABEL[s.period] || '') + ' 이자 반영)');
+    [3, 6, 12].forEach(function (per) {
+      var pr = per === 3 ? r.p3 : per === 6 ? r.p6 : r.p12;
+      v16SimSetText('sim-roi-' + per, pr.roi == null ? D : v16SimP1(pr.roi) + '%');
+      var b = document.getElementById('sim-b' + per);
+      if (b) {
+        var on = s.period === per;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    });
+    v16SimBubs();
+  }
+
+  W.v16SimSale = function (v) {
+    if (!SIM16) return;
+    SIM16.sale = v16SimDigits(v) !== '' ? v16SimInt(v) : null;
+    if (SIM16.def) SIM16.def.sale = false;
+    v16SimRender('sim-sale');
+  };
+  W.v16SimAmt = function (f, v) {
+    if (!SIM16 || SIM16_FIELDS.indexOf(f) < 0) return;
+    var has = v16SimDigits(v) !== '';
+    if (f === 'bid') {
+      SIM16.bid = has ? v16SimInt(v) : null;
+      v16SimTaxSync();
+      v16SimRender('sim-bid');
+      return;
+    }
+    SIM16[f] = has ? v16SimInt(v) : null;
+    if (SIM16.def && f in SIM16.def) SIM16.def[f] = false;
+    v16SimRender('sim-' + f);
+  };
+  W.v16SimPct = function (f, v) {
+    if (!SIM16 || SIM16_FIELDS.indexOf(f) < 0) return;
+    var has = v16SimDigits(v) !== '';
+    var sale = SIM16.sale;
+    if (f === 'bid') {
+      SIM16.bid = (has && sale !== null) ? Math.round(sale * v16SimDec(v) / 100) : null;
+      v16SimTaxSync();
+      v16SimRender('sim-bid-p');
+      return;
+    }
+    if (f === 'tax') {
+      var tb = v16SimBase16().base;
+      SIM16.tax = (has && tb > 0) ? Math.round(tb * v16SimDec(v) / 100) : null;
+      if (SIM16.def) SIM16.def.tax = false;
+      v16SimRender('sim-tax-p');
+      return;
+    }
+    SIM16[f] = (has && sale !== null) ? Math.round(sale * v16SimDec(v) / 100) : null;
+    if (SIM16.def && f in SIM16.def) SIM16.def[f] = false;
+    v16SimRender('sim-' + f + '-p');
+  };
+  W.v16SimLoan = function (v) {
+    if (!SIM16) return;
+    SIM16.loan = v16SimDigits(v) !== '' ? v16SimInt(v) : null;
+    v16SimRender('sim-loan');
+  };
+  W.v16SimLoanPct = function (v) {
+    if (!SIM16) return;
+    var has = v16SimDigits(v) !== '';
+    if (SIM16.bid === null || SIM16.bid <= 0) SIM16.loan = null;
+    else SIM16.loan = has ? Math.round(SIM16.bid * v16SimDec(v) / 100) : null;
+    v16SimRender('sim-loan-p');
+  };
+  W.v16SimRate = function (v) {
+    if (!SIM16) return;
+    SIM16.rate = v16SimDigits(v) !== '' ? Math.min(100, Math.max(0, v16SimDec(v))) : null;
+    v16SimRender('sim-rate');
+  };
+  W.v16SimPeriod = function (p) { if (!SIM16) return; if (p !== 3 && p !== 6 && p !== 12) return; SIM16.period = p; v16SimRender(); };
+  W.v16SimFmtEl = function (el) {
+    if (!el) return;
+    if (v16SimDigits(el.value) === '') { el.value = ''; return; }
+    if (el.getAttribute('data-k') === 'pct') el.value = String(Math.round(v16SimDec(el.value) * 100) / 100);
+    else el.value = v16SimFmt(v16SimInt(el.value));
+  };
+  function v16SimInit() {
+    if (!SIM16_C) { try { SIM16_C = curCase16(); } catch (e) { } }
+    SIM16 = v16SimDefault(SIM16_C);
+    v16SimRender();
+  }
+
+  function simBadge16(kind, bub, label) {
+    var red = kind === 'tax' || kind === 'warn';
+    return '<button type="button" class="v16-q v16sim-warnbtn' + (red ? ' v16sim-red v16sim-blink' : '') + '" data-bub="' + bub + '" aria-label="' + ESC(label || '기본값 안내') + '" onclick="v16Bubble(this,event)">⚠</button>' +
+      '<span class="v16sim-def' + (red ? ' v16sim-red v16sim-blink' : '') + '">기본값</span>';
+  }
+
+  function simRow16(f, label, d, c, opt) {
+    opt = opt || {};
+    var v = d[f];
+    var has = v !== null && v !== undefined;
+    var saleBase = (d.sale && d.sale > 0) ? d.sale : 0;
+    var taxBase = (d.bid !== null && d.bid > 0) ? d.bid : 0;
+    var pctv = '';
+    if (has) {
+      if (f === 'tax') pctv = taxBase > 0 ? v16SimP1(v / taxBase * 100) : '';
+      else pctv = saleBase > 0 ? v16SimP1(v / saleBase * 100) : '';
+    }
+    var badge = opt.def ? '<span class="v16sim-badge" id="sim-badge-' + f + '"' + (has ? '' : ' style="display:none"') + '>' + simBadge16(opt.red ? 'tax' : 'def', opt.bub, label + ' 기본값 안내') + '</span>' : '';
+    var pct = opt.nopct ? '' :
+      '<span class="v16sim-pct"><input type="text" inputmode="decimal" class="v16sim-in" id="sim-' + f + '-p" value="' + pctv + '" placeholder="%" aria-label="' + label + (f === 'tax' ? ' 세율' : ' 비율') + '" data-k="pct" oninput="v16SimPct(\'' + f + '\', this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span></span>';
+    return '<div class="v16sim-row" data-f="' + f + '">' +
+      '<span class="v16sim-k"><span class="v16sim-bul">⊖</span> <span class="v16sim-kl">' + label + '</span>' + badge + '</span>' +
+      '<span class="v16sim-amt"><input type="text" inputmode="numeric" class="v16sim-in' + (opt.def && has ? ' is-def' : '') + '" id="sim-' + f + '" value="' + (has ? v16SimFmt(v) : '') + '" placeholder="금액" aria-label="' + label + '" oninput="v16SimAmt(\'' + f + '\', this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">원</span></span>' +
+      pct +
+      '</div>';
+  }
+
   function simBlock16(c) {
-    var h = VC('simBlock', c);
-    if (!h) return '';
-    return h.replace(SIM_HEAD_RE, '$1$2');
+    SIM16_C = c;
+    var d = v16SimDefault(c);
+    var r = v16SimCalc(d);
+    var D = '—';
+    var saleBase = (d.sale && d.sale > 0) ? d.sale : 0;
+    var pct0 = function (n) { return saleBase > 0 ? v16SimP1(n / saleBase * 100) : ''; };
+    var pbtn = function (per, label) {
+      var pr = per === 3 ? r.p3 : per === 6 ? r.p6 : r.p12;
+      var on = d.period === per;
+      return '<button type="button" class="v16sim-pbtn' + (on ? ' is-on' : '') + '" id="sim-b' + per + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="v16SimPeriod(' + per + ')">' +
+        '<span class="v16sim-pb1">' + label + ' 보유<span class="v16sim-chk"> ✓</span></span>' +
+        '<span class="v16sim-pb2">수익률 <b id="sim-roi-' + per + '">' + (pr.roi == null ? D : v16SimP1(pr.roi) + '%') + '</b></span></button>';
+    };
+    var saleBadge = '<span class="v16sim-badge" id="sim-badge-sale">' + simBadge16('def', 'sim_sale', '예상매도가 기본값 안내') + '</span>';
+    return '<div class="v16sim" id="v16sim">' +
+      '<div class="v16sim-grid">' +
+        '<section class="v16sim-card v16sim-left" id="v16sim-left">' +
+          '<div class="v16sim-row v16sim-sale" data-f="sale">' +
+            '<span class="v16sim-k"><span class="v16sim-kl"><span class="v16sim-no">①</span> 예상매도가(최초매각가)</span>' + saleBadge + '</span>' +
+            '<span class="v16sim-amt"><input type="text" inputmode="numeric" class="v16sim-in' + (d.sale !== null ? ' is-def' : '') + '" id="sim-sale" value="' + (d.sale !== null ? v16SimFmt(d.sale) : '') + '" aria-label="예상매도가" oninput="v16SimSale(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">원</span></span>' +
+            '<span class="v16sim-ref">기준</span>' +
+          '</div>' +
+          simRow16('bid', '입찰가(낙찰가)', d, c, {}) +
+          simRow16('tax', '취득세 등', d, c, { def: true, red: true, bub: 'sim_tax' }) +
+          simRow16('deliv', '인도비용', d, c, { nopct: true }) +
+          simRow16('repair', '수리비(인테리어)', d, c, { nopct: true }) +
+          '<div class="v16sim-row" data-f="int">' +
+            '<span class="v16sim-k"><span class="v16sim-bul">⊖</span> <span class="v16sim-kl">대출이자</span></span>' +
+            '<span class="v16sim-amt v16sim-out"><b id="sim-int">' + D + '</b><span class="v16sim-u">원</span></span>' +
+          '</div>' +
+          simRow16('comm', '부동산중개수수료', d, c, {}) +
+          simRow16('take', '인수금(보증금 등)', d, c, { def: true, bub: 'sim_take', nopct: true }) +
+          simRow16('other', '기타(미납관리비 등)', d, c, { def: true, bub: 'sim_other', nopct: true }) +
+          '<div class="v16sim-sum v16sim-total" id="v16sim-totalrow">' +
+            '<span class="v16sim-k"><span class="v16sim-no">②</span> 지출 계</span>' +
+            '<span class="v16sim-amt v16sim-out"><b id="sim-total">' + D + '</b><span class="v16sim-u">원</span></span>' +
+            '<span class="v16sim-pct v16sim-out"><b id="sim-total-p">' + D + '</b><span class="v16sim-u">%</span></span>' +
+          '</div>' +
+          '<div class="v16sim-sum v16sim-profit" id="v16sim-profitrow">' +
+            '<span class="v16sim-k"><span class="v16sim-no">③</span> 예상수익 (① - ②)</span>' +
+            '<span class="v16sim-amt v16sim-out"><b id="sim-profit">' + D + '</b><span class="v16sim-u">원</span></span>' +
+            '<span class="v16sim-pct v16sim-out"><b id="sim-profit-p">' + D + '</b><span class="v16sim-u">%</span></span>' +
+          '</div>' +
+          '<div class="v16sim-warn" id="v16sim-warn">' +
+            '<button type="button" class="v16-q v16sim-warnbtn v16sim-red v16sim-blink" data-bub="sim_warn" aria-label="기본값 경고 안내" onclick="v16Bubble(this,event)">⚠</button>' +
+            '<span class="v16sim-warnt">회색 숫자는 미리 채워 둔 기본값입니다. 실제와 다를 수 있으니 확인 후 고쳐 주세요.</span>' +
+          '</div>' +
+          '<p class="v16sim-note">주) % 칸은 입찰가·부동산중개수수료·지출 계·예상수익만 있고, %↔금액이 서로 자동 계산됩니다. 취득세 등은 입력한 입찰가 기준 세율로 자동 계산됩니다.</p>' +
+          '<p class="v16sim-note">주) 오른쪽 보유기간(3개월·6개월·1년)을 선택하면 왼쪽 대출이자가 해당 기간만큼 자동으로 줄어듭니다.</p>' +
+        '</section>' +
+        '<div class="v16sim-right">' +
+          '<section class="v16sim-card v16sim-loan" id="v16sim-loan">' +
+            '<div class="v16sim-ph"><span id="sim-loan-title">[대출이자]</span></div>' +
+            '<div class="v16sim-lrow">' +
+              '<span class="v16sim-lk">① 대출금액</span>' +
+              '<span class="v16sim-amt"><input type="text" inputmode="numeric" class="v16sim-in" id="sim-loan" value="" placeholder="금액" aria-label="대출금액" oninput="v16SimLoan(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">원</span></span>' +
+              '<span class="v16sim-pct"><span class="v16sim-par">(</span><input type="text" inputmode="decimal" class="v16sim-in" id="sim-loan-p" value="" placeholder="%" aria-label="대출금액 비율(입찰가 대비)" title="입찰가(낙찰가) 대비 비율" data-k="pct" oninput="v16SimLoanPct(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span><span class="v16sim-par">)</span></span>' +
+            '</div>' +
+            '<div class="v16sim-lrow">' +
+              '<span class="v16sim-lk">② 연이율</span>' +
+              '<span class="v16sim-amt"></span>' +
+              '<span class="v16sim-pct"><input type="text" inputmode="decimal" class="v16sim-in" id="sim-rate" value="" placeholder="%" aria-label="연이율" data-k="pct" oninput="v16SimRate(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span></span>' +
+            '</div>' +
+            '<div class="v16sim-lsep"></div>' +
+            '<div class="v16sim-lrow v16sim-lout">' +
+              '<span class="v16sim-lk">③ 연이자 (1년 기준)</span>' +
+              '<span class="v16sim-lv"><b id="sim-yearint">' + D + '</b> 원</span>' +
+            '</div>' +
+          '</section>' +
+          '<section class="v16sim-card v16sim-roi" id="v16sim-roi">' +
+            '<div class="v16sim-ph"><span id="sim-roi-title">[투자 수익률]</span> <span class="v16sim-pre">(세전 기준)</span></div>' +
+            '<div class="v16sim-rrow"><span class="v16sim-lk">① 실투자금 (지출 계 - 대출)</span><span class="v16sim-lv"><b id="sim-equity">' + D + '</b> 원</span></div>' +
+            '<div class="v16sim-rrow"><span class="v16sim-lk" id="sim-profcap">② 예상수익 (' + SIM16_PLABEL[d.period] + ' 이자 반영)</span><span class="v16sim-lv"><b id="sim-profit2">' + D + '</b> 원</span></div>' +
+            '<div class="v16sim-pbtns">' + pbtn(3, '3개월') + pbtn(6, '6개월') + pbtn(12, '1년') + '</div>' +
+            '<div class="v16sim-res"><span class="v16sim-resk">③ 선택 기간 투자수익률</span><span class="v16sim-resv"><b id="sim-roi">' + D + '</b><span class="v16sim-u">%</span></span></div>' +
+            '<p class="v16sim-note v16sim-taxnote">※ 보유기간별 양도소득세 등 세금은 별도입니다.</p>' +
+          '</section>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
   }
 
   /* 위험·주의 사건 판정 — 기존 규칙(v7DerivedSig) 그대로, 안전이면 띠 없음 */
@@ -22437,7 +23065,7 @@ function removeBatchCase(uid, ev) {
 
     
     var s3 = '<div class="v16-sec" id="v16-s3">' +
-      secH('Ⅲ', '예상수익 분석', '슬라이더를 움직이면 계기판 3개가 함께 움직입니다') +
+      secH('Ⅲ', '예상수익 분석', '예상매도가·지출·대출·보유기간에 따라 실투자금과 수익률이 자동 계산됩니다') +
       simBlock16(c) + '</div>';
     var s4 = '<div class="v16-sec" id="v16-s4">' + secH('Ⅳ', '최근 1년간 낙찰가율', '같은 지역 · 비슷한 물건 · 가로 막대') +
       (VC('bars', c) || '') + '</div>';
@@ -22494,7 +23122,7 @@ function removeBatchCase(uid, ev) {
     try { if (typeof window.__v16ledMount === 'function') window.__v16ledMount(); } catch (e) { }
     try { W.__v16Hover = false; W.__v16Bub = null; } catch (e) { }
     try { bindHover16(); } catch (e) { }
-    if (!locked) { try { VC('simRender'); } catch (e) { } }
+    if (!locked) { try { v16SimInit(); } catch (e) { } }
     try { setTop16(); } catch (e) { }
     try { mountCta16(); } catch (e) { }
     try { syncKakao16(); } catch (e) { }
