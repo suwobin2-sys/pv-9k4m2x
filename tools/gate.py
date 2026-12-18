@@ -1733,6 +1733,39 @@ def owner_noDetailAddr(ctx):
     return []
 
 
+_OWNER_LEGACY_PROV = ("광주광역시 ", "광주 ", "전라남도 ", "전남 ", "전광 ", "전남광주통합특별시 ")
+_OWNER_KEEP_GG = ("경기 광주시", "경기도 광주시")
+
+
+def owner_jeonnamGwangju(ctx):
+    """IF (소유자 화면 사건 주소에 «전남광주»로 통일하지 않은 옛 표기(광주·광주광역시·전라남도·전남·전광)가 남음) → 차단.
+
+    2026-12-17 사장님 확정 — 광주 5구와 전남 22개 시·군의 주소는 «전남광주» 하나로 통일한다.
+    주소 칸(지번 5번 · 도로명 6번)의 맨 앞머리만 잰다.
+    «경기 광주시»·«경기도 광주시»는 경기도 광주라서 그대로 두는 것이 맞으므로 잡지 않는다.
+    법원명 «광주지방법원»·지도 좌표(case-geo)·채권자 이름 «광주은행»은 주소 칸이 아니므로 보지 않는다.
+    """
+    out, ok, keep = [], 0, 0
+    for r in ctx["cases"]:
+        for idx in (5, 6):
+            a = str(r[idx] or "").strip()
+            if not a:
+                continue
+            if a.startswith("전남광주 "):
+                ok += 1
+                continue
+            if a.startswith(_OWNER_KEEP_GG):
+                keep += 1
+                continue
+            if any(a.startswith(p) for p in _OWNER_LEGACY_PROV):
+                out.append("%s(«%s»)" % (r[1], a[:24]))
+    if out:
+        return [("전체", "«전남광주»로 통일하지 않은 옛 주소 표기 %d건: %s"
+                 % (len(out), ", ".join(out[:5])))]
+    _note(ctx, "«전남광주» 주소 통일 확인 — 전남광주 %d곳 · 경기 광주시 %d곳 그대로 · 옛 표기 0건" % (ok, keep))
+    return []
+
+
 def owner_bid1211(ctx):
     """12-11 낙찰 사건이 DB에 있고 QR URL로 노선도가 실제 열리는지 검사"""
     c1211 = [r for r in ctx["cases"] if r[13] == "2026-12-11"]
@@ -5629,6 +5662,7 @@ FUNCS = {
     "owner_mapBotPad": (owner_mapBotPad, True),
     "owner_soldHoliday": (owner_soldHoliday, True),
     "owner_objectionBlink": (owner_objectionBlink, True),
+    "owner_jeonnamGwangju": (owner_jeonnamGwangju, True),
     "search_hasCases": (search_hasCases, True),
     "search_hideAdmin": (search_hideAdmin, True),
     "search_noBrokenText": (search_noBrokenText, True),
