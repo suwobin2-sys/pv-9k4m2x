@@ -1233,6 +1233,400 @@ def pre_crossCode(ctx):
     return []
 
 
+# ── 2026-12-18 사장님 확정 — 경매개시일 신규 건 자동 인쇄 제외 4기준 ─────────────
+PRE_EXCL_FROM = "2026-12-15"      # 이 개시결정일 이상(2026-12-18 밤 작업분, 개시일 12-15)부터 적용 — 기존 12-14 이하 846건은 그대로
+PRE_EXCL_CLAIM = 30000000         # 강제경매이면서 청구금액이 0원 초과 이 금액 미만이면 제외
+PRE_EXCL_ORG_RE = re.compile(r"\(주\)|㈜|주식회사|유한회사|유한책임회사|합자회사|합명회사|조합|재단|사단|공사|법인|협회")
+
+
+def _pre_excl_norm(s):
+    return re.sub(r"\s+", "", str(s or ""))
+
+
+def _pre_excl_d8(v):
+    s = re.sub(r"[^0-9]", "", str(v or ""))
+    return "%s-%s-%s" % (s[:4], s[4:6], s[6:8]) if len(s) >= 8 else ""
+
+
+def _pre_excl_case_text(case_text, case_no):
+    k = re.sub(r"\[.*?\]$", "", _pre_excl_norm(case_text))
+    if not k:
+        m = re.match(r"^(\d{4})-(\d+)$", str(case_no or "").strip())
+        if m:
+            k = m.group(1) + "타경" + m.group(2)
+    return k
+
+
+def _pre_excl_names(parties):
+    out = []
+    for x in re.split(r"[,·]", str(parties or "")):
+        x = re.sub(r"\s+", "", x)
+        if x:
+            out.append(x)
+    return out
+
+
+def _js_literal_value(path, marker, open_ch, close_ch):
+    """HTML 안의 JSON 모양 자료(V49_PAST·V49_DAYS_LIGHT·V49_CONTACT)를 읽는다."""
+    txt = open(path, encoding="utf-8", errors="ignore").read()
+    i = txt.find(marker)
+    if i < 0:
+        return None
+    k = txt.find(open_ch, i)
+    if k < 0:
+        return None
+    depth, instr, esc = 0, False, False
+    for pos in range(k, len(txt)):
+        ch = txt[pos]
+        if instr:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                instr = False
+        else:
+            if ch == '"':
+                instr = True
+            elif ch == open_ch:
+                depth += 1
+            elif ch == close_ch:
+                depth -= 1
+                if depth == 0:
+                    try:
+                        return json.loads(txt[k:pos + 1])
+                    except Exception:
+                        return None
+    return None
+
+
+def _pre_excl_prior_index(path):
+    """대조 자료 — (이름+우편번호별 날짜 목록, 법원+사건번호별 날짜 목록, 기존 상담 이름 집합)."""
+    name_zip, cases = {}, {}
+    past = _js_literal_value(path, "var V49_PAST = ", "[", "]") or []
+    for x in past:
+        if not isinstance(x, list) or len(x) < 6:
+            continue
+        d = str(x[0] or "")
+        court = _pre_excl_norm(x[1])
+        case = re.sub(r"\[.*?\]$", "", _pre_excl_norm(x[2]))
+        zipc = str(x[4] or "").strip()
+        names = [n for n in str(x[5] or "").split("|") if n]
+        if names:
+            key = " ".join(sorted(re.sub(r"[\s,]", "", n) for n in names)) + "|" + zipc
+            name_zip.setdefault(key, []).append(d)
+        if court and case:
+            cases.setdefault(court + " " + case, []).append(d)
+    light = _js_literal_value(path, "var V49_DAYS_LIGHT = ", "{", "}") or {}
+    for d, arr in light.items():
+        for x in (arr or []):
+            if not isinstance(x, list) or len(x) < 4:
+                continue
+            parts = [p for p in str(x[3] or "").split() if p]
+            if len(parts) >= 2:
+                court = _pre_excl_norm(parts[0])
+                case = re.sub(r"\[.*?\]$", "", _pre_excl_norm(" ".join(parts[1:])))
+                if court and case:
+                    cases.setdefault(court + " " + case, []).append(str(d))
+            pn = _pre_excl_names(x[2])
+            zipc = str(x[1] or "").strip()
+            if pn:
+                key = " ".join(sorted(re.sub(r"[\s,]", "", n) for n in pn)) + "|" + zipc
+                name_zip.setdefault(key, []).append(str(d))
+    contacts = _js_literal_value(path, "var V49_CONTACT = ", "{", "}") or {}
+    return name_zip, cases, set(contacts.keys())
+
+
+def _pre_excl_expected(it, prior_items, name_zip, cases, contacts):
+    """확정 4기준으로 이 건이 자동 인쇄 제외인지 — 프로그램 판정과 대조할 기댓값(순서 동일)."""
+    d = _pre_excl_d8(it.get("open") or it.get("openDate"))
+    if not d or d < PRE_EXCL_FROM:
+        return []
+    out = []
+    owner = str(it.get("owner") or "")
+    share = bool(it.get("share") or it.get("shareOwn"))
+    if not share and PRE_EXCL_ORG_RE.search(owner):
+        out.append("법인·조합")
+    try:
+        claim = int(float(it.get("claim") or 0))
+    except Exception:
+        claim = 0
+    if str(it.get("type") or "").strip() == "강제경매" and 0 < claim < PRE_EXCL_CLAIM:
+        out.append("강제경매 3천만 미만")
+    if "콘도" in str(it.get("usage") or ""):
+        out.append("콘도")
+    court = _pre_excl_norm(it.get("court"))
+    ctext = _pre_excl_case_text(it.get("caseDisp") or it.get("case"), it.get("caseNo"))
+    names = sorted(re.sub(r"[\s,]", "", x) for x in _pre_excl_names(it.get("owner")))
+    zipc = str(it.get("zip") or "").strip()
+    dup = False
+    if any(n in contacts for n in names):
+        dup = True
+    if not dup and names and zipc and any(rd < d for rd in name_zip.get(" ".join(names) + "|" + zipc, [])):
+        dup = True
+    if not dup and court and ctext and any(rd < d for rd in cases.get(court + " " + ctext, [])):
+        dup = True
+    if not dup:
+        for p in prior_items:
+            if p is it:
+                continue
+            pd = _pre_excl_d8(p.get("open"))
+            if not pd or pd >= d:
+                continue
+            pc = _pre_excl_norm(p.get("court"))
+            pk = _pre_excl_case_text(p.get("caseDisp") or p.get("case"), p.get("caseNo"))
+            if court and ctext and pc == court and pk == ctext:
+                dup = True
+                break
+            if zipc and str(p.get("zip") or "").strip() == zipc:
+                pn = sorted(re.sub(r"[\s,]", "", x) for x in _pre_excl_names(p.get("owner")))
+                if pn and pn == names:
+                    dup = True
+                    break
+    if dup:
+        out.append("이전 DM·기존 상담")
+    return out
+
+
+def pre_autoExclude4(ctx):
+    """IF (개시일 2026-12-15 이후 신규 건 자동 인쇄 제외 4기준이 프로그램 코드·인쇄 체크 해제에 없거나 어긋남) → 차단.
+
+    2026-12-18 사장님 확정 — 2026-12-18 밤 21:30 작업분(개시일 2026-12-15)부터 새로 들어오는 건에만 적용한다.
+      ① 소유자가 법인·조합인 건(단, 공유자 B종 사건은 발송 포함)
+      ② 강제경매이면서 청구금액이 0원 초과 3천만 원 미만인 건(임의경매·청구금액 0/미확인은 제외 안 함)
+      ③ 용도가 «콘도»인 건
+      ④ 이미 우편을 보낸 이전 DM·기존 상담 중복(소유자 이름+우편번호 또는 법원+사건번호)
+    기존 846건(개시일 2026-12-14 이하)은 소급해 바꾸지 않는다.
+    """
+    js = r"""
+    () => {
+      const R = {};
+      R.hasFn = (typeof preExclReasons === 'function');
+      R.hasBadgeFn = (typeof preExclBadge === 'function');
+      R.from = (typeof PRE_EXCL_FROM !== 'undefined') ? String(PRE_EXCL_FROM) : '';
+      R.claim = (typeof PRE_EXCL_CLAIM !== 'undefined') ? +PRE_EXCL_CLAIM : 0;
+      if (!R.hasFn) return R;
+      const all = (typeof ITEMS !== 'undefined' && ITEMS && ITEMS.length) ? ITEMS : [];
+      R.total = all.length;
+      R.oldHit = [];
+      for (const it of all){
+        if (preExclDate(it) < PRE_EXCL_FROM){
+          const rs = preExclReasons(it);
+          if (rs.length) R.oldHit.push((it.case || '') + '[' + rs.join('/') + ']');
+        }
+      }
+      R.real = all.filter(it => preExclDate(it) >= PRE_EXCL_FROM)
+                   .map(it => ({key: it.key, case: it.case, reasons: preExclReasons(it)}));
+      R.newCount = R.real.length;
+      R.newExcl = R.real.filter(x => x.reasons.length).length;
+      const base = JSON.parse(JSON.stringify(all[0] || {}));
+      let seq = 0;
+      const mk = (o) => {
+        seq++;
+        const x = JSON.parse(JSON.stringify(base));
+        Object.assign(x, {
+          key: 'PRE-TEST-' + seq, openDate: '2026.12.15', court: '테스트1계', caseNo: '2026-9900' + seq,
+          case: '2026 타경 9900' + seq, parties: '가나다라마바', owner: '가나다라마바',
+          usage: '아파트', typeFlag: '임의경매', claim: 200000000, zip: '99999', share: false, shareOwn: false,
+          addr: '테스트시 테스트구 테스트로 1', road: '테스트시 테스트구 테스트로 1', sel: false, shade: false
+        }, o || {});
+        return x;
+      };
+      const T = [];
+      const tt = (name, obj, want) => {
+        const got = preExclReasons(obj);
+        T.push({name: name, ok: JSON.stringify(got) === JSON.stringify(want), got: got.join('/'), want: want.join('/')});
+      };
+      tt('기존 날짜(12-14) 법인 — 소급 제외 안 함', mk({openDate: '2026.12.14', owner: '(주)테스트', parties: '(주)테스트'}), []);
+      tt('법인 단독', mk({owner: '(주)테스트', parties: '(주)테스트'}), ['법인·조합']);
+      tt('법인 공유자(B종) — 발송 포함', mk({owner: '(주)테스트', parties: '(주)테스트', share: true, shareOwn: true}), []);
+      tt('조합', mk({owner: '테스트재건축정비사업조합', parties: '테스트재건축정비사업조합'}), ['법인·조합']);
+      tt('강제경매 25,000,000', mk({typeFlag: '강제경매', claim: 25000000}), ['강제경매 3천만 미만']);
+      tt('강제경매 30,000,000 — 포함', mk({typeFlag: '강제경매', claim: 30000000}), []);
+      tt('강제경매 청구금액 0 — 제외 안 함', mk({typeFlag: '강제경매', claim: 0}), []);
+      tt('임의경매 5,000,000 — 제외 안 함', mk({typeFlag: '임의경매', claim: 5000000}), []);
+      tt('콘도', mk({usage: '콘도'}), ['콘도']);
+      tt('축사 — 포함', mk({usage: '축사'}), []);
+      tt('상가 — 포함', mk({usage: '상가'}), []);
+      tt('건물 — 포함', mk({usage: '건물'}), []);
+      const oldPick = all.find(it => it.owner && !/\(주\)|㈜|주식회사|유한회사|유한책임회사|합자회사|합명회사|조합|재단|사단|공사|법인|협회/.test(it.owner) && it.usage !== '콘도') || all[0];
+      if (oldPick){
+        tt('이전 DM 중복(소유자 이름+우편번호)', mk({owner: oldPick.owner, parties: oldPick.parties, zip: oldPick.zip}), ['이전 DM·기존 상담']);
+        tt('이전 DM 중복(법원+사건번호)', mk({court: oldPick.court, case: oldPick.case, caseNo: oldPick.caseNo}), ['이전 DM·기존 상담']);
+        tt('재경매(같은 주소)만으로는 제외 안 함', mk({addr: oldPick.addr, road: oldPick.road}), []);
+      }
+      const past = (typeof V49_PAST !== 'undefined') ? V49_PAST.find(x => x[1] && x[2]) : null;
+      if (past) tt('낙찰 대조표 사건번호 중복(법원+사건번호)', mk({court: past[1], case: past[2], caseNo: ''}), ['이전 DM·기존 상담']);
+      R.synth = T;
+      let sel = {ok: false, why: ''};
+      try {
+        const fake = mk({key: 'PRE-TEST-EXCL', owner: '(주)테스트자동제외', parties: '(주)테스트자동제외',
+                         case: '2026 타경 99999', caseNo: '2026-99999', court: '테스트9계'});
+        ITEMS.push(fake); PRE_ALL.push(fake); rebuildOrder(); renderTable();
+        selAll();
+        const fakeSel = fake.sel;
+        const oldSel = ITEMS.filter(x => x !== fake && preExclDate(x) < PRE_EXCL_FROM).every(x => x.sel === true);
+        const cycleRet = v10Cycle(fake);
+        renderTable();
+        const html = preRowHTML(fake);
+        const badgeOk = html.indexOf('badge ex4') >= 0 && html.indexOf('자동 제외') >= 0 && html.indexOf('법인·조합') >= 0;
+        const uncheckedOk = !/data-key="PRE-TEST-EXCL"[^>]* checked/.test(html);
+        const ok = (fakeSel === false && oldSel === true && cycleRet === false && fake.sel === false && badgeOk && uncheckedOk);
+        sel = {ok: ok, why: '전체 선택 뒤 체크=' + fakeSel + ' · 기존 선택=' + oldSel + ' · 다시 체크 막음=' + (cycleRet === false)
+               + ' · 체크박스 해제=' + uncheckedOk + ' · 사유 배지=' + badgeOk};
+      } catch(e) { sel = {ok: false, why: String(e)}; }
+      R.sel = sel;
+      return R;
+    }
+    """
+    try:
+        r = _dom_check(ctx["path"], js)
+    except Exception as e:
+        return [("전체", "자동 인쇄 제외 4기준을 확인하지 못했습니다: %s" % e)]
+    out = []
+    if not r.get("hasFn") or not r.get("hasBadgeFn"):
+        out.append(("전체", "자동 인쇄 제외 4기준 함수(preExclReasons·preExclBadge) 없음 — 2026-12-18 확정 기준 미반영"))
+        return out
+    if r.get("from") != PRE_EXCL_FROM:
+        out.append(("전체", "자동 인쇄 제외 시작 개시일(PRE_EXCL_FROM)이 %s가 아님(현재 «%s»)" % (PRE_EXCL_FROM, r.get("from"))))
+    if r.get("claim") != PRE_EXCL_CLAIM:
+        out.append(("전체", "강제경매 제외 기준선(PRE_EXCL_CLAIM)이 30,000,000이 아님(현재 %s)" % r.get("claim")))
+    bad_syn = [x for x in (r.get("synth") or []) if not x.get("ok")]
+    if bad_syn:
+        out.append(("전체", "자동 제외 4기준 판정 시험 %d건 실패: %s"
+                    % (len(bad_syn), " / ".join("%s → %s(기대 %s)"
+                                                % (x.get("name"), x.get("got") or "없음", x.get("want") or "없음")
+                                                for x in bad_syn[:4]))))
+    old_hit = r.get("oldHit") or []
+    if old_hit:
+        out.append(("전체", "기존 846건(개시일 12-14 이하) 중 자동 제외가 걸린 건 %d건 — 소급 적용 금지: %s"
+                    % (len(old_hit), ", ".join(old_hit[:4]))))
+    items = ctx.get("items") or []
+    by_key = {"PRE-" + str(it.get("case") or ""): it for it in items}
+    name_zip, cases, contacts = _pre_excl_prior_index(ctx["path"])
+    new_count, bad_real = 0, []
+    for row in (r.get("real") or []):
+        new_count += 1
+        it = by_key.get(row.get("key"))
+        if it is None:
+            bad_real.append("%s(원자료 연결 안 됨)" % row.get("case"))
+            continue
+        want = _pre_excl_expected(it, items, name_zip, cases, contacts)
+        got = list(row.get("reasons") or [])
+        if want != got:
+            bad_real.append("%s → 프로그램 [%s] vs 기준 [%s]"
+                            % (row.get("case"), "·".join(got) or "없음", "·".join(want) or "없음"))
+    if bad_real:
+        out.append(("전체", "개시일 %s 이후 건 자동 제외 판정 불일치 %d건: %s"
+                    % (PRE_EXCL_FROM, len(bad_real), ", ".join(bad_real[:4]))))
+    sel = r.get("sel") or {}
+    if not sel.get("ok"):
+        out.append(("전체", "전체 선택 시 자동 제외 건 체크 해제·사유 배지 실패: %s" % sel.get("why")))
+    if not out:
+        _note(ctx, "자동 인쇄 제외 4기준 확인 — 판정 시험 %d건 통과 · 기존 %d건(12-14 이하) 제외 0건 · 신규(12-15 이후) %d건 중 제외 %d건 · 전체 선택 시 체크 해제·사유 배지 정상"
+              % (len(r.get("synth") or []), r.get("total", 0) - new_count, new_count, r.get("newExcl", 0)))
+    return out
+
+
+def pre_dateSwitchClean(ctx):
+    """사장님 신고(2026-12-18) — «보기» 필터를 고른 뒤 날짜를 바꾸면 전체 846건이 나오거나 0건이 되는 오류.
+
+    ① 초기 846 → ② 2026-12-11(67) → ③ «보기» 필터 선택 → ④ 2026-12-14(79, 보기 필터 초기화)
+    → ⑤ 다시 2026-12-11(67) → ⑥ 전체 보기(846) → ⑦ 다시 2026-12-11(67) → ⑧⑨ 전체 초기화 뒤 12-14를 거쳐 다시 2026-12-11(67 — 846건 섞임 차단).
+    실제 헤드리스 크롬에서 날짜 전환 함수를 그대로 불러 잰다.
+    """
+    js = r"""
+    () => {
+      const out = {steps: [], fails: []};
+      const st = (tag) => {
+        const v = {
+          tag: tag,
+          n: (typeof ITEMS !== 'undefined' && ITEMS) ? ITEMS.length : -1,
+          order: (typeof ORDER !== 'undefined' && ORDER) ? ORDER.length : -1,
+          rows: document.querySelectorAll('#tbody tr[data-key]').length,
+          cur: (typeof V9_CUR !== 'undefined') ? String(V9_CUR.pre) : '',
+          all: (typeof V49_PRE !== 'undefined') ? !!V49_PRE.on : null,
+          view: (document.getElementById('fView') || {}).value || '',
+          v45: (typeof V45 !== 'undefined') ? String(V45.view || '') : '',
+          cache: (typeof V9_STATE !== 'undefined' && V9_STATE.pre) ? Object.keys(V9_STATE.pre).length : 0
+        };
+        out.steps.push(v);
+        return v;
+      };
+      const need = (cond, msg) => { if (!cond) out.fails.push(msg); };
+      try {
+        const expect = (typeof buildPreItems === 'function') ? buildPreItems() : [];
+        const counts = {};
+        expect.forEach(it => { const d = v49NormD(it.openDate || it.gaesi || PRE_BASE); counts[d] = (counts[d] || 0) + 1; });
+        out.total = expect.length;
+        out.c11 = counts['2026-12-11'] || 0;
+        out.c14 = counts['2026-12-14'] || 0;
+        let s = st('① 초기');
+        need(s.n === out.total && out.total === 846, '① 처음 열었을 때 전체 목록이 846건이 아닙니다: ' + s.n + '건');
+        need(s.all === true, '① 처음 열었을 때 전체 보기(846건) 상태가 아닙니다');
+        v9ApplyDate('2026-12-11');
+        s = st('② 2026-12-11');
+        need(s.n === out.c11 && s.n === 67, '② 2026-12-11 목록이 67건이 아닙니다: ' + s.n + '건');
+        need(s.cur === '2026-12-11', '② 기준 날짜가 2026-12-11이 아닙니다: ' + s.cur);
+        need(s.rows === s.n, '② 화면 줄 수(' + s.rows + ')가 목록 건수(' + s.n + ')와 다릅니다');
+        const sel = document.getElementById('fView');
+        let filterVal = '';
+        if (sel){
+          const opt = Array.from(sel.options).find(o => /notsent|usage:/.test(o.value));
+          filterVal = opt ? opt.value : 'notsent';
+          sel.value = filterVal;
+          sel.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+        out.filterSet = filterVal;
+        s = st('③ 보기 필터');
+        need(!!filterVal && s.view === filterVal && s.v45 === filterVal, '③ «보기» 필터가 고른 값으로 바뀌지 않았습니다: ' + s.view);
+        v9ApplyDate('2026-12-14');
+        s = st('④ 2026-12-14');
+        need(s.n === out.c14 && s.n === 79, '④ 2026-12-14 목록이 79건이 아닙니다: ' + s.n + '건');
+        need(s.view === '' && s.v45 === '', '④ 날짜를 바꿨는데 «보기» 필터가 남아 있습니다: ' + s.view + ' / ' + s.v45);
+        need(s.rows === s.n, '④ 화면 줄 수(' + s.rows + ')가 목록 건수(' + s.n + ')와 다릅니다');
+        v9ApplyDate('2026-12-11');
+        s = st('⑤ 2026-12-11');
+        need(s.n === out.c11 && s.n === 67, '⑤ 다시 2026-12-11 목록이 67건이 아닙니다: ' + s.n + '건');
+        need(s.rows === s.n, '⑤ 화면 줄 수(' + s.rows + ')가 목록 건수(' + s.n + ')와 다릅니다');
+        if (typeof v49EnterPreAll === 'function') v49EnterPreAll(true);
+        s = st('⑥ 전체');
+        need(s.n === out.total && s.n === 846, '⑥ 전체 보기 목록이 846건이 아닙니다: ' + s.n + '건');
+        need(s.all === true, '⑥ 전체 보기 표시가 켜지지 않았습니다');
+        v9ApplyDate('2026-12-11');
+        s = st('⑦ 2026-12-11');
+        need(s.n === out.c11 && s.n === 67, '⑦ 전체 보기 뒤 2026-12-11 목록이 67건이 아닙니다: ' + s.n + '건');
+        need(s.rows === s.n, '⑦ 화면 줄 수(' + s.rows + ')가 목록 건수(' + s.n + ')와 다릅니다');
+        need(s.cache === 0, 'V9_STATE.pre 캐시에 ' + s.cache + '개 날짜 목록이 남았습니다');
+        if (typeof resetAll === 'function'){
+          v9ApplyDate('2026-12-11');
+          resetAll();
+          s = st('⑧ 초기화 직후 2026-12-11');
+          need(s.n === out.c11 && s.n === 67, '⑧ 전체 초기화 직후 2026-12-11 목록이 67건이 아닙니다: ' + s.n + '건');
+          v9ApplyDate('2026-12-14');
+          v9ApplyDate('2026-12-11');
+          s = st('⑨ 초기화 뒤 12-14 → 12-11');
+          need(s.n === out.c11 && s.n === 67, '⑨ 전체 초기화 뒤 12-14를 거쳐 다시 12-11 목록이 67건이 아닙니다(846건 섞임): ' + s.n + '건');
+          need(s.cache === 0, '⑨ 전체 초기화가 V9_STATE.pre 캐시에 ' + s.cache + '개를 남겼습니다');
+        }
+      } catch(e){ out.fails.push('검사 중 오류: ' + (e && e.message ? e.message : e)); }
+      return out;
+    }
+    """
+    try:
+        r = _dom_check(ctx["path"], js)
+    except Exception as e:
+        return [("전체", "날짜 전환 동작을 확인하지 못했습니다: %s" % e)]
+    out = []
+    for msg in (r.get("fails") or []):
+        out.append(("전체", msg))
+    seq = " → ".join("%s %s건" % (s.get("tag"), s.get("n")) for s in (r.get("steps") or []))
+    if not out:
+        _note(ctx, "날짜 전환 확인 — %s (보기 필터 %r 선택 → 날짜 바꾸면 필터 초기화 · V9_STATE.pre 캐시 0)"
+              % (seq, r.get("filterSet")))
+    return out
+
+
 def load_owner(path):
     txt = open(path, encoding="utf-8").read()
     m = re.search(r'<script id="case-db" type="application/json">([\s\S]*?)</script>', txt)
@@ -1338,6 +1732,230 @@ def owner_pre546(ctx):
     if "null원" in info["txt"] or "NaN" in info["txt"] or "undefined" in info["txt"]:
         return [("전체", "경매개시일 노선도 화면에 null원/NaN/undefined 노출 발견")]
     return []
+
+
+_OWNER_HOL_FALLBACK = {
+    "2026-01-01", "2026-02-16", "2026-02-17", "2026-02-18", "2026-03-01", "2026-03-02", "2026-05-01",
+    "2026-05-05", "2026-05-24", "2026-05-25", "2026-06-03", "2026-06-06", "2026-07-17", "2026-08-15",
+    "2026-08-17", "2026-09-24", "2026-09-25", "2026-09-26", "2026-10-03", "2026-10-05", "2026-10-09",
+    "2026-12-25", "2027-01-01", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-03-01",
+    "2027-05-01", "2027-05-03", "2027-05-05", "2027-05-13", "2027-06-06", "2027-07-17", "2027-07-19",
+    "2027-08-15", "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-03", "2027-10-04",
+    "2027-10-09", "2027-10-11", "2027-12-25", "2027-12-27",
+}
+
+
+def _owner_is_off(d):
+    return d.weekday() >= 5 or d.isoformat() in _OWNER_HOL_FALLBACK
+
+
+def _owner_back_to_workday(d):
+    while _owner_is_off(d):
+        d = d - datetime.timedelta(days=1)
+    return d
+
+
+def _owner_forward_to_workday(d):
+    while _owner_is_off(d):
+        d = d + datetime.timedelta(days=1)
+    return d
+
+
+def owner_soldHoliday(ctx):
+    """낙찰 건 4~6번 역이 주말·공휴일을 건너뛰는지(12-17 낙찰 → 6번 역 2027. 01. 04) 실제 화면으로 검사"""
+    txt = open(ctx["path"], encoding="utf-8").read()
+    need = [
+        ("공휴일 조회 함수 없음(kdHolOf)", "function kdHolOf(d)"),
+        ("공휴일 판정 함수 없음(isOff)", "function isOff(d)"),
+        ("직전 평일 보정 함수 없음(backToWorkday)", "function backToWorkday(d)"),
+        ("다음 평일 보정 함수 없음(forwardToWorkday)", "function forwardToWorkday(d)"),
+        ("낙찰 건 조건 없음", "if (CASE.bidPrice > 0 && BASE) {"),
+        ("4번 역 직전 평일 보정 없음", "D[4] = backToWorkday(addA(7));"),
+        ("5번 역 4번 역 기준 +7일·다음 평일 보정 없음", "D[5] = forwardToWorkday(DateU.addDays(D[4], 7));"),
+        ("6번 역 5번 역 기준 +1일·다음 평일 보정 없음", "D[6] = forwardToWorkday(DateU.addDays(D[5], 1));"),
+    ]
+    miss = [lbl for lbl, s in need if s not in txt]
+    if miss:
+        return [("노선도", "공휴일 보정: " + ", ".join(miss))]
+    try:
+        import dm_holidays as H
+    except Exception:
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import dm_holidays as H
+        except Exception:
+            H = None
+    c1217 = [r for r in ctx["cases"] if r[13] == "2026-12-17" and (r[12] or 0) > 0]
+    if not c1217:
+        return [("노선도", "12-17 낙찰 사건이 DB에 없어 공휴일 보정을 확인할 수 없음")]
+    samples = [c1217[0]]
+    c1210 = [r for r in ctx["cases"] if r[13] == "2026-12-10" and (r[12] or 0) > 0]
+    if c1210:
+        samples.append(c1210[0])
+    _get_page(ctx["path"])
+    out = []
+    for r in samples:
+        y, m, d = map(int, r[13].split("-"))
+        bid = datetime.date(y, m, d)
+        if H is not None:
+            d1 = H.back_to_workday(bid + datetime.timedelta(days=7))
+            d2 = H.forward_to_workday(d1 + datetime.timedelta(days=7))
+            d3 = H.forward_to_workday(d2 + datetime.timedelta(days=1))
+        else:
+            d1 = _owner_back_to_workday(bid + datetime.timedelta(days=7))
+            d2 = _owner_forward_to_workday(d1 + datetime.timedelta(days=7))
+            d3 = _owner_forward_to_workday(d2 + datetime.timedelta(days=1))
+        want = ["%d. %02d. %02d" % (x.year, x.month, x.day) for x in (d1, d2, d3)]
+        court_bub = ctx["courts"][r[0]][2]
+        qs = "court=%s&case=%s&item=%s&code=%s" % (court_bub, r[1], r[2], r[15])
+        pg = _BROWSER.new_page()
+        try:
+            pg.goto("file://" + os.path.abspath(ctx["path"]) + "?" + qs, wait_until="load")
+            pg.wait_for_timeout(700)
+            got = pg.evaluate("""() => [4, 5, 6].map(k => {
+                const w = document.querySelector('.stn[data-k="' + k + '"] .when');
+                return w ? w.textContent.trim() : '';
+            })""")
+        finally:
+            pg.close()
+        for i, k in enumerate((4, 5, 6)):
+            g = got[i] if i < len(got) else ""
+            if g != want[i]:
+                out.append(("노선도", "%s 낙찰 %d번 역 날짜가 %s인데 화면에는 %s로 나옴" % (r[13], k, want[i], g or "없음")))
+    if not out:
+        _note(ctx, "낙찰 건 4~6번 역 공휴일 보정: 12-17 낙찰 4=2026. 12. 24 · 5=2026. 12. 31 · 6=2027. 01. 04 / 12-10 낙찰까지 DM 계산부와 일치")
+    return out
+
+
+def owner_objectionBlink(ctx):
+    """4번 역 «(1차 이의신청)»·5번 역 «(2차 이의신청)»이 그 역일 때만 빨갛게 깜빡이는지 실제 화면으로 검사"""
+    txt = open(ctx["path"], encoding="utf-8").read()
+    miss = []
+    for lbl, s in [
+        ("괄호 글씨 틀(obj-paren) 없음", "class=\"obj-paren\""),
+        ("(1차 이의신청) 글씨 없음", "'1차 이의신청'"),
+        ("(2차 이의신청) 글씨 없음", "'2차 이의신청'"),
+        ("빨간 깜빡임 규칙 없음(obj-blink)", ".stn .when-line.obj-blink .when"),
+        ("깜빡임 조건 클래스 없음", "s.k === CUR && (s.k === 4 || s.k === 5)) ? ' obj-blink'"),
+        ("빨간 글씨 규칙 없음", "color:#FF5A4F"),
+    ]:
+        if s not in txt:
+            miss.append(lbl)
+    if miss:
+        return [("노선도", "이의신청 괄호 깜빡임: " + ", ".join(miss))]
+
+    probe_js = """() => {
+      const out = {};
+      for (const k of [4, 5]) {
+        const el = document.querySelector('.stn[data-k="' + k + '"]');
+        if (!el) { out[k] = null; continue; }
+        const wl = el.querySelector('.when-line');
+        const when = el.querySelector('.when-line .when');
+        const paren = el.querySelector('.when-line .obj-paren');
+        const sub = el.querySelector('.sub45');
+        const pb = paren ? paren.getBoundingClientRect() : null;
+        const wb = when ? when.getBoundingClientRect() : null;
+        const sb = sub ? sub.getBoundingClientRect() : null;
+        const eb = el.getBoundingClientRect();
+        out[k] = {
+          blink: !!(wl && wl.classList.contains('obj-blink')),
+          paren: paren ? paren.textContent.trim() : '',
+          whenAnim: when ? getComputedStyle(when).animationName : '',
+          whenColor: when ? getComputedStyle(when).color : '',
+          parenAnim: paren ? getComputedStyle(paren).animationName : '',
+          parenColor: paren ? getComputedStyle(paren).color : '',
+          sameLine: (pb && wb) ? Math.abs((pb.top + pb.height / 2) - (wb.top + wb.height / 2)) <= 4 : false,
+          gapSub: (pb && sb) ? +(sb.top - pb.bottom).toFixed(1) : null,
+          overRight: pb ? +(pb.right - eb.right).toFixed(1) : null
+        };
+      }
+      out.scrollW = document.documentElement.scrollWidth;
+      out.clientW = document.documentElement.clientWidth;
+      return out;
+    }"""
+
+    def _red(c):
+        m = re.match(r"rgb\((\d+),\s*(\d+),\s*(\d+)\)", c or "")
+        if not m:
+            return False
+        r_, g_, b_ = map(int, m.groups())
+        return r_ > 180 and g_ < 140 and b_ < 140
+
+    def _pick(date):
+        for r in ctx["cases"]:
+            if r[13] == date and (r[12] or 0) > 0:
+                return r
+        return None
+
+    pre = None
+    for r in ctx["cases"]:
+        if not r[13]:
+            pre = r
+            break
+    samples = []
+    r4 = _pick("2026-12-17")
+    r5 = _pick("2026-12-10")
+    if r4 is None or r5 is None:
+        return [("노선도", "12-17·12-10 낙찰 사건이 DB에 없어 이의신청 괄호 깜빡임을 확인할 수 없음")]
+    samples.append(("12-17 낙찰(4번 역)", r4, 4))
+    samples.append(("12-10 낙찰(5번 역)", r5, 5))
+    if pre is not None:
+        samples.append(("경매개시(4·5번 역 아님)", pre, 0))
+
+    out = []
+    seen = []
+    abs_p = os.path.abspath(ctx["path"])
+    _get_page(ctx["path"])
+    for name, r, cur_k in samples:
+        bub = ctx["courts"][r[0]][2]
+        qs = "court=%s&case=%s&item=%s" % (bub, r[1], r[2])
+        if r[15]:
+            qs += "&code=%s" % r[15]
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        try:
+            pg.goto("file://" + abs_p + "?" + qs, wait_until="load")
+            pg.wait_for_timeout(700)
+            for w in (1400, 390):
+                pg.set_viewport_size({"width": w, "height": 1000})
+                pg.wait_for_timeout(250)
+                got = pg.evaluate(probe_js)
+                if got.get("scrollW", 0) > got.get("clientW", 0):
+                    out.append(("노선도", "%s %dpx에서 가로 넘침" % (name, w)))
+                for k in (4, 5):
+                    g = got.get(str(k))
+                    if not g:
+                        out.append(("노선도", "%s %dpx에서 %d번 역 없음" % (name, w, k)))
+                        continue
+                    want_paren = "(1차 이의신청)" if k == 4 else "(2차 이의신청)"
+                    if g["paren"] != want_paren:
+                        out.append(("노선도", "%s %dpx %d번 역 괄호 글씨가 «%s»인데 화면에는 «%s»" % (name, w, k, want_paren, g["paren"] or "없음")))
+                    want_blink = (k == cur_k)
+                    if g["blink"] != want_blink:
+                        out.append(("노선도", "%s %dpx %d번 역 깜빡임=%s (기대=%s)" % (name, w, k, g["blink"], want_blink)))
+                    anims = (g["whenAnim"], g["parenAnim"])
+                    if want_blink:
+                        if "blink" not in anims[0] or "blink" not in anims[1]:
+                            out.append(("노선도", "%s %dpx %d번 역 날짜·괄호에 깜빡임 애니메이션 없음(%s, %s)" % (name, w, k, anims[0], anims[1])))
+                        if not _red(g["whenColor"]) or not _red(g["parenColor"]):
+                            out.append(("노선도", "%s %dpx %d번 역이 빨간 글씨가 아님(%s, %s)" % (name, w, k, g["whenColor"], g["parenColor"])))
+                    else:
+                        if "blink" in anims[0] or "blink" in anims[1]:
+                            out.append(("노선도", "%s %dpx %d번 역이 해당 역이 아닌데도 깜빡임(%s, %s)" % (name, w, k, anims[0], anims[1])))
+                        if k != cur_k and (k == 4 and g["blink"] or k == 5 and g["blink"]):
+                            out.append(("노선도", "%s %dpx %d번 역 깜빡임이 남음" % (name, w, k)))
+                    if not g["sameLine"]:
+                        out.append(("노선도", "%s %dpx %d번 역 괄호 글씨가 날짜와 한 줄이 아님" % (name, w, k)))
+                    if g["gapSub"] is not None and g["gapSub"] < -0.5:
+                        out.append(("노선도", "%s %dpx %d번 역 괄호 글씨가 아래 글씨와 겹침(%.1fpx)" % (name, w, k, g["gapSub"])))
+                    if g["overRight"] is not None and g["overRight"] > 0.5:
+                        out.append(("노선도", "%s %dpx %d번 역 괄호 글씨가 역 칸을 넘침(%.1fpx)" % (name, w, k, g["overRight"])))
+                if w == 1400 and cur_k in (4, 5):
+                    seen.append("%s 깜빡임 %d번 역「%s」" % (name, cur_k, got[str(cur_k)]["paren"]))
+        finally:
+            pg.close()
+    if not out:
+        _note(ctx, "이의신청 괄호 깜빡임: " + " · ".join(seen) + " · 경매개시(1번 역)는 4·5번 역 깜빡임 없음 · 1400·390px 겹침·넘침 0")
+    return out
 
 
 def owner_zipLookup(ctx):
@@ -1878,6 +2496,169 @@ def search_works(ctx):
     if "최저매각가" not in txt:
         return [("전체", "검색 결과에 최저매각가가 표시되지 않음")]
     return []
+
+
+_LED_OPEN_JS = """() => {
+    try {
+        if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
+        var c = (typeof CASES !== 'undefined') ? CASES.find(function (x) { return x.id === '2025타경22180'; }) : null;
+        if (!c && typeof CASES !== 'undefined') c = CASES[0];
+        if (!c) return 'case_not_found';
+        state.v13SkipStage = true;
+        proceedOpenCase(c.uid || c.id);
+        state.v13SkipStage = false;
+        document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+        return 'ok';
+    } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+_LED_GEO_JS = """() => {
+    const root = document.getElementById('v16-root');
+    if (!root) return {err: 'v16_root 없음'};
+    const led = document.getElementById('v16led');
+    const rest = document.getElementById('v16-tbl-rest');
+    const warn = document.getElementById('v16-warn');
+    if (!led) return {err: 'v16led 없음'};
+    if (!rest || !warn) return {err: '기본정보 표·주의사항 박스 없음'};
+    const box = el => { const r = el.getBoundingClientRect(); return {top: r.top + window.scrollY, bottom: r.bottom + window.scrollY, left: r.left, right: r.right, w: r.width, h: r.height}; };
+    const cv = document.getElementById('v16led-canvas');
+    const card = document.getElementById('v16led-card');
+    return {
+      rest: box(rest), led: box(led), warn: box(warn), card: card ? box(card) : null, cv: cv ? box(cv) : null,
+      order: !!(rest.compareDocumentPosition(led) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(led.compareDocumentPosition(warn) & Node.DOCUMENT_POSITION_FOLLOWING),
+      inRoot: !!led.closest('#v16-root'),
+      scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth,
+      canvasPx: cv ? {w: cv.width, h: cv.height} : null,
+      zname: document.getElementById('v16led-zname') ? document.getElementById('v16led-zname').textContent : null,
+      hasApi: typeof window.__v16led === 'object' && !!window.__v16led
+    };
+}"""
+
+
+def _led_geo_probs(tag, geo):
+    """계기판 자리·겹침·넘침을 잰 결과를 문제 목록으로. (검색 화면 · PC/모바일 공통)"""
+    out = []
+    L, R, W = geo["led"], geo["rest"], geo["warn"]
+    if not geo.get("order") or not geo.get("inRoot"):
+        out.append(("배치", "[%s] LED 계기판이 기본정보 표와 [주의사항] 박스 «사이»가 아닙니다" % tag))
+    if L["top"] < R["bottom"] - 1.0:
+        out.append(("겹침", "[%s] LED 계기판 윗변(%.0f)이 기본정보 표 아랫변(%.0f)보다 위에 있습니다" % (tag, L["top"], R["bottom"])))
+    if L["bottom"] > W["top"] + 1.0:
+        out.append(("겹침", "[%s] LED 계기판 아랫변(%.0f)이 [주의사항] 박스 윗변(%.0f)보다 아래에 있습니다" % (tag, L["bottom"], W["top"])))
+    if abs(L["left"] - R["left"]) > 2 or abs(L["right"] - R["right"]) > 2:
+        out.append(("정렬", "[%s] LED 계기판 좌우(%.0f~%.0f)가 기본정보 표(%.0f~%.0f)와 어긋납니다" % (tag, L["left"], L["right"], R["left"], R["right"])))
+    if L["h"] < 110:
+        out.append(("배치", "[%s] LED 계기판 높이가 %.0fpx로 너무 작습니다" % (tag, L["h"])))
+    if geo.get("scrollW", 0) > geo.get("clientW", 0) + 1:
+        out.append(("넘침", "[%s] 화면에서 가로로 넘칩니다(문서 %d > 창 %d)" % (tag, geo["scrollW"], geo["clientW"])))
+    c = geo.get("cv") or {}
+    if c.get("w", 0) < 100 or c.get("h", 0) < 100 or (geo.get("canvasPx") or {}).get("w", 0) < 100:
+        out.append(("캔버스", "[%s] 계기판 캔버스가 그려지지 않았습니다" % tag))
+    elif abs(c.get("w", 0) - L["w"]) > 4 or abs(c.get("h", 0) - L["h"]) > 4:
+        out.append(("캔버스", "[%s] 캔버스가 계기판 칸을 채우지 못했습니다(%.0f×%.0f / 칸 %.0f×%.0f)" % (tag, c.get("w", 0), c.get("h", 0), L["w"], L["h"])))
+    return out
+
+
+def search_ledDash(ctx):
+    """LED 자동차 계기판이 Ⅰ 물건기본정보 표와 [주의사항] 박스 사이에 겹침 없이 붙고, 사건 화면을 열면 저절로 출렁이다 안착하는지 PC·모바일로 잰다."""
+    import time as _t
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        _get_page(path)
+    except Exception as e:
+        return [("계기판", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    mp = None
+    try:
+        # PC 1400×1000 — 자리 확인 뒤 바늘 움직임을 바로 잰다
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(1000)
+        ok = pg.evaluate(_LED_OPEN_JS)
+        if ok != "ok":
+            return [("배치", "2025타경22180 화면을 열지 못했습니다(%s)" % ok)]
+        vals = []
+        t_end = _t.time() + 3.8
+        while _t.time() < t_end:
+            v = pg.evaluate("window.__v16led ? window.__v16led.theta() : null")
+            if v is not None:
+                vals.append(v)
+            pg.wait_for_timeout(16)
+        geo = pg.evaluate(_LED_GEO_JS)
+        if geo.get("err"):
+            out.append(("배치", geo["err"]))
+        else:
+            out.extend(_led_geo_probs("PC", geo))
+        turns = _led_turns(vals)
+        span = round(max(vals) - min(vals), 1) if vals else 0
+        final = round(vals[-1], 1) if vals else 0
+        mode = pg.evaluate("window.__v16led ? window.__v16led.mode() : null")
+        zone_name = pg.evaluate("window.__v16led ? window.__v16led.zoneName() : null")
+        amp = 0
+        if len(vals) < 50:
+            out.append(("작동", "계기판 바늘 값을 읽지 못했습니다(표본 %d개)" % len(vals)))
+        else:
+            if turns < 5:
+                out.append(("바늘", "좌우 왕복이 %d회뿐입니다(왕복 3회 이상이어야 함)" % turns))
+            if span < 100:
+                out.append(("바늘", "출렁인 폭이 %s도뿐입니다(100도 이상이어야 함)" % span))
+            if zone_name != "위험":
+                out.append(("안착", "상태창 글씨가 «%s»인데 «위험»이어야 합니다" % zone_name))
+            if abs(final - 300) > 20:
+                out.append(("안착", "«위험» 구간 가운데(300도)가 아니라 %.1f도에 멈췄습니다" % final))
+            if mode != "idle":
+                out.append(("안착", "3.8초가 지나도 자리를 잡지 못했습니다(상태 %s)" % mode))
+            idle = []
+            for _i in range(50):
+                idle.append(pg.evaluate("window.__v16led.theta()"))
+                pg.wait_for_timeout(16)
+            amp = round(max(idle) - min(idle), 2)
+            if amp < 0.2:
+                out.append(("미세 흔들림", "안착 뒤 바늘이 움직이지 않습니다(폭 %s도)" % amp))
+            if not all(277 <= v <= 323 for v in idle):
+                out.append(("미세 흔들림", "안착 뒤 바늘이 «위험» 구간 밖으로 나갑니다"))
+        if errs:
+            out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        if not geo.get("err"):
+            _note(ctx, "LED 계기판(PC 1400): 표 아래~주의사항 위 높이 %.0fpx · 좌우 왕복 %d회 · 출렁 %s도 · 안착 %.1f도 · 미세 흔들림 %s도 · 콘솔 오류 %d건" % (geo["led"]["h"], turns, span, final, amp, len(errs)))
+        pg.close()
+        pg = None
+
+        # 모바일 390×844 — 자리·겹침·가로 넘침
+        mp = _BROWSER.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        merrs = []
+        mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
+        mp.on("pageerror", lambda e: merrs.append("pageerror: " + str(e)))
+        mp.goto(url, wait_until="load")
+        mp.wait_for_timeout(1000)
+        okm = mp.evaluate(_LED_OPEN_JS)
+        if okm != "ok":
+            out.append(("모바일", "2025타경22180 화면을 열지 못했습니다(%s)" % okm))
+        else:
+            mp.wait_for_timeout(1400)
+            mg = mp.evaluate(_LED_GEO_JS)
+            if mg.get("err"):
+                out.append(("배치", mg["err"]))
+            else:
+                out.extend(_led_geo_probs("모바일", mg))
+                _note(ctx, "LED 계기판(모바일 390): %.0f×%.0f · 표 아래~주의사항 위 · 가로 넘침 %d · 콘솔 오류 %d건" % (mg["led"]["w"], mg["led"]["h"], max(0, mg["scrollW"] - mg["clientW"]), len(merrs)))
+        if merrs:
+            out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
+    except Exception as e:
+        out.append(("계기판", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        for p in (pg, mp):
+            try:
+                if p is not None:
+                    p.close()
+            except Exception:
+                pass
+    return out
 
 
 def load_registry(path):
@@ -4469,7 +5250,219 @@ def fx_wrongPw(ctx):
     return out
 
 
+# ── LED 자동차 계기판 샘플 (2026-12-18) ────────────────────────────────────────
+# 사장님 지시 «계기판 샘플 하나 작업 시작해»로 나간 별도 시험용 화면.
+# 파일 글씨(색값·애니메이션 코드)와 실제 화면(브라우저로 열어 바늘 각도·버튼·넘침)을 함께 잰다.
+LED_COLORS = [("안전", "#00FF88"), ("주의", "#FFD600"), ("위험", "#FF2A4B"), ("매우위험", "#D946EF")]
+LED_STEPS = [("안전", 180), ("주의", 240), ("위험", 300), ("매우위험", 360)]
+LED_VIEWPORTS = [(1400, 1000), (1024, 768), (390, 844)]
+
+
+def _led_turns(vals):
+    turns, prev = 0, None
+    for a, b in zip(vals, vals[1:]):
+        d = b - a
+        if abs(d) < 0.02:
+            continue
+        s = 1 if d > 0 else -1
+        if prev is not None and s != prev:
+            turns += 1
+        prev = s
+    return turns
+
+
+def load_led(path):
+    """계기판 샘플을 브라우저로 열어 바늘 움직임·버튼·넘침을 잰다."""
+    import time as _t
+    ctx = {"path": path, "items": [], "groups": {"계기판": [1]}, "led": {"err": None}}
+    r = ctx["led"]
+    try:
+        txt = open(path, encoding="utf-8").read()
+    except Exception as e:
+        r["err"] = "파일을 읽지 못했습니다: %s" % str(e)[:120]
+        return ctx
+    r["colors"] = [n for n, c in LED_COLORS if c in txt]
+    r["raf"] = "requestAnimationFrame" in txt
+    r["spring"] = ("cdamp" in txt) and ("theta" in txt)
+
+    pw = br = None
+    try:
+        from playwright.sync_api import sync_playwright
+        pw = sync_playwright().start()
+        br = _launch(pw)
+        url = "file://" + os.path.abspath(path)
+
+        pg = br.new_page(viewport={"width": 1400, "height": 1000})
+        errs, perrs = [], []
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: perrs.append(str(e)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(150)
+
+        vals = []
+        t_end = _t.time() + 3.8
+        while _t.time() < t_end:
+            vals.append(pg.evaluate("window.__led.theta()"))
+            pg.wait_for_timeout(16)
+        r["turns"] = _led_turns(vals)
+        r["span"] = round(max(vals) - min(vals), 1)
+        r["final"] = round(vals[-1], 1)
+        r["mode"] = pg.evaluate("window.__led.mode()")
+        r["zone_name"] = pg.evaluate("window.__led.zoneName()")
+        r["zone_idx"] = pg.evaluate("window.__led.zone()")
+
+        idle = []
+        for _i in range(50):
+            idle.append(pg.evaluate("window.__led.theta()"))
+            pg.wait_for_timeout(16)
+        r["idle_amp"] = round(max(idle) - min(idle), 2)
+        r["idle_in"] = bool(all(270 + 6 <= v <= 330 - 6 for v in idle))
+        r["btn_count"] = pg.evaluate("document.querySelectorAll('#pads .pad').length")
+
+        steps = []
+        for idx in range(len(LED_STEPS)):
+            sel = '.pad[data-zone="%d"]' % idx
+            if not pg.query_selector(sel):
+                continue
+            pg.click(sel, timeout=4000)
+            seq = []
+            t_end = _t.time() + 2.9
+            while _t.time() < t_end:
+                seq.append(pg.evaluate("window.__led.theta()"))
+                pg.wait_for_timeout(20)
+            steps.append({"idx": idx, "name": pg.evaluate("window.__led.zoneName()"),
+                          "final": round(seq[-1], 1),
+                          "min": round(min(seq), 1), "max": round(max(seq), 1)})
+        r["steps"] = steps
+        r["console"] = list(errs) + list(perrs)
+        pg.close()
+
+        ov = []
+        for w, h in LED_VIEWPORTS:
+            p = br.new_page(viewport={"width": w, "height": h})
+            p.goto(url, wait_until="load")
+            p.wait_for_timeout(600)
+            s = p.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, bsw: document.body.scrollWidth})")
+            ov.append((w, s["sw"], s["cw"], s["bsw"]))
+            p.close()
+        r["overflow"] = ov
+    except Exception as e:
+        r["err"] = "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]
+    finally:
+        try:
+            if br is not None:
+                br.close()
+        except Exception:
+            pass
+        try:
+            if pw is not None:
+                pw.stop()
+        except Exception:
+            pass
+    return ctx
+
+
+def led_colors(ctx):
+    r = ctx["led"]
+    if r.get("err"):
+        return [("계기판", r["err"])]
+    missing = [n for n, _c in LED_COLORS if n not in r.get("colors", [])]
+    return [("색값", "구간 색값이 없습니다: " + ", ".join(missing))] if missing else []
+
+
+def led_anim(ctx):
+    r = ctx["led"]
+    if r.get("err"):
+        return [("계기판", r["err"])]
+    out = []
+    if not r.get("raf"):
+        out.append(("애니메이션", "requestAnimationFrame 이 없습니다"))
+    if not r.get("spring"):
+        out.append(("애니메이션", "감쇠 진동(스프링) 계산이 없습니다"))
+    return out
+
+
+def led_console(ctx):
+    r = ctx["led"]
+    if r.get("err"):
+        return [("계기판", r["err"])]
+    e = r.get("console") or []
+    return [("콘솔", "브라우저 오류 %d건 — %s" % (len(e), str(e[0])[:80]))] if e else []
+
+
+def led_overflow(ctx):
+    r = ctx["led"]
+    if r.get("err"):
+        return [("계기판", r["err"])]
+    out = []
+    for w, sw, cw, bsw in r.get("overflow") or []:
+        if sw > cw + 1 or bsw > cw + 1:
+            out.append(("넘침", "화면 %dpx에서 가로로 넘칩니다(문서 %d · 몸통 %d · 창 %d)" % (w, sw, bsw, cw)))
+    return out
+
+
+def led_swing(ctx):
+    r = ctx["led"]
+    if r.get("err"):
+        return [("계기판", r["err"])]
+    out = []
+    if r.get("turns", 0) < 5:
+        out.append(("바늘", "좌우 왕복이 %d회뿐입니다(3회 이상이어야 함)" % r.get("turns", 0)))
+    if r.get("span", 0) < 100:
+        out.append(("바늘", "출렁인 폭이 %s도뿐입니다(100도 이상이어야 함)" % r.get("span")))
+    idx = r.get("zone_idx")
+    if isinstance(idx, int) and 0 <= idx < len(LED_STEPS):
+        name, ctr = LED_STEPS[idx]
+        if r.get("zone_name") != name:
+            out.append(("안착", "상태창 글씨가 «%s»인데 바늘은 %s 구간입니다" % (r.get("zone_name"), name)))
+        if abs(r.get("final", 0) - ctr) > 20:
+            out.append(("안착", "%s 구간 가운데(%.0f도)가 아니라 %.1f도에 멈췄습니다" % (name, ctr, r.get("final", 0))))
+        if r.get("mode") != "idle":
+            out.append(("안착", "3.8초가 지나도 자리를 잡지 못했습니다(상태 %s)" % r.get("mode")))
+    return out
+
+
+def led_buttons(ctx):
+    r = ctx["led"]
+    if r.get("err"):
+        return [("계기판", r["err"])]
+    out = []
+    if r.get("btn_count") != 5:
+        out.append(("단계 버튼", "버튼이 %s개입니다(안전·주의·위험·매우위험·다시 시동 = 5개)" % r.get("btn_count")))
+    for s in r.get("steps") or []:
+        name, ctr = LED_STEPS[s["idx"]]
+        if s["name"] != name:
+            out.append(("단계 버튼", "«%s»를 눌렀는데 상태창이 «%s»" % (name, s["name"])))
+        if abs(s["final"] - ctr) > 20:
+            out.append(("단계 버튼", "«%s»를 눌렀는데 바늘이 %.1f도(가운데 %.0f도)에 멈췄습니다" % (name, s["final"], ctr)))
+        if (s["max"] - s["min"]) < 30:
+            out.append(("단계 버튼", "«%s»를 눌렀을 때 바늘이 %s도밖에 움직이지 않았습니다" % (name, round(s["max"] - s["min"], 1))))
+    return out
+
+
+def led_idle(ctx):
+    r = ctx["led"]
+    if r.get("err"):
+        return [("계기판", r["err"])]
+    out = []
+    amp = r.get("idle_amp", 0)
+    if amp < 0.1:
+        out.append(("미세 움직임", "안착 뒤 바늘이 완전히 멈춰 있습니다(움직임 %s도)" % amp))
+    if amp > 3:
+        out.append(("미세 움직임", "안착 뒤에도 %s도씩 흔들려 구간을 벗어납니다" % amp))
+    if not r.get("idle_in"):
+        out.append(("미세 움직임", "안착한 구간 밖으로 바늘이 나갑니다"))
+    return out
+
+
 FUNCS = {
+    "led_colors": (led_colors, True),
+    "led_anim": (led_anim, True),
+    "led_console": (led_console, True),
+    "led_overflow": (led_overflow, True),
+    "led_swing": (led_swing, True),
+    "led_buttons": (led_buttons, True),
+    "led_idle": (led_idle, True),
     "fx_lockUI": (fx_lockUI, True),
     "fx_noPlain": (fx_noPlain, True),
     "fx_noCdn": (fx_noCdn, True),
@@ -4552,6 +5545,8 @@ FUNCS = {
     "pre_qr": (pre_qr, False),
     "pre_noAppraisalLeak": (pre_noAppraisalLeak, True),
     "pre_crossCode": (pre_crossCode, False),
+    "pre_autoExclude4": (pre_autoExclude4, True),
+    "pre_dateSwitchClean": (pre_dateSwitchClean, True),
     "owner_hasCases": (owner_hasCases, True),
     "owner_noRealName": (owner_noRealName, True),
     "owner_noDetailAddr": (owner_noDetailAddr, True),
@@ -4577,10 +5572,13 @@ FUNCS = {
     "owner_preNoDebtorChk": (owner_preNoDebtorChk, True),
     "owner_preNoRealName": (owner_preNoRealName, True),
     "owner_mapBotPad": (owner_mapBotPad, True),
+    "owner_soldHoliday": (owner_soldHoliday, True),
+    "owner_objectionBlink": (owner_objectionBlink, True),
     "search_hasCases": (search_hasCases, True),
     "search_hideAdmin": (search_hideAdmin, True),
     "search_noBrokenText": (search_noBrokenText, True),
     "search_works": (search_works, True),
+    "search_ledDash": (search_ledDash, True),
     "reg_hasCards": (reg_hasCards, True),
     "reg_hasRows": (reg_hasRows, True),
     "reg_verdictMatch": (reg_verdictMatch, True),
@@ -4697,6 +5695,8 @@ def run(items_path, target):
         ctx = load_qna(target)
     elif spec.get("대상") == "reauction_index":
         ctx = load_reauction(target)
+    elif spec.get("대상") == "led_dash_html":
+        ctx = load_led(target)
     elif spec.get("대상") == "print_archive":
         ctx = load_print_archive(target)
     else:
@@ -4773,6 +5773,8 @@ TABLES = [
     ("dm-pre", "items/dm_fixed.json"),
     ("policy-fund-envelope", "items/envelope.json"),
     ("policy-fund-b2b", "items/policy.json"),
+    #  LED 자동차 계기판 샘플 (2026-12-18 사장님 «계기판 샘플 하나 작업 시작해»)
+    ("LED_자동차_계기판", "items/led_dash.json"),
     ("index", "items/search.json"),
     ("낙찰목록", "items/word_list.json"),
     ("이의신청", "items/objection.json"),
@@ -4800,6 +5802,9 @@ def pick_table(path):
     name = os.path.basename(path)
     for key, spec in TABLES:
         if key in name:
+            # 계기판 표는 HTML 화면만 잰다 — 같은 이름이 붙은 검수 그림(PNG)까지 HTML로 읽으면 막힌다
+            if spec.endswith("led_dash.json") and not path.lower().endswith((".html", ".htm")):
+                return None
             return spec
     return None
 

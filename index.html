@@ -5326,6 +5326,259 @@ html { background: var(--bg); }
 }
 
 </style>
+<style id="v16led-style">
+#v16-root #v16led {
+  --ld-safe: #00FF88;
+  --ld-warn: #FFD600;
+  --ld-risk: #FF2A4B;
+  --ld-danger: #D946EF;
+  --ld-ink: #EAF3FF;
+  --ld-zc: #FF2A4B;
+  display: block;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 0;
+  color: var(--ld-ink);
+  text-align: left;
+  letter-spacing: 0;
+}
+#v16-root #v16led * { box-sizing: border-box; }
+#v16-root #v16led .v16led-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 890 / 150;
+  margin: 0;
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(120% 150% at 50% 30%, #0a1220 0%, #060a12 52%, #04070c 100%);
+  border: 1px solid rgba(90, 130, 175, .22);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6) inset, 0 14px 34px -16px rgba(0, 0, 0, .95), 0 0 36px -14px rgba(60, 140, 255, .16);
+}
+#v16-root #v16led .v16led-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 62% at 50% 30%, rgba(255, 255, 255, .05), transparent 70%);
+}
+#v16-root #v16led .v16led-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+#v16-root #v16led .v16led-hud {
+  position: absolute;
+  left: var(--ld-hud-l, 222px);
+  right: 18px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  pointer-events: none;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#v16-root #v16led .v16led-cluster {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 9px 18px 10px 16px;
+  border-radius: 14px;
+  text-align: left;
+  background: linear-gradient(180deg, rgba(8, 14, 22, .88), rgba(5, 9, 14, .95));
+  border: 1px solid color-mix(in srgb, var(--ld-zc) 46%, rgba(255, 255, 255, .10));
+  box-shadow: 0 0 22px -6px color-mix(in srgb, var(--ld-zc) 62%, transparent), 0 0 0 1px rgba(0, 0, 0, .5) inset;
+  transition: border-color .35s ease, box-shadow .35s ease;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#v16-root #v16led .v16led-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  line-height: 1;
+}
+#v16-root #v16led .v16led-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--ld-zc);
+  box-shadow: 0 0 6px 1px var(--ld-zc), 0 0 16px 4px color-mix(in srgb, var(--ld-zc) 62%, transparent);
+  animation: v16ledPulse 1.5s ease-in-out infinite;
+}
+@keyframes v16ledPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .72; transform: scale(.9); }
+}
+#v16-root #v16led .v16led-zname {
+  font-size: clamp(26px, 2.55vw, 36px);
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1;
+  color: var(--ld-zc);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--ld-zc) 80%, transparent), 0 0 26px color-mix(in srgb, var(--ld-zc) 45%, transparent);
+  white-space: nowrap;
+}
+#v16-root #v16led .v16led-meta {
+  margin-top: 0;
+  padding-left: 14px;
+  border-left: 1px solid rgba(140, 170, 200, .26);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  line-height: 1;
+  color: #8ba3bd;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+#v16-root #v16led .v16led-sub {
+  font-size: clamp(10px, .86vw, 12px);
+  line-height: 1;
+  letter-spacing: .08em;
+  color: #8ba3bd;
+}
+#v16-root #v16led .v16led-val {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  color: #cfe4ff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+#v16-root #v16led .v16led-val b {
+  font-size: clamp(22px, 1.95vw, 28px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ld-zc);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--ld-zc) 60%, transparent);
+}
+#v16-root #v16led .v16led-val i {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: #cfe4ff;
+}
+#v16-root #v16led .v16led-legend {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-left: 22px;
+  border-left: 1px solid rgba(90, 120, 150, .24);
+}
+#v16-root #v16led .v16led-lg-cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.1;
+  color: #7f97b3;
+  letter-spacing: .09em;
+}
+#v16-root #v16led .v16led-lg-t { font-weight: 700; }
+#v16-root #v16led .v16led-lg-r {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  color: #a9c0da;
+  font-weight: 600;
+}
+#v16-root #v16led .v16led-bar {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: 13px;
+}
+#v16-root #v16led .v16led-seg {
+  flex: 1 1 0;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--c);
+  opacity: .24;
+  transition: opacity .25s ease, box-shadow .25s ease;
+}
+#v16-root #v16led .v16led-seg.on {
+  opacity: 1;
+  box-shadow: 0 0 12px 1px color-mix(in srgb, var(--c) 72%, transparent), 0 0 0 1px color-mix(in srgb, var(--c) 70%, #fff) inset;
+}
+#v16-root #v16led .v16led-seg[data-z="0"] { --c: var(--ld-safe); }
+#v16-root #v16led .v16led-seg[data-z="1"] { --c: var(--ld-warn); }
+#v16-root #v16led .v16led-seg[data-z="2"] { --c: var(--ld-risk); }
+#v16-root #v16led .v16led-seg[data-z="3"] { --c: var(--ld-danger); }
+#v16-root #v16led .v16led-mark {
+  position: absolute;
+  top: -5px;
+  left: 62%;
+  width: 2px;
+  height: 23px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #ffffff;
+  box-shadow: 0 0 8px 1px var(--ld-zc), 0 0 2px 1px rgba(255, 255, 255, .9);
+}
+#v16-root #v16led .v16led-lgl {
+  display: flex;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #6f88a4;
+  letter-spacing: .02em;
+}
+#v16-root #v16led .v16led-lgl span {
+  flex: 1 1 0;
+  text-align: center;
+}
+#v16-root #v16led .v16led-lgl span[data-z="0"] { --c: var(--ld-safe); }
+#v16-root #v16led .v16led-lgl span[data-z="1"] { --c: var(--ld-warn); }
+#v16-root #v16led .v16led-lgl span[data-z="2"] { --c: var(--ld-risk); }
+#v16-root #v16led .v16led-lgl span[data-z="3"] { --c: var(--ld-danger); }
+#v16-root #v16led .v16led-lgl span.on {
+  color: var(--c);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--c) 55%, transparent);
+}
+@media (max-width: 640px) {
+  #v16-root #v16led { margin-top: 14px; }
+  #v16-root #v16led .v16led-card { aspect-ratio: 328 / 210; border-radius: 14px; }
+  #v16-root #v16led .v16led-hud { left: 0; right: 0; top: auto; bottom: 8px; justify-content: center; gap: 0; }
+  #v16-root #v16led .v16led-legend { display: none; }
+  #v16-root #v16led .v16led-cluster { padding: 6px 14px 7px; gap: 9px; border-radius: 12px; }
+  #v16-root #v16led .v16led-stage { gap: 6px; }
+  #v16-root #v16led .v16led-dot { width: 9px; height: 9px; }
+  #v16-root #v16led .v16led-zname { font-size: 21px; }
+  #v16-root #v16led .v16led-meta { flex-direction: row; align-items: center; gap: 5px; padding-left: 9px; font-size: 10px; letter-spacing: .02em; }
+  #v16-root #v16led .v16led-sub { font-size: 10px; letter-spacing: .02em; }
+  #v16-root #v16led .v16led-val b { font-size: 16px; }
+  #v16-root #v16led .v16led-val i { font-size: 11px; }
+}
+@media print {
+  #v16-root #v16led { display: none !important; }
+}
+</style>
 <style>
 
 
@@ -22141,6 +22394,28 @@ function removeBatchCase(uid, ev) {
     else root.style.removeProperty('--v16-pin-top');
   }
 
+  function ledDash16() {
+    return '<div id="v16led" class="v16led no-print">' +
+      '<div class="v16led-card" id="v16led-card">' +
+        '<canvas class="v16led-canvas" id="v16led-canvas" aria-hidden="true"></canvas>' +
+        '<div class="v16led-hud" id="v16led-hud">' +
+          '<div class="v16led-cluster" id="v16led-cluster">' +
+            '<div class="v16led-stage"><span class="v16led-dot"></span><span class="v16led-zname" id="v16led-zname">위험</span></div>' +
+            '<div class="v16led-meta"><span class="v16led-sub" id="v16led-zsub">권리분석 위험도</span><span class="v16led-val"><b id="v16led-zval">0</b><i>%</i></span></div>' +
+          '</div>' +
+          '<div class="v16led-legend" id="v16led-legend" aria-hidden="true">' +
+            '<div class="v16led-lg-cap"><span class="v16led-lg-t">위험 단계</span><span class="v16led-lg-r" id="v16led-lgr">50 ~ 75%</span></div>' +
+            '<div class="v16led-bar" id="v16led-bar">' +
+              '<span class="v16led-seg" data-z="0"></span><span class="v16led-seg" data-z="1"></span><span class="v16led-seg on" data-z="2"></span><span class="v16led-seg" data-z="3"></span>' +
+              '<span class="v16led-mark" id="v16led-mark"></span>' +
+            '</div>' +
+            '<div class="v16led-lgl"><span data-z="0">안전</span><span data-z="1">주의</span><span data-z="2" class="on">위험</span><span data-z="3">매우위험</span></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   function page16(c, locked) {
     var items = items16(c);
     var n = count16(items);
@@ -22150,7 +22425,7 @@ function removeBatchCase(uid, ev) {
       '<div class="v16-pin" id="v16-pin"><div class="v16-tbl" id="v16-tbl-pin">' + pinRows(c) + '</div></div>' +
       '<div class="v16-tbl v16-rest" id="v16-tbl-rest">' + restRows(c) + '</div>';
 
-    var mid = warnBlock(c, n, locked) + stratBlock(c);
+    var mid = ledDash16() + warnBlock(c, n, locked) + stratBlock(c);
 
     var s2 = '<div class="v16-sec" id="v16-s2">' +
       '<div class="v16-sumbar"><span class="v16-sh" style="margin:0;font-size:21.5px;"><span class="rn">Ⅱ.</span>' +
@@ -22216,6 +22491,7 @@ function removeBatchCase(uid, ev) {
     while (holder.firstChild) card.insertBefore(holder.firstChild, card.firstChild);
     if (legal && legal.parentNode) legal.parentNode.appendChild(legal);
 
+    try { if (typeof window.__v16ledMount === 'function') window.__v16ledMount(); } catch (e) { }
     try { W.__v16Hover = false; W.__v16Bub = null; } catch (e) { }
     try { bindHover16(); } catch (e) { }
     if (!locked) { try { VC('simRender'); } catch (e) { } }
@@ -25291,6 +25567,449 @@ function removeBatchCase(uid, ev) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<script id="v16led-script">
+(function () {
+  "use strict";
+  var A0 = 150, A1 = 390;
+  var ZONES = [
+    { key: "safe", name: "안전", c1: "#00FF88", c2: "#9DFFD6", from: 150, to: 210 },
+    { key: "warn", name: "주의", c1: "#FFD600", c2: "#FFF08A", from: 210, to: 270 },
+    { key: "risk", name: "위험", c1: "#FF2A4B", c2: "#FF98AC", from: 270, to: 330 },
+    { key: "danger", name: "매우위험", c1: "#D946EF", c2: "#E879F9", from: 330, to: 390 }
+  ];
+  var ZONE_LABEL_OFF = [12, 12, 4, 10];
+  var GEN = 0, RO = null, LAYOUT = null;
+
+  function d2r(d) { return d * Math.PI / 180; }
+  function zoneAt(deg) {
+    for (var i = 0; i < ZONES.length; i++) {
+      if (deg >= ZONES[i].from && deg < ZONES[i].to) return i;
+    }
+    return deg < A0 ? 0 : 3;
+  }
+  function zoneCenter(i) { return (ZONES[i].from + ZONES[i].to) / 2; }
+  function zoneRange(i) {
+    var z = ZONES[i];
+    return Math.round((z.from - A0) / (A1 - A0) * 100) + " ~ " + Math.round((z.to - A0) / (A1 - A0) * 100) + "%";
+  }
+
+  function mount() {
+    var host = document.getElementById("v16led");
+    var cv = document.getElementById("v16led-canvas");
+    var card = document.getElementById("v16led-card");
+    var cluster = document.getElementById("v16led-cluster");
+    var zname = document.getElementById("v16led-zname");
+    var zval = document.getElementById("v16led-zval");
+    var mark = document.getElementById("v16led-mark");
+    var lgr = document.getElementById("v16led-lgr");
+    if (!host || !cv || !card || !cluster || !zname || !zval) return null;
+    var zitems = host.querySelectorAll("[data-z]");
+    var ctx = cv.getContext("2d");
+    if (!ctx) return null;
+    var baseCv = document.createElement("canvas");
+    var bctx = baseCv.getContext("2d");
+
+    var W = 0, H = 0, DPR = 1, CX = 0, CY = 0, R = 0, T = 0, outer = 0, compact = false;
+    var theta = A0 + 1.5, vel = 0, target = zoneCenter(2), mode = "swing";
+    var tSwing = 0, settleT = 0, idleT = 0, lastTS = 0, curZone = 2;
+    var gen = ++GEN;
+
+    function pt(f, a) { return [CX + R * f * Math.cos(d2r(a)), CY + R * f * Math.sin(d2r(a))]; }
+    function ip(a, d) {
+      var rr = R - d;
+      return [CX + rr * Math.cos(d2r(a)), CY + rr * Math.sin(d2r(a))];
+    }
+    function earc(c, a0, a1) {
+      c.beginPath();
+      c.arc(CX, CY, R, d2r(a0), d2r(a1), false);
+    }
+
+    function layout() {
+      if (gen !== GEN || !cv.isConnected) return;
+      var rect = cv.getBoundingClientRect();
+      DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+      W = Math.max(200, Math.round(rect.width));
+      H = Math.max(110, Math.round(rect.height));
+      cv.width = Math.round(W * DPR);
+      cv.height = Math.round(H * DPR);
+      baseCv.width = cv.width;
+      baseCv.height = cv.height;
+      compact = (H / W) > 0.35;
+      if (compact) {
+        T = Math.max(4.4, Math.min(6.4, H * 0.029));
+        outer = T * 0.925;
+        var topPad = Math.max(4, H * 0.024);
+        R = (H * 0.745 - topPad) / 1.5 - outer;
+        CY = topPad + outer + R;
+        CX = W / 2;
+      } else {
+        T = Math.max(4.2, Math.min(7.4, H * 0.048));
+        outer = T * 0.925;
+        var pad = Math.max(3, H * 0.03);
+        R = (H - pad * 2) / 1.5 - outer;
+        CY = pad + outer + R;
+        CX = Math.max(12, H * 0.11) + outer + R;
+      }
+      card.style.setProperty("--ld-hud-l", Math.round(CX + R + outer + Math.max(12, H * 0.1)) + "px");
+      drawBase();
+    }
+
+    function tickLen(major) { return major ? R * 0.115 : R * 0.066; }
+    function tickIn(a, major) { return T * 0.38 + tickLen(major); }
+    function numSize() { return Math.max(8.5, Math.min(12, R * 0.118)); }
+    function zoneSize() { return Math.max(9, Math.min(13.5, R * 0.132)); }
+
+    function drawBase() {
+      var c = bctx;
+      c.setTransform(DPR, 0, 0, DPR, 0, 0);
+      c.clearRect(0, 0, W, H);
+      c.lineCap = "butt";
+
+      earc(c, A0, A1);
+      c.lineWidth = T * 1.85;
+      c.strokeStyle = "rgba(14,24,38,0.95)";
+      c.stroke();
+
+      for (var i = 0; i < ZONES.length; i++) {
+        var z = ZONES[i];
+        c.save();
+        earc(c, z.from + 0.6, z.to - 0.6);
+        c.lineWidth = T * 1.45;
+        c.strokeStyle = z.c1;
+        c.globalAlpha = 0.13;
+        c.shadowColor = z.c1;
+        c.shadowBlur = Math.max(12, R * 0.22);
+        c.stroke();
+        c.restore();
+
+        c.save();
+        earc(c, z.from + 0.9, z.to - 0.9);
+        c.lineWidth = T * 0.42;
+        c.strokeStyle = z.c1;
+        c.globalAlpha = 0.92;
+        c.shadowColor = z.c1;
+        c.shadowBlur = Math.max(8, R * 0.12);
+        c.stroke();
+        c.restore();
+
+        c.save();
+        earc(c, z.from + 1.6, z.to - 1.6);
+        c.lineWidth = T * 0.16;
+        c.strokeStyle = z.c2;
+        c.globalAlpha = 0.55;
+        c.shadowColor = z.c2;
+        c.shadowBlur = Math.max(5, R * 0.07);
+        c.stroke();
+        c.restore();
+      }
+
+      for (var a = A0; a <= A1; a += 3) {
+        var major = ((a - A0) % 15 === 0);
+        var p2 = ip(a, T * 0.38);
+        var p1 = ip(a, tickIn(a, major));
+        c.beginPath();
+        c.moveTo(p1[0], p1[1]);
+        c.lineTo(p2[0], p2[1]);
+        c.lineWidth = major ? Math.max(1.5, R * 0.019) : Math.max(0.9, R * 0.0085);
+        c.strokeStyle = major ? "rgba(196,222,247,0.55)" : "rgba(146,178,208,0.30)";
+        c.stroke();
+      }
+
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      var fn = numSize();
+      c.font = "600 " + fn.toFixed(1) + "px 'Segoe UI',system-ui,sans-serif";
+      c.lineJoin = "round";
+      for (var k = 0; k <= 8; k++) {
+        var ang = A0 + k * 30;
+        var pn = pt(0.74, ang);
+        c.lineWidth = fn * 0.34;
+        c.strokeStyle = "rgba(4,8,14,0.72)";
+        c.strokeText(String(k), pn[0], pn[1]);
+        c.fillStyle = "rgba(160,204,238,0.68)";
+        c.fillText(String(k), pn[0], pn[1]);
+      }
+
+      for (var b = 1; b < ZONES.length; b++) {
+        var zb = ZONES[b];
+        var pa = ip(zb.from, T * 1.45);
+        var pb = ip(zb.from, -T * 0.65);
+        c.save();
+        c.beginPath();
+        c.moveTo(pa[0], pa[1]);
+        c.lineTo(pb[0], pb[1]);
+        c.lineWidth = Math.max(2, R * 0.024);
+        c.strokeStyle = zb.c2;
+        c.shadowColor = zb.c1;
+        c.shadowBlur = Math.max(7, R * 0.1);
+        c.globalAlpha = 0.9;
+        c.stroke();
+        c.restore();
+      }
+
+      var fs = zoneSize();
+      c.font = "800 " + fs.toFixed(1) + "px 'Malgun Gothic','Noto Sans KR',sans-serif";
+      c.lineJoin = "round";
+      for (var m = 0; m < ZONES.length; m++) {
+        var zm = ZONES[m];
+        var pl = pt(0.50, zm.from + ZONE_LABEL_OFF[m]);
+        c.save();
+        c.lineWidth = fs * 0.30;
+        c.strokeStyle = "rgba(3,6,10,0.62)";
+        c.strokeText(zm.name, pl[0], pl[1]);
+        c.fillStyle = zm.c1;
+        c.globalAlpha = 0.92;
+        c.shadowColor = zm.c1;
+        c.shadowBlur = Math.max(6, R * 0.09);
+        c.fillText(zm.name, pl[0], pl[1]);
+        c.restore();
+      }
+    }
+
+    function drawHalo(i, tms) {
+      var z = ZONES[i];
+      var c = ctx;
+      var pulse = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(tms / 420));
+
+      c.save();
+      earc(c, z.from + 0.9, z.to - 0.9);
+      c.lineWidth = T * 1.55;
+      c.strokeStyle = z.c1;
+      c.globalAlpha = 0.10 + 0.06 * pulse;
+      c.shadowColor = z.c1;
+      c.shadowBlur = Math.max(16, R * 0.26);
+      c.stroke();
+      c.restore();
+
+      c.save();
+      earc(c, z.from + 0.5, z.to - 0.5);
+      c.lineWidth = T * 0.50;
+      c.strokeStyle = z.c1;
+      c.globalAlpha = 1;
+      c.shadowColor = z.c1;
+      c.shadowBlur = Math.max(12, R * 0.18);
+      c.stroke();
+      c.restore();
+
+      c.save();
+      earc(c, z.from + 1.4, z.to - 1.4);
+      c.lineWidth = T * 0.17;
+      c.strokeStyle = "#ffffff";
+      c.globalAlpha = 0.30 + 0.30 * pulse;
+      c.shadowColor = z.c2;
+      c.shadowBlur = Math.max(6, R * 0.08);
+      c.stroke();
+      c.restore();
+
+      c.save();
+      c.lineCap = "round";
+      for (var a = Math.ceil((z.from + 3) / 3) * 3; a < z.to - 1; a += 3) {
+        var major = ((a - A0) % 15 === 0);
+        var p2 = ip(a, T * 0.38);
+        var p1 = ip(a, tickIn(a, major));
+        c.beginPath();
+        c.moveTo(p1[0], p1[1]);
+        c.lineTo(p2[0], p2[1]);
+        c.lineWidth = major ? Math.max(1.8, R * 0.023) : Math.max(1.1, R * 0.011);
+        c.strokeStyle = major ? z.c2 : z.c1;
+        c.globalAlpha = major ? 0.95 : 0.62;
+        c.shadowColor = z.c1;
+        c.shadowBlur = Math.max(5, R * 0.07);
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    function drawNeedle() {
+      var z = ZONES[curZone];
+      var c = ctx;
+      var rad = d2r(theta);
+      var ux = Math.cos(rad), uy = Math.sin(rad);
+      var px = -uy, py = ux;
+      var L = R;
+      var rTip = L * 0.66, rTail = Math.min(L * 0.175, H * 0.2);
+      var hw = Math.min(L * 0.058, H * 0.055), tw = Math.min(L * 0.021, H * 0.02), sx = L * 0.14;
+      var tx = CX + ux * rTip, ty = CY + uy * rTip;
+      var ax = CX + ux * sx, ay = CY + uy * sx;
+
+      c.save();
+      c.beginPath();
+      c.moveTo(tx, ty);
+      c.lineTo(ax + px * hw, ay + py * hw);
+      c.lineTo(CX - ux * rTail + px * tw, CY - uy * rTail + py * tw);
+      c.lineTo(CX - ux * rTail - px * tw, CY - uy * rTail - py * tw);
+      c.lineTo(ax - px * hw, ay - py * hw);
+      c.closePath();
+      c.fillStyle = z.c1;
+      c.shadowColor = z.c1;
+      c.shadowBlur = Math.max(14, R * 0.2);
+      c.globalAlpha = 0.95;
+      c.fill();
+      c.globalAlpha = 1;
+      c.shadowBlur = 0;
+      c.lineWidth = Math.max(1, L * 0.007);
+      c.strokeStyle = z.c2;
+      c.globalAlpha = 0.85;
+      c.stroke();
+
+      c.beginPath();
+      c.moveTo(CX + ux * rTip * 0.99, CY + uy * rTip * 0.99);
+      c.lineTo(CX + ux * L * 0.21, CY + uy * L * 0.21);
+      c.lineWidth = Math.max(1.2, L * 0.011);
+      c.strokeStyle = "#ffffff";
+      c.globalAlpha = 0.55;
+      c.shadowColor = z.c2;
+      c.shadowBlur = Math.max(8, R * 0.1);
+      c.stroke();
+      c.restore();
+
+      var HR = Math.max(7, Math.min(13, R * 0.115));
+      c.save();
+      var g = c.createRadialGradient(CX - HR * 0.2, CY - HR * 0.3, HR * 0.05, CX, CY, HR);
+      g.addColorStop(0, "#2c3a4c");
+      g.addColorStop(0.55, "#111a25");
+      g.addColorStop(1, "#070c13");
+      c.beginPath();
+      c.arc(CX, CY, HR, 0, Math.PI * 2);
+      c.fillStyle = g;
+      c.shadowColor = "rgba(0,0,0,.9)";
+      c.shadowBlur = 8;
+      c.fill();
+
+      c.beginPath();
+      c.arc(CX, CY, HR, 0, Math.PI * 2);
+      c.lineWidth = Math.max(1.4, HR * 0.12);
+      c.strokeStyle = z.c1;
+      c.globalAlpha = 0.9;
+      c.shadowColor = z.c1;
+      c.shadowBlur = Math.max(8, R * 0.1);
+      c.stroke();
+
+      c.globalAlpha = 1;
+      c.beginPath();
+      c.arc(CX, CY, HR * 0.32, 0, Math.PI * 2);
+      c.fillStyle = z.c2;
+      c.shadowColor = z.c1;
+      c.shadowBlur = Math.max(9, R * 0.11);
+      c.fill();
+      c.restore();
+    }
+
+    function applyZone(i) {
+      if (i === curZone) return;
+      curZone = i;
+      var z = ZONES[i];
+      host.style.setProperty("--ld-zc", z.c1);
+      zname.textContent = z.name;
+      if (lgr) lgr.textContent = zoneRange(i);
+      for (var k = 0; k < zitems.length; k++) {
+        if (zitems[k].getAttribute("data-z") === String(i)) zitems[k].classList.add("on");
+        else zitems[k].classList.remove("on");
+      }
+    }
+
+    function step(dt) {
+      if (mode === "swing") {
+        var k = 64, zeta = 0.16;
+        var cdamp = 2 * zeta * Math.sqrt(k);
+        var acc = -k * (theta - target) - cdamp * vel;
+        vel += acc * dt;
+        theta += vel * dt;
+        if (theta > A1) { theta = A1; vel = -vel * 0.45; }
+        if (theta < A0) { theta = A0; vel = -vel * 0.45; }
+        tSwing += dt;
+        var near = Math.abs(theta - target) < 14 && Math.abs(vel) < 55;
+        if ((tSwing > 2.35 && near) || tSwing > 3.15) {
+          mode = "settle";
+          settleT = 0;
+        }
+      } else if (mode === "settle") {
+        settleT += dt;
+        theta += (target - theta) * Math.min(1, dt * 15);
+        vel = 0;
+        if (Math.abs(target - theta) < 0.35 || settleT > 0.5) {
+          theta = target;
+          mode = "idle";
+          idleT = 0;
+        }
+      } else {
+        idleT += dt;
+        var zi = zoneAt(target);
+        var zz = ZONES[zi];
+        var w = 0.95 * Math.sin(idleT * 1.9) + 0.45 * Math.sin(idleT * 3.1 + 1.1);
+        var ang = target + w;
+        theta = Math.max(zz.from + 7, Math.min(zz.to - 7, ang));
+      }
+    }
+
+    function frame(ts) {
+      if (gen !== GEN || !cv.isConnected) return;
+      if (!lastTS) lastTS = ts;
+      var dt = (ts - lastTS) / 1000;
+      lastTS = ts;
+      if (dt > 0.05) dt = 0.05;
+      if (dt < 0) dt = 0;
+
+      if (mode === "swing" || mode === "settle" || mode === "idle") step(dt);
+
+      var zi = zoneAt(theta);
+      if (mode === "idle") zi = zoneAt(target);
+      applyZone(zi);
+
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(baseCv, 0, 0, W, H);
+      drawHalo(zi, ts);
+      drawNeedle();
+
+      var pct = Math.max(0, Math.min(100, (theta - A0) / (A1 - A0) * 100));
+      zval.textContent = String(Math.round(pct));
+      if (mark) mark.style.left = pct.toFixed(2) + "%";
+
+      requestAnimationFrame(frame);
+    }
+
+    function ignite(deg) {
+      target = deg;
+      theta = A0 + 1.5;
+      vel = 0;
+      mode = "swing";
+      tSwing = 0;
+      idleT = 0;
+      lastTS = 0;
+    }
+
+    window.__v16led = {
+      theta: function () { return theta; },
+      target: function () { return target; },
+      mode: function () { return mode; },
+      zone: function () { return curZone; },
+      zoneName: function () { return zname.textContent; },
+      replay: function () { ignite(zoneCenter(2)); },
+      layout: function () { try { layout(); } catch (e) { } },
+      geom: function () {
+        return { w: W, h: H, cx: CX, cy: CY, r: R, rx: R, ry: R, t: T, outer: outer, compact: compact };
+      }
+    };
+
+    if (RO) { try { RO.disconnect(); } catch (e) { } RO = null; }
+    if (window.ResizeObserver) {
+      RO = new ResizeObserver(function () { try { layout(); } catch (e) { } });
+      RO.observe(card);
+    }
+    LAYOUT = layout;
+    layout();
+    ignite(zoneCenter(2));
+    requestAnimationFrame(frame);
+    return window.__v16led;
+  }
+
+  window.__v16ledMount = mount;
+  window.addEventListener("resize", function () {
+    if (typeof LAYOUT === "function") { try { LAYOUT(); } catch (e) { } }
+  });
 })();
 </script>
 </body>

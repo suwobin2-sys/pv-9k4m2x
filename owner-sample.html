@@ -597,7 +597,7 @@ button{font-family:inherit;}
   .counter .cnow{font-size:21px;}
 }
 @media (prefers-reduced-motion:reduce){
-  .stn.now .cap,.stn.fee .cap,.stn .big-free,.stn .big-fee,.stn .tap,.sec-t-map .mk-note{animation:none !important;}
+  .stn.now .cap,.stn.fee .cap,.stn .big-free,.stn .big-fee,.stn .tap,.sec-t-map .mk-note,.stn .when-line.obj-blink .when,.stn .when-line.obj-blink .obj-paren{animation:none !important;}
   .flow{animation:none !important;}
   .chev{display:none;}
 }
@@ -1159,7 +1159,7 @@ body.no-anim #rails .train{display:none;}
 .strategy-body{padding:2px 4px 4px; text-align:left;}
 
 
-.srow.top{grid-template-columns:repeat(7,minmax(0,1fr)); padding-right:0; margin-bottom:84px;}
+.srow.top{grid-template-columns:0.75fr 0.75fr 0.75fr 1.50fr 1.50fr 0.84fr 0.84fr; padding-right:0; margin-bottom:84px;}
 .srow.bot{grid-template-columns:repeat(7,minmax(0,1fr)); padding-right:0;}
 .rail-blank{display:block;}
 .stn{grid-template-rows:126px 52px auto;}
@@ -1578,6 +1578,14 @@ body.no-anim #rails .train{display:none;}
 .map-card.navy .stn.past .sub2{color:#8DA0B7;}
 .map-card.navy .stn .under .nmcap{color:#DCE6F4;}
 .map-card.navy .stn.past .under .nmcap{color:#A6B5C8;}
+.stn .obj-paren{display:inline-block; font-size:11px; font-weight:800; letter-spacing:-.02em; color:#16202E; white-space:nowrap; line-height:1.2;}
+.map-card.navy .stn .obj-paren{color:#E7EEF8;}
+.map-card.navy .stn.past .obj-paren{color:#9AAABF;}
+.stn .when-line.obj-blink .when,.stn .when-line.obj-blink .obj-paren{color:#FF5A4F; animation:blinkSoft 1.3s ease-in-out infinite;}
+.map-card.navy .stn .when-line.obj-blink .when,.map-card.navy .stn .when-line.obj-blink .obj-paren{color:#FF5A4F;}
+@media (max-width:1099px){
+  .stn .obj-paren{font-size:12.4px;}
+}
 .map-card.navy .stn .big-free{color:#FF9A90;}
 .map-card.navy .stn .big-fee,.map-card.navy .stn.fee .when{color:#F6A6CD;}
 .map-card.navy .stn .big-fee .fee-sub,.map-card.navy .counter .cnow-sub{color:#EFA6C6;}
@@ -1870,7 +1878,7 @@ html.adm .qa-q{padding-left:10px;}
   
 
 
-  .stn[data-k="4"] .when-line,.stn[data-k="5"] .when-line{justify-content:center; align-items:center;}
+  .stn[data-k="4"] .when-line,.stn[data-k="5"] .when-line{justify-content:center; align-items:center; gap:4px;}
   
 
 
@@ -2624,6 +2632,392 @@ function setCaseData(rec) {
   FIXED_ANCHOR = rec.decision || null;
 }
 
+var KDH = (function () {
+  var D2R = Math.PI / 180;
+  function sind(x) { return Math.sin(x * D2R); }
+
+  function newMoonJDE(k) {
+    var T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+    var jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2
+            - 0.000000150 * T3 + 0.00000000073 * T4;
+    var E = 1 - 0.002516 * T - 0.0000074 * T2;
+    var M = 2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3;
+    var Mp = 201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4;
+    var F = 160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4;
+    var Om = 124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3;
+    var c = -0.40720 * sind(Mp) + 0.17241 * E * sind(M) + 0.01608 * sind(2 * Mp)
+      + 0.01039 * sind(2 * F) + 0.00739 * E * sind(Mp - M) - 0.00514 * E * sind(Mp + M)
+      + 0.00208 * E * E * sind(2 * M) - 0.00111 * sind(Mp - 2 * F)
+      - 0.00057 * sind(Mp + 2 * F) + 0.00056 * E * sind(2 * Mp + M)
+      - 0.00042 * sind(3 * Mp) + 0.00042 * E * sind(M + 2 * F)
+      + 0.00038 * E * sind(M - 2 * F) - 0.00024 * E * sind(2 * Mp - M)
+      - 0.00017 * sind(Om) - 0.00007 * sind(Mp + 2 * M)
+      + 0.00004 * sind(2 * Mp - 2 * F) + 0.00004 * sind(3 * M)
+      + 0.00003 * sind(Mp + M - 2 * F) + 0.00003 * sind(2 * Mp + 2 * F)
+      - 0.00003 * sind(Mp + M + 2 * F) + 0.00003 * sind(Mp - M + 2 * F)
+      - 0.00002 * sind(Mp - M - 2 * F) - 0.00002 * sind(3 * Mp + M)
+      + 0.00002 * sind(4 * Mp);
+    var A = [299.77 + 0.107408 * k - 0.009173 * T2, 251.88 + 0.016321 * k,
+      251.83 + 26.651886 * k, 349.42 + 36.412478 * k, 84.66 + 18.206239 * k,
+      141.74 + 53.303771 * k, 207.14 + 2.453732 * k, 154.84 + 7.306860 * k,
+      34.52 + 27.261239 * k, 207.19 + 0.121824 * k, 291.34 + 1.844379 * k,
+      161.72 + 24.198154 * k, 239.56 + 25.513099 * k, 331.55 + 3.592518 * k];
+    var AC = [0.000325, 0.000165, 0.000164, 0.000126, 0.000110, 0.000062, 0.000060,
+      0.000056, 0.000047, 0.000042, 0.000040, 0.000037, 0.000035, 0.000023];
+    for (var i = 0; i < 14; i++) c += AC[i] * sind(A[i]);
+    return jde + c;
+  }
+
+  var L0 = [[175347046,0,0],[3341656,4.6692568,6283.07585],[34894,4.6261,12566.1517],
+    [3497,2.7441,5753.3849],[3418,2.8289,3.5231],[3136,3.6277,77713.7715],
+    [2676,4.4181,7860.4194],[2343,6.1352,3930.2097],[1324,0.7425,11506.7698],
+    [1273,2.0371,529.691],[1199,1.1096,1577.3435],[990,5.233,5884.927],
+    [902,2.045,26.298],[857,3.508,398.149],[780,1.179,5223.694],
+    [753,2.533,5507.553],[505,4.583,18849.228],[492,4.205,775.523],
+    [357,2.92,0.067],[317,5.849,11790.629],[284,1.899,796.298],
+    [271,0.315,10977.079],[243,0.345,5486.778],[206,4.806,2544.314],
+    [205,1.869,5573.143],[202,2.458,6069.777],[156,0.833,213.299],
+    [132,3.411,2942.463],[126,1.083,20.775],[115,0.645,0.98],
+    [103,0.636,4694.003],[102,0.976,15720.839],[102,4.267,7.114],
+    [99,6.21,2146.17],[98,0.68,155.42],[86,5.98,161000.69],
+    [85,1.30,6275.96],[85,3.67,71430.70],[80,1.81,17260.15],
+    [79,3.04,12036.46],[75,1.76,5088.63],[74,3.50,3154.69],
+    [74,4.68,801.82],[70,0.83,9437.76],[62,3.98,8827.39],
+    [61,1.82,7084.90],[57,2.78,6286.60],[56,4.39,14143.50],
+    [56,3.47,6279.55],[52,0.19,12139.55],[52,1.33,1748.02],
+    [51,0.28,5856.48],[49,0.49,1194.45],[41,5.37,8429.24],
+    [41,2.40,19651.05],[39,6.17,10447.39],[37,6.04,10213.29],
+    [37,2.57,1059.38],[36,1.71,2352.87],[36,1.78,6812.77],
+    [33,0.59,17789.85],[30,0.44,83996.85],[30,2.74,1349.87],
+    [25,3.16,4690.48]];
+  var L1 = [[628331966747,0,0],[206059,2.678235,6283.07585],[4303,2.6351,12566.1517],
+    [425,1.59,3.523],[119,5.796,26.298],[109,2.966,1577.344],
+    [93,2.59,18849.23],[72,1.14,529.69],[68,1.87,398.15],
+    [67,4.41,5507.55],[59,2.89,5223.69],[56,2.17,155.42],
+    [45,0.40,796.30],[36,0.47,775.52],[29,2.65,7.11],
+    [21,5.34,0.98],[19,1.85,5486.78],[19,4.97,213.30],
+    [17,2.99,6275.96],[16,0.03,2544.31],[16,1.43,2146.17],
+    [15,1.21,10977.08],[12,2.83,1748.02],[12,3.26,5088.63],
+    [12,5.27,1194.45],[12,2.08,4694.00],[11,0.77,553.57],
+    [10,1.30,6286.60],[10,4.24,1349.87],[9,2.70,242.73],
+    [9,5.64,951.72],[8,5.30,2352.87],[6,2.65,9437.76],[6,4.67,4690.48]];
+  var L2 = [[52919,0,0],[8720,1.0721,6283.0758],[309,0.867,12566.152],
+    [27,0.05,3.52],[16,5.19,26.30],[16,3.68,155.42],
+    [10,0.76,18849.23],[9,2.06,77713.77],[7,0.83,775.52],
+    [5,4.66,1577.34],[4,1.03,7.11],[4,3.44,5573.14],
+    [3,5.14,796.30],[3,6.05,5507.55],[3,1.19,242.73],
+    [3,6.12,529.69],[3,0.31,398.15],[3,2.28,553.57],
+    [2,4.38,5223.69],[2,3.75,0.98]];
+  var L3 = [[289,5.844,6283.076],[35,0,0],[17,5.49,12566.15],
+    [3,5.20,155.42],[1,4.72,3.52],[1,5.30,18849.23],[1,5.97,242.73]];
+  var L4 = [[114,3.142,0],[8,4.13,6283.08],[1,3.84,12566.15]];
+  var L5 = [[1,3.14,0]];
+  var LSER = [L0, L1, L2, L3, L4, L5];
+
+  function sunGeo(jde) {
+    var t = (jde - 2451545.0) / 365250.0, s = 0, tp = 1, i, j, ser, v;
+    for (i = 0; i < LSER.length; i++) {
+      ser = LSER[i]; v = 0;
+      for (j = 0; j < ser.length; j++) v += ser[j][0] * Math.cos(ser[j][1] + ser[j][2] * t);
+      s += v * tp; tp *= t;
+    }
+    return (s / 1e8 * 180 / Math.PI) % 360;
+  }
+  function nutDpsi(jde) {
+    var T = (jde - 2451545.0) / 36525.0;
+    var om = 125.04452 - 1934.136261 * T;
+    var ls = 280.4665 + 36000.7698 * T;
+    var lm = 218.3165 + 481267.8813 * T;
+    return (-17.20 * sind(om) - 1.32 * sind(2 * ls) - 0.23 * sind(2 * lm)
+      + 0.21 * sind(2 * om)) / 3600.0;
+  }
+  function sunApp(jde) {
+    var theta = sunGeo(jde) + 180.0;
+    var T = (jde - 2451545.0) / 36525.0;
+    var r = 1.000001018 * (1 - 0.01671123 * Math.cos((357.52911 + 35999.05029 * T) * D2R));
+    var v = (theta + nutDpsi(jde) - 20.4898 / (3600.0 * r)) % 360;
+    return v < 0 ? v + 360 : v;
+  }
+
+  function deltaT(y) {
+    var t, u;
+    if (y < 1900) { u = (y - 1820) / 100.0; return -20 + 32 * u * u; }
+    if (y < 1920) { t = y - 1900; return -2.79 + 1.494119 * t - 0.0598939 * t * t + 0.0061966 * t * t * t - 0.000197 * t * t * t * t; }
+    if (y < 1941) { t = y - 1920; return 21.20 + 0.84493 * t - 0.076100 * t * t + 0.0020936 * t * t * t; }
+    if (y < 1961) { t = y - 1950; return 29.07 + 0.407 * t - t * t / 233 + t * t * t / 2547; }
+    if (y < 1986) { t = y - 1975; return 45.45 + 1.067 * t - t * t / 260 - t * t * t / 718; }
+    if (y < 2005) { t = y - 2000; return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t * t * t + 0.000651814 * t * t * t * t + 0.00002373599 * t * t * t * t * t; }
+    if (y < 2050) { t = y - 2000; return 62.92 + 0.32217 * t + 0.005589 * t * t; }
+    if (y < 2150) { u = (y - 1820) / 100.0; return -20 + 32 * u * u - 0.5628 * (2150 - y); }
+    u = (y - 1820) / 100.0; return -20 + 32 * u * u;
+  }
+
+  function jdToYMD(jd) {
+    var z = jd + 0.5, Z = Math.floor(z), F = z - Z;
+    var alpha = Math.floor((Z - 1867216.25) / 36524.25);
+    var A = Z + 1 + alpha - Math.floor(alpha / 4);
+    var B = A + 1524, C = Math.floor((B - 122.1) / 365.25);
+    var D = Math.floor(365.25 * C), E = Math.floor((B - D) / 30.6001);
+    var day = B - D - Math.floor(30.6001 * E) + F;
+    var month = E < 14 ? E - 1 : E - 13;
+    var year = month > 2 ? C - 4716 : C - 4715;
+    var di = Math.floor(day);
+    return [year, month, di, day - di];
+  }
+  function ordOf(y, m, d) { return Math.floor(Date.UTC(y, m - 1, d) / 86400000); }
+  function ymdOf(ord) {
+    var t = new Date(ord * 86400000);
+    return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()];
+  }
+  function doyOf(y, m, d) {
+    return Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000) + 1;
+  }
+  function jdeToOrd(jde) {
+    var ymd = jdToYMD(jde);
+    var y = ymd[0] + (doyOf(ymd[0], ymd[1], ymd[2]) - 1) / 365.25;
+    var jdUT = jde - deltaT(y) / 86400.0 + 9.0 / 24.0;
+    return Math.floor(jdUT + 0.5) - 2440588;
+  }
+
+  function solarTermJDE(deg, year) {
+    var jan1 = 2451544.5 + (year - 2000) * 365.2422;
+    var jde = jan1 + (((deg - 280.46) % 360 + 360) % 360) / 0.98565;
+    var d = 0;
+    for (var i = 0; i < 24; i++) {
+      d = ((deg - sunApp(jde) + 180) % 360 + 360) % 360 - 180;
+      if (Math.abs(d) < 1e-8) break;
+      jde += d / 0.9856473;
+    }
+    return jde;
+  }
+  var TERM_CACHE = {};
+  function termsOfYear(y) {
+    if (TERM_CACHE[y]) return TERM_CACHE[y];
+    var out = [];
+    for (var deg = 0; deg < 360; deg += 30) out.push(jdeToOrd(solarTermJDE(deg, y)));
+    out.sort(function (a, b) { return a - b; });
+    TERM_CACHE[y] = out;
+    return out;
+  }
+  function majorTermsBetween(a, b) {
+    var out = [], ys = [a && 0], i, j, t, seen = {};
+    var aa = ymdOf(a)[0], bb = ymdOf(b)[0];
+    for (var y = aa - 1; y <= bb + 1; y++) {
+      var ts = termsOfYear(y);
+      for (j = 0; j < ts.length; j++) {
+        t = ts[j];
+        if (t > a && t <= b && !seen[t]) { seen[t] = 1; out.push(t); }
+      }
+    }
+    out.sort(function (p, q) { return p - q; });
+    return out;
+  }
+
+  var NM_CACHE = {}, CYCLE_CACHE = {};
+  function newMoonOrd(k) {
+    if (NM_CACHE[k] === undefined) NM_CACHE[k] = jdeToOrd(newMoonJDE(k));
+    return NM_CACHE[k];
+  }
+  function kNear(ord) {
+    return Math.round((ord - ordOf(2000, 1, 6)) / 29.530588861);
+  }
+  function newMoonOnOrBefore(ord) {
+    var k = kNear(ord);
+    while (newMoonOrd(k) > ord) k -= 1;
+    while (newMoonOrd(k + 1) <= ord) k += 1;
+    return newMoonOrd(k);
+  }
+  var WS_CACHE = {};
+  function winterSolsticeOrd(y) {
+    if (WS_CACHE[y] === undefined) WS_CACHE[y] = jdeToOrd(solarTermJDE(270, y));
+    return WS_CACHE[y];
+  }
+  function cycle(ly) {
+    if (CYCLE_CACHE[ly]) return CYCLE_CACHE[ly];
+    var start = newMoonOnOrBefore(winterSolsticeOrd(ly - 1));
+    var startNext = newMoonOnOrBefore(winterSolsticeOrd(ly));
+    var starts = [start], k = kNear(start), s;
+    while (true) {
+      k += 1; s = newMoonOrd(k);
+      if (s >= startNext) break;
+      starts.push(s);
+    }
+    var n = starts.length, leapIdx = -1, i, b;
+    if (n === 13) {
+      for (i = 1; i < n; i++) {
+        b = (i + 1 < n) ? starts[i + 1] : startNext;
+        if (!majorTermsBetween(starts[i], b - 1).length) { leapIdx = i; break; }
+      }
+      if (leapIdx < 0) leapIdx = 12;
+    }
+    var out = [], num = 11;
+    for (i = 0; i < n; i++) {
+      if (i === leapIdx) out.push([starts[i], num - 1, true]);
+      else { out.push([starts[i], num, false]); num += 1; if (num > 12) num = 1; }
+    }
+    CYCLE_CACHE[ly] = out;
+    return out;
+  }
+  function monthsOfYear(ly) {
+    var out = [], i, x, a = cycle(ly), b = cycle(ly + 1);
+    for (i = 0; i < a.length; i++) if (a[i][1] <= 10) out.push(a[i]);
+    for (i = 0; i < b.length; i++) if (b[i][1] === 11 || b[i][1] === 12) out.push(b[i]);
+    out.sort(function (p, q) { return p[0] - q[0]; });
+    return out;
+  }
+  function lunarMonthStart(ly, month) {
+    var ms = monthsOfYear(ly), i;
+    for (i = 0; i < ms.length; i++) if (ms[i][1] === month && !ms[i][2]) return ms[i][0];
+    return null;
+  }
+  function lunarToOrd(ly, lm, ld) {
+    var s = lunarMonthStart(ly, lm);
+    return s === null ? null : s + ld - 1;
+  }
+
+  var EXTRA = {
+    '1948-05-10': '제헌국회의원 선거일',
+    '2020-04-15': '국회의원 선거일', '2020-08-17': '임시공휴일',
+    '2022-03-09': '대통령 선거일', '2022-06-01': '지방선거일',
+    '2024-04-10': '국회의원 선거일', '2024-10-01': '국군의 날(임시공휴일)',
+    '2025-01-27': '임시공휴일', '2025-06-03': '대통령 선거일',
+    '2026-06-03': '지방선거일', '2028-04-12': '국회의원 선거일'
+  };
+  var HOL_CACHE = {};
+
+  function dow(ord) { return ((ord + 4) % 7 + 7) % 7; }
+
+  function holidaysOfYear(year) {
+    if (HOL_CACHE[year]) return HOL_CACHE[year];
+    var E = [];
+
+    function add(ord, name, ho) { if (ord !== null && ord !== undefined && !isNaN(ord)) E.push([ord, name, ho]); }
+    function D(m, d) { return ordOf(year, m, d); }
+
+    if (year < 1949) { HOL_CACHE[year] = {}; return HOL_CACHE[year]; }
+    add(D(1, 1), '신정', 3);
+    add(D(3, 1), '3·1절', 2);
+    if ((year >= 1949 && year <= 2007) || year >= 2026) add(D(7, 17), '제헌절', 2);
+    add(D(8, 15), '광복절', 2);
+    add(D(10, 3), '개천절', 2);
+    if (year <= 1990 || year >= 2013) add(D(10, 9), '한글날', 2);
+    add(D(12, 25), '기독탄신일', 10);
+    if (year >= 1975) {
+      add(D(5, 5), '어린이날', 7);
+      add(lunarToOrd(year, 4, 8), '부처님오신날', 5);
+    }
+    if (year >= 1956) add(D(6, 6), '현충일', 8);
+    if (year >= 2026) add(D(5, 1), '노동절', 6);
+
+    if (year >= 1989) {
+      var lny = lunarToOrd(year, 1, 1);
+      if (lny !== null) { add(lny - 1, '설날 연휴', 4); add(lny, '설날', 4); add(lny + 1, '설날 연휴', 4); }
+      var tc = lunarToOrd(year, 8, 15);
+      if (tc !== null) { add(tc - 1, '추석 연휴', 9); add(tc, '추석', 9); add(tc + 1, '추석 연휴', 9); }
+    } else if (year >= 1985) {
+      add(lunarToOrd(year, 1, 1), '설날', 4);
+      add(lunarToOrd(year, 8, 15), '추석', 9);
+    } else if (year >= 1949) {
+      add(lunarToOrd(year, 8, 15), '추석', 9);
+    }
+    for (var k in EXTRA) {
+      if (!EXTRA.hasOwnProperty(k)) continue;
+      if (k.slice(0, 4) === String(year)) {
+        var p = k.split('-');
+        add(ordOf(+p[0], +p[1], +p[2]), EXTRA[k], 11);
+      }
+    }
+
+    var byDay = {}, hol = {}, subs = [], ords = [], i, j, d, name, ho, w, x;
+    for (i = 0; i < E.length; i++) {
+      d = E[i][0];
+      if (!byDay[d]) { byDay[d] = []; ords.push(d); }
+      byDay[d].push([E[i][1], E[i][2]]);
+    }
+    ords.sort(function (a, b) { return a - b; });
+    for (i = 0; i < ords.length; i++) {
+      var nm = [];
+      for (j = 0; j < byDay[ords[i]].length; j++) nm.push(byDay[ords[i]][j][0]);
+      hol[ords[i]] = nm.join('+');
+    }
+    function isHol(o) { return dow(o) === 0 || byDay[o] !== undefined || subs.indexOf(o) >= 0; }
+    function place(o, label) {
+      var xx = o + 1;
+      for (var n = 0; n < 60; n++) {
+        if (!isHol(xx) && dow(xx) !== 6 && subs.indexOf(xx) < 0) {
+          subs.push(xx); hol[xx] = '대체공휴일(' + label + ')';
+          return xx;
+        }
+        xx += 1;
+      }
+      return null;
+    }
+    for (i = 0; i < ords.length; i++) {
+      d = ords[i]; w = dow(d);
+      var lst = byDay[d];
+      for (j = 0; j < lst.length; j++) {
+        name = lst[j][0]; ho = lst[j][1];
+        var alt = false;
+        if (ho === 2) { if (year >= 2021 && (w === 0 || (w === 6 && year >= 2023))) alt = true; }
+        else if (ho === 4 || ho === 9) { if (year >= 2014 && w === 0) alt = true; }
+        else if (ho === 5) { if (year >= 2023 && (w === 0 || w === 6)) alt = true; }
+        else if (ho === 6) { if (year >= 2026 && (w === 0 || w === 6)) alt = true; }
+        else if (ho === 7) { if (year >= 2014 && (w === 0 || w === 6)) alt = true; }
+        else if (ho === 10) { if (year >= 2023 && (w === 0 || w === 6)) alt = true; }
+        if (alt) { place(d, name); break; }
+      }
+    }
+
+    for (i = 0; i < ords.length; i++) {
+      d = ords[i]; w = dow(d);
+      if (w === 0 || w === 6) continue;
+      var l2 = byDay[d];
+      if (l2.length < 2) continue;
+      var tgt = false;
+      for (j = 0; j < l2.length; j++) {
+        var hh = l2[j][1];
+        if (hh === 2 || (hh >= 4 && hh <= 7) || hh === 9 || hh === 10) { tgt = true; break; }
+      }
+      if (tgt) place(d, l2[0][0]);
+    }
+    HOL_CACHE[year] = hol;
+    return hol;
+  }
+
+  return { jdToYMD: jdToYMD, ordOf: ordOf, ymdOf: ymdOf, dow: dow,
+           newMoonJDE: newMoonJDE, sunApp: sunApp, solarTermJDE: solarTermJDE,
+           jdeToOrd: jdeToOrd, winterSolsticeOrd: winterSolsticeOrd,
+           lunarToOrd: lunarToOrd, monthsOfYear: monthsOfYear,
+           holidaysOfYear: holidaysOfYear };
+})();
+
+var HOLIDAYS = {};
+function kdHolOf(d) {
+  var y = d.getFullYear();
+  var h = KDH.holidaysOfYear(y);
+  var ord = KDH.ordOf(y, d.getMonth() + 1, d.getDate());
+  var n = h[ord];
+  return n || null;
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function isOff(d) {
+  var w = d.getDay();
+  if (w === 0 || w === 6) return true;
+  var n = kdHolOf(d);
+  if (n) HOLIDAYS[isoOf(d)] = n;
+  return !!n;
+}
+function offName(d) {
+  var w = d.getDay();
+  if (w === 6) return '토요일';
+  if (w === 0) return '일요일';
+  return kdHolOf(d) || '';
+}
+function backToWorkday(d) { var x = new Date(d.getTime()), n = 0; while (isOff(x) && n < 60) { x = addDays(x, -1); n++; } return x; }
+function forwardToWorkday(d) { var x = new Date(d.getTime()), n = 0; while (isOff(x) && n < 60) { x = addDays(x, 1); n++; } return x; }
+
 function initCaseView() {
 var DateU = (function () {
   'use strict';
@@ -2681,6 +3075,11 @@ var D = {
   9:  addA(72),                 
   11: addA(82)                  
 };
+if (CASE.bidPrice > 0 && BASE) {
+  D[4] = backToWorkday(addA(7));
+  D[5] = forwardToWorkday(DateU.addDays(D[4], 7));
+  D[6] = forwardToWorkday(DateU.addDays(D[5], 1));
+}
 var PER = {
   12: { from: addMon(addA(52), 1), to: addMon(addA(52), 2) },    
   13: { from: addMon(addA(52), 2), to: addMon(addA(52), 3) }     
@@ -3106,7 +3505,10 @@ function stationHtml(s) {
   }
 
   
-  var head = '<span class="when-line">' + dcap + '<span class="when">' + whenHtml(s.k) + '</span></span>';
+  var objp = (s.k === 4 || s.k === 5)
+    ? '<span class="obj-paren">(' + (s.k === 4 ? '1차 이의신청' : '2차 이의신청') + ')</span>'
+    : '';
+  var head = '<span class="when-line' + ((s.k === CUR && (s.k === 4 || s.k === 5)) ? ' obj-blink' : '') + '">' + dcap + '<span class="when">' + whenHtml(s.k) + '</span>' + objp + '</span>';
   var lbl = head + nm2 + big + items;
   
 
