@@ -344,6 +344,57 @@ def dm_print(ctx):
     return out
 
 
+MARTIAL_WORD = "비상계엄"
+MARTIAL_CHUNK = 60   # 인쇄면을 한 번에 다 그리면 메모리가 모자라 화면이 죽는다 — 60장씩 나눠 그려서 센다(2026-12-18)
+
+
+def dm_noMartialLaw(ctx):
+    """«비상계엄» 글자 0건 — ① HTML 원문 전체 ② 인쇄면(60장씩 실제로 그려서) 글자."""
+    out = []
+    try:
+        raw = open(ctx["path"], encoding="utf-8", errors="replace").read()
+    except Exception as e:
+        return [("전체", "파일을 읽지 못해 확인하지 못했습니다: %s" % e)]
+    n_raw = raw.count(MARTIAL_WORD)
+    if n_raw:
+        out.append(("전체", "HTML 원문에 «%s» %d곳이 남아 있습니다" % (MARTIAL_WORD, n_raw)))
+    js = """
+    (chunk) => {
+      const W = "비상계엄";
+      const keys = (typeof ITEMS !== 'undefined' && Array.isArray(ITEMS) && ITEMS.length)
+        ? ITEMS.map(x => x.key)
+        : ((typeof RAW !== 'undefined' && Array.isArray(RAW)) ? RAW.map(x => x.key) : []);
+      const pa = document.getElementById('printArea');
+      if (!pa || !keys.length || typeof buildPages !== 'function') return {err: '인쇄면 또는 목록을 찾지 못했습니다'};
+      let hits = 0, pages = 0, len = 0;
+      for (let i = 0; i < keys.length; i += chunk) {
+        buildPages(keys.slice(i, i + chunk));
+        pages += pa.querySelectorAll('.page').length;
+        const t = pa.textContent || '';
+        len += t.length;
+        hits += t.split(W).length - 1;
+      }
+      return {keys: keys.length, pages: pages, printHits: hits, printLen: len};
+    }
+    """
+    try:
+        r = _dom_check(ctx["path"], js, MARTIAL_CHUNK) or {}
+    except Exception as e:
+        return out + [("전체", "인쇄면 글자를 확인하지 못했습니다: %s" % str(e)[:200])]
+    if r.get("err"):
+        return out + [("전체", "인쇄면 글자를 확인하지 못했습니다: %s" % r["err"])]
+    if r.get("keys") and r.get("pages", 0) != r.get("keys"):
+        out.append(("전체", "인쇄면 장수(%s장)가 목록 건수(%s건)와 달라 일부를 확인하지 못했습니다"
+                    % (format(r.get("pages", 0), ","), format(r.get("keys", 0), ","))))
+    if r.get("printHits"):
+        out.append(("전체", "인쇄면 글자에 «%s» %d곳이 남아 있습니다 (인쇄 %d장)"
+                    % (MARTIAL_WORD, r["printHits"], r.get("pages", 0))))
+    _note(ctx, "비상계엄 검사: HTML 원문 %d곳 · 인쇄면 %d곳(인쇄 %d장·글자 %s자·%d장씩 나눠 셈)"
+          % (n_raw, r.get("printHits", 0), r.get("pages", 0),
+             format(r.get("printLen", 0), ","), MARTIAL_CHUNK))
+    return out
+
+
 # 한국 공휴일 (2025~2027 법정공휴일·대체공휴일)
 KR_HOLIDAYS = {
     "2025-01-01", "2025-01-27", "2025-01-28", "2025-01-29", "2025-01-30",
@@ -1534,6 +1585,8 @@ def pre_dateSwitchClean(ctx):
     ① 초기 846 → ② 2026-12-11(67) → ③ «보기» 필터 선택 → ④ 2026-12-14(79, 보기 필터 초기화)
     → ⑤ 다시 2026-12-11(67) → ⑥ 전체 보기(846) → ⑦ 다시 2026-12-11(67) → ⑧⑨ 전체 초기화 뒤 12-14를 거쳐 다시 2026-12-11(67 — 846건 섞임 차단).
     실제 헤드리스 크롬에서 날짜 전환 함수를 그대로 불러 잰다.
+    2026-12-18 밤(개시일 12-15 69건을 더해 846 → 915건): «전체 846건» 고정 대조를 PRE_META.count
+    (실제 전체 건수)로 바꾼다. 12-11 67건·12-14 79건은 그대로 대조한다.
     """
     js = r"""
     () => {
@@ -1562,7 +1615,7 @@ def pre_dateSwitchClean(ctx):
         out.c11 = counts['2026-12-11'] || 0;
         out.c14 = counts['2026-12-14'] || 0;
         let s = st('① 초기');
-        need(s.n === out.total && out.total === 846, '① 처음 열었을 때 전체 목록이 846건이 아닙니다: ' + s.n + '건');
+        need(s.n === out.total && (typeof PRE_META === 'undefined' || out.total === PRE_META.count), '① 처음 열었을 때 전체 목록이 전체 건수(' + out.total + '건)와 다릅니다: ' + s.n + '건');
         need(s.all === true, '① 처음 열었을 때 전체 보기(846건) 상태가 아닙니다');
         v9ApplyDate('2026-12-11');
         s = st('② 2026-12-11');
@@ -1591,7 +1644,7 @@ def pre_dateSwitchClean(ctx):
         need(s.rows === s.n, '⑤ 화면 줄 수(' + s.rows + ')가 목록 건수(' + s.n + ')와 다릅니다');
         if (typeof v49EnterPreAll === 'function') v49EnterPreAll(true);
         s = st('⑥ 전체');
-        need(s.n === out.total && s.n === 846, '⑥ 전체 보기 목록이 846건이 아닙니다: ' + s.n + '건');
+        need(s.n === out.total && (typeof PRE_META === 'undefined' || s.n === PRE_META.count), '⑥ 전체 보기 목록이 전체 건수(' + out.total + '건)와 다릅니다: ' + s.n + '건');
         need(s.all === true, '⑥ 전체 보기 표시가 켜지지 않았습니다');
         v9ApplyDate('2026-12-11');
         s = st('⑦ 2026-12-11');
@@ -5507,6 +5560,8 @@ FUNCS = {
     "dm_routeCheck": (dm_routeCheck, False),
     "dm_holidayDate": (dm_holidayDate, True),
     "dm_print": (dm_print, True),
+    "bid_noMartialLaw": (dm_noMartialLaw, True),
+    "pre_noMartialLaw": (dm_noMartialLaw, True),
     "dm_sortOrder": (dm_sortOrder, True),
     "dm_searchNoDup": (dm_searchNoDup, True),
     "dm_searchOpen": (dm_searchOpen, True),
