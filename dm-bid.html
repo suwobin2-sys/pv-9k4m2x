@@ -43,7 +43,7 @@
   .stat { margin:14px 0 0; font-size:16px; color:#5b6880; text-align:center; min-height:22px; }
   .foot { margin:26px 0 0; padding-top:16px; border-top:1px solid var(--line); font-size:14px; color:#7a8699; text-align:center; line-height:1.6; }
   .hide { display:none !important; }
-  /* 휴대폰(외출 시) — 손가락으로 누르기 좋게, 화면을 넘지 않게 */
+   
   @media (max-width:520px) {
     body { align-items:flex-start; padding:18px 12px; }
     .card { padding:26px 18px 22px; border-radius:16px; }
@@ -117,7 +117,7 @@
   }
 
   function draw(html) {
-    // 원본 우편물 HTML 전체를 그대로 그린다 (주소는 그대로, 검색·인쇄 모두 원본 그대로)
+     
     document.open();
     document.write(html);
     document.close();
@@ -127,7 +127,7 @@
     try {
       if ($("remember").checked) localStorage.setItem(STORE, pw);
       else localStorage.removeItem(STORE);
-    } catch (e) { /* 저장이 막힌 브라우저(사생활 보호 모드)면 그냥 넘어간다 */ }
+    } catch (e) {   }
   }
 
   async function attempt(pw, fromStore) {
@@ -154,7 +154,7 @@
     attempt($("pw").value, false);
   });
 
-  // 다시 열 때: 저장해 둔 비밀번호가 있으면 먼저 조용히 시도한다. 틀리면 지우고 입력창을 보여 준다.
+   
   (function start() {
     var saved = null;
     try { saved = localStorage.getItem(STORE); } catch (e) {}

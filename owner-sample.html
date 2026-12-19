@@ -3049,7 +3049,7 @@ var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 
 
 var BASE = CASE.saleDate ? DateU.parse(CASE.saleDate)
-  : (CASE.claimDate ? addMon(DateU.parse(CASE.claimDate), 3) : null);   // 낙찰 전: 배당요구종기일 + 3개월을 매각기일로 본다(예상)
+  : (CASE.claimDate ? addMon(DateU.parse(CASE.claimDate), 3) : null);    
 
 function addA(n) { return BASE ? DateU.addDays(BASE, n) : null; }   
 function addMon(m, n) {

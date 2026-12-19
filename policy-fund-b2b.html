@@ -89,7 +89,7 @@ input,select,textarea{font:inherit;color:inherit}
 .vhint{font-size:11.5px;font-weight:800;color:var(--ink4)}
 .viewrow .excl{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--ink4);display:flex;align-items:center;gap:5px}
 
-/* ===== 표 (마이페이지·검색 공통) ===== */
+ 
 .tbl{margin-top:9px;background:#fff}
 .th{display:grid;grid-template-columns:var(--cols);grid-template-rows:27px 23px;background:#fff;
   border-top:2px solid #111;border-bottom:2px solid #111;position:sticky;top:var(--top);z-index:20}
@@ -122,7 +122,7 @@ input,select,textarea{font:inherit;color:inherit}
 .rec.y{background:#FFF8DC}
 .rec.p{background:#EFECF8}
 .rec.h{background:#EFECF8}
-/* 폐업·발송 금지 — 번호부터 오른쪽 끝까지 한 줄 전체를 빨간 표시 */
+ 
 .rec.lockrow{background:#FDF1EF}
 .rec.lockrow .num{color:var(--red)}
 .rec.lockrow .nm,.rec.lockrow .v,.rec.lockrow .r2v{color:var(--red)}
@@ -185,7 +185,7 @@ input,select,textarea{font:inherit;color:inherit}
 .b.blue{color:var(--blue);background:var(--bluebg)}
 .b.done{color:#fff;background:var(--blue)}
 
-/* 실행 단추 */
+ 
 .actrow{display:flex;align-items:center;gap:6px;justify-content:center;width:100%;min-width:0}
 .abtn{display:inline-flex;align-items:center;justify-content:center;background:#E9EBEE;
   font-size:12px;font-weight:900;padding:4px 8px;white-space:nowrap;letter-spacing:-0.4px;line-height:1.15;color:#111}
@@ -200,7 +200,7 @@ input,select,textarea{font:inherit;color:inherit}
 .lk:before{content:'';position:absolute;left:2px;top:-4.5px;width:5px;height:5px;
   border:1.6px solid currentColor;border-bottom:none;border-radius:3px 3px 0 0}
 
-/* □DM □메모 □삭제 □완료 □연락 */
+ 
 .rb{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:900;letter-spacing:-.4px;
   color:#1B2026;padding:2px 1px;white-space:nowrap}
 .rb .sq{width:11px;height:11px;box-shadow:inset 0 0 0 1.5px #6B7278;display:inline-block;flex:0 0 11px;background:#fff}
@@ -209,7 +209,7 @@ input,select,textarea{font:inherit;color:inherit}
 .rb.no{color:var(--red)}
 .rb.dim{color:#A2A8AF}
 
-/* 카드 */
+ 
 .cardx{display:flex;gap:14px;background:#F4F7FA;padding:11px 14px 12px 16px;margin:-8px 0 16px 0;position:relative;max-width:1380px}
 .cardx .bar{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--green)}
 .cardx.amber .bar{background:#D99000}
@@ -239,7 +239,7 @@ input,select,textarea{font:inherit;color:inherit}
 .xrow2 .d{font-size:11px;color:var(--ink4);font-weight:800}
 .sbtn2{background:#E9EBEE;font-size:11px;font-weight:900;padding:2px 6px;white-space:nowrap}
 
-/* 바닥 일괄 줄 */
+ 
 .bulk{position:fixed;left:0;right:0;bottom:0;z-index:35;background:#fff;
   display:flex;align-items:center;gap:9px;padding:9px 22px;box-shadow:0 -4px 14px rgba(0,0,0,.10)}
 .bulk .inner{width:min(1600px,100%);margin:0 auto;display:flex;align-items:center;gap:8px;min-width:0}
@@ -252,7 +252,7 @@ input,select,textarea{font:inherit;color:inherit}
 .bbtn.etc{margin-left:4px;background:#fff;box-shadow:inset 0 0 0 1.5px #C9CFD5}
 .bulk .help{margin-left:auto;display:flex;align-items:center;gap:6px}
 
-/* 마이페이지 표 맨 아래 일괄 메뉴 */
+ 
 .bulkrow{display:flex;align-items:center;gap:14px;border-top:2px solid #111;padding:9px 4px 4px 4px;margin-top:2px}
 .bulkrow .bsel{font-size:13px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;min-width:86px}
 .bulkrow .bsel b{font-size:15px}
@@ -260,7 +260,7 @@ input,select,textarea{font:inherit;color:inherit}
 .bulkrow .rb{font-size:12.5px}
 .bulkrow .hint{font-size:11px;font-weight:800;color:var(--ink4);margin-left:auto}
 
-/* 마이페이지 위 요약 */
+ 
 .mtitle{display:flex;align-items:center;gap:12px;padding:8px 0 2px}
 .mtitle h1{font-size:21px;font-weight:900;letter-spacing:-0.7px}
 .mtitle .scan2{background:#111;color:#fff;font-size:12.5px;font-weight:900;height:34px;padding:0 14px;
@@ -301,7 +301,7 @@ input,select,textarea{font:inherit;color:inherit}
 .cell.on{box-shadow:inset 0 -3px 0 var(--blue)}
 .cell.on .cv{color:var(--blue)}
 
-/* 팝업 */
+ 
 .modal{position:fixed;inset:0;z-index:80;background:rgba(17,17,17,.45);display:flex;align-items:flex-start;
   justify-content:center;padding:62px 20px 20px;overflow:auto}
 .modal[hidden]{display:none}
@@ -327,7 +327,7 @@ input,select,textarea{font:inherit;color:inherit}
 .picklist button.wait{color:#9AA1A9}
 .picklist button small{font-size:11px;font-weight:800;color:var(--ink4)}
 
-/* 연락 한곳 */
+ 
 .clist{display:flex;flex-direction:column;margin-top:8px;border-top:1px solid #E1E5E9}
 .clist .crow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #E1E5E9}
 .clist .ck{font-size:12px;font-weight:900;color:var(--ink4);flex:0 0 70px}
@@ -644,7 +644,7 @@ input,select,textarea{font:inherit;color:inherit}
     var n = noteOf(r);
     return r.hf !== '정상' || !!r.tx || n === '수신거부' || n === '발송 금지';
   }
-  /* 검색 줄 상태 — 흰 / 회색 / 노랑 / 연보라, 발송 금지는 글씨 빨강(.lk) */
+   
   function hiddenOf(r) { var o = S.ov[r.biz]; return !!(o && o.hide); }
   function stateOf(r) {
     if (isRej(r) || noteOf(r) === '발송 금지') return 'p';
@@ -671,9 +671,9 @@ input,select,textarea{font:inherit;color:inherit}
   }
   function isProblem(r) { return qrOf(r).indexOf('반송') >= 0 || isRej(r); }
   function isPreSend(r) { return mailOf(r) === ''; }
-  /* 발송 금지 줄 — 폐업·휴업이거나 발송 금지로 표시된 줄 (번호부터 끝까지 빨강) */
+   
   function lockRowOf(r) { var n = noteOf(r); return r.hf !== '정상' || n === '발송 금지'; }
-  /* 한 칸에 붙는 표시 — 발송 금지 / 수신거부 / 타사 상담 진행 중 */
+   
   function tagOf(r) {
     var n = noteOf(r);
     if (lockRowOf(r)) return '<span class="b no">발송 금지</span>';
@@ -694,7 +694,7 @@ input,select,textarea{font:inherit;color:inherit}
   }
   function hasTel(r) { return phoneCount(r) > 0; }
 
-  /* ---- 지역: 시·도 + 시·군·구 (동 단위 표기 없음) ---- */
+   
   var SIDO = {
     '서울특별시': '서울', '서울': '서울', '부산광역시': '부산', '부산': '부산',
     '대구광역시': '대구', '대구': '대구', '인천광역시': '인천', '인천': '인천',
@@ -753,7 +753,7 @@ input,select,textarea{font:inherit;color:inherit}
     var c = (r.tx || s === 'no') ? 'no' : (s === 'ok' ? 'ok' : 'hold');
     return '<i class="dot ' + c + '"></i>';
   }
-  /* 연락처 — 표본값(결정적 생성) */
+   
   function hlq(q, t) {
     q = (q || '').trim();
     var s = esc(t);
@@ -812,7 +812,7 @@ input,select,textarea{font:inherit;color:inherit}
     return out;
   })();
 
-  /* 조건 목록 — 여기에 항목을 더하면 조건 칸이 그대로 늘어난다 */
+   
   var FILTERS = [
     { k: 'ind', label: '① 업종', all: '전체 업종', opts: function () {
       return INDS.map(function (k) { return [k, k]; }); } },
@@ -917,7 +917,7 @@ input,select,textarea{font:inherit;color:inherit}
            '<i class="dn' + (F.sd < 0 ? ' on' : '') + '"></i></span>';
   }
 
-  /* ===== 머리글 : 9칸 · 두 줄 ===== */
+   
   function theadHTML() {
     var h = [];
     h.push('<div class="h rs" style="grid-column:1/2"><span class="chk" data-act="selall"></span></div>');
@@ -1077,7 +1077,7 @@ input,select,textarea{font:inherit;color:inherit}
       '</div></div>';
   }
 
-  /* ===== 보기 5단계 ===== */
+   
   var VIEWS = [
     ['all', '전체'], ['w', '안 본 것'], ['g', '본 것'], ['y', '담은 것'], ['p', '거부한 것']
   ];
@@ -1315,7 +1315,7 @@ input,select,textarea{font:inherit;color:inherit}
       mFoot([{ t: '닫기', act: 'close' }]));
   }
 
-  /* 마이페이지 제목 옆 «내 자료 올리기» — 4가지 방법 */
+   
   function uploadModal() {
     var items = [
       ['엑셀·CSV 파일 대량 올리기', '리멤버 같은 곳에서 받은 명함 엑셀도 그대로 올립니다. 칸 이름만 맞추면 됩니다.', '엑셀·CSV'],
@@ -1332,7 +1332,7 @@ input,select,textarea{font:inherit;color:inherit}
       mFoot([{ t: '닫기', act: 'close' }]));
   }
 
-  /* 연락 한곳 — 전화·이메일·카카오톡·팩스·문자 */
+   
   function contactRows(r) {
     var c = contactsOf(r);
     function row(k, v, go) {
@@ -1354,7 +1354,7 @@ input,select,textarea{font:inherit;color:inherit}
       mFoot([{ t: '닫기', act: 'close' }]));
   }
 
-  /* 검색 줄에서 바로 실행 */
+   
   function quickSend(r, ch) {
     if (lockedOf(r)) { lockedModal(r); return; }
     var o = ov(r);
@@ -1774,7 +1774,7 @@ input,select,textarea{font:inherit;color:inherit}
     o.task = ch === 'DM' ? '발송 완료 · 회신 기다림' : '팩스 확인 · 회신 기다림';
   }
 
-  /* 마이페이지 표 아래 일괄 — 선택한 여러 건 */
+   
   function bulkRowAct(act) {
     var sel = selRows('m');
     if (!sel.length) { toast('먼저 업체를 골라 주세요 (줄 왼쪽 네모)'); return; }
@@ -1789,7 +1789,7 @@ input,select,textarea{font:inherit;color:inherit}
     if (act === 'b-memo' || act === 'b-contact') { bulkMemo(); return; }
   }
 
-  /* 고른 여러 건 «실행» — 팩스·이메일·카카오톡·문자 */
+   
   function bulkExec() {
     var sel = selRows('m');
     if (!sel.length) { toast('먼저 업체를 골라 주세요 (줄 왼쪽 네모)'); return; }
