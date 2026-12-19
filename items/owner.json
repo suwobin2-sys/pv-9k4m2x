@@ -187,6 +187,12 @@
    "이름": "«전남광주» 통일(광주·전남·전광 옛 주소 표기 0건 · 경기 광주시 그대로)",
    "검사": "owner_jeonnamGwangju",
    "차단": true
+  },
+  {
+   "번호": 32,
+   "이름": "경매개시일 DM 날짜·건수 = owner-sample case-pre 색인 일치(빠진 건 0)",
+   "검사": "owner_preSyncWithDm",
+   "차단": true
   }
  ]
 }

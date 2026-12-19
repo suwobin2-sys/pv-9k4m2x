@@ -2259,7 +2259,7 @@ def owner_preCourtKey(ctx):
 PRE_NO_CRED_DATE = "2026-12-10"      # 이 날 원자료(지지옥션 콘솔 수집분)에 «채권자» 칸이 없어 빈 것이 맞다
 PRE_NO_CRED_CASE = {"2026-101589"}   # 11-25 원자료에도 채권자가 없던 1건
 PRE_NO_CLAIM = {                     # 원자료 청구액이 0 또는 «-» 라서 채울 값이 없는 사건
-    "2026-10986", "2026-55337", "2026-509558", "2026-180", "2026-1158",
+    "2026-10986", "2026-55337", "2026-509558", "2026-180", "2026-1158", "2026-8111",
 }
 
 
@@ -2425,6 +2425,120 @@ def owner_preNoRealName(ctx):
     if bad:
         return [("채권자", "개시 건 채권자 실명 미가림 %d곳 — %s" % (len(bad), ", ".join(bad[:5])))]
     return []
+
+
+_DM_PRE_COUNT_RE = re.compile(r'경매개시일\s*(\d+)일치\s*(\d+)건\s*\(([^)]*)\)')
+
+
+def _pre_sync_read_dm():
+    """로컬 downloads 의 경매개시일 DM 원본(PRE_RAW)을 읽는다. 없으면 (None, None).
+    GitHub Actions 처럼 원본이 없는 곳에서는 부르지 않고 meta 로만 대조한다."""
+    cands = [f for f in glob.glob(os.path.join(_ROOT, "downloads", "DM발송_경매개시일용_*.html"))
+             if "백업" not in os.path.basename(f)]
+    for f in sorted(cands, key=lambda p: os.path.getmtime(p), reverse=True):
+        try:
+            s = open(f, encoding="utf-8").read()
+        except Exception:
+            continue
+        i = s.find("var PRE_RAW = ")
+        if i < 0:
+            continue
+        try:
+            arr, _ = json.JSONDecoder().raw_decode(s, s.index("[", i))
+        except Exception:
+            continue
+        if isinstance(arr, list) and arr:
+            return f, arr
+    return None, None
+
+
+def owner_preSyncWithDm(ctx):
+    """IF (경매개시일 우편물(DM)에 들어간 날짜·건수가 owner-sample.html case-pre 색인에 빠짐) → 차단.
+
+    원자료(DM발송_경매개시일용_…html PRE_RAW)의 개시결정일(open) 날짜별 건수와 사건이
+    owner-sample.html 의 case-pre 에 하나도 빠짐없이 들어 있는지 잰다.
+    · 로컬: downloads 의 DM 원본 PRE_RAW 와 날짜별 건수·사건 집합을 그대로 대조
+    · GitHub Actions 처럼 원본 파일이 없는 곳: owner-sample.html 자체 meta(case-db.source)의
+      «경매개시일 N일치 M건(날짜…)» 와 case-pre 의 날짜·건수를 대조 (DM_URL_PASSWORD 없이도 안전)
+    """
+    txt = open(ctx["path"], encoding="utf-8").read()
+    pre, _dates = _pre_tables(txt)
+    if not pre:
+        return [("전체", "case-pre 표가 없음")]
+    own, own_raw = {}, {}
+    no_date = []
+    for r in ctx["cases"]:
+        if not (r[13] == "" and (r[12] or 0) == 0):
+            continue
+        bub = ctx["courts"][r[0]][2]
+        no = r[1]
+        ck = bub + "|" + no
+        v = pre[ck] if ck in pre else pre.get(no)
+        o = str(v.get("o") or "") if isinstance(v, dict) else ""
+        if not o:
+            no_date.append("%s %s" % (ctx["courts"][r[0]][1], no))
+            continue
+        own.setdefault(o, set()).add((bub, no, str(r[2])))
+        own_raw[o] = own_raw.get(o, 0) + 1
+    total_own = sum(own_raw.values())
+    out = []
+    if no_date:
+        out.append(("전체", "개시 건 case-pre 날짜 없음 %d건 — %s" % (len(no_date), ", ".join(no_date[:5]))))
+
+    # ① owner-sample 자체 meta(case-db.source) 와 case-pre 날짜·건수 대조
+    meta = str((ctx.get("db") or {}).get("source") or "")
+    m = _DM_PRE_COUNT_RE.search(meta)
+    if not m:
+        out.append(("meta", "경매개시일 날짜·건수 meta(case-db.source)가 없거나 형식이 다름"))
+    else:
+        mdays, mtotal, mdate_txt = int(m.group(1)), int(m.group(2)), m.group(3)
+        mtokens = [t.strip() for t in mdate_txt.replace("·", " ").split() if t.strip()]
+        mdates = set(t if re.match(r"^\d{4}-\d{2}-\d{2}$", t) else "2026-" + t for t in mtokens)
+        if len(mtokens) != mdays or len(mdates) != mdays:
+            out.append(("meta", "meta 날짜 개수 불일치 — %d일치라는데 날짜 %d개" % (mdays, len(mdates))))
+        if mtotal != total_own:
+            out.append(("meta", "meta 건수 %d건 ≠ case-pre 개시 건수 %d건" % (mtotal, total_own)))
+        miss_d = sorted(mdates - set(own))
+        extra_d = sorted(set(own) - mdates)
+        if miss_d:
+            out.append(("meta", "meta 에는 있으나 case-pre 에 없는 날짜: %s" % ", ".join(miss_d)))
+        if extra_d:
+            out.append(("meta", "case-pre 에는 있으나 meta 에 없는 날짜: %s" % ", ".join(extra_d)))
+
+    # ② DM 원본과 날짜별 건수·사건 집합 대조 (로컬에 원본이 있을 때)
+    dmfile, arr = _pre_sync_read_dm()
+    if arr:
+        dm = {}
+        for x in arr:
+            d = str(x.get("open") or "").replace(".", "-")
+            key = (str(x.get("courtCode") or ""), str(x.get("caseNo") or ""), str(x.get("item") or 1))
+            dm.setdefault(d, set()).add(key)
+        dm_total = sum(len(v) for v in dm.values())
+        diff = []
+        for d in sorted(set(dm) | set(own)):
+            a, b = dm.get(d, set()), own.get(d, set())
+            lack = a - b
+            if lack:
+                ex = ", ".join("%s %s" % (k[0], k[1]) for k in sorted(lack)[:3])
+                diff.append("%s %d건 빠짐(예: %s)" % (d, len(lack), ex))
+            elif len(b) > len(a):
+                diff.append("%s case-pre에 %d건 더 있음(DM %d건)" % (d, len(b) - len(a), len(a)))
+        if dm_total != total_own and not diff:
+            diff.append("전체 DM %d건 ≠ case-pre %d건" % (dm_total, total_own))
+        if diff:
+            out.append(("전체", "DM 개시 날짜·건수가 case-pre 와 어긋남 — " + "; ".join(diff[:5])))
+        if not out:
+            _note(ctx, "경매개시일 DM 대조 — DM 원본 %d건(%d일치) = case-pre %d건(%d일치) · 날짜별 %s"
+                  % (dm_total, len(dm), total_own, len(own),
+                     " · ".join("%s %d" % (d[5:], len(own[d])) for d in sorted(own))))
+        return out
+
+    # 원본이 없는 곳(GitHub Actions) — 자체 meta 대조만 하고 어떻게 확인했는지 밝힌다
+    if not out:
+        _note(ctx, "경매개시일 DM 원본 없음 — owner-sample 자체 meta(case-db.source)와 case-pre 대조 통과: "
+                   "%d일치 %d건(%s)"
+              % (len(own), total_own, " · ".join("%s %d" % (d[5:], len(own[d])) for d in sorted(own))))
+    return out
 
 
 def owner_kakaoScroll(ctx):
@@ -3532,6 +3646,614 @@ def search_incomeCalc(ctx):
                     p.close()
             except Exception:
                 pass
+    return out
+
+
+
+_TEN_OPEN_JS = """(cid) => {
+    try {
+        if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
+        var c = CASES.find(function (x) { return x.id === cid; });
+        if (!c) return 'case_not_found';
+        state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+        document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+        return 'ok';
+    } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+_TEN_EXPAND_JS = """() => {
+    var it = document.getElementById('v16-item-ten');
+    if (!it) return 'no_item';
+    if (!it.classList.contains('open')) it.querySelector('.v16-item-h').click();
+    var w = it.querySelector('.v16-tenwrap');
+    return w ? 'ok' : 'no_wrap';
+}"""
+
+_TEN_ZERO_JS = """() => {
+    var it = document.getElementById('v16-item-ten');
+    if (!it) return {body: '', wrap: false};
+    var b = it.querySelector('.v16-body');
+    return {body: b ? (b.innerText || '') : '', wrap: !!(it.querySelector('.v16-tenwrap')), crit: !!(it.querySelector('.v16-tencrit'))};
+}"""
+
+_TEN_READ_JS = r"""() => {
+  const it = document.getElementById('v16-item-ten');
+  const wrap = it ? it.querySelector('.v16-tenwrap') : null;
+  const out = {hasWrap: !!wrap};
+  if (!wrap) return out;
+  const R = e => { const r = e.getBoundingClientRect(); return {l:r.left, t:r.top, r:r.right, b:r.bottom, w:r.width, h:r.height}; };
+  const cx = r => (r.l + r.r) / 2;
+  const txt = e => e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  const crit = wrap.querySelector('.v16-tencrit');
+  out.crit = !!crit;
+  out.houseT = txt(wrap.querySelector('.v16-tencrit .cgrp.house .v16-cgh'));
+  out.shopT = txt(wrap.querySelector('.v16-tencrit .cgrp.shop .v16-cgh'));
+  out.houseCells = [...wrap.querySelectorAll('.v16-tencrit .cgrp.house .v16-ci')].map(txt);
+  out.shopCells = [...wrap.querySelectorAll('.v16-tencrit .cgrp.shop .v16-ci')].map(txt);
+  const cf = wrap.querySelector('.v16-cfix');
+  out.cfix = txt(cf);
+  out.cfixColor = cf ? getComputedStyle(cf).color : '';
+  const hr = wrap.querySelector('.v16-tenhr');
+  const dates = wrap.querySelector('.v16-tendates');
+  const tbl = wrap.querySelector('.v16-ten');
+  if (hr) {
+    out.hrW = Math.round(R(hr).w * 10) / 10;
+    out.wrapW = Math.round(R(wrap).w * 10) / 10;
+    out.hrGapTop = cf ? Math.round((R(hr).t - R(cf).b) * 10) / 10 : null;
+    out.hrGapBottom = dates ? Math.round((R(dates).t - R(hr).b) * 10) / 10 : null;
+    out.hrBorder = getComputedStyle(hr).borderTopWidth;
+    out.orderOk = !!(crit && cf && dates && tbl && (crit.compareDocumentPosition(hr) & Node.DOCUMENT_POSITION_FOLLOWING) && (hr.compareDocumentPosition(dates) & Node.DOCUMENT_POSITION_FOLLOWING) && (dates.compareDocumentPosition(tbl) & Node.DOCUMENT_POSITION_FOLLOWING));
+  }
+  out.unit = txt(dates ? dates.querySelector('.unit') : null);
+  out.dks = dates ? [...dates.querySelectorAll('.v16-dk')].map(txt) : [];
+  out.dvs = dates ? [...dates.querySelectorAll('.v16-dv')].map(txt) : [];
+  out.table = !!tbl;
+  if (tbl) {
+    const ths = [...tbl.querySelectorAll('thead th')];
+    out.headers = ths.map(t => String(t.textContent || '').replace(/\s+/g, '').trim());
+    const thR = ths.map(R);
+    const dcs = ['.v16-dc.d4', '.v16-dc.d5', '.v16-dc.d6'].map(s => wrap.querySelector(s)).filter(Boolean).map(R);
+    out.pairDiff = (dcs.length === 3 && thR.length === 6 && thR[0].w > 0) ? Math.round(Math.max(...dcs.map((r, i) => Math.abs(cx(r) - cx(thR[i + 3])))) * 100) / 100 : null;
+    out.rows = [...tbl.querySelectorAll('tbody tr.data')].length;
+    out.etc = txt(tbl.querySelector('tr.etc td.who'));
+    out.tot = txt(tbl.querySelector('tr.tot td.who'));
+    out.totCells = tbl.querySelector('tr.tot') ? [...tbl.querySelectorAll('tr.tot td')].map(txt) : [];
+    out.wrapText = wrap.innerText || '';
+    const td0 = tbl.querySelector('tbody td'), th0 = tbl.querySelector('thead th');
+    out.tdBorder = td0 ? [getComputedStyle(td0).borderLeftWidth, getComputedStyle(td0).borderRightWidth].join(',') : '';
+    out.thBorder = th0 ? [getComputedStyle(th0).borderLeftWidth, getComputedStyle(th0).borderRightWidth].join(',') : '';
+    out.tdAlign = td0 ? getComputedStyle(td0).textAlign : '';
+    out.thAlign = th0 ? getComputedStyle(th0).textAlign : '';
+    out.reds = [...tbl.querySelectorAll('tbody td .mv.red')].map(txt);
+    out.thBg = th0 ? getComputedStyle(th0).backgroundColor : '';
+    const trs = [...tbl.querySelectorAll('tbody tr')].map(R);
+    out.rowOverlap = 0;
+    for (let i = 1; i < trs.length; i++) if (trs[i].t < trs[i - 1].b - 0.5) out.rowOverlap++;
+    out.critHrOverlap = !!(crit && hr && R(crit).b > R(hr).t + 0.5);
+    out.hrDatesOverlap = !!(hr && dates && R(hr).b > R(dates).t + 0.5);
+    out.datesHeadOverlap = !!(dates && thR[0].w > 0 && R(dates).b > thR[0].t + 0.5);
+    const w = R(wrap);
+    const clips = [];
+    [...wrap.querySelectorAll('*')].forEach(e => {
+      if (e.children.length === 0 && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) clips.push((e.className || e.tagName) + ':' + (e.textContent || '').trim().slice(0, 20));
+      const r = e.getBoundingClientRect();
+      if (r.width > 0 && (r.right > w.r + 1.5 || r.left < w.l - 1.5)) clips.push('out:' + (e.className || e.tagName) + ':' + (e.textContent || '').trim().slice(0, 20));
+    });
+    out.clips = clips.slice(0, 6);
+    out.clipCount = clips.length;
+  }
+  out.btn = !!it.querySelector('.v16-tenbtn button');
+  out.sw = document.documentElement.scrollWidth;
+  out.cw = document.documentElement.clientWidth;
+  return out;
+}"""
+
+_TEN_MODAL_JS = r"""() => {
+  const m = document.getElementById('v17-tenmodal');
+  if (!m || getComputedStyle(m).display === 'none') return {open: false};
+  const box = m.querySelector('.v17-tenmodal-in');
+  const txt = e => e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  const crit = box.querySelector('.v16-tencrit');
+  const hr = box.querySelector('.v16-tenhr');
+  const tbl = box.querySelector('.v16-ten');
+  return {
+    open: true,
+    title: txt(box.querySelector('#v17-tenmodal-t')),
+    crit: !!crit,
+    houseT: txt(box.querySelector('.v16-tencrit .cgrp.house .v16-cgh')),
+    shopT: txt(box.querySelector('.v16-tencrit .cgrp.shop .v16-cgh')),
+    cfix: txt(box.querySelector('.v16-cfix')),
+    hasHr: !!hr,
+    unit: txt(box.querySelector('.v16-tendates .unit')),
+    dks: [...box.querySelectorAll('.v16-tendates .v16-dk')].map(txt),
+    headers: tbl ? [...tbl.querySelectorAll('thead th')].map(t => String(t.textContent || '').replace(/\s+/g, '').trim()) : [],
+    rows: tbl ? [...tbl.querySelectorAll('tbody tr.data')].length : 0,
+    tot: txt(box.querySelector('tr.tot td.who')),
+    note: txt(box.querySelector('.v16-tennote')),
+    wrapText: box.innerText || '',
+    boxSW: box.scrollWidth, boxCW: box.clientWidth,
+    tblW: tbl ? Math.round(tbl.getBoundingClientRect().width * 10) / 10 : 0
+  };
+}"""
+
+_TEN_SYNTH_JS = r"""() => {
+  const c = JSON.parse(JSON.stringify(CASES.find(x => x.id === '2025타경22180')));
+  c.tenants = [
+    { name: '홍길동', room: '401호', usage: '주거', src: '등기/현황', dep: '3,000만', dep2: '5,000만', depSrc: '목록', dep2Src: '등기', rent: '50만', move: '2020-01-05', fix: '2020-01-06', fix2: '2020-02-07', fixSrc: '목록', fix2Src: '등기', div: '2026-03-01', div2: '2026-02-01', divSrc: '목록', div2Src: '현황' },
+    { name: '김철수', area: '1층 101호', usage: '점포', tags: ['등기', '권리'], dep: '10,000만', rent: '200만', move: '2019-06-01', fix: '-', div: '미신청' },
+    { name: '이영희', dep: '미상', rent: '-', move: '미상', fix: '-', div: '미신청' }
+  ];
+  const info = window.v17.ten(c);
+  const box = document.createElement('div');
+  box.innerHTML = window.v17.tenTable(c, info, false);
+  const rows = [...box.querySelectorAll('tbody tr.data')];
+  const byName = nm => rows.find(r => (r.querySelector('.who .nm') || {}).textContent === nm);
+  const r1 = byName('홍길동'), r2 = byName('김철수'), r3 = byName('이영희');
+  const cellLines = (r, i) => r ? [...r.querySelectorAll('td')[i].querySelectorAll('.ml')].map(e => e.textContent.replace(/\s+/g, ' ').trim()) : [];
+  const cellRed = (r, i) => r ? [...r.querySelectorAll('td')[i].querySelectorAll('.mv.red')].map(e => e.textContent.trim()) : [];
+  const totCells = [...box.querySelectorAll('tr.tot td')].map(td => td.textContent.replace(/\s+/g, ' ').trim());
+  return {
+    rowCount: rows.length,
+    who1: r1 ? r1.querySelector('.who').textContent : '',
+    sub1: r1 && r1.querySelector('.who .sub') ? r1.querySelector('.who .sub').textContent : '',
+    src1: r1 && r1.querySelector('.who .src') ? r1.querySelector('.who .src').textContent : '',
+    dep1: cellLines(r1, 1), depRed1: cellRed(r1, 1),
+    fix1: cellLines(r1, 4), div1: cellLines(r1, 5), divRed1: cellRed(r1, 5),
+    sub2: r2 && r2.querySelector('.who .sub') ? r2.querySelector('.who .sub').textContent : '',
+    src2: r2 && r2.querySelector('.who .src') ? r2.querySelector('.who .src').textContent : '',
+    dep3: cellLines(r3, 1), move3: cellLines(r3, 3), fix3: cellLines(r3, 4), div3: cellLines(r3, 5),
+    totCells: totCells,
+    text: box.innerText || ''
+  };
+}"""
+
+
+def _ten_red_ok(col):
+    m = re.match(r"rgb\((\d+),\s*(\d+),\s*(\d+)\)", col or "")
+    return bool(m) and (int(m.group(1)) - int(m.group(2)) > 60)
+
+
+def _ten_probs(tag, cid, n, exp_reds, r, is_mobile=False):
+    out = []
+    def bad(msg):
+        out.append(("%s %s" % (tag, cid), msg))
+    if not r.get("crit"):
+        return ["기준 블록(.v16-tencrit)이 없습니다"]
+    ht, st = r.get("houseT") or "", r.get("shopT") or ""
+    if not ht.startswith("[주택 최우선]"):
+        bad("«[주택 최우선]» 제목이 없습니다 («%s»)" % ht[:40])
+    if not st.startswith("[상가 최우선]"):
+        bad("«[상가 최우선]» 제목이 없습니다 («%s»)" % st[:40])
+    hc = r.get("houseCells") or []
+    if len(hc) != 2 or not re.search(r"^보증금\s*\S.*만원\s*이하$", hc[0]) or not re.search(r"^보증금일정액\s*\S.*만원$", hc[1]):
+        bad("주택 최우선 칸이 «보증금 …만원 이하»·«보증금일정액 …만원» 2칸이 아닙니다: %s" % hc)
+    sc = r.get("shopCells") or []
+    if len(sc) != 3 or not re.search(r"^적용범위\s*\S.*만원$", sc[0]) or not re.search(r"^보증금\s*\S.*만원\s*이하$", sc[1]) or not re.search(r"^보증금일정액\s*\S.*만원$", sc[2]):
+        bad("상가 최우선 칸이 «적용범위»·«보증금 …만원 이하»·«보증금일정액 …만원» 3칸이 아닙니다: %s" % sc)
+    if (r.get("cfix") or "") != "주) 상가 환산보증금 = 보증금 + (월세 × 100)":
+        bad("상가 환산보증금 주석이 «%s»입니다" % (r.get("cfix") or ""))
+    if not _ten_red_ok(r.get("cfixColor")):
+        bad("상가 환산보증금 주석이 빨간 글씨가 아닙니다(%s)" % (r.get("cfixColor") or ""))
+    if r.get("hrW") is None or abs(float(r.get("hrW") or 0) - float(r.get("wrapW") or 0)) > 1.0:
+        bad("전체 가로 구분선 너비(%s)가 구역 너비(%s)와 다릅니다" % (r.get("hrW"), r.get("wrapW")))
+    if (r.get("hrGapTop") or 0) < 12:
+        bad("구분선 위 여백이 %spx로 좁습니다(12px 이상)" % (r.get("hrGapTop")))
+    if (r.get("hrGapBottom") or 0) < 6:
+        bad("구분선 아래 여백이 %spx로 좁습니다" % (r.get("hrGapBottom")))
+    if (r.get("hrBorder") or "0px") == "0px":
+        bad("구분선이 그려지지 않았습니다")
+    if not r.get("orderOk"):
+        bad("순서가 «최우선 기준 → 가로 구분선 → 기준일 → 표»가 아닙니다")
+    if (r.get("unit") or "") != "(단위:만원)":
+        bad("«(단위:만원)»이 «%s»로 다릅니다" % (r.get("unit") or ""))
+    if r.get("dks") != ["*최선순위설정일", "*경매개시일", "*배당요구종기일"]:
+        bad("기준일 3칸 이름이 다릅니다: %s" % (r.get("dks"),))
+    dvs = r.get("dvs") or []
+    if len(dvs) != 3 or any(not str(x or "").strip() for x in dvs):
+        bad("기준일 3칸 값이 비었습니다: %s" % (dvs,))
+    exp_h = ["점유자(임차인)", "보증금", "월세", "전입일/사업자등록일", "확정일자", "배당요구신청일"]
+    if r.get("headers") != exp_h:
+        bad("표 헤더 6칸이 %s입니다" % (r.get("headers"),))
+    if not is_mobile:
+        pdv = r.get("pairDiff")
+        if pdv is None:
+            bad("기준일 3칸과 표 열의 중심을 재지 못했습니다")
+        elif pdv > 2.0:
+            bad("기준일 3칸이 표 열(전입일·확정일자·배당요구신청일) 중심에서 %.2fpx 어긋납니다" % pdv)
+    if r.get("rows") != min(n, 3):
+        bad("본표 사람 줄이 %s줄입니다(%d명 사건 → %d줄 기대)" % (r.get("rows"), n, min(n, 3)))
+    if (r.get("tot") or "") != "계 %d명" % n:
+        bad("합계 줄이 «%s»입니다(«계 %d명» 기대)" % (r.get("tot") or "", n))
+    if n >= 4 and (r.get("etc") or "") != "기타 %d명" % (n - 3):
+        bad("기타 줄이 «%s»입니다(«기타 %d명» 기대)" % (r.get("etc") or "", n - 3))
+    if n >= 4 and not r.get("btn"):
+        bad("«전체 임차인 보기» 버튼이 없습니다")
+    if n < 4 and (r.get("etc") or ""):
+        bad("%d명 사건에 기타 줄이 있습니다" % n)
+    wt = r.get("wrapText") or ""
+    for w in ("미상", "출처 미확인"):
+        if w in wt:
+            bad("표 안에 «%s» 글씨가 있습니다 — 원본 공란은 공란 그대로 둬야 합니다" % w)
+    if (r.get("tdBorder") or "") != "0px,0px" or (r.get("thBorder") or "") != "0px,0px":
+        bad("표에 세로줄이 있습니다(td %s · th %s)" % (r.get("tdBorder"), r.get("thBorder")))
+    if (r.get("tdAlign") or "") != "center" or (r.get("thAlign") or "") != "center":
+        bad("표 칸 정렬이 가운데가 아닙니다(td %s · th %s)" % (r.get("tdAlign"), r.get("thAlign")))
+    got = sorted(r.get("reds") or [])
+    if got != sorted(exp_reds):
+        bad("빨간 날짜가 %s입니다(기대 %s — 기준일보다 앞선 전입일·종기일 이후 배당요구일만)" % (got, sorted(exp_reds)))
+    if r.get("clips"):
+        bad("칸 넘침·잘림 %d건 — %s" % (r.get("clipCount") or len(r.get("clips")), (r.get("clips") or [""])[0]))
+    if (r.get("sw") or 0) > (r.get("cw") or 0) + 1:
+        bad("가로 넘침(문서 %s > 창 %s)" % (r.get("sw"), r.get("cw")))
+    if r.get("rowOverlap"):
+        bad("표 줄 겹침 %d건" % r.get("rowOverlap"))
+    for k, nm in (("critHrOverlap", "최우선 기준/구분선"), ("hrDatesOverlap", "구분선/기준일"), ("datesHeadOverlap", "기준일/표")):
+        if r.get(k):
+            bad("%s 겹침" % nm)
+    return out
+
+
+def _ten_modal_probs(tag, cid, n, m):
+    if not m.get("open"):
+        return [("%s %s" % (tag, cid), "«전체 임차인 보기»를 눌렀는데 팝업이 열리지 않았습니다")]
+    out = []
+    def bad(msg):
+        out.append(("%s %s 팝업" % (tag, cid), msg))
+    if not m.get("crit") or not m.get("hasHr"):
+        bad("팝업에 최우선 기준 블록·가로 구분선이 없습니다")
+    if not (m.get("houseT") or "").startswith("[주택 최우선]") or not (m.get("shopT") or "").startswith("[상가 최우선]"):
+        bad("팝업에 [주택 최우선]·[상가 최우선]이 없습니다")
+    if (m.get("cfix") or "") != "주) 상가 환산보증금 = 보증금 + (월세 × 100)":
+        bad("팝업의 상가 환산보증금 주석이 «%s»입니다" % (m.get("cfix") or ""))
+    if (m.get("unit") or "") != "(단위:만원)":
+        bad("팝업의 단위가 «%s»입니다" % (m.get("unit") or ""))
+    if m.get("dks") != ["*최선순위설정일", "*경매개시일", "*배당요구종기일"]:
+        bad("팝업의 기준일 3칸 이름이 다릅니다: %s" % (m.get("dks"),))
+    exp_h = ["점유자(임차인)", "보증금", "월세", "전입일/사업자등록일", "확정일자", "배당요구신청일"]
+    if m.get("headers") != exp_h:
+        bad("팝업 표 헤더가 %s입니다" % (m.get("headers"),))
+    if m.get("rows") != n:
+        bad("팝업 사람 줄이 %s줄입니다(%d명 기대)" % (m.get("rows"), n))
+    if (m.get("tot") or "") != "계 %d명" % n:
+        bad("팝업 합계 줄이 «%s»입니다(«계 %d명» 기대)" % (m.get("tot") or "", n))
+    if "빨간색 날짜는 기준일보다 앞선 날이며" not in (m.get("note") or ""):
+        bad("팝업에 빨간 날짜 공통 주석이 없습니다")
+    wt = m.get("wrapText") or ""
+    for w in ("미상", "출처 미확인"):
+        if w in wt:
+            bad("팝업 표 안에 «%s» 글씨가 있습니다" % w)
+    if (m.get("boxSW") or 0) > (m.get("boxCW") or 0) + 1:
+        bad("팝업 안에서 가로로 넘칩니다(%s > %s)" % (m.get("boxSW"), m.get("boxCW")))
+    if (m.get("tblW") or 0) <= 0:
+        bad("팝업에 표가 그려지지 않았습니다")
+    return out
+
+
+def search_tenantNewForm(ctx):
+    """Ⅱ. 점유자(임차인) 현황 새 양식 — [주택 최우선]·[상가 최우선] 나란히·적용범위·빨간 주석·여백+전체 가로 구분선·표 헤더 6칸·(단위:만원)·기준일 3칸 열 중심·원본 공란 그대로(미상·출처 미확인 0)·1명도 계 1명·4명 이상 기타+계+팝업(새 양식)·세로줄 0·가운데 정렬·빨간 날짜·겹침/넘침/잘림/가로넘침 0(PC 1400·1024·모바일 390)을 잰다."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok, nm in [
+        ("주) 상가 환산보증금 = 보증금 + (월세 × 100)", "상가 환산보증금 주석"),
+        ("* 빨간색 날짜는 기준일보다 앞선 날이며, 실제 대항력은 점유 여부 등에 따라 달라질 수 있습니다.", "빨간 날짜 공통 주석"),
+    ]:
+        if tok not in raw:
+            out.append(("새 양식", "«%s»가 파일에 없습니다" % nm))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("새 양식", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    CASES = [("2025타경102711", 0, []), ("2025타경22180", 1, []), ("2025타경1422", 2, ["2022.04.10"]),
+             ("2024타경1234", 7, ["2022.01.10", "2021.11.02"]),
+             ("2025타경54777", 16, ["2021.01.15", "2021.01.15", "2021.01.15"])]
+    pg = None
+    mp = None
+    try:
+        for tag, w, h, is_mob in (("PC 1400", 1400, 1000, False), ("PC 1024", 1024, 900, False), ("모바일 390", 390, 844, True)):
+            kw = {"viewport": {"width": w, "height": h}}
+            if is_mob:
+                kw.update(device_scale_factor=2, is_mobile=True, has_touch=True)
+            pg = _BROWSER.new_page(**kw)
+            errs = []
+            pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(1000)
+            for cid, n, exp_reds in CASES:
+                pg.evaluate("() => { try { if (window.v17TenAllClose) window.v17TenAllClose(); } catch (e) { } }")
+                ok = pg.evaluate(_TEN_OPEN_JS, cid)
+                if ok != "ok":
+                    out.append(("%s %s" % (tag, cid), "사건 화면을 열지 못했습니다(%s)" % ok))
+                    continue
+                pg.wait_for_timeout(850)
+                if n == 0:
+                    pg.wait_for_timeout(150)
+                    z = pg.evaluate(_TEN_ZERO_JS)
+                    if z.get("wrap") or z.get("crit"):
+                        out.append(("%s %s" % (tag, cid), "0명 사건에 새 양식 표·최우선 블록이 그려졌습니다(기존 안내만 있어야 함)"))
+                    if "0원" not in (z.get("body") or "") or "임차인 자체가 없습니다" not in (z.get("body") or ""):
+                        out.append(("%s %s" % (tag, cid), "0명 사건의 기존 안내(«0원입니다. 임차인 자체가 없습니다.»)가 없습니다"))
+                    continue
+                ex = pg.evaluate(_TEN_EXPAND_JS)
+                if ex != "ok":
+                    out.append(("%s %s" % (tag, cid), "점유자(임차인) 현황을 펼치지 못했습니다(%s)" % ex))
+                    continue
+                pg.wait_for_timeout(300)
+                r = pg.evaluate(_TEN_READ_JS)
+                out.extend(_ten_probs(tag, cid, n, exp_reds, r, is_mobile=is_mob))
+                if (tag == "PC 1400" and n in (1, 2, 7, 16)) or (tag == "모바일 390" and n in (1, 7, 16)):
+                    if r.get("crit"):
+                        _note(ctx, "Ⅱ. 점유자(임차인) 현황(%s · %s · %d명): 주택 %s / 상가 %s · 구분선 위 %.0fpx·아래 %.0fpx·너비 %.0fpx/%.0fpx · 헤더 %d칸 · 줄 %s(기타 %s · %s) · 빨간 날짜 %d · 세로줄 %s · 정렬 %s · 클립 %d · 가로넘침 %d"
+                              % (tag, cid, n, " · ".join(r.get("houseCells") or []), " · ".join(r.get("shopCells") or []),
+                                 r.get("hrGapTop") or 0, r.get("hrGapBottom") or 0, r.get("hrW") or 0, r.get("wrapW") or 0,
+                                 len(r.get("headers") or []), r.get("rows"), r.get("etc") or "-", r.get("tot"),
+                                 len(r.get("reds") or []), r.get("tdBorder"), r.get("tdAlign"),
+                                 r.get("clipCount") or 0, max(0, (r.get("sw") or 0) - (r.get("cw") or 0))))
+                if n >= 4 and ((tag == "PC 1400") or (tag == "모바일 390" and cid == "2024타경1234")):
+                    btn = pg.query_selector("#v16-item-ten .v16-tenbtn button")
+                    if not btn:
+                        out.append(("%s %s" % (tag, cid), "«전체 임차인 보기» 단추를 찾지 못했습니다"))
+                    else:
+                        btn.click()
+                        pg.wait_for_timeout(350)
+                        mm = pg.evaluate(_TEN_MODAL_JS)
+                        out.extend(_ten_modal_probs(tag, cid, n, mm))
+                        pg.evaluate("() => { try { if (window.v17TenAllClose) window.v17TenAllClose(); } catch (e) { } }")
+                        pg.wait_for_timeout(150)
+                        closed = pg.evaluate("() => { const m = document.getElementById('v17-tenmodal'); return !m || getComputedStyle(m).display === 'none'; }")
+                        if not closed:
+                            out.append(("%s %s 팝업" % (tag, cid), "«닫기» 뒤에도 팝업이 닫히지 않았습니다"))
+            if errs:
+                out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(errs), str(errs[0])[:80])))
+            if tag == "PC 1400":
+                syn = pg.evaluate(_TEN_SYNTH_JS)
+                if "미상" in (syn.get("text") or "") or "출처 미확인" in (syn.get("text") or ""):
+                    out.append(("공란 원칙", "원본이 공란인 칸에 «미상»·«출처 미확인»이 나옵니다: %s" % (syn.get("text") or "")[:80]))
+                if syn.get("rowCount") != 3:
+                    out.append(("2줄·합계", "시험용 3명 표의 사람 줄이 %s줄입니다" % syn.get("rowCount")))
+                if syn.get("sub1") != "401호/주거임차인" or syn.get("src1") != "등기/현황":
+                    out.append(("호실·권원·출처", "«%s»·«%s»가 «401호/주거임차인»·«등기/현황»이 아닙니다" % (syn.get("sub1"), syn.get("src1"))))
+                if syn.get("sub2") != "1층 101호/점포임차인" or syn.get("src2") != "등기/권리":
+                    out.append(("호실·권원·출처", "«%s»·«%s»가 «1층 101호/점포임차인»·«등기/권리»가 아닙니다" % (syn.get("sub2"), syn.get("src2"))))
+                dep1 = syn.get("dep1") or []
+                if len(dep1) != 2 or "5,000" not in dep1[0] or "3,000" not in dep1[1]:
+                    out.append(("출처 간 불일치 2줄", "보증금 불일치가 «큰 금액 5,000 / 작은 금액 3,000» 두 줄이 아닙니다: %s" % (dep1,)))
+                if syn.get("depRed1"):
+                    out.append(("출처 간 불일치 2줄", "다른 쪽 금액에 빨간 글씨가 붙었습니다: %s" % (syn.get("depRed1"),)))
+                fix1 = syn.get("fix1") or []
+                if len(fix1) != 2 or "2020.02.07" not in fix1[0] or "2020.01.06" not in fix1[1]:
+                    out.append(("출처 간 불일치 2줄", "확정일자 불일치가 두 줄이 아닙니다: %s" % (fix1,)))
+                div1 = syn.get("div1") or []
+                if len(div1) != 2 or "2026.03.01" not in div1[0] or "2026.02.01" not in div1[1]:
+                    out.append(("출처 간 불일치 2줄", "배당요구신청일 불일치가 두 줄이 아닙니다: %s" % (div1,)))
+                if len(syn.get("divRed1") or []) != 2:
+                    out.append(("빨간 날짜", "종기일(2026.01.21) 이후 배당요구일이 빨간 글씨가 아닙니다: %s" % (syn.get("divRed1"),)))
+                tc = syn.get("totCells") or []
+                if len(tc) < 2 or tc[0] != "계 3명" or "15,000" not in tc[1] or "공란 1명 제외" not in tc[1]:
+                    out.append(("합계(큰 금액 기준)", "합계가 «계 3명 · 15,000(공란 1명 제외)»가 아닙니다: %s" % (tc[:3],)))
+                if (syn.get("dep3") or [""])[0] or (syn.get("move3") or [""])[0]:
+                    out.append(("공란 원칙", "원본 공란(보증금·전입일)에 글씨가 들어갔습니다: %s / %s" % (syn.get("dep3"), syn.get("move3"))))
+                if (syn.get("fix3") or [""])[0] != "-" or (syn.get("div3") or [""])[0] != "-":
+                    out.append(("공란 원칙", "원본 공란(확정일자·배당요구신청일)이 «-»가 아닙니다: %s / %s" % (syn.get("fix3"), syn.get("div3"))))
+                # 시험용 표의 기하 검사는 실제 화면과 별개라 생략
+            pg.close()
+        _note(ctx, "Ⅱ. 점유자(임차인) 현황 새 양식: PC 1400·1024·모바일 390 — 0·1·2·7·16명 5사건 + 팝업(7·16명) + 시험용 원자료(2줄 불일치·큰 금액 합계· 호실/권원/출처·빨간 날짜·공란) 통과")
+    except Exception as e:
+        out.append(("새 양식", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        for p in (pg, mp):
+            try:
+                if p is not None:
+                    p.close()
+            except Exception:
+                pass
+    return out
+
+
+def search_cartTenantExamples(ctx):
+    """마이페이지 장바구니 임차인 예시 7건(0·1·2·3·4·10·17명) — 기본 예시 목록 포함·사건번호 옆 «임차인 N명» 배지·클릭 시 Ⅱ. 점유자(임차인) 현황 오류 없이 열림(PC 1400·모바일 390)·기존 localStorage 장바구니에 7건 자동 합류·1페이지 검색 목록 배지."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok, nm in (("tencnt-badge", "«임차인 N명» 배지 CSS"), ("ra_cart_seed_v2", "장바구니 시드 버전 플래그")):
+        if tok not in raw:
+            out.append(("배지·시드", "파일에 %s(«%s»)가 없습니다" % (tok, nm)))
+    CASES7 = [
+        ("2025타경1197", "대구지방법원", 0, []),
+        ("2025타경8582", "대구지방법원", 1, ["2019.08.26"]),
+        ("2026타경100298", "대구지방법원", 2, []),
+        ("2025타경5339", "서울북부지방법원", 3, ["2022.08.08", "2022.08.08"]),
+        ("2025타경13083", "서울남부지방법원", 4, ["2020.11.23", "2020.11.23", "2022.04.22"]),
+        ("2025타경12296", "서울북부지방법원", 10, []),
+        ("2024타경7054", "수원지방법원", 17, []),
+    ]
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("장바구니 예시", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        for tag, w, h, is_mob in (("PC 1400", 1400, 1000, False), ("모바일 390", 390, 844, True)):
+            kw = {"viewport": {"width": w, "height": h}}
+            if is_mob:
+                kw.update(device_scale_factor=2, is_mobile=True, has_touch=True)
+            pg = _BROWSER.new_page(**kw)
+            errs = []
+            pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(1100)
+            # ① 기본 예시 목록 — 새 브라우저(localStorage 비어 있음)에서도 테스트 7건 포함
+            base = pg.evaluate("() => ({ids: batchSavedIds.slice(), flag: (function () { try { return localStorage.getItem('ra_cart_seed_v2'); } catch (e) { return null; } })()})")
+            if not is_mob:
+                # ② 기존 사용자 — localStorage에 옛 장바구니가 저장돼 있고 시드 v2 플래그가 없을 때 7건 자동 합류
+                pg.evaluate("""
+                    () => {
+                      try {
+                        localStorage.removeItem('ra_cart_seed_v2');
+                        localStorage.setItem('ra_cart_cases', JSON.stringify(['수원지방법원|2025타경54777', '제주지방법원|2025타경1970', '인천지방법원|2025타경1422']));
+                      } catch (e) { }
+                    }""")
+                pg.reload(wait_until="load")
+                pg.wait_for_timeout(1100)
+                mg = pg.evaluate("() => ({ids: batchSavedIds.slice(), flag: (function () { try { return localStorage.getItem('ra_cart_seed_v2'); } catch (e) { return null; } })(), saved: (function () { try { return JSON.parse(localStorage.getItem('ra_cart_cases') || '[]'); } catch (e) { return []; } })()})")
+                ids = mg.get("ids") or []
+                for cid, court, n, _r in CASES7:
+                    u = court + "|" + cid
+                    if u not in ids:
+                        out.append((tag + " 기존 장바구니 합류", "«%s»가 기존 장바구니(localStorage ra_cart_cases)에 합류되지 않았습니다" % u))
+                    if u not in (mg.get("saved") or []):
+                        out.append((tag + " 기존 장바구니 합류", "«%s»가 localStorage ra_cart_cases에 저장되지 않았습니다" % u))
+                if mg.get("flag") != "1":
+                    out.append((tag + " 기존 장바구니 합류", "시드 버전 플래그(ra_cart_seed_v2)가 «%s»입니다(«1» 기대)" % mg.get("flag")))
+                if len(ids) != 10:
+                    out.append((tag + " 기존 장바구니 합류", "기존 3건 + 테스트 7건 = 10건이어야 하는데 %d건입니다" % len(ids)))
+            else:
+                for cid, court, n, _r in CASES7:
+                    u = court + "|" + cid
+                    if u not in (base.get("ids") or []):
+                        out.append((tag + " 기본 예시", "«%s»가 기본 장바구니에 없습니다" % u))
+            # ③ 마이페이지 장바구니 목록 — 각 행 사건번호 옆 «임차인 N명» 배지
+            pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+            pg.wait_for_timeout(250)
+            pg.evaluate("() => { if (typeof openMyPage === 'function') openMyPage(); }")
+            pg.wait_for_timeout(750)
+            rows = pg.evaluate("""
+                () => Array.from(document.querySelectorAll('#v4-list-b2b .v4-caserow')).map(r => {
+                  const cb = r.querySelector('input.cbx');
+                  const b = r.querySelector('.tencnt-badge');
+                  return { uid: cb ? (cb.getAttribute('data-uid') || '') : '',
+                           badge: b ? String(b.textContent || '').replace(/\\s+/g, ' ').trim() : '',
+                           txt: String(r.innerText || '') };
+                })""")
+            rmap = {}
+            for r in (rows or []):
+                rmap[r.get("uid") or ""] = r
+            for cid, court, n, _r in CASES7:
+                u = court + "|" + cid
+                r = rmap.get(u)
+                if not r:
+                    out.append((tag + " 장바구니", "«%s» 행이 마이페이지 장바구니에 없습니다" % u))
+                    continue
+                want = "임차인 %d명" % n
+                if r.get("badge") != want:
+                    out.append((tag + " 배지", "«%s» 사건번호 옆 배지가 «%s»입니다(«%s» 기대)" % (cid, r.get("badge") or "(없음)", want)))
+            if is_mob:
+                ov = pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                if (ov or 0) > 1:
+                    out.append((tag + " 장바구니", "마이페이지에서 가로로 넘칩니다(문서 %spx 초과)" % ov))
+            # ④ 각 사건 클릭 → Ⅱ. 점유자(임차인) 현황 + Ⅲ. 예상수익 분석 오류 없이 열림
+            for cid, court, n, exp_reds in CASES7:
+                u = court + "|" + cid
+                ck = pg.evaluate("""
+                    (u) => {
+                      try {
+                        state.mode = 'bidder';
+                        state.v13SkipStage = true;
+                        const rows = Array.from(document.querySelectorAll('#v4-list-b2b .v4-caserow'));
+                        const row = rows.find(r => { const cb = r.querySelector('input.cbx'); return cb && cb.getAttribute('data-uid') === u; });
+                        if (!row) return 'norow';
+                        const btn = row.querySelector('.v4-actions button.primary') || row.querySelector('.v4-actions button') || row.querySelector('button');
+                        if (!btn) return 'nobtn';
+                        btn.click();
+                        state.v13SkipStage = false;
+                        document.querySelectorAll('.modal-bg').forEach(m => { m.style.display = 'none'; });
+                        return 'ok';
+                      } catch (e) { return 'err:' + String(e).slice(0, 120); }
+                    }""", u)
+                if ck != "ok":
+                    out.append((tag + " " + cid, "마이페이지 행의 «권리분석» 단추를 누르지 못했습니다(%s)" % ck))
+                    continue
+                pg.wait_for_timeout(750)
+                cur = pg.evaluate("() => ((typeof state !== 'undefined' && state.curCase) ? state.curCase.id : '')")
+                if cur != cid:
+                    out.append((tag + " " + cid, "«권리분석» 단추를 눌렀는데 열린 사건이 «%s»입니다" % cur))
+                    continue
+                if n == 0:
+                    z = pg.evaluate(_TEN_ZERO_JS)
+                    if z.get("wrap") or z.get("crit"):
+                        out.append((tag + " " + cid, "0명 사건에 새 양식 표·최우선 블록이 그려졌습니다(기존 안내만 있어야 함)"))
+                    if "0원" not in (z.get("body") or "") or "임차인 자체가 없습니다" not in (z.get("body") or ""):
+                        out.append((tag + " " + cid, "0명 사건의 기존 안내(«0원입니다. 임차인 자체가 없습니다.»)가 없습니다"))
+                else:
+                    ex = pg.evaluate(_TEN_EXPAND_JS)
+                    if ex != "ok":
+                        out.append((tag + " " + cid, "점유자(임차인) 현황을 펼치지 못했습니다(%s)" % ex))
+                        continue
+                    pg.wait_for_timeout(280)
+                    r = pg.evaluate(_TEN_READ_JS)
+                    if not r.get("hasWrap"):
+                        out.append((tag + " " + cid, "새 양식 점유자(임차인) 현황(.v16-tenwrap)이 없습니다"))
+                    else:
+                        out.extend(_ten_probs(tag, cid, n, exp_reds, r, is_mobile=is_mob))
+                # Ⅲ. 예상수익 분석
+                sim = pg.evaluate("""() => {
+                    const s = document.getElementById('v16sim');
+                    const sal = document.getElementById('sim-sale');
+                    const root = document.getElementById('v16-root');
+                    return {sim: !!s, sale: sal ? String(sal.value || '') : '',
+                            bad: root ? /undefined|NaN|null/.test(root.innerText || '') : true};
+                }""")
+                if not sim.get("sim"):
+                    out.append((tag + " " + cid, "Ⅲ. 예상수익 분석(#v16sim)이 그려지지 않았습니다"))
+                if sim.get("bad"):
+                    out.append((tag + " " + cid, "결과 화면에 깨진 값(undefined·NaN·null)이 보입니다"))
+                if n != 0:
+                    if not (sim.get("sale") or "").strip() or sim.get("sale") == "0":
+                        out.append((tag + " " + cid, "Ⅲ. 예상수익 분석 «예상매도가»가 비어 있습니다(«%s»)" % sim.get("sale")))
+                if n >= 4:
+                    hasbtn = pg.evaluate("!!document.querySelector('#v16-item-ten .v16-tenbtn button')")
+                    if not hasbtn:
+                        out.append((tag + " " + cid, "«전체 임차인 보기» 단추를 찾지 못했습니다"))
+                    else:
+                        pg.evaluate("() => document.querySelector('#v16-item-ten .v16-tenbtn button').click()")
+                        pg.wait_for_timeout(320)
+                        mm = pg.evaluate(_TEN_MODAL_JS)
+                        out.extend(_ten_modal_probs(tag, cid, n, mm))
+                        pg.evaluate("() => { if (window.v17TenAllClose) window.v17TenAllClose(); }")
+                        pg.wait_for_timeout(120)
+                        closed = pg.evaluate("() => { const m = document.getElementById('v17-tenmodal'); return !m || getComputedStyle(m).display === 'none'; }")
+                        if not closed:
+                            out.append((tag + " " + cid + " 팝업", "«닫기» 뒤에도 팝업이 닫히지 않았습니다"))
+                pg.evaluate("() => { if (typeof openMyPage === 'function' && state.user) openMyPage(); }")
+                pg.wait_for_timeout(420)
+            # ⑤ 1페이지 검색 목록 — 사건번호 옆 «임차인 N명» 배지
+            if not is_mob:
+                for cid, court, n, _r in (CASES7[0], CASES7[2], CASES7[4], CASES7[6]):
+                    pg.evaluate("(q) => { const el = document.getElementById('s-query'); if (el) el.value = q; if (typeof renderSearchList === 'function') renderSearchList(); }", cid)
+                    pg.wait_for_timeout(420)
+                    sr = pg.evaluate("""() => { const r = document.querySelector('#sr-list .sr-row'); if (!r) return null; const b = r.querySelector('.tencnt-badge'); return {uid: r.getAttribute('data-uid') || '', badge: b ? String(b.textContent || '').replace(/\\s+/g, ' ').trim() : ''}; }""")
+                    want_uid = court + "|" + cid
+                    if not sr:
+                        out.append((tag + " 검색 목록", "«%s» 검색 결과 줄이 없습니다" % cid))
+                    elif sr.get("uid") != want_uid:
+                        out.append((tag + " 검색 목록", "«%s» 검색 결과 줄의 사건이 «%s»입니다" % (cid, sr.get("uid"))))
+                    elif sr.get("badge") != "임차인 %d명" % n:
+                        out.append((tag + " 검색 목록 배지", "«%s» 사건번호 옆 배지가 «%s»입니다(«임차인 %d명» 기대)" % (cid, sr.get("badge") or "(없음)", n)))
+                    pg.evaluate("() => { if (typeof closeModal === 'function') closeModal('modal-search-results'); }")
+                    pg.wait_for_timeout(120)
+            if errs:
+                out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(errs), str(errs[0])[:80])))
+            pg.close()
+            pg = None
+        _note(ctx, "마이페이지 장바구니 임차인 예시 7건(0·1·2·3·4·10·17명): PC 1400·모바일 390 — 기본 예시·기존 장바구니 자동 합류·«임차인 N명» 배지·클릭 시 Ⅱ. 점유자(임차인) 현황(0명 안내 포함)·Ⅲ. 예상수익 분석·팝업(4·10·17명)·1페이지 검색 목록 배지 통과")
+    except Exception as e:
+        out.append(("장바구니 예시", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        try:
+            if pg is not None:
+                pg.close()
+        except Exception:
+            pass
     return out
 
 
@@ -6447,6 +7169,7 @@ FUNCS = {
     "owner_preNoExtraRows": (owner_preNoExtraRows, True),
     "owner_preNoDebtorChk": (owner_preNoDebtorChk, True),
     "owner_preNoRealName": (owner_preNoRealName, True),
+    "owner_preSyncWithDm": (owner_preSyncWithDm, True),
     "owner_mapBotPad": (owner_mapBotPad, True),
     "owner_soldHoliday": (owner_soldHoliday, True),
     "owner_objectionBlink": (owner_objectionBlink, True),
@@ -6457,6 +7180,8 @@ FUNCS = {
     "search_works": (search_works, True),
     "search_ledDash": (search_ledDash, True),
     "search_incomeCalc": (search_incomeCalc, True),
+    "search_tenantNewForm": (search_tenantNewForm, True),
+    "search_cartTenantExamples": (search_cartTenantExamples, True),
     "reg_hasCards": (reg_hasCards, True),
     "reg_hasRows": (reg_hasRows, True),
     "reg_verdictMatch": (reg_verdictMatch, True),

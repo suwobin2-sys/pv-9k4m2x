@@ -679,6 +679,8 @@
   .cart-main { flex: 1; min-width: 0; }
   .cart-line1 { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .cart-case { font-size: 13.5px; font-weight: 900; color: var(--navy); }
+  .tencnt-badge { display: inline-block; font-size: 11.4px; font-weight: 800; line-height: 1.5; color: #1B4D9B; background: #EEF3FD; border: 1px solid #C9D6EF; border-radius: 999px; padding: 1px 8px; white-space: nowrap; vertical-align: middle; font-variant-numeric: tabular-nums; }
+  .sr-l1 .tencnt-badge { margin-left: 2px; }
   .cart-addr { font-size: 12.5px; color: #1B5696; font-weight: 700; margin-top: 3px; }
   .cart-meta { font-size: 12px; color: #5F6B7A; margin-top: 2px; }
   .badge-done { background: #EAF6EE; color: var(--g); border: 1px solid #BEE0C9; }
@@ -4913,53 +4915,60 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v16-tenttl {
   margin: 2px 0 8px; font-size: 13.8px; font-weight: 900; color: #2C2B26; letter-spacing: -0.01em;
 }
-:is(#v16-root, #v17-tenmodal) .v16-tenmeta {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2px 18px; padding: 0 0 7px; margin: 0 0 9px;
-  border-bottom: 1px solid #DCD7CB;
-  font-size: 12.7px; color: #3A3830;
-}
-:is(#v16-root, #v17-tenmodal) .v16-tenmeta b { font-weight: 900; color: #0F2238; }
-:is(#v16-root, #v17-tenmodal) .v16-tencap {
-  display: flex; align-items: baseline; gap: 8px;
-  margin: 0 0 6px; font-size: 12.5px; color: #3A3830;
-}
-:is(#v16-root, #v17-tenmodal) .v16-tencap .unit { margin-left: auto; font-weight: 900; color: #6F6858; white-space: nowrap; }
-:is(#v16-root, #v17-tenmodal) .v16-tencap .v16-q { width: 15px; height: 15px; font-size: 10px; line-height: 13px; }
-
+:is(#v16-root, #v17-tenmodal) .v16-tencrit { display: flex; align-items: stretch; gap: 18px; margin: 0 0 2px; }
+:is(#v16-root, #v17-tenmodal) .v16-tencrit .cgrp { min-width: 0; }
+:is(#v16-root, #v17-tenmodal) .v16-tencrit .cgrp.house { flex: 0 0 35%; }
+:is(#v16-root, #v17-tenmodal) .v16-tencrit .cgrp.shop { flex: 1 1 auto; }
+:is(#v16-root, #v17-tenmodal) .v16-cgh { text-align: center; font-size: 13.4px; font-weight: 800; color: #111; padding: 0 0 4px; border-bottom: 1.6px solid #333; line-height: 1.3; }
+:is(#v16-root, #v17-tenmodal) .v16-cgh .cgd { font-weight: 600; font-size: 12.3px; color: #333; }
+:is(#v16-root, #v17-tenmodal) .v16-cgi { display: flex; align-items: flex-start; justify-content: space-around; gap: 4px; padding: 6px 0 0; }
+:is(#v16-root, #v17-tenmodal) .v16-ci { text-align: center; min-width: 0; }
+:is(#v16-root, #v17-tenmodal) .v16-ck { font-size: 12.3px; font-weight: 700; line-height: 1.3; color: #1d1d1d; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-cv { font-size: 15px; font-weight: 700; line-height: 1.42; margin-top: 1px; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-cfix { margin-top: 5px; text-align: center; font-size: 11.8px; font-weight: 700; color: #8a1c12; line-height: 1.35; }
+:is(#v16-root, #v17-tenmodal) .v16-tenhr { height: 0; border: 0; border-top: 1px solid #A9A292; margin: 20px 0 12px; }
+:is(#v16-root, #v17-tenmodal) .v16-tendates { display: grid; grid-template-columns: 24.25% 14.00% 8.00% 18.00% 16.50% 19.25%; align-items: end; margin: 0; }
+:is(#v16-root, #v17-tenmodal) .v16-tendates .unit { grid-column: 1 / 4; align-self: end; text-align: left; font-size: 12.5px; color: #222; padding: 0 0 3px 2px; }
+:is(#v16-root, #v17-tenmodal) .v16-dc { text-align: center; padding: 0 2px; min-width: 0; }
+:is(#v16-root, #v17-tenmodal) .v16-dc.d4 { grid-column: 4; }
+:is(#v16-root, #v17-tenmodal) .v16-dc.d5 { grid-column: 5; }
+:is(#v16-root, #v17-tenmodal) .v16-dc.d6 { grid-column: 6; }
+:is(#v16-root, #v17-tenmodal) .v16-dk { font-size: 12.4px; font-weight: 700; line-height: 1.3; color: #1d1d1d; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-dv { font-size: 14.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-tenscroll { overflow-x: auto; }
-:is(#v16-root, #v17-tenmodal) .v16-ten {
-  width: 100%; border-collapse: collapse; font-size: 12.7px;
-  font-variant-numeric: tabular-nums;
-}
-:is(#v16-root, #v17-tenmodal) .v16-ten th,
-:is(#v16-root, #v17-tenmodal) .v16-ten td { border: 1px solid #E1DAC9; padding: 5px 7px; }
-:is(#v16-root, #v17-tenmodal) .v16-ten th {
-  background: #FAF0D8; font-size: 12.2px; font-weight: 900; color: #2C2B26;
-  text-align: center; white-space: nowrap;
-}
-:is(#v16-root, #v17-tenmodal) .v16-ten th.who,
+:is(#v16-root, #v17-tenmodal) .v16-ten { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 6px; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c1 { width: 24.25%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c2 { width: 14.00%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c3 { width: 8.00%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c4 { width: 18.00%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c5 { width: 16.50%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c6 { width: 19.25%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten th { background: #DFE6F7; font-size: 13.6px; font-weight: 700; color: #141414; padding: 8px 3px; border-top: 1.8px solid #111; border-bottom: 1.2px solid #111; border-left: 0; border-right: 0; text-align: center; line-height: 1.3; word-break: keep-all; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td { border: 0; border-bottom: 1px dotted #5a5a5a; padding: 7px 4px; text-align: center; font-size: 14px; line-height: 1.32; vertical-align: middle; word-break: keep-all; color: #141414; }
+:is(#v16-root, #v17-tenmodal) .v16-ten th.who { text-align: center; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who { text-align: center; }
-:is(#v16-root, #v17-tenmodal) .v16-ten th.num,
-:is(#v16-root, #v17-tenmodal) .v16-ten td.num { text-align: right; white-space: nowrap; }
-:is(#v16-root, #v17-tenmodal) .v16-ten th.dt,
-:is(#v16-root, #v17-tenmodal) .v16-ten td.dt { text-align: center; white-space: nowrap; }
-:is(#v16-root, #v17-tenmodal) .v16-ten td { color: #2C2B26; }
-:is(#v16-root, #v17-tenmodal) .v16-ten td.who .nm { font-weight: 800; }
-:is(#v16-root, #v17-tenmodal) .v16-ten td.who .rm { display: block; margin-top: 1px; font-size: 10.8px; font-weight: 700; color: #8A8577; }
-:is(#v16-root, #v17-tenmodal) .v16-ten td.dt.early { color: #D22B1E; font-weight: 900; }
-:is(#v16-root, #v17-tenmodal) .v16-ten tr.etc td { background: #FCFBF6; color: #4A4840; }
-:is(#v16-root, #v17-tenmodal) .v16-ten tr.tot td { background: #FCFBF6; font-weight: 900; }
-:is(#v16-root, #v17-tenmodal) .v16-ten .sm { margin-left: 3px; font-size: 10.6px; font-weight: 700; color: #8A8577; }
-:is(#v16-root, #v17-tenmodal) .v16-tennote {
-  margin: 6px 0 0; font-size: 11.6px; line-height: 1.6; color: #C4271D; font-weight: 700;
-}
+:is(#v16-root, #v17-tenmodal) .v16-ten td.num, :is(#v16-root, #v17-tenmodal) .v16-ten td.dt { white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .nm { display: block; font-size: 14px; font-weight: 700; line-height: 1.32; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .sub { display: block; font-size: 11.2px; font-weight: 500; color: #2f2f2f; line-height: 1.34; margin-top: 1px; word-break: keep-all; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .src { display: inline-block; margin-top: 2px; font-size: 10.4px; font-weight: 700; color: #2b4a8a; background: #EEF3FD; border: 1px solid #C9D6EF; border-radius: 5px; padding: 0 5px; line-height: 1.55; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td .vl { display: inline-block; text-align: center; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td .ml { display: block; line-height: 1.32; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td .ml + .ml { margin-top: 1px; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td .mv { display: inline; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td .mv.sml { font-size: 10.8px; color: #666; font-weight: 400; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td .ms { font-size: 10.2px; color: #5b6474; font-weight: 500; margin-left: 2px; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td .mv.red { color: #D22B1E; font-weight: 900; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td .sm { display: block; font-size: 10.8px; color: #777; font-weight: 400; margin-top: 1px; }
+:is(#v16-root, #v17-tenmodal) .v16-ten tr.etc td { color: #333; }
+:is(#v16-root, #v17-tenmodal) .v16-ten tr.etc td .nm { font-weight: 600; }
+:is(#v16-root, #v17-tenmodal) .v16-ten tr.tot td { border-top: 1.2px solid #111; border-bottom: 1.8px solid #111; font-weight: 700; }
+:is(#v16-root, #v17-tenmodal) .v16-ten tr.tot td .nm { font-weight: 800; }
+:is(#v16-root, #v17-tenmodal) .v16-tennote { margin: 7px 0 0; font-size: 11.8px; line-height: 1.45; color: #8a1c12; font-weight: 600; }
 #v16-root .v16-tenbtn { margin: 9px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
 
 #v16-root .v16-lead.own { font-weight: 800; }
 #v16-root .v16-lead.take { color: #1B6B45; font-weight: 800; }
 #v16-root .v16-lead.strong { font-weight: 800; }
-
 
 #v17-tenmodal { z-index: 78; }
 :is(#v16-root, #v17-tenmodal) .v16-q {
@@ -4978,41 +4987,40 @@ body.hide-qa .v10-mark { outline: none !important; }
 }
 #v17-tenmodal .v17-tenmodal-lead { margin: 0 0 10px; font-size: 12.4px; color: #6F6858; }
 #v17-tenmodal .v17-tenmodal-foot { margin: 14px 0 0; display: flex; justify-content: flex-end; }
-#v17-tenmodal .v16-ten { font-size: 12.4px; }
-
+#v17-tenmodal .v16-ten { font-size: 13.2px; }
 
 @media (max-width: 640px) {
   #v16-root .v16-bf { grid-template-columns: minmax(46px, auto) 44px auto; column-gap: 6px; }
-  :is(#v16-root, #v17-tenmodal) .v16-tenmeta { grid-template-columns: minmax(0, 1fr); gap: 1px; }
-  :is(#v16-root, #v17-tenmodal) .v16-tencap { flex-wrap: wrap; }
   #v17-tenmodal .v17-tenmodal-in { max-width: 100%; }
-  
+  :is(#v16-root, #v17-tenmodal) .v16-tencrit { flex-direction: column; gap: 10px; }
+  :is(#v16-root, #v17-tenmodal) .v16-tencrit .cgrp.house, :is(#v16-root, #v17-tenmodal) .v16-tencrit .cgrp.shop { flex: 0 0 auto; }
+  :is(#v16-root, #v17-tenmodal) .v16-cgh { font-size: 12.6px; }
+  :is(#v16-root, #v17-tenmodal) .v16-cgh .cgd { font-size: 11.6px; }
+  :is(#v16-root, #v17-tenmodal) .v16-ck { font-size: 11.8px; }
+  :is(#v16-root, #v17-tenmodal) .v16-cv { font-size: 13.6px; }
+  :is(#v16-root, #v17-tenmodal) .v16-tenhr { margin: 14px 0 10px; }
+  :is(#v16-root, #v17-tenmodal) .v16-tendates { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 0; }
+  :is(#v16-root, #v17-tenmodal) .v16-tendates .unit { grid-column: 1 / 4; text-align: right; padding: 0; }
+  :is(#v16-root, #v17-tenmodal) .v16-dc { border: 1px solid #DCE3F2; border-radius: 7px; background: #F7F9FE; padding: 5px 3px; }
+  :is(#v16-root, #v17-tenmodal) .v16-dc.d4, :is(#v16-root, #v17-tenmodal) .v16-dc.d5, :is(#v16-root, #v17-tenmodal) .v16-dc.d6 { grid-column: auto; }
+  :is(#v16-root, #v17-tenmodal) .v16-dk { font-size: 11px; white-space: normal; }
+  :is(#v16-root, #v17-tenmodal) .v16-dv { font-size: 13.2px; }
   :is(#v16-root, #v17-tenmodal) .v16-ten { display: block; width: 100%; min-width: 0; font-size: 12.8px; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten thead { display: none; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten colgroup, :is(#v16-root, #v17-tenmodal) .v16-ten thead { display: none; }
   :is(#v16-root, #v17-tenmodal) .v16-ten tbody { display: block; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten tr {
-    display: block; margin: 0 0 8px; padding: 6px 2px;
-    border: 1px solid #E1DAC9; border-radius: 8px; background: #fff;
-  }
-  :is(#v16-root, #v17-tenmodal) .v16-ten td {
-    display: flex; align-items: baseline; gap: 8px;
-    border: 0; padding: 3px 9px; text-align: right;
-  }
-  :is(#v16-root, #v17-tenmodal) .v16-ten td::before {
-    content: attr(data-l); flex: 0 0 auto;
-    font-size: 11.6px; font-weight: 800; color: #6F6858;
-  }
-  :is(#v16-root, #v17-tenmodal) .v16-ten td.num,
-  :is(#v16-root, #v17-tenmodal) .v16-ten td.dt { justify-content: space-between; text-align: right; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten td.who {
-    justify-content: center; padding: 2px 9px 6px;
-    border-bottom: 1px dashed #EDE7DA; margin: 0 0 3px;
-  }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr { display: block; margin: 0 0 8px; padding: 5px 10px 7px; border: 1px solid #D7DDEA; border-radius: 8px; background: #fff; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border: 0; padding: 3px 0; font-size: 13.6px; text-align: right; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td::before { content: attr(data-l); flex: 0 0 auto; font-size: 12px; font-weight: 700; color: #5b6474; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td.who { display: flex; flex-direction: column; align-items: center; gap: 1px; justify-content: center; font-size: 14.5px; font-weight: 800; border-bottom: 1px dashed #D7DDEA; margin-bottom: 3px; padding: 1px 0 5px; text-align: center; }
   :is(#v16-root, #v17-tenmodal) .v16-ten td.who::before { content: none; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten td.who .nm { font-size: 13.6px; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten tr.etc td,
-  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot td { background: transparent; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot { background: #FCFBF6; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td .vl { text-align: right; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td .ml { display: block; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten td .sm { display: inline; margin-left: 4px; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot { background: #EEF2FB; border-color: #AEBDE0; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot td { border-top: 0; border-bottom: 0; padding: 3px 0; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot td.tdash { display: none; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.etc { background: #FAFAF6; }
+  :is(#v16-root, #v17-tenmodal) .v16-tennote { font-size: 11px; }
   :is(#v16-root, #v17-tenmodal) .v16-tenscroll { overflow-x: visible; }
 }
 
@@ -7876,7 +7884,14 @@ const CASES = [
       offReg:'유치권·법정지상권 신고 없음 (공개 자료 기준) · 도로 2필지(323-13·323-17) 공유지분만 매각 · 배당 순위는 등기부등본으로 확인 필요',
       cond:'일괄매각 · 대지권 등기 완료(597분의 43.301) · 현장 명칭 경인빌 3동'
     }
-  }
+  },
+  { id:"2025타경1197", court:"대구지방법원", owner:"김임순", addr:"대구 남구 대명동 480-16", survey:"전입세대열람결과 소유자(가족)만 전입된 상태임. 외국인체류확인서에 등록인 없음", appraisal:486255000, minPrice:166784000, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2025-10-21", endDate:"2026-01-05", firstRight:"2016-04-21", signal:"blue", signalTxt:"파랑 · 안전", oneLine:"전입세대열람 결과 소유자(가족)만 전입된 주택으로, 임차인이 없어 인수할 임차보증금이 없습니다.", sumAll:"조사된 임차인 없음 (0명 · 소유자 거주)", sumAssume:"예상 인수 임차보증금 0원", opinion:"현황조사서상 전입세대열람 결과 소유자(가족)만 전입된 상태이고 외국인체류확인서에도 등록인이 없어, 조사된 임차인이 없는 사건입니다.", tenants:[], checks:{ reg:"등기 원자료상 임차권 등기 없음 (근저당·강제경매 기재, 상세 순위는 등기부등본 확인 필요)", offReg:"현황조사서상 임차인·외국인 등록 없음 (소유자 가족 거주)", cond:"주택 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2025타경8582", court:"대구지방법원", owner:"이정태", addr:"대구 수성구 범물동 887 범물두성타운 101동 11층 1105호", appraisal:155000000, minPrice:8934000, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2025-07-09", endDate:"2025-09-22", firstRight:"2025-07-09", signal:"red", signalTxt:"빨강 · 위험", oneLine:"최선순위설정일(2025.07.09) 이전에 전입한 임차인 1명(김상향)의 보증금 1억 6,000만 원이 인수 위험으로 보입니다.", sumAll:"총 1명 · 총 임차보증금 1억 6,000만 원 · 총 월세 0원", sumAssume:"예상 인수 임차보증금 약 1억 6,000만 원 (확인 필요)", opinion:"점유자(임차인) 현황 원자료 기준 임차인 1명(김상향)이 2019.08.26 전입해 대항력이 있는 것으로 기재되어 있고, 등기 임차권 보증금은 1억 6,000만 원입니다. 확정일자는 등기 2021.08.30과 2019.08.09가 함께 기재되어 있습니다.", tenants:[{ name:"김상향", room:"전부", gwon:"주거임차인", src:"등기/현황", judge:"대항력 있음", dep:"160000000", rent:"", move:"2019-08-26", fix:"2021-08-30", fix2:"2019-08-09", fixSrc:"등기" }], checks:{ reg:"등기 원자료상 임차권(김상향 1억 6,000만 원) 있음 · 그 밖 권리는 등기부등본 확인 필요", offReg:"체납관리비 1,200,000원(11개월) — 낙찰자 부담 여부 확인 필요", cond:"아파트 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2026타경100298", court:"대구지방법원", owner:"박해균", addr:"경북 영천시 고경면 단포리 407-91 아름드리 101동 2층 204호", appraisal:120000000, minPrice:58800000, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2026-02-03", endDate:"2026-04-21", firstRight:"2014-09-05", signal:"yellow", signalTxt:"노랑 · 주의", oneLine:"대항력 없는 임차인 2명(보증금 3,000만 원 1명 · 보증금 공란 1명)이 있는 연립주택입니다.", sumAll:"총 2명 · 총 임차보증금 3,000만 원 (1명 미상) · 총 월세 40만 원", sumAssume:"예상 인수 임차보증금 0원", opinion:"점유자(임차인) 현황 원자료 기준 임차인 2명(김종만 · 김숙혜)이 최선순위설정일(2014.09.05) 이후 전입해 대항력이 없는 것으로 기재되어 있습니다. 김숙혜의 보증금·월세는 원자료가 공란입니다.", tenants:[{ name:"김종만", room:"101동204호", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"30000000", rent:"400000", move:"2023-08-21", fix:"2023-08-21", div:"2026-03-03" }, { name:"김숙혜", gwon:"주거임차인", judge:"대항력 없음", dep:"", rent:"", move:"2018-05-03" }], checks:{ reg:"등기 원자료상 임차권 등기 없음 (근저당·가압류 기재, 상세 순위는 등기부등본 확인 필요)", offReg:"현황조사서상 주거임차인 2명", cond:"연립(생활주택) · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2025타경5339", court:"서울북부지방법원", owner:"도휘(주)", addr:"서울 도봉구 쌍문동 507-1 에드가쌍문 7층 714호", appraisal:225000000, minPrice:144000000, bidDate:"2026-12-01", winDate:"2026-12-01", startDate:"2025-11-04", endDate:"2026-07-21", firstRight:"2022-08-12", signal:"red", signalTxt:"빨강 · 위험", oneLine:"대항력 있는 임차인 2명(구서연 · 양수인 신한은행, 보증금 5,268만 원)과 후순위 임차인 1명이 있습니다.", sumAll:"총 3명 · 총 임차보증금 1억 636만 원 · 총 월세 116만 원", sumAssume:"예상 인수 임차보증금 약 5,268만 원 (확인 필요)", opinion:"점유자(임차인) 현황 원자료 기준 구서연(보증금 5,268만 원 · 월세 36만 원)이 최선순위설정일(2022.08.12) 이전에 전입해 대항력이 있고, 신한은행은 그 임차보증금 반환채권 양수인으로 기재되어 있습니다. 이종수는 최선순위설정일 이후 전입한 후순위 임차인입니다.", tenants:[{ name:"구서연", room:"전부(방1)", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 있음", dep:"52680000", rent:"360000", move:"2022-08-08", fix:"2022-07-06", fixSrc:"등기", div:"2026-04-16" }, { name:"신한은행", room:"전부(방1)", gwon:"주거임차인(양수인)", src:"현황/권리", judge:"대항력 있음", dep:"52680000", rent:"360000", move:"2022-08-08", fix:"2022-07-06", div:"2026-05-26" }, { name:"이종수", room:"714호", gwon:"주거임차인", src:"현황", judge:"대항력 없음", dep:"1000000", rent:"440000", move:"2026-02-10" }], checks:{ reg:"등기 원자료상 임차권(구서연 52,680,000원 · 월세 360,000원) 있음 · 신한은행 양수인", offReg:"현황조사서상 임차인 이종수 세대 등재 · 그 밖 권리는 등기부등본 확인 필요", cond:"아파트 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2025타경13083", court:"서울남부지방법원", owner:"송재일", addr:"서울 금천구 독산동 967-5 엠에스 빌 6층 601호", appraisal:258000000, minPrice:165120000, bidDate:"2026-12-01", winDate:"2026-12-01", startDate:"2025-11-05", endDate:"2026-02-09", firstRight:"2023-11-15", signal:"red", signalTxt:"빨강 · 위험", oneLine:"대항력 있는 임차인 4명이 있으며, 그중 1명의 임차권 보증금은 2억 4,000만 원이고 3명은 보증금이 공란입니다.", sumAll:"총 4명 · 총 임차보증금 2억 4,000만 원 (3명 미상) · 총 월세 0원", sumAssume:"예상 인수 임차보증금 약 2억 4,000만 원 (3명 보증금 미상)", opinion:"점유자(임차인) 현황 원자료 기준 임차인 4명이 최선순위설정일(2023.11.15) 이전에 전입해 대항력이 있는 것으로 기재되어 있습니다. 중국인남미란의 등기 임차권 보증금은 2억 4,000만 원이고 나머지 3명의 보증금은 원자료가 공란입니다.", tenants:[{ name:"중국인남미란", room:"전부", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 있음", dep:"240000000", rent:"", move:"2020-11-23", fix:"2020-10-22", fixSrc:"등기", div:"2025-10-31", divSrc:"현황" }, { name:"JINSHENGEN", gwon:"주거임차인", src:"현황", judge:"대항력 있음", dep:"", rent:"", move:"2020-11-23" }, { name:"GUOZHENLIAN", gwon:"주거임차인", src:"현황", judge:"대항력 있음", dep:"", rent:"", move:"2022-04-22" }, { name:"NANXIJING", gwon:"주거임차인", src:"현황", judge:"대항력 있음", dep:"", rent:"", move:"2022-04-22" }], checks:{ reg:"등기 원자료상 임차권(남미란 2억 4,000만 원) 있음 · 소유권 송재일", offReg:"현황조사서(폐문부재) · 외국인체류확인서 3명 등재", cond:"다세대 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2025타경12296", court:"서울북부지방법원", owner:"연투자개발", addr:"서울 도봉구 쌍문동 137-80 스테이연", appraisal:1661881800, minPrice:1063604000, bidDate:"2026-12-01", winDate:"2026-12-01", startDate:"2025-04-08", endDate:"2025-06-24", firstRight:"2022-09-30", signal:"yellow", signalTxt:"노랑 · 주의", oneLine:"대항력 없는 임차인 10명(보증금 합계 6억 1,000만 원 · 월세 합계 262만 원)이 있는 주택입니다.", sumAll:"총 10명 · 총 임차보증금 6억 1,000만 원 · 총 월세 262만 원", sumAssume:"예상 인수 임차보증금 0원", opinion:"점유자(임차인) 현황 원자료 기준 임차인 10명 모두 최선순위설정일(2022.09.30) 이후 전입해 대항력이 없는 것으로 기재되어 있습니다. 보증금 합계는 6억 1,000만 원, 월세 합계는 262만 원입니다.", tenants:[{ name:"이선민", room:"일부(2층방1)203호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"130000000", rent:"", move:"2023-02-24", fix:"2023-01-26", div:"2025-04-24" }, { name:"오희연", room:"일부(2층방1)202호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"130000000", rent:"", move:"2023-03-02", fix:"2023-01-30", div:"2025-04-24" }, { name:"배광훈", room:"일부(3층방1)303호전부", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 없음", dep:"130000000", rent:"", move:"2023-09-18", fix:"2023-07-27", fixSrc:"등기", div:"2025-04-24" }, { name:"장하은", room:"101호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"50000000", rent:"220000", move:"2023-07-18", fix:"2023-07-18", div:"2025-05-07" }, { name:"이두리", room:"일부(3층방1(1호수))302호", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"50000000", rent:"350000", move:"2023-11-30", fix:"2023-11-10", div:"2025-06-10" }, { name:"이은정", room:"3층중301호전부(25㎡)", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 없음", dep:"50000000", rent:"400000", move:"2024-10-02", fix:"2024-10-04", fixSrc:"등기", div:"2025-04-24" }, { name:"박근태", room:"201호", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"30000000", rent:"450000", move:"2024-01-23", fix:"2025-04-21", div:"2025-04-22" }, { name:"ULZIISAIKHANSOLONGO", room:"일부(1층방1)102호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"20000000", rent:"500000", move:"2023-07-11", fix:"2023-07-11", div:"2025-05-08" }, { name:"한제승", room:"일부(B1층방1)B01호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"10000000", rent:"350000", move:"2025-02-12", fix:"2025-02-12", div:"2025-05-01" }, { name:"김예슬", room:"B02호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"10000000", rent:"350000", move:"2025-03-11", fix:"2025-04-22", div:"2025-06-02" }], checks:{ reg:"등기 원자료상 임차권 2명(이은정 5,000만 원 · 배광훈 1억 3,000만 원) 있음", offReg:"현황조사서 전입세대 확인(이은정 외 7명) · 그 밖 권리는 등기부등본 확인 필요", cond:"주택 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2024타경7054", court:"수원지방법원", owner:"최진선", addr:"경기 수원시 팔달구 고등동 36-22 1동", appraisal:1883484000, minPrice:922906000, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2024-06-24", endDate:"2024-09-05", firstRight:"2019-04-22", signal:"yellow", signalTxt:"노랑 · 주의", oneLine:"대항력 없는 임차인 17명(보증금 합계 23억 6,300만 원 · 월세 합계 86만 원)이 있는 다가구주택입니다.", sumAll:"총 17명 · 총 임차보증금 23억 6,300만 원 (2명 미상) · 총 월세 86만 원", sumAssume:"예상 인수 임차보증금 0원", opinion:"점유자(임차인) 현황 원자료 기준 임차인 17명 모두 최선순위설정일(2019.04.22) 이후 전입해 대항력이 없는 것으로 기재되어 있습니다. 주택도시보증공사가 다수 임차인의 보증금 반환채권 양수인으로 기재되어 있습니다.", tenants:[{ name:"손민지", room:"502호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"262500000", rent:"", move:"2020-09-14", fix:"2022-08-12", fix2:"2020-08-14", fixSrc:"등기" }, { name:"주택도시보증공사", room:"502호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"262500000", rent:"", move:"2020-09-14", fix:"2022-08-12", fix2:"2020-08-14", fixSrc:"목록", div:"2024-07-09" }, { name:"백해성", room:"303호", gwon:"주거임차인", src:"등기", judge:"대항력 없음", dep:"190000000", rent:"100000", move:"2022-05-17", fix:"2022-05-17", fixSrc:"등기" }, { name:"주택도시보증공사", room:"303호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"190000000", rent:"100000", move:"2022-05-17", fix:"2022-05-17", div:"2024-07-03" }, { name:"주택도시보증공사", room:"401호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"189000000", rent:"", move:"2020-04-03", fix:"2024-04-15", fix2:"2020-02-18", fixSrc:"목록", div:"2024-07-04" }, { name:"한가희", room:"401호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"189000000", rent:"", move:"2020-04-03", fix:"2024-04-15", fix2:"2020-02-18", fixSrc:"등기" }, { name:"김준호", room:"402호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"185500000", rent:"", move:"2020-04-02", fix:"2022-03-17", fix2:"2020-04-02", fixSrc:"등기" }, { name:"주택도시보증공사", room:"402호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"185500000", rent:"", move:"2020-04-02", fix:"2022-03-17", fix2:"2020-04-02", fixSrc:"목록", div:"2024-07-01" }, { name:"손민수", room:"301호", gwon:"주거임차인", src:"등기", judge:"대항력 없음", dep:"168000000", rent:"", move:"2020-04-07", fix:"2022-03-30", fix2:"2020-04-07", fixSrc:"등기" }, { name:"주택도시보증공사", room:"301호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"168000000", rent:"", move:"2020-04-07", fix:"2022-03-30", fix2:"2020-04-07", fixSrc:"목록", div:"2024-07-23" }, { name:"유제선", room:"501호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"100000000", rent:"", move:"2022-07-18", fix:"2022-06-21", fix2:"2022-06-20", fixSrc:"등기", fix2Src:"목록" }, { name:"주택도시보증공사", room:"501호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"100000000", rent:"", move:"2022-07-18", fix:"2022-06-20", div:"2024-07-10" }, { name:"정준호", room:"302호", gwon:"주거임차인", src:"등기", judge:"대항력 없음", dep:"84000000", rent:"", move:"2020-04-06", fix:"2022-04-08", fix2:"2020-04-06", fixSrc:"등기" }, { name:"주택도시보증공사", room:"302호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"84000000", rent:"", move:"2020-04-06", fix:"2022-04-08", fix2:"2020-04-06", fixSrc:"목록", div:"2024-08-29" }, { name:"제갈경찬", room:"1층101호", gwon:"점포임차인", src:"현황/권리", judge:"대항력 없음", dep:"5000000", rent:"660000", move:"2023-12-20", work:"2023-12-20", div:"2024-08-23" }, { name:"김태영", gwon:"주거임차인", src:"현황", judge:"대항력 없음", dep:"", rent:"", move:"2020-05-11" }, { name:"임재혁", gwon:"주거임차인", judge:"대항력 없음", dep:"", rent:"", move:"2024-04-24" }], checks:{ reg:"등기 원자료상 임차권 다수 · 근저당·가압류 있음 (상세 순위는 등기부등본 확인 필요)", offReg:"다가구주택 임차인 17명 (주택도시보증공사 양수인 다수 포함)", cond:"다가구주택 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } }
 ];
 
 const DEFAULT_TEST_CASE_ID = '2025타경22180';
@@ -10127,7 +10142,10 @@ const V3_ASSUME = {
   '수원지방법원|2025타경54777': 420000000,
   '인천지방법원|2025타경1422': 90000000,
   '서울동부지방법원|2024타경1234': 30000000,
-  '춘천지방법원|2024타경41234': 30000000
+  '춘천지방법원|2024타경41234': 30000000,
+  '대구지방법원|2025타경8582': 160000000,
+  '서울북부지방법원|2025타경5339': 52680000,
+  '서울남부지방법원|2025타경13083': 240000000
 };
 
 const V3_ASSETS = {
@@ -10668,6 +10686,15 @@ function queueGo(d) {
 }
 
 
+function tenCountOf(c) {
+  if (!c) return -1;
+  return (c.tenants || []).filter(function (t) { return !!t; }).length;
+}
+function tenCountBadge(c, extraCls) {
+  if (!c) return '';
+  var n = tenCountOf(c);
+  return '<span class="tencnt-badge' + (extraCls ? ' ' + extraCls : '') + '" data-tencnt="' + n + '">임차인 ' + n + '명</span>';
+}
 function cartRow(it) {
   const c = it.c;
   const analyzed = !!(c && (state.analyzedIds || []).indexOf(c.uid) !== -1);
@@ -10679,7 +10706,7 @@ function cartRow(it) {
     '<div class="cart-main">' +
       '<div class="cart-line1">' +
         '<span class="badge ' + (analyzed ? 'badge-done' : 'badge-todo') + '">' + (analyzed ? '✅ 분석 완료' : '⬜ 미분석') + '</span>' +
-        '<span class="cart-case">' + title + '</span>' +
+        '<span class="cart-case">' + title + '</span>' + tenCountBadge(c) +
       '</div>' +
       '<div class="cart-addr">' + esc(addr) + '</div>' +
       '<div class="cart-meta">' + (c ? '최저 ' + fmt(c.minPrice) + ' · 입찰 ' + c.bidDate + ' · ' + sigOf(c.signal).dot + ' ' + sigOf(c.signal).txt : '사건 정보 없음') + '</div>' +
@@ -11387,14 +11414,26 @@ function startSession(user) {
     MP_MENUS.b2b.splice(1, 0, { key: 'b2b-cart', label: '🛒 장바구니', isNew: true });
   }
 
+  var EXAMPLE7_UID = ['대구지방법원|2025타경1197', '대구지방법원|2025타경8582', '대구지방법원|2026타경100298', '서울북부지방법원|2025타경5339', '서울남부지방법원|2025타경13083', '서울북부지방법원|2025타경12296', '수원지방법원|2024타경7054'];
   if (!batchSavedIds.length) {
-    ['수원지방법원|2025타경54777', '제주지방법원|2025타경1970', '인천지방법원|2025타경1422', '창원지방법원 통영지원|2025타경22180', '서울중앙지방법원|2025타경102711', '대전지방법원 천안지원|2025타경649'].forEach(function (u) {
+    ['수원지방법원|2025타경54777', '제주지방법원|2025타경1970', '인천지방법원|2025타경1422', '창원지방법원 통영지원|2025타경22180', '서울중앙지방법원|2025타경102711', '대전지방법원 천안지원|2025타경649'].concat(EXAMPLE7_UID).forEach(function (u) {
       if (CASES.some(function (c) { return c.uid === u; }) && batchSavedIds.indexOf(u) === -1) batchSavedIds.push(u);
     });
     state.analyzedIds = ['제주지방법원|2025타경1970', '서울중앙지방법원|2025타경102711'];
     state.cartSeeded = true;
     persistBatchCases();
   }
+  (function mergeExample7() {
+    var done = false;
+    try { done = localStorage.getItem('ra_cart_seed_v2') === '1'; } catch (e) {}
+    if (done) return;
+    var added = 0;
+    EXAMPLE7_UID.forEach(function (u) {
+      if (CASES.some(function (c) { return c.uid === u; }) && batchSavedIds.indexOf(u) === -1) { batchSavedIds.push(u); added++; }
+    });
+    if (added) persistBatchCases();
+    try { localStorage.setItem('ra_cart_seed_v2', '1'); } catch (e) {}
+  })();
   renderBatchCases();
   applyMode();
   updateTopbar();
@@ -14144,6 +14183,7 @@ function removeBatchCase(uid, ev) {
       '<div class="sr-main">' +
         '<div class="sr-line sr-l1">' +
           '<span class="sr-no">' + esc(c.id) + '</span>' +
+          tenCountBadge(c, 'sr-tencnt') +
           '<span class="sr-court">' + esc(c.court) + ' · 경매 ' + esc(mm.courtAcc || '-') + '</span>' +
           '<span class="sr-owner">소유자 ' + esc(c.owner) + '</span>' +
         '</div>' +
@@ -15083,6 +15123,7 @@ function removeBatchCase(uid, ev) {
       '<div class="sr-main sr-stack">' +
         '<div class="sr-line sr-l1">' +
           '<span class="sr-no">' + esc(c.id) + '</span>' +
+          tenCountBadge(c, 'sr-tencnt') +
           '<span class="sr-court">' + esc(c.court) + ' · 경매 ' + esc(mm.courtAcc || '-') + '</span>' +
           '<span class="sr-owner">소유자 ' + esc(c.owner) + '</span>' +
         '</div>' +
@@ -15601,6 +15642,7 @@ function removeBatchCase(uid, ev) {
     var main = row.querySelector('.sr-main');
     if (!main) return;
     var no = main.querySelector('.sr-no');
+    var tcnt = main.querySelector('.sr-tencnt');
     var court = main.querySelector('.sr-court');
     var owner = main.querySelector('.sr-owner');
     var jib = main.querySelector('.sjibun');
@@ -15617,7 +15659,7 @@ function removeBatchCase(uid, ev) {
 
     var l1 = document.createElement('div');
     l1.className = 'sr-line sr-l1';
-    l1.innerHTML = outer(no) + outer(court) + outer(owner);
+    l1.innerHTML = outer(no) + outer(tcnt) + outer(court) + outer(owner);
 
     var band = document.createElement('div');
     band.className = 'sr-v9-band v9-mark';
@@ -20364,7 +20406,14 @@ function removeBatchCase(uid, ev) {
     '대전지방법원|2022타경31234': { acc: '5계', no: '', jimok: '대' },
     '춘천지방법원|2024타경41234': { acc: '1계', no: '', jimok: '대' },
     '광주지방법원|2023타경1234': { acc: '3계', no: '', jimok: '대' },
-    '울산지방법원|2021타경21234': { acc: '4계', no: '', jimok: '대' }
+    '울산지방법원|2021타경21234': { acc: '4계', no: '', jimok: '대' },
+    '대구지방법원|2025타경1197': { acc: '8계', no: '', jimok: '대' },
+    '대구지방법원|2025타경8582': { acc: '8계', no: '', jimok: '대' },
+    '대구지방법원|2026타경100298': { acc: '8계', no: '', jimok: '대' },
+    '서울북부지방법원|2025타경5339': { acc: '3계', no: '', jimok: '대' },
+    '서울남부지방법원|2025타경13083': { acc: '7계', no: '', jimok: '대' },
+    '서울북부지방법원|2025타경12296': { acc: '3계', no: '', jimok: '대' },
+    '수원지방법원|2024타경7054': { acc: '14계', no: '', jimok: '대' }
   };
 
   function site15(c) {
@@ -21386,7 +21435,7 @@ function removeBatchCase(uid, ev) {
         '<input class="cbx" type="checkbox" data-uid="' + r.uid + '"' + (checked ? ' checked' : '') +
         ' onchange="v4Sel(this.dataset.uid, this.checked)" aria-label="사건 선택" />' +
         '<div class="v4-cell-main">' +
-          '<div class="v4-line1"><span class="case-no">' + title + '</span>' +
+          '<div class="v4-line1"><span class="case-no">' + title + '</span>' + tenCountBadge(c) +
             (court ? '<span class="court">' + court + '</span>' : '') + badge + dday + '</div>' +
           '<div class="v4-sub">' + sub + '</div>' +
           row2Html15(r) +
@@ -22339,77 +22388,300 @@ function removeBatchCase(uid, ev) {
   }
 
   
-  function wcell(n) { return '<span class="won" data-won="' + n + '">' + Number(n).toLocaleString('ko-KR') + '</span>'; }
-  function amountCell(v, raw) {
-    if (/무상/.test(String(raw || ''))) return ESC(raw);   
-    return v == null ? ESC(raw) : wcell(v);
+  function tenBlank(s) {
+    var t = String(s == null ? '' : s).trim();
+    return !t || t === '-' || /^(미상|미확인|불명|거부|확인\s*필요)$/.test(t);
   }
-  function tenMetaHtml(c) {
-    var start = c.startDate || c.openDate || (c.v15doc && c.v15doc.startDate) || '';
-    var first = c.firstRight || (c.v15doc && c.v15doc.firstRight) || '';
-    var end = c.endDate || (c.v15doc && c.v15doc.divEnd) || '';
-    return '<div class="v16-tenmeta">' +
-      '<span><b>*경매개시일</b> : ' + ESC(start ? pdot(start) : '서류 미기재') + '</span>' +
-      '<span><b>*최선순위설정일</b> : ' + ESC(first ? pdot(first) : '서류 미기재') + '</span>' +
-      '<span><b>*배당요구종기일</b> : ' + ESC(end ? pdot(end) : '서류 미기재') + '</span>' +
-      '</div>';
+  function tenMw(v) { return Math.round(Number(v || 0) / 10000).toLocaleString('ko-KR'); }
+  function tenDot(s) { var d = pd(s); return d ? d.y + '.' + ('0' + d.m).slice(-2) + '.' + ('0' + d.d).slice(-2) : '-'; }
+  function tenAmt(s) { var v = wonOf(s); return v == null ? null : tenMw(v); }
+
+  var TEN_RL_OVER = ['고양','구리','하남','수원','성남','안양','부천','광명','과천','의왕','군포','시흥','의정부','남양주'];
+  var TEN_RL_GWANG = ['부산','대구','광주','대전','울산'];
+  var TEN_RL_INCHEON_OUT = ['강화군','옹진군','청라동','송도동','영종동','영종구','운서동','중산동','운북동','을왕동','남북동','덕교동','마유동','마전동','대곡동','불로동','금곡동','오류동','왕길동','당하동','원당동'];
+  var TEN_RL_HOUSE = [
+    ['1984.06.14', {'특별시·직할시':[3000000,3000000], '그 밖':[2000000,2000000]}, {}],
+    ['1987.12.01', {'특별시·직할시':[5000000,5000000], '그 밖':[4000000,4000000]}, {}],
+    ['1990.02.19', {'특별시·직할시':[20000000,7000000], '그 밖':[15000000,5000000]}, {}],
+    ['1995.10.19', {'특별시·광역시':[30000000,12000000], '그 밖':[20000000,8000000]}, {}],
+    ['2001.09.15', {'과밀':[40000000,16000000], '광역시':[35000000,14000000], '그 밖':[30000000,12000000]}, {}],
+    ['2008.08.21', {'과밀':[60000000,20000000], '광역시':[50000000,17000000], '그 밖':[40000000,14000000]}, {}],
+    ['2010.07.26', {'서울':[75000000,25000000], '과밀':[65000000,22000000], '광역시등':[55000000,19000000], '그 밖':[40000000,14000000]}, {mid:['안산','용인','김포','광주']}],
+    ['2014.01.01', {'서울':[95000000,32000000], '과밀':[80000000,27000000], '광역시등':[60000000,20000000], '그 밖':[45000000,15000000]}, {mid:['안산','용인','김포','광주']}],
+    ['2016.03.31', {'서울':[100000000,34000000], '과밀':[80000000,27000000], '광역시등':[60000000,20000000], '그 밖':[50000000,17000000]}, {mid:['세종','안산','용인','김포','광주']}],
+    ['2018.09.18', {'서울':[110000000,37000000], '과밀':[100000000,34000000], '광역시등':[60000000,20000000], '그 밖':[50000000,17000000]}, {high:['세종','용인','화성'], mid:['안산','김포','광주','파주']}],
+    ['2021.05.11', {'서울':[150000000,50000000], '과밀':[130000000,43000000], '광역시등':[70000000,23000000], '그 밖':[60000000,20000000]}, {high:['세종','용인','화성','김포'], mid:['안산','광주','파주','이천','평택']}],
+    ['2023.02.21', {'서울':[165000000,55000000], '과밀':[145000000,48000000], '광역시등':[85000000,28000000], '그 밖':[75000000,25000000]}, {high:['세종','용인','화성','김포'], mid:['안산','광주','파주','이천','평택']}]
+  ];
+  var TEN_RL_SHOP = [
+    ['2002.11.01', {'서울':[45000000,13500000], '과밀':[39000000,11700000], '광역시등':[30000000,9000000], '그 밖':[25000000,7500000]}, {}],
+    ['2010.07.26', {'서울':[50000000,15000000], '과밀':[45000000,13500000], '광역시등':[30000000,9000000], '그 밖':[25000000,7500000]}, {mid:['안산','용인','김포','광주']}],
+    ['2014.01.01', {'서울':[65000000,22000000], '과밀':[55000000,19000000], '광역시등':[38000000,13000000], '그 밖':[30000000,10000000]}, {mid:['안산','용인','김포','광주']}]
+  ];
+  var TEN_RL_SHOP_APPLY = [
+    ['2014.01.01', {'서울':400000000, '과밀':300000000, '광역시등':240000000, '그 밖':180000000}],
+    ['2018.01.26', {'서울':610000000, '과밀':500000000, '광역시등':390000000, '그 밖':270000000}],
+    ['2019.04.02', {'서울':900000000, '과밀':690000000, '광역시등':540000000, '그 밖':370000000}]
+  ];
+  var TEN_RL_APPLY_CITY = ['파주','화성','안산','용인','김포','광주'];
+
+  function tenRlNum(s) {
+    var m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : 0;
   }
-  function tenCapHtml(c) {
-    var sm = (c.smallDep != null && c.smallDep !== '') ? (typeof c.smallDep === 'number' ? money(c.smallDep) : String(c.smallDep)) : '미확인';
-    var sp = (c.smallDepPart != null && c.smallDepPart !== '') ? (typeof c.smallDepPart === 'number' ? money(c.smallDepPart) : String(c.smallDepPart)) : '미확인';
-    return '<div class="v16-tencap"><span class="cap">*소액보증금 : ' + sm + ' ' + qBtn('small', '소액보증금 안내') +
-      ' / *소액보증금 중 일부 : ' + sp + ' ' + qBtn('small', '소액보증금 안내') + '</span>' +
-      '<span class="unit">(원)</span></div>';
+  function tenRlBase(addr) {
+    var t = String(addr || '').replace(/특별시|광역시|특별자치시|특별자치도/g, ' ').replace(/\s+/g, ' ').trim().split(' ');
+    return t[1] || '';
   }
-  function tenWho(t) {
-    var nm = String((t && t.name) || '').trim(), rm = String((t && t.room) || '').trim();
-    if (!rm) {
-      var m = nm.match(/[\(\[]\s*([^\)\]]*호[^\)\]]*)[\)\]]/);
-      if (m) { rm = m[1].trim(); nm = nm.replace(m[0], '').trim(); }
+  function tenRlGun(addr) { return /군$/.test(tenRlBase(addr)); }
+  function tenRlGwang(addr) { var s = String(addr || ''); return TEN_RL_GWANG.some(function (g) { return s.indexOf(g) === 0; }); }
+  function tenRlIncheonOver(addr) {
+    var s = String(addr || '');
+    return s.indexOf('인천') === 0 && !TEN_RL_INCHEON_OUT.some(function (x) { return s.indexOf(x) >= 0; });
+  }
+  function tenRlIsOver(addr) {
+    var s = String(addr || '');
+    if (s.indexOf('서울') === 0) return true;
+    if (s.indexOf('인천') === 0) return tenRlIncheonOver(s);
+    var b = tenRlBase(s).replace(/시/g, '');
+    return TEN_RL_OVER.indexOf(b) >= 0;
+  }
+  function tenRlBand(addr, since, extra) {
+    var s = String(addr || '');
+    if (since < '2010.07.26') {
+      if (since >= '1995.10.19') {
+        if (tenRlIsOver(s)) return '과밀';
+        if (tenRlGwang(s) && !tenRlGun(s)) return '광역시';
+        return '그 밖';
+      }
+      if (/^(서울|부산|대구|인천|광주|대전)/.test(s)) return '특별시·직할시';
+      return '그 밖';
     }
-    return '<td class="who"><span class="nm">' + ESC(nm || '미상') + '</span>' +
-      (rm ? '<span class="rm">' + ESC(rm) + '</span>' : '') + '</td>';
+    if (s.indexOf('서울') === 0) return '서울';
+    if (s.indexOf('인천') === 0) return tenRlIncheonOver(s) ? '과밀' : '광역시등';
+    var b = tenRlBase(s).replace(/시/g, '');
+    if (TEN_RL_OVER.indexOf(b) >= 0) return '과밀';
+    if ((extra.high || []).indexOf(b) >= 0) return '과밀';
+    if ((extra.mid || []).indexOf(b) >= 0) return '광역시등';
+    if (b === '세종') return '광역시등';
+    if (tenRlGwang(s) && !tenRlGun(s)) return '광역시등';
+    return '그 밖';
+  }
+  function tenRlLookup(addr, choi, kind) {
+    var d = pd(choi);
+    if (!d) return null;
+    var tb = kind === '상가' ? TEN_RL_SHOP : TEN_RL_HOUSE, ver = tb[0];
+    for (var i = 0; i < tb.length; i++) { if (tenRlNum(tb[i][0]) <= d.n) ver = tb[i]; }
+    var bands = ver[1], band = tenRlBand(addr, ver[0], ver[2]);
+    if (!bands[band]) band = '그 밖';
+    return { cap: bands[band][0], amt: bands[band][1], since: ver[0], band: band };
+  }
+  function tenRlApplyBand(addr, since) {
+    var s = String(addr || '');
+    if (s.indexOf('서울') === 0) return '서울';
+    if (tenRlIsOver(s)) return '과밀';
+    if (since >= '2019.04.02' && s.indexOf('부산') === 0) return '과밀';
+    var b = tenRlBase(s).replace(/시/g, '');
+    if (TEN_RL_APPLY_CITY.indexOf(b) >= 0 || b === '세종') return '광역시등';
+    if (tenRlGwang(s) && !tenRlGun(s) && s.indexOf('부산') !== 0) return '광역시등';
+    return '그 밖';
+  }
+  function tenRlShopApply(addr, choi) {
+    var d = pd(choi);
+    if (!d) return null;
+    var ver = TEN_RL_SHOP_APPLY[0];
+    for (var i = 0; i < TEN_RL_SHOP_APPLY.length; i++) { if (tenRlNum(TEN_RL_SHOP_APPLY[i][0]) <= d.n) ver = TEN_RL_SHOP_APPLY[i]; }
+    var band = tenRlApplyBand(addr, ver[0]);
+    return { amt: ver[1][band] || ver[1]['그 밖'], since: ver[0] };
+  }
+
+  function tenCritHtml(c) {
+    var choi = c.firstRight || (c.v15doc && c.v15doc.firstRight) || '';
+    var h = tenRlLookup(c.addr, choi, '주택');
+    var s = tenRlLookup(c.addr, choi, '상가');
+    var sa = tenRlShopApply(c.addr, choi);
+    var hs = h ? '(' + h.since + '.~)' : '(-)';
+    var ss = '';
+    if (sa) ss = (s && sa.since === s.since) ? '(' + sa.since + '.~)' : '(적용범위 ' + sa.since + '.~ · 보증금 ' + (s ? s.since : '-') + '.~)';
+    var h1 = h ? tenMw(h.cap) + '만원 이하' : '-';
+    var h2 = h ? tenMw(h.amt) + '만원' : '-';
+    var s1 = sa ? tenMw(sa.amt) + '만원' : '-';
+    var s2 = s ? tenMw(s.cap) + '만원 이하' : '-';
+    var s3 = s ? tenMw(s.amt) + '만원' : '-';
+    return '<div class="v16-tencrit" role="group" aria-label="최우선 기준 — 주택·상가">' +
+      '<div class="cgrp house"><div class="v16-cgh">[주택 최우선] <span class="cgd">' + ESC(hs) + '</span></div>' +
+        '<div class="v16-cgi">' +
+          '<div class="v16-ci"><div class="v16-ck">보증금</div><div class="v16-cv">' + h1 + '</div></div>' +
+          '<div class="v16-ci"><div class="v16-ck">보증금일정액</div><div class="v16-cv">' + h2 + '</div></div>' +
+        '</div></div>' +
+      '<div class="cgrp shop"><div class="v16-cgh">[상가 최우선] <span class="cgd">' + ESC(ss) + '</span></div>' +
+        '<div class="v16-cgi">' +
+          '<div class="v16-ci"><div class="v16-ck">적용범위</div><div class="v16-cv">' + s1 + '</div></div>' +
+          '<div class="v16-ci"><div class="v16-ck">보증금</div><div class="v16-cv">' + s2 + '</div></div>' +
+          '<div class="v16-ci"><div class="v16-ck">보증금일정액</div><div class="v16-cv">' + s3 + '</div></div>' +
+        '</div>' +
+        '<div class="v16-cfix">주) 상가 환산보증금 = 보증금 + (월세 × 100)</div>' +
+      '</div></div>';
+  }
+  function tenHrHtml() { return '<div class="v16-tenhr" role="separator"></div>'; }
+  function tenDatesHtml(c) {
+    var first = c.firstRight || (c.v15doc && c.v15doc.firstRight) || '';
+    var start = c.startDate || c.openDate || (c.v15doc && c.v15doc.startDate) || '';
+    var end = c.endDate || (c.v15doc && c.v15doc.divEnd) || '';
+    return '<div class="v16-tendates"><div class="unit">(단위:만원)</div>' +
+      '<div class="v16-dc d4"><div class="v16-dk">*최선순위설정일</div><div class="v16-dv">' + tenDot(first) + '</div></div>' +
+      '<div class="v16-dc d5"><div class="v16-dk">*경매개시일</div><div class="v16-dv">' + tenDot(start) + '</div></div>' +
+      '<div class="v16-dc d6"><div class="v16-dk">*배당요구종기일</div><div class="v16-dv">' + tenDot(end) + '</div></div></div>';
+  }
+
+  function tenWbr(s) { return ESC(String(s || '')).replace(/\)/g, ')<wbr>'); }
+
+  function tenPerson(t, fr, end) {
+    var nm = String((t && t.name) || '').trim();
+    var room = String((t && (t.room || t.area)) || '').trim();
+    if (!room) {
+      var mm = nm.match(/[\(\[]\s*([^\)\]]*호[^\)\]]*)[\)\]]/);
+      if (mm) { room = mm[1].trim(); nm = nm.replace(mm[0], '').trim(); }
+    }
+    var gwon = String((t && (t.gwon || t.right)) || '').trim();
+    if (!gwon) {
+      var us = String((t && t.usage) || '').trim();
+      if (us) gwon = ({ '주거': '주거임차인', '점포': '점포임차인' })[us] || (us + '임차인');
+    }
+    var sub = '';
+    if (room && gwon) sub = room + '/' + gwon;
+    else if (room) sub = room;
+    else if (gwon) sub = gwon;
+    var src = '';
+    var sv = t && (t.src || t.tags);
+    if (sv) src = (Object.prototype.toString.call(sv) === '[object Array]') ? sv.join('/') : String(sv);
+
+    var d1 = wonOf(t && t.dep), d2 = wonOf(t && t.dep2);
+    var depLines = [], depMax = null;
+    if (d1 != null || d2 != null) {
+      if (d1 != null && d2 != null && d1 !== d2) {
+        var big = Math.max(d1, d2), sml = Math.min(d1, d2);
+        depLines.push({ t: tenMw(big), src: (big === d1 ? (t.depSrc || '') : (t.dep2Src || '')) });
+        depLines.push({ t: tenMw(sml), src: (sml === d1 ? (t.depSrc || '') : (t.dep2Src || '')) });
+        depMax = big;
+      } else {
+        depMax = d1 != null ? d1 : d2;
+        depLines.push({ t: tenMw(depMax), src: (d1 != null ? (t.depSrc || '') : (t.dep2Src || '')) });
+      }
+    } else {
+      depLines.push({ t: '' });
+    }
+    var rawRent = String((t && t.rent) || '').trim();
+    var rv = wonOf(rawRent);
+    var rentTxt = (/무상/.test(rawRent)) ? rawRent : (rv == null ? '-' : tenMw(rv));
+
+    var mv = pd(t && t.move), wk = pd(t && t.work);
+    var moveLine = { t: '', red: false };
+    if (mv) {
+      moveLine.t = tenDot(t.move);
+      moveLine.red = !!(fr && mv.n < fr.n);
+      if (wk && tenDot(t.work) !== moveLine.t) moveLine.src = '사업자등록일 ' + tenDot(t.work);
+    } else if (wk) {
+      moveLine.t = tenDot(t.work);
+      moveLine.src = '사업자등록일';
+      moveLine.red = !!(fr && wk.n < fr.n);
+    }
+
+    var f1 = pd(t && t.fix), f2 = pd(t && t.fix2);
+    var fixLines = [];
+    if (f1 && f2 && f1.n !== f2.n) {
+      var fa = f1.n >= f2.n ? f1 : f2, fb = f1.n >= f2.n ? f2 : f1;
+      fixLines.push({ t: tenDot(fa.y + '.' + ('0' + fa.m).slice(-2) + '.' + ('0' + fa.d).slice(-2)), src: (fa === f1 ? (t.fixSrc || '') : (t.fix2Src || '')) });
+      fixLines.push({ t: tenDot(fb.y + '.' + ('0' + fb.m).slice(-2) + '.' + ('0' + fb.d).slice(-2)), src: (fb === f1 ? (t.fixSrc || '') : (t.fix2Src || '')) });
+    } else if (f1) fixLines.push({ t: tenDot(t.fix), src: t.fixSrc || '' });
+    else if (f2) fixLines.push({ t: tenDot(t.fix2), src: t.fix2Src || '' });
+    else fixLines.push({ t: '-' });
+
+    var v1 = pd(t && t.div), v2 = pd(t && t.div2);
+    var divLines = [];
+    if (v1 && v2 && v1.n !== v2.n) {
+      var da = v1.n >= v2.n ? v1 : v2, db = v1.n >= v2.n ? v2 : v1;
+      divLines.push({ t: tenDot(da.y + '.' + ('0' + da.m).slice(-2) + '.' + ('0' + da.d).slice(-2)), src: (da === v1 ? (t.divSrc || '') : (t.div2Src || '')), red: !!(end && da.n > end.n) });
+      divLines.push({ t: tenDot(db.y + '.' + ('0' + db.m).slice(-2) + '.' + ('0' + db.d).slice(-2)), src: (db === v1 ? (t.divSrc || '') : (t.div2Src || '')), red: !!(end && db.n > end.n) });
+    } else if (v1) divLines.push({ t: tenDot(t.div), src: t.divSrc || '', red: !!(end && v1.n > end.n) });
+    else if (v2) divLines.push({ t: tenDot(t.div2), src: t.div2Src || '', red: !!(end && v2.n > end.n) });
+    else divLines.push({ t: '-' });
+
+    return { name: nm, sub: sub, src: src, depLines: depLines, depMax: depMax, rent: rv, rentTxt: rentTxt,
+      moveLine: moveLine, fixLines: fixLines, divLines: divLines };
+  }
+
+  function tenLinesCell(lines, label, cls) {
+    var inner = lines.map(function (ln) {
+      var c = 'mv' + (ln.red ? ' red' : '') + (ln.small ? ' sml' : '');
+      return '<span class="ml"><span class="' + c + '">' + ESC(ln.t) + '</span>' +
+        (ln.src ? '<span class="ms">' + ESC(ln.src) + '</span>' : '') + '</span>';
+    }).join('');
+    return '<td class="' + (cls || 'num') + '" data-l="' + label + '"><span class="vl">' + inner + '</span></td>';
+  }
+  function tenWhoTd(p) {
+    return '<td class="who" data-l="점유자(임차인)"><span class="nm">' + ESC(p.name) + '</span>' +
+      (p.sub ? '<span class="sub">' + tenWbr(p.sub) + '</span>' : '') +
+      (p.src ? '<span class="src">' + ESC(p.src) + '</span>' : '') + '</td>';
+  }
+  function tenRowHtml(p) {
+    return '<tr class="data">' + tenWhoTd(p) + tenLinesCell(p.depLines, '보증금', 'num') +
+      '<td class="num" data-l="월세"><span class="vl"><span class="ml"><span class="mv">' + ESC(p.rentTxt) + '</span></span></span></td>' +
+      tenLinesCell([p.moveLine], '전입일/사업자등록일', 'dt') +
+      tenLinesCell(p.fixLines, '확정일자', 'dt') +
+      tenLinesCell(p.divLines, '배당요구신청일', 'dt') + '</tr>';
+  }
+  function tenSum(people) {
+    var s = 0, blank = 0, rent = 0, rblank = 0;
+    people.forEach(function (p) {
+      if (p.depMax == null) blank++; else s += p.depMax;
+      if (p.rent == null) rblank++; else rent += p.rent;
+    });
+    return { dep: s, blank: blank, rent: rent, rblank: rblank, n: people.length };
+  }
+  function tenSumDepCell(s, label) {
+    var known = s.n - s.blank;
+    var txt = known > 0 ? tenMw(s.dep) + (s.blank ? '<span class="sm">(공란 ' + s.blank + '명 제외)</span>' : '') : '';
+    return '<td class="num" data-l="' + label + '"><span class="vl"><span class="ml"><span class="mv">' + txt + '</span></span></span></td>';
+  }
+  function tenSumRentCell(s) {
+    var txt = (s.n - s.rblank) > 0 ? tenMw(s.rent) : '-';
+    return '<td class="num" data-l="월세"><span class="vl"><span class="ml"><span class="mv">' + txt + '</span></span></span></td>';
+  }
+  function tenDashCells(tot) {
+    var c = tot ? ' tdash' : '';
+    return '<td class="dt' + c + '" data-l="전입일/사업자등록일">-</td>' +
+      '<td class="dt' + c + '" data-l="확정일자">-</td>' +
+      '<td class="dt' + c + '" data-l="배당요구신청일">-</td>';
   }
   function tenTableHtml(c, info, all) {
     var fr = pd(c.firstRight || (c.v15doc && c.v15doc.firstRight));
-    var rows = all ? info.sorted : info.sorted.slice(0, 3);
-    var h = '<table class="v16-ten"><thead><tr>' +
-      '<th class="who">점유자</th><th class="num">보증금</th><th class="num">월세</th>' +
-      '<th class="dt">전입신고일 ' + qBtn('move', '전입신고일 색 표시 기준') + '</th>' +
-      '<th class="dt">확정일자</th><th class="dt">배당요구일</th></tr></thead><tbody>';
-    rows.forEach(function (t) {
-      var mv = pd(t.move), early = !!(mv && fr && mv.n < fr.n);
-      h += '<tr>' + tenWho(t) +
-        '<td class="num" data-l="보증금">' + amountCell(wonOf(t.dep), rawDep(t)) + '</td>' +
-        '<td class="num" data-l="월세">' + amountCell(wonOf(t.rent), rawRent(t)) + '</td>' +
-        '<td class="dt' + (early ? ' early' : '') + '" data-l="전입신고일">' + ESC(String(t.move || '').trim() || '미상') + '</td>' +
-        '<td class="dt" data-l="확정일자">' + ESC(String(t.fix || '').trim() || '-') + '</td>' +
-        '<td class="dt" data-l="배당요구일">' + ESC(String(t.div || '').trim() || '-') + '</td></tr>';
-    });
-    if (!all && info.all.length > 3) {
-      var rest = info.all.length - rows.length;
-      h += '<tr class="etc">' + '<td class="who">기 타</td><td class="num" data-l="보증금">' + rest + '명</td>' +
-        '<td class="num" data-l="월세">-</td><td class="dt" data-l="전입신고일">-</td>' +
-        '<td class="dt" data-l="확정일자">-</td><td class="dt" data-l="배당요구일">-</td></tr>';
+    var end = pd(c.endDate || (c.v15doc && c.v15doc.divEnd));
+    var ppl = (info.sorted || []).map(function (t) { return tenPerson(t, fr, end); });
+    var rows = all ? ppl : ppl.slice(0, 3);
+    var h = '<div class="v16-tenscroll"><table class="v16-ten"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup><thead><tr>' +
+      '<th class="who">점유자(임차인)</th><th class="num">보증금</th><th class="num">월세</th>' +
+      '<th class="dt">전입일/<wbr>사업자등록일</th><th class="dt">확정일자</th><th class="dt">배당요구신청일</th></tr></thead><tbody>';
+    rows.forEach(function (p) { h += tenRowHtml(p); });
+    if (!all && ppl.length > 3) {
+      var rest = ppl.slice(3), sr = tenSum(rest);
+      h += '<tr class="etc"><td class="who" data-l="점유자(임차인)"><span class="nm">기타 ' + rest.length + '명</span></td>' +
+        tenSumDepCell(sr, '보증금') + tenSumRentCell(sr) + tenDashCells(false) + '</tr>';
     }
-    var S = info.sumAll;
-    if (all || info.all.length > 3) {
-      h += '<tr class="tot"><td class="who">총 ' + info.all.length + '명</td>' +
-        '<td class="num" data-l="보증금">' + wcell(S.dep) + (S.depUnk ? '<span class="sm">(미상 ' + S.depUnk + '명 제외)</span>' : '') + '</td>' +
-        '<td class="num" data-l="월세">' + (S.rent ? wcell(S.rent) : '-') + '</td>' +
-        '<td class="dt" data-l="전입신고일">-</td><td class="dt" data-l="확정일자">-</td><td class="dt" data-l="배당요구일">-</td></tr>';
-    }
-    h += '</tbody></table>';
-    return '<div class="v16-tenscroll">' + h + '</div>';
+    var st = tenSum(ppl);
+    h += '<tr class="tot"><td class="who" data-l="점유자(임차인)"><span class="nm">계 ' + ppl.length + '명</span></td>' +
+      tenSumDepCell(st, '보증금') + tenSumRentCell(st) + tenDashCells(true) + '</tr>';
+    h += '</tbody></table></div>';
+    return h;
   }
   function tenNoteHtml(info) {
-    return '<p class="v16-tennote">주) 전입신고일자가 없는 경우라도, 외국인등록(체류지변경신고일자)일자 또는 사업자등록신청 일자를 꼭 확인해보셔야 합니다.</p>' +
-      (info.sumAll.depUnk ? '<p class="v16-tennote">※ 보증금이 미상인 임차인 ' + info.sumAll.depUnk + '명은 보증금 합계에서 제외했습니다.</p>' : '');
+    return '<p class="v16-tennote">* 빨간색 날짜는 기준일보다 앞선 날이며, 실제 대항력은 점유 여부 등에 따라 달라질 수 있습니다.</p>';
   }
   function tenDetailHtml(c, info) {
     return '<div class="v16-tenwrap">' +
       '<div class="v16-tenttl">점유자(임차인) 현황</div>' +
-      tenMetaHtml(c) + tenCapHtml(c) + tenTableHtml(c, info, false) + tenNoteHtml(info) +
+      tenCritHtml(c) + tenHrHtml() + tenDatesHtml(c) +
+      tenTableHtml(c, info, false) + tenNoteHtml(info) +
       (info.all.length > 3
         ? '<div class="v16-tenbtn"><button type="button" class="btn sm" onclick="v17TenAll()">전체 임차인 보기 (' + info.all.length + '명)</button></div>'
         : '') +
@@ -23186,32 +23458,8 @@ function removeBatchCase(uid, ev) {
   
 
 
-  function setTenUnit(scope, unit) {
-    if (!scope) return;
-    var cap = scope.querySelector('.v16-tencap .unit');
-    if (cap) cap.textContent = '(' + (unit === 'chun' ? '천원' : '원') + ')';
-    Array.prototype.forEach.call(scope.querySelectorAll('.v16-ten .won'), function (el) {
-      var n = Number(el.getAttribute('data-won'));
-      el.textContent = (unit === 'chun' ? Math.round(n / 1000) : n).toLocaleString('ko-KR');
-    });
-    scope.setAttribute('data-ten-unit', unit);
-  }
-  function fitTenNow(scope) {
-    if (!scope) return 'none';
-    var tb = scope.querySelector('.v16-ten');
-    if (!tb) return 'none';
-    setTenUnit(scope, 'won');
-    if (window.innerWidth <= 640) return 'won';   
-    var box = tb.parentElement || tb;
-    var over = box.scrollWidth > box.clientWidth + 1 || tb.scrollWidth > box.clientWidth + 1;
-    if (!over) {
-      Array.prototype.forEach.call(tb.querySelectorAll('td,th'), function (cell) {
-        if (!over && cell.scrollWidth > cell.clientWidth + 1) over = true;
-      });
-    }
-    if (over) setTenUnit(scope, 'chun');
-    return over ? 'chun' : 'won';
-  }
+  function setTenUnit(scope, unit) { return; }
+  function fitTenNow(scope) { return '만원'; }
   W.v17FitTen = function (scope) { return fitTenNow(scope || document); };
 
   W.v17TenAll = function () {
@@ -23231,7 +23479,7 @@ function removeBatchCase(uid, ev) {
     box.innerHTML = '<div class="v17-tenmodal-hd"><h2 id="v17-tenmodal-t">점유자(임차인) 현황 — 전체 ' + info.all.length + '명</h2>' +
       '<button type="button" class="v17-x" aria-label="닫기" onclick="v17TenAllClose()">✕</button></div>' +
       '<p class="v17-tenmodal-lead">대항력 있는 임차인부터 보증금 내림차순입니다.</p>' +
-      tenMetaHtml(c) + tenCapHtml(c) + tenTableHtml(c, info, true) + tenNoteHtml(info) +
+      '<div class="v16-tenwrap">' + tenCritHtml(c) + tenHrHtml() + tenDatesHtml(c) + tenTableHtml(c, info, true) + tenNoteHtml(info) + '</div>' +
       '<div class="v17-tenmodal-foot"><button type="button" class="btn" onclick="v17TenAllClose()">닫기</button></div>';
     el.style.display = 'flex';
     fitTenNow(box);
