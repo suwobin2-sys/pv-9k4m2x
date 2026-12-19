@@ -4257,6 +4257,466 @@ def search_cartTenantExamples(ctx):
     return out
 
 
+_O56_READ_JS = r"""({cid, kind}) => {
+  try {
+    if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
+    var c = CASES.find(function (x) { return x.id === cid; });
+    if (!c) return {err: 'case_not_found'};
+    state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    var it = document.getElementById('v16-item-' + kind);
+    if (!it) return {err: 'no_item'};
+    if (!it.classList.contains('open')) it.querySelector('.v16-item-h').click();
+    var body = it.querySelector('.v16-body');
+    var tbl = body.querySelector('.uc52-t');
+    if (!tbl) return {err: 'no_table', txt: (body.innerText || '').slice(0, 120)};
+    var R = function (e) { var r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}; };
+    var txt = function (e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+    var trs = Array.prototype.slice.call(tbl.querySelectorAll('tbody tr'));
+    var data = [], etc = null, tot = null;
+    trs.forEach(function (tr) {
+      var tds = Array.prototype.slice.call(tr.children);
+      if (tr.classList.contains('tot')) { var tn = tr.querySelector('.tot-n'), tcs = tn ? getComputedStyle(tn) : null; tot = {text: txt(tr), cells: tds.length, colspan: tds.length ? tds[0].colSpan : 0, align: tds.length ? getComputedStyle(tds[0]).textAlign : '', ncol: tcs ? tcs.color : '', nfw: tcs ? tcs.fontWeight : ''}; }
+      else if (tr.classList.contains('etc')) etc = {text: txt(tr), cells: tds.length, colspan: tds.length ? tds[0].colSpan : 0, align: tds.length ? getComputedStyle(tds[0]).textAlign : ''};
+      else data.push({item: (function () { var s = ''; Array.prototype.forEach.call(tds[0].childNodes, function (nd) { if (nd.nodeType === 3) s += nd.textContent; }); return s.replace(/\s+/g, ' ').trim(); })(), sub: txt(tds[0].querySelector('.sm')), cells: tds.map(function (td) { return {t: txt(td), al: getComputedStyle(td).textAlign}; })});
+    });
+    var reds = [];
+    trs.forEach(function (tr) {
+      if (tr.classList.contains('tot') || tr.classList.contains('etc')) return;
+      Array.prototype.forEach.call(tr.querySelectorAll('td'), function (td) {
+        var t = txt(td);
+        if (/가능|불가/.test(t)) reds.push({t: t, col: getComputedStyle(td).color, fw: getComputedStyle(td).fontWeight});
+      });
+    });
+    var th = tbl.querySelector('thead th');
+    var btns = Array.prototype.slice.call(body.querySelectorAll('.uc52-btns button')).map(function (b) { var r = R(b); return {t: txt(b), l: Math.round(r.l * 10) / 10, r: Math.round(r.r * 10) / 10, tp: Math.round(r.t * 10) / 10, b: Math.round(r.b * 10) / 10}; });
+    var sumEl = body.querySelector('.uc52-sum'), sumN = body.querySelectorAll('.uc52-sum').length;
+    var clip = [], outside = [];
+    body.querySelectorAll('*').forEach(function (e) {
+      if (e.children.length === 0 && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) clip.push((e.className || e.tagName) + ':' + txt(e).slice(0, 18));
+      var rr = e.getBoundingClientRect();
+      if (rr.width > 0 && (rr.right > window.innerWidth + 1 || rr.left < -1)) outside.push((e.className || e.tagName) + ':' + txt(e).slice(0, 18));
+    });
+    var rowOverlap = 0, rects = trs.map(R);
+    for (var i = 1; i < rects.length; i++) if (rects[i].t < rects[i - 1].b - 0.5) rowOverlap++;
+    var tblR = R(tbl), sumR = sumEl ? R(sumEl) : null, btnsEl = body.querySelector('.uc52-btns'), btnR = btnsEl ? R(btnsEl) : null;
+    var gap = btnR ? Math.round((btnR.t - tblR.b) * 10) / 10 : null, btnNext = !!(btnsEl && tbl.nextElementSibling === btnsEl);
+    var overlap = rowOverlap + ((sumR && sumR.t < tblR.b - 0.5) ? 1 : 0) + ((btnR && sumR && btnR.t < sumR.b - 0.5) ? 1 : 0) + ((btnR && btnR.t < tblR.b - 0.5) ? 1 : 0);
+    var arr = kind === 'unreg' ? (c.unregItems || []) : (c.exclItems || []);
+    return {err: '', g: it.getAttribute('data-g'), headers: Array.prototype.slice.call(tbl.querySelectorAll('thead th')).map(txt), data: data, etc: etc, tot: tot, sum: txt(sumEl), sumN: sumN, gap: gap, btnNext: btnNext,
+      btns: btns, hasAll: !!body.querySelector('.uc52-allbtn'), hasDoc: !!body.querySelector('.uc52-docbtn'), reds: reds,
+      thBg: getComputedStyle(th).backgroundColor, thAlign: getComputedStyle(th).textAlign,
+      tdBorder: [getComputedStyle(tbl.querySelector('tbody td')).borderLeftWidth, getComputedStyle(tbl.querySelector('tbody td')).borderRightWidth].join(','),
+      docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth,
+      clip: clip.slice(0, 4), clipN: clip.length, outside: outside.slice(0, 4), outsideN: outside.length, overlap: overlap,
+      bodyText: txt(body), areas: arr.map(function (x) { return x && x.area != null ? Number(x.area) : null; })};
+  } catch (e) { return {err: 'err:' + String(e).slice(0, 140)}; }
+}"""
+
+_O56_MODAL_JS = r"""({cid}) => {
+  try {
+    var it = document.getElementById('v16-item-noown');
+    var ab = it ? it.querySelector('.uc52-allbtn') : null;
+    if (!ab) return {err: 'no_allbtn'};
+    ab.click();
+    var m = document.getElementById('uc52-modal');
+    if (!m || !m.classList.contains('open')) return {err: 'modal_not_open'};
+    var box = m.querySelector('.uc52-mbox');
+    var txt = function (e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+    var R = function (e) { var r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}; };
+    var tbl = box.querySelector('.uc52-t');
+    var trs = Array.prototype.slice.call(tbl.querySelectorAll('tbody tr'));
+    var data = [], etc = null, tot = null;
+    trs.forEach(function (tr) {
+      var tds = Array.prototype.slice.call(tr.children);
+      if (tr.classList.contains('tot')) { var tn = tr.querySelector('.tot-n'), tcs = tn ? getComputedStyle(tn) : null; tot = {text: txt(tr), cells: tds.length, colspan: tds.length ? tds[0].colSpan : 0, align: tds.length ? getComputedStyle(tds[0]).textAlign : '', ncol: tcs ? tcs.color : '', nfw: tcs ? tcs.fontWeight : ''}; }
+      else if (tr.classList.contains('etc')) etc = txt(tr);
+      else { var s0 = ''; Array.prototype.forEach.call(tds[0].childNodes, function (nd) { if (nd.nodeType === 3) s0 += nd.textContent; }); data.push({item: s0.replace(/\s+/g, ' ').trim(), cells: tds.length}); }
+    });
+    var pdf = box.querySelector('.uc52-pdfbtn'), close = box.querySelector('.uc52-mbtn'), x = box.querySelector('.uc52-mclose');
+    var boxR = R(box), pdfR = pdf ? R(pdf) : null, closeR = close ? R(close) : null, tblR = R(tbl), ft = box.querySelector('.uc52-mft'), ftR = ft ? R(ft) : null;
+    var clip = [], outside = [];
+    box.querySelectorAll('*').forEach(function (e) {
+      if (e.children.length === 0 && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) clip.push((e.className || e.tagName) + ':' + txt(e).slice(0, 18));
+      var rr = e.getBoundingClientRect();
+      if (rr.width > 0 && (rr.right > boxR.r + 1.5 || rr.left < boxR.l - 1.5)) outside.push((e.className || e.tagName) + ':' + txt(e).slice(0, 18));
+    });
+    var rowOverlap = 0, rects = trs.map(R);
+    for (var i = 1; i < rects.length; i++) if (rects[i].t < rects[i - 1].b - 0.5) rowOverlap++;
+    var bodyText = txt(box);
+    return {err: '', open: m.classList.contains('open'), title: txt(box.querySelector('#uc52-mtitle')), meta: txt(box.querySelector('.uc52-mmeta')), sub: txt(box.querySelector('.uc52-msub')),
+      data: data, etc: etc, tot: tot, sumN: box.querySelectorAll('.uc52-sum').length, headers: Array.prototype.slice.call(tbl.querySelectorAll('thead th')).map(txt),
+      pdf: pdf ? txt(pdf) : '', pdfR: pdfR, closeR: closeR, ftR: ftR, tblR: tblR, boxR: boxR,
+      pdfLeft: !!(pdfR && closeR && pdfR.l < closeR.l && Math.abs(pdfR.t - closeR.t) <= 2 && pdfR.l < boxR.l + boxR.w / 2),
+      footBelow: !!(ftR && ftR.t >= tblR.b - 0.5),
+      xExists: !!x, boxSW: box.scrollWidth, boxCW: box.clientWidth, docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth,
+      clip: clip.slice(0, 4), clipN: clip.length, outside: outside.slice(0, 4), outsideN: outside.length, rowOverlap: rowOverlap, bodyText: bodyText,
+      bodyPrintClass: document.body.classList.contains('uc52-print')};
+  } catch (e) { return {err: 'err:' + String(e).slice(0, 140)}; }
+}"""
+
+
+def search_unregExclForm(ctx):
+    """⑤·⑥ 미등기·매각 제외 새 양식 — 12 샘플·배지·건수 자르기·«계) 등기안됨 N건»/«계) 소유권취득 불가 N건» 한 칸 빨간 굵은 글씨·중복 요약 줄 0·버튼 줄 «계» 줄 바로 밑·면적 내림차순·«합계» 0·팝업+인쇄 PDF·버튼 한 줄·장바구니 시드 v3·PC 1400/모바일 390 넘침/겹침/오류 0."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok, nm in (("ra_cart_seed_v3", "새 장바구니 시드 플래그"), ("uc52-badge", "⑤·⑥ 배지 클래스"),
+                    ("인쇄 PDF", "팝업 «인쇄 PDF» 버튼"), ("uc52-print", "인쇄 전용 클래스"),
+                    ("body.uc52-print > *:not(#uc52-modal)", "팝업만 인쇄하는 @media print 규칙"),
+                    ("unregItems", "미등기 자료 칸 unregItems"), ("계) 등기안됨", "⑤ 새 «계» 문구"),
+                    ("계) 소유권취득 불가", "⑥ 새 «계» 문구")):
+        if tok not in raw:
+            out.append(("파일", "%s(«%s»)가 파일에 없습니다" % (nm, tok)))
+    if "uc52-sum" in raw:
+        out.append(("파일", "표 아래 중복 요약 줄(.uc52-sum)이 파일에 남아 있습니다"))
+    for oldtok in ("계 등기 안 됨 ", "계 매각 제외 "):
+        if oldtok in raw:
+            out.append(("파일", "옛 «계» 문구(«%s…»)가 파일에 남아 있습니다" % oldtok))
+    SAMP = [
+        ("2025타경514170", "5", ["대지권"], ["대지권 면적 미상 (원자료 공란)"], "계) 등기안됨 1건"),
+        ("2025타경5912(1)", "5", ["대지권"], ["대지권 면적 45.3㎡ (13.7평)"], "계) 등기안됨 1건"),
+        ("2025타경4212", "5", ["대지권"], ["대지권 면적 55.0㎡ (16.6평)"], "계) 등기안됨 1건"),
+        ("2025타경41795", "5", ["4층 다락 85.86㎡"], ["미등기 · 건축물대장 등재 · 대장상 연면적 미포함"], "계) 등기안됨 1건"),
+        ("2025타경1724", "6", ["다용도실 25.8㎡"], [], "계) 소유권취득 불가 1건"),
+        ("2025타경1187", "6", ["주택일부 26.2㎡", "창고 8.8㎡"], [], "계) 소유권취득 불가 2건"),
+        ("2025타경524", "6", ["차양 18㎡", "창고 10.2㎡", "보일러실 3㎡"], [], "계) 소유권취득 불가 3건"),
+        ("2025타경52833", "6", ["출입구,다용도실등 65.5㎡", "차양 12㎡", "마루등 12㎡", "차양 3.6㎡"], [], "계) 소유권취득 불가 4건"),
+        ("2025타경30576", "6", ["원두막등 24㎡", "차양 12㎡", "보일러실 10㎡", "차양 7㎡", "차양 6㎡", "다용도실 4.5㎡"], [], "계) 소유권취득 불가 6건"),
+        ("2025타경101970(1)", "6", ["주택,창고 33.4㎡ (입찰외제시외)", "창고 11.6㎡", "보일러실 7.6㎡", "다용도실 6㎡", "화장실 2.7㎡", "소각장 1㎡", "가스보관소 0.6㎡"], [], "계) 소유권취득 불가 7건"),
+        ("2025타경510016", "6", ["옥탑 계단실 8.36㎡", "2층 다용도실 7.2㎡", "1층 거실 6.75㎡", "1층 다용도실 5.4㎡", "2층 침실 5.25㎡", "2층 침실 4.95㎡", "2층 침실 4.5㎡", "1층 현관 3.24㎡", "조립식창고 2㎡ (입찰외)"], [], "계) 소유권취득 불가 9건"),
+        ("2025타경10334", "6", ["2층 창고 98㎡", "가추 70㎡", "창고 32㎡", "2층 창고 17.5㎡", "다용도실 10.5㎡", "창고 9㎡", "포도나무지지대 7.5㎡", "닭장 7.5㎡", "창고 6.25㎡", "다용도실 6.25㎡", "다용도실 6㎡"], [], "계) 소유권취득 불가 11건"),
+    ]
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("⑤·⑥", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    mp = None
+    try:
+        # ① 12 샘플 존재·괄호 2건뿐 (PC 1400)
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(1100)
+        meta = pg.evaluate("""() => {
+            const ids = %s;
+            const found = ids.map(id => { const c = CASES.find(x => x.id === id); return c ? {id: c.id, court: c.court, u: (c.unregItems||[]).length, x: (c.exclItems||[]).length, areas: (c.exclItems||[]).map(r => r.area), uareas: (c.unregItems||[]).map(r => r.area)} : null; });
+            const paren = CASES.filter(c => /\\(\\d+\\)/.test(c.id)).map(c => c.id);
+            return {found, paren, flag: (function(){try{return localStorage.getItem('ra_cart_seed_v3');}catch(e){return null;}})(), saved: batchSavedIds.slice()};
+        }""" % json.dumps([s[0] for s in SAMP], ensure_ascii=False))
+        for (cid, kind, items, subs, tot_txt), f in zip(SAMP, meta["found"]):
+            if not f:
+                out.append(("12 샘플", "«%s»가 CASES에 없습니다" % cid))
+                continue
+            if kind == "5" and f.get("u") != 1:
+                out.append(("12 샘플", "«%s» unregItems가 %s건입니다(1건 기대)" % (cid, f.get("u"))))
+            if kind == "6" and f.get("x") != len(items):
+                out.append(("12 샘플", "«%s» exclItems가 %s건입니다(%d건 기대)" % (cid, f.get("x"), len(items))))
+            if kind == "6":
+                aa = [a for a in (f.get("areas") or []) if a is not None]
+                if aa != sorted(aa, reverse=True):
+                    out.append(("면적 내림차순(자료)", "«%s» exclItems area가 내림차순이 아닙니다: %s" % (cid, aa)))
+        want_paren = ["2025타경5912(1)", "2025타경101970(1)"]
+        if sorted(meta["paren"]) != sorted(want_paren):
+            out.append(("괄호 2건뿐", "CASES에서 괄호가 붙은 사건번호가 %s 입니다(5912(1)·101970(1) 두 건만 기대)" % (meta["paren"],)))
+        if meta["flag"] != "1":
+            out.append(("장바구니 시드 v3", "새 브라우저에서 ra_cart_seed_v3가 «%s»입니다(«1» 기대)" % meta["flag"]))
+        for cid, kind, items, subs, tot_txt in SAMP:
+            c = next((f for f in meta["found"] if f and f["id"] == cid), None)
+            if not c:
+                continue
+            u = c["court"] + "|" + cid
+            if u not in meta["saved"]:
+                out.append(("장바구니 시드 v3", "«%s»가 기본 장바구니(batchSavedIds)에 없습니다" % u))
+
+        # ② 12 사건 ⑤·⑥ 본화면 (PC 1400 · 모바일 390)
+        for tag, w, h, is_mob in (("PC 1400", 1400, 1000, False), ("모바일 390", 390, 844, True)):
+            if is_mob:
+                mp = _BROWSER.new_page(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True)
+                merrs = []
+                mp.on("console", lambda m, e=merrs: e.append(m.text) if m.type == "error" else None)
+                mp.on("pageerror", lambda ex, e=merrs: e.append("pageerror: " + str(ex)))
+                mp.goto(url, wait_until="load")
+                mp.wait_for_timeout(1100)
+                cur = mp
+                cur_errs = merrs
+            else:
+                cur = pg
+                cur_errs = errs
+            for cid, kind, items, subs, tot_txt in SAMP:
+                k = "unreg" if kind == "5" else "noown"
+                r = cur.evaluate(_O56_READ_JS, {"cid": cid, "kind": k})
+                if r.get("err"):
+                    out.append(("%s %s" % (tag, cid), "⑤·⑥ 화면을 읽지 못했습니다(%s %s)" % (r.get("err"), r.get("txt") or "")))
+                    continue
+                n = len(items)
+                say = (tag + " " + cid)
+                exp_head = ["물건", "등기여부" if kind == "5" else "매각여부", "소유권취득", "대책"]
+                if r.get("headers") != exp_head:
+                    out.append((say, "표 머리글이 %s 입니다(%s 기대)" % (r.get("headers"), exp_head)))
+                exp_g = "y" if kind == "5" else "v"
+                if r.get("g") != exp_g:
+                    out.append((say, "⑤·⑥ 항목 색이 «%s»입니다(«%s» 기대)" % (r.get("g"), exp_g)))
+                shown = n if n <= 3 else 3
+                got_items = [d.get("item") for d in r.get("data") or []]
+                if got_items != items[:shown]:
+                    out.append((say, "표에 보이는 물건이 %s 입니다(면적 내림차순 %s 기대)" % (got_items, items[:shown])))
+                if kind == "5":
+                    subs_got = [d.get("sub") for d in r.get("data") or []]
+                    if subs_got != subs:
+                        out.append((say, "물건 칸 작은 글씨가 %s 입니다(%s 기대)" % (subs_got, subs)))
+                if n > 3:
+                    if not r.get("etc") or r["etc"].get("text") != "기타 %d건" % (n - 3):
+                        out.append((say, "«기타 %d건» 줄이 없거나 다릅니다: %s" % (n - 3, r.get("etc"))))
+                    elif r["etc"].get("cells") != 1 or r["etc"].get("colspan") != 4:
+                        out.append((say, "«기타» 줄이 왼쪽 한 칸(colspan=4)이 아닙니다: %s" % (r.get("etc"),)))
+                else:
+                    if r.get("etc"):
+                        out.append((say, "%d건 표에 «기타» 줄이 있으면 안 됩니다" % n))
+                tot = r.get("tot") or {}
+                if tot.get("text") != tot_txt:
+                    out.append((say, "«계» 줄 글씨가 «%s»입니다(«%s» 기대)" % (tot.get("text"), tot_txt)))
+                if tot.get("cells") != 1 or tot.get("colspan") != 4 or tot.get("align") != "left":
+                    out.append((say, "«계» 줄이 왼쪽 한 칸이 아닙니다(칸 %s·colspan %s·정렬 %s)" % (tot.get("cells"), tot.get("colspan"), tot.get("align"))))
+                mtc = re.match(r"rgb\((\d+),\s*(\d+),\s*(\d+)\)", tot.get("ncol") or "")
+                if not mtc or not (int(mtc.group(1)) > 140 and int(mtc.group(2)) < 80 and int(mtc.group(3)) < 80) or int(tot.get("nfw") or 400) < 700:
+                    out.append((say, "«계» 줄 글씨가 빨간 굵은 글씨가 아닙니다(색 %s·굵기 %s)" % (tot.get("ncol"), tot.get("nfw"))))
+                if r.get("sumN"):
+                    out.append((say, "표 아래 중복 요약 문구 줄이 %s개 남아 있습니다: «%s»" % (r.get("sumN"), r.get("sum"))))
+                old_phrase = ("등기 안 됨 %d건" % n) if kind == "5" else ("매각 제외 %d건" % n)
+                if old_phrase in (r.get("bodyText") or ""):
+                    out.append((say, "표 아래 중복 요약 문구 «%s»가 화면에 남아 있습니다" % old_phrase))
+                if not r.get("btnNext"):
+                    out.append((say, "버튼 줄이 «계» 줄 바로 밑(표 바로 다음)이 아닙니다"))
+                gap = r.get("gap")
+                if gap is None or gap < 0 or gap > 16:
+                    out.append((say, "«계» 줄과 버튼 줄 사이 간격이 %s px 입니다(«계» 줄 바로 밑 0~16px 기대)" % gap))
+                # 버튼 — 1~3건은 원본문서만, 4건 이상은 한 줄 원본문서(왼) + 전체보기(오)
+                bt = r.get("btns") or []
+                if n <= 3:
+                    if len(bt) != 1 or bt[0].get("t") != "원본문서 확인하기":
+                        out.append((say, "1~3건은 «원본문서 확인하기»만 있어야 하는데 %s 입니다" % ([b.get("t") for b in bt],)))
+                else:
+                    exp = ["원본문서 확인하기", "전체 보기 (%d건)" % n]
+                    if [b.get("t") for b in bt] != exp:
+                        out.append((say, "버튼이 %s 입니다(%s 기대)" % ([b.get("t") for b in bt], exp)))
+                    else:
+                        if not (bt[0]["r"] <= bt[1]["l"] + 1 and abs(bt[0]["tp"] - bt[1]["tp"]) <= 1.5):
+                            out.append((say, "«원본문서 확인하기»와 «전체 보기»가 한 줄에서 왼쪽·오른쪽 순서가 아닙니다: %s / %s" % (bt[0], bt[1])))
+                # 글씨·색·줄
+                if r.get("thBg") != "rgb(220, 230, 247)":
+                    out.append((say, "표 머리글 배경이 옅은 파랑이 아닙니다(%s)" % r.get("thBg")))
+                if r.get("thAlign") != "center":
+                    out.append((say, "머리글이 가운데 정렬이 아닙니다(%s)" % r.get("thAlign")))
+                if r.get("tdBorder") != "0px,0px":
+                    out.append((say, "표 칸에 세로줄이 있습니다(%s)" % r.get("tdBorder")))
+                for d in r.get("data") or []:
+                    cs = d.get("cells") or []
+                    if len(cs) != 4 or cs[0].get("al") != "left" or any(x.get("al") != "center" for x in cs[1:]):
+                        out.append((say, "칸 정렬이 머리글·가운데 규칙과 다릅니다: %s" % (cs,)))
+                        break
+                reds = r.get("reds") or []
+                if kind == "5" and cid == "2025타경41795":
+                    if not any(x.get("t") == "가능" for x in reds):
+                        out.append((say, "«가능»이 빨간 굵은 글씨가 아닙니다: %s" % reds))
+                elif kind == "6":
+                    if len(reds) != shown or any("불가" not in x.get("t") for x in reds):
+                        out.append((say, "«불가» 칸이 줄 수(%d)만큼 빨간 글씨가 아닙니다: %s" % (shown, reds)))
+                for x in reds:
+                    mcol = re.match(r"rgb\((\d+),\s*(\d+),\s*(\d+)\)", x.get("col") or "")
+                    if not mcol or not (int(mcol.group(1)) > 140 and int(mcol.group(2)) < 80 and int(mcol.group(3)) < 80) or int(x.get("fw") or 400) < 700:
+                        out.append((say, "«%s»이 빨간 굵은 글씨가 아닙니다(색 %s·굵기 %s)" % (x.get("t"), x.get("col"), x.get("fw"))))
+                        break
+                # 합계 글씨 0
+                bt_txt = r.get("bodyText") or ""
+                for badtok in ("합계", "NaN", "undefined", "null원"):
+                    if badtok in bt_txt:
+                        out.append((say, "⑤·⑥ 화면에 «%s» 글씨가 있습니다" % badtok))
+                # 넘침·겹침·잘림
+                if r.get("docSW", 0) - r.get("docCW", 0) > 1:
+                    out.append((say, "[%s] 가로로 넘칩니다(문서 %spx 초과)" % (tag, r.get("docSW", 0) - r.get("docCW", 0))))
+                if r.get("clipN"):
+                    out.append((say, "[%s] 잘린 글씨 %d곳: %s" % (tag, r.get("clipN"), " / ".join(r.get("clip") or []))))
+                if r.get("outsideN"):
+                    out.append((say, "[%s] 화면 밖으로 나간 곳 %d곳: %s" % (tag, r.get("outsideN"), " / ".join(r.get("outside") or []))))
+                if r.get("overlap"):
+                    out.append((say, "[%s] 표·요약·버튼이 겹칩니다(%d곳)" % (tag, r.get("overlap"))))
+                # 4건 이상 팝업
+                if n >= 4:
+                    mm = cur.evaluate(_O56_MODAL_JS, {"cid": cid})
+                    if mm.get("err"):
+                        out.append((say + " 팝업", "«전체 보기» 팝업을 열지 못했습니다(%s)" % mm.get("err")))
+                    else:
+                        if mm.get("title") != "⑥ 매각 제외 — 전체 %d건" % n:
+                            out.append((say + " 팝업", "팝업 제목이 «%s»입니다" % mm.get("title")))
+                        if cid not in (mm.get("meta") or ""):
+                            out.append((say + " 팝업", "팝업 사건 정보에 사건번호가 없습니다: %s" % mm.get("meta")))
+                        full = [d.get("item") for d in mm.get("data") or []]
+                        if full != items:
+                            out.append((say + " 팝업", "팝업 전체 목록 순서가 다릅니다: %s" % full))
+                        if mm.get("etc"):
+                            out.append((say + " 팝업", "팝업 전체 목록에 «기타» 줄이 남아 있습니다"))
+                        mt = mm.get("tot") or {}
+                        if mt.get("text") != tot_txt or mt.get("cells") != 1 or mt.get("colspan") != 4:
+                            out.append((say + " 팝업", "팝업 «계» 줄이 한 칸이 아니거나 글씨가 다릅니다: %s" % mt))
+                        mtc2 = re.match(r"rgb\((\d+),\s*(\d+),\s*(\d+)\)", mt.get("ncol") or "")
+                        if not mtc2 or not (int(mtc2.group(1)) > 140 and int(mtc2.group(2)) < 80 and int(mtc2.group(3)) < 80) or int(mt.get("nfw") or 400) < 700:
+                            out.append((say + " 팝업", "팝업 «계» 줄 글씨가 빨간 굵은 글씨가 아닙니다(색 %s·굵기 %s)" % (mt.get("ncol"), mt.get("nfw"))))
+                        if mm.get("sumN"):
+                            out.append((say + " 팝업", "팝업에 표 아래 중복 요약 줄이 %s개 남아 있습니다" % mm.get("sumN")))
+                        if mm.get("pdf") != "인쇄 PDF":
+                            out.append((say + " 팝업", "팝업 왼쪽 아래 «인쇄 PDF» 버튼이 없습니다(«%s»)" % mm.get("pdf")))
+                        if not mm.get("pdfLeft"):
+                            out.append((say + " 팝업", "«인쇄 PDF» 버튼이 왼쪽 아래(닫기 왼쪽)가 아닙니다"))
+                        if not mm.get("footBelow"):
+                            out.append((say + " 팝업", "팝업 버튼 줄이 표 아래가 아닙니다"))
+                        if mm.get("boxSW", 0) - mm.get("boxCW", 0) > 1 or mm.get("docSW", 0) - mm.get("docCW", 0) > 1:
+                            out.append((say + " 팝업", "[%s] 팝업이 가로로 넘칩니다" % tag))
+                        if mm.get("clipN") or mm.get("outsideN"):
+                            out.append((say + " 팝업", "[%s] 팝업 글씨 잘림·넘침 %d/%d: %s %s" % (tag, mm.get("clipN", 0), mm.get("outsideN", 0), mm.get("clip"), mm.get("outside"))))
+                        if mm.get("rowOverlap"):
+                            out.append((say + " 팝업", "[%s] 팝업 표 줄이 겹칩니다(%d)" % (tag, mm.get("rowOverlap"))))
+                        for badtok in ("합계", "NaN", "undefined"):
+                            if badtok in (mm.get("bodyText") or ""):
+                                out.append((say + " 팝업", "팝업에 «%s» 글씨가 있습니다" % badtok))
+                        # 인쇄 미리보기(PC 52833 한 번)
+                        if tag == "PC 1400" and cid == "2025타경52833":
+                            cur.emulate_media(media="print")
+                            pr = cur.evaluate("""() => {
+                                const vis = e => { if (!e) return false; const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; };
+                                const m = document.getElementById('uc52-modal'), box = document.getElementById('uc52-mbox');
+                                const app = Array.from(document.body.children).filter(e => e.id !== 'uc52-modal');
+                                return {visModal: vis(m), visTable: vis(box.querySelector('.uc52-t')), appVis: app.filter(vis).length,
+                                  pdfVis: vis(box.querySelector('.uc52-pdfbtn')), closeVis: vis(box.querySelector('.uc52-mbtn')), xVis: vis(box.querySelector('.uc52-mclose')),
+                                  pos: getComputedStyle(m).position, boxW: Math.round(box.getBoundingClientRect().width), vw: window.innerWidth};
+                            }""")
+                            cur.emulate_media(media="screen")
+                            if not pr.get("visModal") or not pr.get("visTable"):
+                                out.append((say + " 인쇄", "인쇄 화면에서 팝업 내용이 보이지 않습니다: %s" % pr))
+                            if pr.get("appVis", 0) != 0:
+                                out.append((say + " 인쇄", "인쇄 화면에 팝업 밖 화면 %d개가 그대로 보입니다" % pr.get("appVis", 0)))
+                            if pr.get("pdfVis") or pr.get("closeVis") or pr.get("xVis"):
+                                out.append((say + " 인쇄", "인쇄 화면에 버튼(인쇄 PDF·닫기·✕)이 찍힙니다: %s" % pr))
+                            if pr.get("pos") != "static":
+                                out.append((say + " 인쇄", "인쇄 화면 팝업 위치가 static이 아닙니다(%s)" % pr.get("pos")))
+                        # 닫기
+                        cur.evaluate("() => { try { document.querySelector('#uc52-modal .uc52-mclose').click(); } catch (e) { } }")
+                        cur.wait_for_timeout(80)
+                        closed = cur.evaluate("() => { const m = document.getElementById('uc52-modal'); return !m || (!m.classList.contains('open') && getComputedStyle(m).display === 'none' && !document.body.classList.contains('uc52-print')); }")
+                        if not closed:
+                            out.append((say + " 팝업", "«✕»를 눌러도 팝업이 닫히지 않습니다"))
+                # 원본문서 확인하기 안내(PC 514170 한 번)
+                if tag == "PC 1400" and cid == "2025타경514170":
+                    cur.evaluate("() => { const b = document.querySelector('#v16-item-unreg .uc52-docbtn'); if (b) b.click(); }")
+                    cur.wait_for_timeout(180)
+                    nt = cur.evaluate("() => document.body.innerText || ''")
+                    if "준비 중" not in nt:
+                        out.append((say, "«원본문서 확인하기»를 눌렀을 때 «준비 중» 안내가 보이지 않습니다"))
+                    cur.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(m => { m.style.display = 'none'; }); document.querySelectorAll('.modal.show,.modal.open').forEach(m => m.classList.remove('show','open')); }")
+            if cur_errs:
+                out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(cur_errs), str(cur_errs[0])[:80])))
+            if is_mob:
+                mp.close()
+                mp = None
+
+        # ③ 배지 — 마이페이지 장바구니 + 1페이지 검색 목록 (PC 1400)
+        pg.evaluate("() => { if (typeof quickLogin === 'function' && !state.user) quickLogin('b2b'); }")
+        pg.wait_for_timeout(250)
+        pg.evaluate("() => { if (typeof openMyPage === 'function') openMyPage(); }")
+        pg.wait_for_timeout(750)
+        my = pg.evaluate("""() => Array.from(document.querySelectorAll('#v4-list-b2b .v4-caserow')).map(r => {
+            const cb = r.querySelector('input.cbx'); const b = r.querySelector('.uc52-badge');
+            const tb = r.querySelector('.tencnt-badge');
+            const cs = b ? getComputedStyle(b) : null, ts = tb ? getComputedStyle(tb) : null;
+            return {uid: cb ? (cb.getAttribute('data-uid') || '') : '', uc: Array.from(r.querySelectorAll('.uc52-badge')).map(x => String(x.textContent || '').replace(/\\s+/g, ' ').trim()),
+                    pill: cs ? {br: cs.borderRadius, bg: cs.backgroundColor, fw: cs.fontWeight, pad: cs.paddingTop + ' ' + cs.paddingLeft, disp: cs.display} : null,
+                    tenPill: ts ? {br: ts.borderRadius, bg: ts.backgroundColor, fw: ts.fontWeight, pad: ts.paddingTop + ' ' + ts.paddingLeft, disp: ts.display} : null};
+        })""")
+        mymap = {r["uid"]: r for r in my}
+        meta2 = pg.evaluate("() => { const m = {}; %s.forEach(id => { const c = CASES.find(x => x.id === id); if (c) m[id] = c.court; }); return m; }" %
+                            json.dumps([s[0] for s in SAMP], ensure_ascii=False))
+        for cid, kind, items, subs, tot_txt in SAMP:
+            u = meta2.get(cid, "") + "|" + cid
+            r = mymap.get(u)
+            if not r:
+                out.append(("마이페이지 장바구니", "«%s» 행이 없습니다" % u))
+                continue
+            want = "미등기 1건" if kind == "5" else "매각 제외 %d건" % len(items)
+            if r.get("uc") != [want]:
+                out.append(("마이페이지 배지", "«%s» 배지가 %s 입니다([«%s»] 기대)" % (cid, r.get("uc"), want)))
+            if r.get("pill") and r.get("tenPill"):
+                if r["pill"]["br"] != r["tenPill"]["br"] or r["pill"]["bg"] != r["tenPill"]["bg"] or r["pill"]["fw"] != r["tenPill"]["fw"] or r["pill"]["disp"] != r["tenPill"]["disp"]:
+                    out.append(("배지 모양", "«%s» 새 배지 모양이 임차인 배지와 다릅니다: %s / %s" % (cid, r.get("pill"), r.get("tenPill"))))
+        for old, want in (("제주지방법원|2025타경1970", []), ("창원지방법원 통영지원|2025타경22180", ["매각 제외 1건"])):
+            r = mymap.get(old)
+            if not r:
+                out.append(("마이페이지 배지", "기존 «%s» 행이 없습니다" % old))
+            elif r.get("uc") != want:
+                out.append(("마이페이지 배지", "기존 «%s» 배지가 %s 입니다(%s 기대)" % (old, r.get("uc"), want)))
+        # 검색 목록
+        for cid, kind, items, subs, tot_txt in SAMP:
+            sr = pg.evaluate("""(cid) => { const el = document.getElementById('s-query'); if (el) el.value = cid; if (typeof renderSearchList === 'function') renderSearchList(); const r = document.querySelector('#sr-list .sr-row'); if (!r) return null; return {uid: r.getAttribute('data-uid'), uc: Array.from(r.querySelectorAll('.uc52-badge')).map(x => String(x.textContent || '').replace(/\\s+/g, ' ').trim()), inL1: !!r.querySelector('.sr-l1 .uc52-badge'), ten: !!r.querySelector('.tencnt-badge')}; }""", cid)
+            pg.evaluate("() => { if (typeof closeModal === 'function') closeModal('modal-search-results'); }")
+            want = "미등기 1건" if kind == "5" else "매각 제외 %d건" % len(items)
+            if not sr:
+                out.append(("검색 목록 배지", "«%s» 검색 결과 줄이 없습니다" % cid))
+            elif sr.get("uc") != [want]:
+                out.append(("검색 목록 배지", "«%s» 사건번호 옆 배지가 %s 입니다([«%s»] 기대)" % (cid, sr.get("uc"), want)))
+            elif not sr.get("inL1") or not sr.get("ten"):
+                out.append(("검색 목록 배지", "«%s» 배지가 사건번호 옆 임차인 배지 자리에 없습니다" % cid))
+
+        # ④ 장바구니 시드 v3 — 기존 장바구니 합류 & v2만 지웠을 때 12건이 다시 안 붙음
+        pg.evaluate("""() => { try {
+            localStorage.setItem('ra_cart_cases', JSON.stringify(['수원지방법원|2025타경54777', '제주지방법원|2025타경1970', '인천지방법원|2025타경1422']));
+            localStorage.removeItem('ra_cart_seed_v2'); localStorage.removeItem('ra_cart_seed_v3');
+        } catch (e) { } }""")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(1100)
+        mig = pg.evaluate("""() => ({ids: batchSavedIds.slice(), v2: (function(){try{return localStorage.getItem('ra_cart_seed_v2');}catch(e){return null;}})(), v3: (function(){try{return localStorage.getItem('ra_cart_seed_v3');}catch(e){return null;}})()})""")
+        for cid, kind, items, subs, tot_txt in SAMP:
+            u = meta2.get(cid, "") + "|" + cid
+            if u not in (mig.get("ids") or []):
+                out.append(("기존 장바구니 합류", "«%s»가 기존 localStorage 장바구니에 합류되지 않았습니다" % u))
+        if mig.get("v3") != "1" or mig.get("v2") != "1":
+            out.append(("기존 장바구니 합류", "시드 플래그가 v2=«%s» v3=«%s» 입니다" % (mig.get("v2"), mig.get("v3"))))
+        if len(mig.get("ids") or []) != 22:
+            out.append(("기존 장바구니 합류", "기존 3건 + 예시 7건 + 새 12건 = 22건이어야 하는데 %d건입니다" % len(mig.get("ids") or [])))
+        pg.evaluate("""() => { try {
+            localStorage.setItem('ra_cart_cases', JSON.stringify(['수원지방법원|2025타경54777', '제주지방법원|2025타경1970', '인천지방법원|2025타경1422']));
+            localStorage.removeItem('ra_cart_seed_v2');
+        } catch (e) { } }""")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(1100)
+        mig2 = pg.evaluate("""() => ({ids: batchSavedIds.slice(), v2: (function(){try{return localStorage.getItem('ra_cart_seed_v2');}catch(e){return null;}})(), v3: (function(){try{return localStorage.getItem('ra_cart_seed_v3');}catch(e){return null;}})()})""")
+        if len(mig2.get("ids") or []) != 10:
+            out.append(("시드 v3 재가입 방지", "v3 플래그가 이미 있는데 v2만 지웠을 때 10건이어야 하는데 %d건입니다" % len(mig2.get("ids") or [])))
+        for cid, kind, items, subs, tot_txt in SAMP:
+            u = meta2.get(cid, "") + "|" + cid
+            if u in (mig2.get("ids") or []):
+                out.append(("시드 v3 재가입 방지", "v3 플래그가 이미 있는데 «%s»가 다시 붙었습니다" % u))
+        if mig2.get("v2") != "1" or mig2.get("v3") != "1":
+            out.append(("시드 v3 재가입 방지", "플래그가 v2=«%s» v3=«%s» 입니다" % (mig2.get("v2"), mig2.get("v3"))))
+
+        _note(ctx, "⑤·⑥ 새 양식: 12 샘플(괄호 2건뿐) · PC 1400·모바일 390 — 표 머리글·«계) 등기안됨 N건»/«계) 소유권취득 불가 N건» 한 칸 빨간 굵은 글씨·표 아래 중복 요약 줄 0·버튼 줄 «계» 줄 바로 밑(원본문서 왼쪽·전체 보기 오른쪽 한 줄·간격 0~16px)·«기타»·면적 내림차순·«가능/불가» 빨간 굵은 글씨·«합계» 0·넘침/겹침/오류 0 · 팝업 4·6·7·9·11건(«계» 빨간 굵은 글씨·인쇄 PDF 왼쪽 아래·팝업만 인쇄·닫기) · 마이페이지/검색 «미등기 N건»·«매각 제외 N건» 배지 · 시드 v3 자동 합류(22건)·v2만 지웠을 때 재가입 없음(10건) 통과")
+    except Exception as e:
+        out.append(("⑤·⑥", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        for p in (pg, mp):
+            try:
+                if p is not None:
+                    p.close()
+            except Exception:
+                pass
+    return out
+
+
 def load_registry(path):
     """등기부 열람 화면(registry-sample.html) 읽기"""
     pg = _get_page(path)
@@ -7051,7 +7511,55 @@ def led_idle(ctx):
     return out
 
 
+
+def o56_preview_required(ctx):
+    """⑤·⑥ 미리보기 HTML — 필수 문구·사건번호 8건·외부 연결 없음."""
+    try:
+        s = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    except Exception as e:
+        return [("전체", "파일을 읽지 못함: %s" % e)]
+    need = [
+        "미리보기 — 실제 프로그램", "손대지 않음",
+        "⑤ 낙찰물건 중 아직 등기가 안 된 물건이 있나요?",
+        "⑥ 낙찰을 받아도 낙찰자 소유가 안 되는 물건이 있나요?",
+        "등기여부", "소유권취득", "매각여부", "원본문서 확인하기",
+        "2025타경 514170(1) 인천지방법원",
+        "2025타경 5912(1) 부산지방법원 동부지원",
+        "2025타경 4212(1) 부산지방법원",
+        "2025타경 41795(1) 수원지방법원 평택지원",
+        "2025타경 10334(1) 창원지방법원 거창지원",
+        "2025타경 510016(1) 인천지방법원",
+        "2025타경 30576(1) 춘천지방법원 영월지원",
+        "2025타경 101970(1) 부산지방법원 서부지원",
+    ]
+    miss = [x for x in need if x not in s]
+    out = []
+    if miss:
+        out.append(("전체", "필수 문구·사건번호가 빠졌습니다: %s" % " / ".join(miss[:5])))
+    if "http://" in s or "https://" in s:
+        out.append(("전체", "외부 인터넷 주소(http)가 들어 있습니다"))
+    _note(ctx, "⑤·⑥ 미리보기 — 필수 문구·사건번호 %d개 / 빠진 것 %d" % (len(need), len(miss)))
+    return out
+
+
+def o56_preview_rows(ctx):
+    """⑤·⑥ 미리보기 HTML — 표 행·면적 수가 원자료와 맞는지."""
+    try:
+        s = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    except Exception as e:
+        return [("전체", "파일을 읽지 못함: %s" % e)]
+    need = ["270.5㎡", "47.65㎡", "63.5㎡", "62.9㎡", "85.86㎡", "45.3㎡", "55.0㎡",
+            "대지권 미등기", "미등기 건물"]
+    miss = [x for x in need if x not in s]
+    out = []
+    if miss:
+        out.append(("전체", "면적·구분 문구가 빠졌습니다: %s" % " / ".join(miss)))
+    return out
+
+
 FUNCS = {
+    "o56_preview_required": (o56_preview_required, True),
+    "o56_preview_rows": (o56_preview_rows, True),
     "led_colors": (led_colors, True),
     "led_anim": (led_anim, True),
     "led_console": (led_console, True),
@@ -7182,6 +7690,7 @@ FUNCS = {
     "search_incomeCalc": (search_incomeCalc, True),
     "search_tenantNewForm": (search_tenantNewForm, True),
     "search_cartTenantExamples": (search_cartTenantExamples, True),
+    "search_unregExclForm": (search_unregExclForm, True),
     "reg_hasCards": (reg_hasCards, True),
     "reg_hasRows": (reg_hasRows, True),
     "reg_verdictMatch": (reg_verdictMatch, True),
@@ -7364,6 +7873,7 @@ ITEMS_DIR = os.path.join(_ROOT, "items")
 LOG_DIR = os.path.join(_ROOT, "work_gate")
 
 TABLES = [
+    ("등기미등기_매각제외_미리보기", "items/preview_o56.json"),
     ("견본_", "items/proof.json"),
     ("DM발송_낙찰용_", "items/bid.json"),
     ("DM발송_경매개시일용_", "items/pre.json"),
