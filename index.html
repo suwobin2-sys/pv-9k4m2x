@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script>(function(){var K="pkh_admin",on=false;try{var v=new URLSearchParams(location.search).get("admin");if(location.hash==="#admin"){on=true;try{localStorage.setItem(K,"1");}catch(e){}}else if(v==="0"){on=false;try{localStorage.removeItem(K);}catch(e){}}else if(v==="1"){on=true;try{localStorage.setItem(K,"1");}catch(e){}}else{try{on=localStorage.getItem(K)==="1";}catch(e){on=false;}}}catch(e){on=false;}window.PKH_ADMIN=on;if(on){document.documentElement.className=(document.documentElement.className+" pkh-admin").replace(/\s+/g," ").replace(/^\s|\s$/g,"");}window.addEventListener("hashchange",function(){try{if(location.hash==="#admin"&&!document.documentElement.classList.contains("pkh-admin")){try{localStorage.setItem(K,"1");}catch(e){}location.reload();}}catch(e){}});})();</script>
+<script>(function(){window.PKH_ADMIN=false;try{localStorage.removeItem("pkh_admin");}catch(e){}document.documentElement.classList.remove("pkh-admin");})();</script>
 
 <title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v48 (2026-12-10 · 소유자·채무자 화면)</title>
 <style>
@@ -6619,7 +6619,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
 </style>
 </head>
 <body class="hide-qa">
-<script>(function(){try{if(window.PKH_ADMIN===true)document.body.classList.add('admin-mode');}catch(e){}})();</script>
+
 
 <div class="proto-bar no-print" id="proto-bar">
   <div class="pb-left">
@@ -6684,7 +6684,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
         <div class="v19-p-row">
           <span class="pill" id="top-status" style="display:none;"></span>
           <button class="btn sm" id="btn-top-b2b" style="display:none;" onclick="openMyPage('b2b')">🏢 내 사무실 관리</button>
-          <button class="btn sm" id="btn-top-admin" style="display:none;" onclick="openMyPage('admin')">관리자 모드<span id="adm-alert-badge" style="background:#D93838; color:#fff; border-radius:999px; padding:0 5px; font-size:11px; margin-left:4px;">1</span></button>
+
           <button class="btn sm" id="btn-top-logout" style="display:none;" onclick="logout()">로그아웃</button>
         </div>
 
@@ -6693,7 +6693,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
           <button type="button" class="v19-p-btn" id="v20-tl-b2c" onclick="v20TestLogin('b2c')">B2C 유료 (2회)</button>
           <button type="button" class="v19-p-btn" id="v20-tl-b2c-non" onclick="v20TestLogin('b2c_non')">B2C 무료 (0회)</button>
           <button type="button" class="v19-p-btn" id="v20-tl-b2b" onclick="v20TestLogin('b2b')">B2B 거래처</button>
-          <button type="button" class="v19-p-btn" id="v20-tl-admin" onclick="v20TestLogin('admin')">조상길 (관리자)</button>
+
         </div>
 
         <div class="v19-p-foot"><span>현재 버전</span><b id="v19-ver">v48 (2026-12-10)</b></div>
@@ -6711,7 +6711,7 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
   <div class="v20-auth">
     
     <div id="auth-login">
-      <div class="field"><label for="li-id">아이디</label><input id="li-id" value="b2c" placeholder="b2c · b2b · admin" autocomplete="username" /></div>
+      <div class="field"><label for="li-id">아이디</label><input id="li-id" value="b2c" placeholder="b2c · b2b" autocomplete="username" /></div>
       <div class="field"><label for="li-pw">비밀번호</label><input id="li-pw" type="password" value="1234" placeholder="기본 1234" autocomplete="current-password" /></div>
       <div class="err" id="li-err"></div>
       <div class="v20-auth-row">
@@ -8364,17 +8364,18 @@ function quickLogin(type) {
   else if (type==='b2c_non') startSession({role:'b2c', name:'홍길동', phone:'010-1234-5678', credits:0, isGuestFromB2B:false});
   else if (type==='b2b_guest') startSession({role:'b2c', name:'B2B링크방문자', phone:'', credits:2, isGuestFromB2B:true});
   else if (type==='b2b') startSession({role:'b2b', name:state.b2b.owner, phone:state.b2b.phone, credits:999, isGuestFromB2B:false});
-  else startSession({role:'admin', name:'조상길', phone:'010-9414-9265', credits:999, isGuestFromB2B:false});
+  else return;
 }
 
 function doLogin() {
   const id = document.getElementById('li-id').value.trim().toLowerCase();
   const pw = document.getElementById('li-pw').value.trim();
   const err = document.getElementById('li-err');
-  if (pw !== '1234') { err.textContent='테스트 비밀번호는 1234입니다.'; err.style.display='block'; return; }
+  if (id==='admin') { err.textContent='로그인할 수 없는 계정입니다.'; err.style.display='block'; return; }
+  if (pw !== '1234') { err.textContent='아이디 또는 비밀번호가 올바르지 않습니다.'; err.style.display='block'; return; }
   err.style.display='none';
-  if (id==='admin') quickLogin('admin');
-  else if (id==='b2b') quickLogin('b2b');
+
+  if (id==='b2b') quickLogin('b2b');
   else if (id==='b2c_non') quickLogin('b2c_non');
   else quickLogin('b2c');
 }
@@ -8458,7 +8459,7 @@ function updateTopbar() {
   const st = document.getElementById('top-status');
   document.getElementById('btn-top-invite').style.display = (state.user.role==='b2c' && !state.user.isGuestFromB2B) ? 'inline-block' : 'none';
   document.getElementById('btn-top-b2b').style.display = state.user.role==='b2b' ? 'inline-block' : 'none';
-  document.getElementById('btn-top-admin').style.display = state.user.role==='admin' ? 'inline-block' : 'none';
+  const _bta = document.getElementById('btn-top-admin'); if (_bta) _bta.style.display = state.user.role==='admin' ? 'inline-block' : 'none';
   if (state.user.role==='admin') { st.textContent='관리자 모드'; st.className='pill'; }
   else if (state.user.role==='b2b') { st.textContent='B2B · ' + state.b2b.office; st.className='pill'; }
   else if (state.user.isGuestFromB2B && state.user.credits > 0) { st.textContent='B2B 링크 체험(비로그인) · ' + state.user.credits + '회 남음'; st.className='pill'; }
@@ -9643,7 +9644,7 @@ function quickLogin(type) {
   else if (type === 'b2c_non') startSession({ role: 'b2c', name: '홍길동', phone: '010-1234-5678', email: 'hong@example.com', credits: 0 });
   else if (type === 'b2b_guest') startSession({ role: 'b2c', name: 'B2B링크방문자', phone: '', email: 'guest@b2b.kr', credits: 2, isGuestFromB2B: true });
   else if (type === 'b2b') startSession({ role: 'b2b', name: state.b2b.owner, phone: state.b2b.phone, email: state.b2b.email, credits: 999 });
-  else startSession({ role: 'admin', name: '조상길', phone: '010-9414-9265', email: 'admin@mungok.law', credits: 999 });
+  else return;
 }
 
 function doLogin() {
@@ -9652,10 +9653,11 @@ function doLogin() {
   const err = document.getElementById('li-err');
   const id = (idEl.value || '').trim().toLowerCase();
   const pw = (pwEl.value || '').trim();
-  if (pw !== '1234') { err.textContent = '테스트 비밀번호는 1234입니다.'; err.style.display = 'block'; return; }
+  if (id === 'admin') { err.textContent = '로그인할 수 없는 계정입니다.'; err.style.display = 'block'; return; }
+  if (pw !== '1234') { err.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.'; err.style.display = 'block'; return; }
   err.style.display = 'none';
-  if (id === 'admin') quickLogin('admin');
-  else if (id === 'b2b') quickLogin('b2b');
+
+  if (id === 'b2b') quickLogin('b2b');
   else if (id === 'b2c_non') quickLogin('b2c_non');
   else quickLogin('b2c');
 }
@@ -10037,8 +10039,8 @@ function openMyPage(view) {
     return;
   }
   const role = state.user.role;
-  let target = view || (role === 'admin' ? 'admin' : role === 'b2b' ? 'b2b' : 'b2c');
-  if (target === 'admin' && role !== 'admin') target = role === 'b2b' ? 'b2b' : 'b2c';
+  let target = view || (role === 'b2b' ? 'b2b' : 'b2c');
+  if (target === 'admin') target = role === 'b2b' ? 'b2b' : 'b2c';
   if (target === 'b2b' && role === 'b2c') target = 'b2c';
   state.mpView = target;
   document.getElementById('mp-view-b2c').style.display = target === 'b2c' ? 'block' : 'none';
@@ -12665,8 +12667,8 @@ function openMyPage(view) {
     return;
   }
   var role = state.user.role;
-  var target = view || (role === 'admin' ? 'admin' : role === 'b2b' ? 'b2b' : 'b2c');
-  if (target === 'admin' && role !== 'admin') target = role === 'b2b' ? 'b2b' : 'b2c';
+  var target = view || (role === 'b2b' ? 'b2b' : 'b2c');
+  if (target === 'admin') target = role === 'b2b' ? 'b2b' : 'b2c';
   if (target === 'b2b' && role === 'b2c') target = 'b2c';
   state.mpView = target;
   goScreen('mypage_screen');
@@ -12678,7 +12680,7 @@ function renderMypage() {
   var role = u.role;
   var view = state.mpView;
   if (view !== 'admin' && view !== 'b2b' && view !== 'b2c') view = role === 'admin' ? 'admin' : role === 'b2b' ? 'b2b' : 'b2c';
-  if (view === 'admin' && role !== 'admin') view = role === 'b2b' ? 'b2b' : 'b2c';
+  if (view === 'admin') view = role === 'b2b' ? 'b2b' : 'b2c';
   if (view === 'b2b' && role === 'b2c') view = 'b2c';
   state.mpView = view;
 
@@ -24434,6 +24436,7 @@ function removeBatchCase(uid, ev) {
   'use strict';
   window.v20TestLogin = function (type) {
     try { window.v19Panel(false); } catch (e) { }
+    if (type === 'admin') return;
     try { quickLogin(type); } catch (e) { if (window.console) console.error('v20 quickLogin', e); }
   };
 

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<script>(function(){var K="pkh_admin",on=false;try{var v=new URLSearchParams(location.search).get("admin");if(location.hash==="#admin"){on=true;try{localStorage.setItem(K,"1");}catch(e){}}else if(v==="0"){on=false;try{localStorage.removeItem(K);}catch(e){}}else if(v==="1"){on=true;try{localStorage.setItem(K,"1");}catch(e){}}else{try{on=localStorage.getItem(K)==="1";}catch(e){on=false;}}}catch(e){on=false;}window.PKH_ADMIN=on;if(on){document.documentElement.className=(document.documentElement.className+" pkh-admin").replace(/\s+/g," ").replace(/^\s|\s$/g,"");}window.addEventListener("hashchange",function(){try{if(location.hash==="#admin"&&!document.documentElement.classList.contains("pkh-admin")){try{localStorage.setItem(K,"1");}catch(e){}location.reload();}}catch(e){}});})();</script>
+<script>(function(){window.PKH_ADMIN=false;try{localStorage.removeItem("pkh_admin");}catch(e){}document.documentElement.classList.remove("pkh-admin");})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="pv-version" content="v48 (2026-12-10)" />
 
@@ -2087,7 +2087,7 @@ html:not(.pkh-admin) #pv-tools{display:none !important;}
 <div class="pv-p-sec">화면 이동</div>
 <div class="pv-p-tabs">
 <a class="pv-p-tab" href="index.html">1. 사건검색</a>
-<a class="pv-p-tab" href="owner-sample.html?admin=1">🚇 소유자·채무자</a>
+<a class="pv-p-tab" href="owner-sample.html">🚇 소유자·채무자</a>
 <a class="pv-p-tab" href="registry-sample.html">📑 등기부등본</a>
 <a class="pv-p-tab" href="4p-sample.html">📄 4페이지 리포트</a>
 </div>
@@ -5146,7 +5146,7 @@ countTabs();
   });
 })();
 
-var ADMIN = !!window.PKH_ADMIN;
+var ADMIN = false;
 QS.redOnly = false;
 function admRefresh() {
   var c = { all: QA.length, boss: 0, pickle: 0, rehab: 0, court: 0, living: 0 };
@@ -6124,7 +6124,7 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   var ALWAYS = false;
   var EMBED = true;
   try { EMBED = window.self !== window.top; } catch (e) { EMBED = true; }
-  var ADMIN = !!window.PKH_ADMIN;
+  var ADMIN = false;
   var S = { items: [], busy: false, timer: null, err: '' };
 
   function byId(id) { return document.getElementById(id); }

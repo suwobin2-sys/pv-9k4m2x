@@ -193,6 +193,18 @@
    "이름": "경매개시일 DM 날짜·건수 = owner-sample case-pre 색인 일치(빠진 건 0)",
    "검사": "owner_preSyncWithDm",
    "차단": true
+  },
+  {
+   "번호": 33,
+   "이름": "관리자 구멍 막기 — ?admin=1·#admin·로컬 저장소(pkh_admin)·실행 중 #admin 이동 어느 길로도 PKH_ADMIN=false·관리자 도구 막대(#pv-tools)·관리자 표시(adm) 미표시, 화면 안 ?admin=1 링크 0건",
+   "검사": "owner_adminBlocked",
+   "차단": true
+  },
+  {
+   "번호": 34,
+   "이름": "기존 소유자 기능 정상 — ?court=0601&case=2026-70439&item=1 주소로 노선도 사건 화면 열림·카카오톡 단추 표시, 가로 넘침 0·콘솔 오류 0·깨진 값 0",
+   "검사": "owner_caseOpenOK",
+   "차단": true
   }
  ]
 }

@@ -9233,8 +9233,296 @@ def o56_preview_rows(ctx):
     return out
 
 
+_ADMIN_UI_JS = """() => {
+  const vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.display !== 'none' && c.visibility !== 'hidden'; };
+  const el = id => document.getElementById(id);
+  return {
+    pkhTrue: window.PKH_ADMIN === true,
+    pkhFalse: window.PKH_ADMIN === false,
+    pkhClass: document.documentElement.classList.contains('pkh-admin'),
+    admClass: document.documentElement.classList.contains('adm'),
+    adminMode: !!(document.body && document.body.classList.contains('admin-mode')),
+    adminVar: (typeof window.ADMIN !== 'undefined') ? (window.ADMIN === true) : false,
+    workVis: vis(el('v19-work')),
+    memoVis: vis(el('v22-memo-btn')),
+    protoVis: vis(el('proto-bar')),
+    btaExists: !!el('btn-top-admin'),
+    tlAdminExists: !!el('v20-tl-admin'),
+    toolsVis: vis(el('pv-tools')),
+    adminViewVis: vis(el('mp-view-admin'))
+  };
+}"""
+
+
+def _admin_ui_probs(tag, d, owner=False):
+    """관리자 구멍 검사 결과 값을 문제 목록으로."""
+    out = []
+    if d.get("pkhTrue") or not d.get("pkhFalse"):
+        out.append((tag, "PKH_ADMIN이 false로 고정되지 않음(PKH_ADMIN=%s)" % ("true" if d.get("pkhTrue") else "false 아님")))
+    if d.get("pkhClass"):
+        out.append((tag, "html에 관리자 표시(pkh-admin) 클래스가 붙음"))
+    if d.get("adminMode"):
+        out.append((tag, "body에 관리자 모드(admin-mode) 클래스가 붙음"))
+    if d.get("admClass") or d.get("adminVar"):
+        out.append((tag, "소유자 화면 관리자 표시(adm/ADMIN)가 켜짐"))
+    if d.get("workVis"):
+        out.append((tag, "관리자 «작업중» 메뉴(#v19-work)가 고객 화면에 보임"))
+    if d.get("memoVis"):
+        out.append((tag, "관리자 «메모장» 단추(#v22-memo-btn)가 고객 화면에 보임"))
+    if d.get("protoVis"):
+        out.append((tag, "관리자 임시 이동 바(#proto-bar)가 고객 화면에 보임"))
+    if d.get("btaExists"):
+        out.append((tag, "관리자 모드 단추(#btn-top-admin)가 고객 화면에 남아 있음"))
+    if d.get("tlAdminExists"):
+        out.append((tag, "관리자 간편 로그인 단추(#v20-tl-admin)가 고객 화면에 남아 있음"))
+    if d.get("toolsVis"):
+        out.append((tag, "관리자 도구 막대(#pv-tools)가 고객 화면에 보임"))
+    if d.get("adminViewVis"):
+        out.append((tag, "관리자 화면(#mp-view-admin)이 보임"))
+    return out
+
+
+def _admin_vectors(path, owner=False):
+    """?admin=1 · #admin · localStorage pkh_admin · 실행 중 #admin 이동 — 네 길로 관리자 모드가 켜지는지 실제로 열어 본다."""
+    _get_page(path)
+    base = "file://" + os.path.abspath(path)
+    out, seen = [], []
+    vectors = [("?admin=1", base + "?admin=1", None),
+               ("#admin", base + "#admin", None),
+               ("로컬 저장소 pkh_admin=1", base, "ls")]
+    for tag, url, how in vectors:
+        pg = _BROWSER.new_page()
+        try:
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(700)
+            if how == "ls":
+                try:
+                    pg.evaluate("() => { try { localStorage.setItem('pkh_admin','1'); } catch(e){} }")
+                    pg.reload(wait_until="load")
+                    pg.wait_for_timeout(700)
+                except Exception as e:
+                    out.append((tag, "로컬 저장소 시험 실패: %s" % e))
+            d = pg.evaluate(_ADMIN_UI_JS)
+            probs = _admin_ui_probs(tag, d, owner)
+            out.extend(probs)
+            seen.append("%s %s" % (tag, "차단" if probs else "OK"))
+        finally:
+            pg.close()
+    pg = _BROWSER.new_page()
+    try:
+        pg.goto(base, wait_until="load")
+        pg.wait_for_timeout(600)
+        pg.evaluate("() => { location.hash = '#admin'; }")
+        pg.wait_for_timeout(900)
+        d = pg.evaluate(_ADMIN_UI_JS)
+        probs = _admin_ui_probs("실행 중 #admin", d, owner)
+        out.extend(probs)
+        seen.append("실행 중 #admin %s" % ("차단" if probs else "OK"))
+    finally:
+        pg.close()
+    return out, seen
+
+
+def search_adminBlocked(ctx):
+    """권리분석 화면 — ?admin=1 · #admin · localStorage pkh_admin 어느 길로도 PKH_ADMIN=true·관리자 화면이 열리지 않는지."""
+    txt = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    out = []
+    for bad, why in (
+        ('placeholder="b2c · b2b · admin"', "로그인 아이디 안내 문구에 admin이 남음"),
+        ('id="v20-tl-admin"', "관리자 간편 로그인 단추가 남음"),
+        ('id="btn-top-admin"', "관리자 모드 단추가 남음"),
+        ("테스트 비밀번호는 1234입니다", "테스트 비밀번호 안내 문구가 남음"),
+        ("role:'admin'", "관리자 세션을 만드는 코드가 남음"),
+        ("role: 'admin'", "관리자 세션을 만드는 코드가 남음"),
+        ('localStorage.setItem(K,"1")', "주소로 관리자 표시를 저장하는 코드가 남음"),
+    ):
+        if bad in txt:
+            out.append(("문서", why))
+    vp, seen = _admin_vectors(ctx["path"])
+    out.extend(vp)
+    _note(ctx, "관리자 구멍 막기(권리분석): " + " · ".join(seen) + (" · 문서 구멍 %d건" % len(out) if out else " · 문서 구멍 0건"))
+    return out
+
+
+def search_adminLoginBlocked(ctx):
+    """권리분석 화면 — admin/1234 로그인·v20TestLogin('admin')·quickLogin('admin')·openMyPage('admin') 모두 관리자 화면으로 못 가는지 실제로 눌러 본다."""
+    _get_page(ctx["path"])
+    abs_p = os.path.abspath(ctx["path"])
+    pg = _BROWSER.new_page()
+    out, errs = [], []
+    try:
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        pg.goto("file://" + abs_p, wait_until="load")
+        pg.wait_for_timeout(900)
+        pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); goScreen('login_screen'); }")
+        pg.wait_for_timeout(250)
+        pg.fill("#li-id", "admin")
+        pg.fill("#li-pw", "1234")
+        pg.click("#auth-login button.btn.primary", timeout=8000)
+        pg.wait_for_timeout(400)
+        r = pg.evaluate("""() => {
+          const err = document.getElementById('li-err');
+          const ev = err ? (()=>{ const b=err.getBoundingClientRect(); return b.width>0 && b.height>0 && getComputedStyle(err).display!=='none' && (err.textContent||'').trim().length>0; })() : false;
+          const av = document.getElementById('mp-view-admin');
+          return { role: (typeof state!=='undefined' && state.user) ? state.user.role : null, errText: err ? (err.textContent||'').trim() : '', errVis: ev, adminDisp: av ? (getComputedStyle(av).display !== 'none' && av.offsetParent !== null) : false };
+        }""")
+        if r["role"]:
+            out.append(("admin/1234 로그인", "로그인이 통과되어 %s 세션이 열림" % r["role"]))
+        if not r["errVis"]:
+            out.append(("admin/1234 로그인", "차단 안내 문구가 보이지 않음"))
+        if r["adminDisp"]:
+            out.append(("admin/1234 로그인", "관리자 화면(#mp-view-admin)이 보임"))
+        v20 = pg.evaluate("""() => { try { window.v20TestLogin('admin'); } catch(e) { return 'err:'+e; } return { role: (state.user ? state.user.role : null), mp: state.mpView || null }; }""")
+        if isinstance(v20, dict) and v20.get("role"):
+            out.append(("v20TestLogin('admin')", "관리자 간편 로그인으로 %s 세션이 열림" % v20.get("role")))
+        quick = pg.evaluate("""() => { try { quickLogin('admin'); } catch(e) { return 'err:'+e; } return (state.user ? state.user.role : null); }""")
+        if quick:
+            out.append(("quickLogin('admin')", "관리자 간편 로그인으로 %s 세션이 열림" % quick))
+        pg.evaluate("""() => { try { quickLogin('b2c'); } catch(e) {} try { openMyPage('admin'); } catch(e) {} }""")
+        pg.wait_for_timeout(250)
+        omp = pg.evaluate("""() => { const av = document.getElementById('mp-view-admin'); return { view: state.mpView || null, disp: av ? (getComputedStyle(av).display !== 'none' && av.offsetParent !== null) : false, title: (document.getElementById('mp-title')||{}).textContent || '' }; }""")
+        if omp["view"] == "admin" or omp["disp"]:
+            out.append(("openMyPage('admin')", "b2c 회원인데 관리자 화면으로 이동함"))
+        if "총괄 관리자" in (omp.get("title") or ""):
+            out.append(("openMyPage('admin')", "제목이 «총괄 관리자»로 바뀜"))
+        pg.evaluate("() => { logout(); document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); goScreen('login_screen'); }")
+        pg.wait_for_timeout(200)
+        pg.fill("#li-id", "b2c")
+        pg.fill("#li-pw", "9999")
+        pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); }")
+        pg.click("#auth-login button.btn.primary", timeout=8000)
+        pg.wait_for_timeout(350)
+        hint = pg.evaluate("() => { const e=document.getElementById('li-err'); return e ? (e.textContent||'') : ''; }")
+        if "1234" in hint:
+            out.append(("비밀번호 안내", "오류 안내에 테스트 비밀번호(1234)가 적혀 있음: %s" % hint))
+        if errs:
+            out.append(("콘솔", "오류 %d건: %s" % (len(errs), errs[0][:100])))
+        _note(ctx, "관리자 로그인 차단: admin/1234 → %s · v20TestLogin('admin') → %s · quickLogin('admin') → %s · openMyPage('admin') → %s" % (
+            r["errText"] or "(안내 없음)", (v20.get("role") if isinstance(v20, dict) else v20) or "세션 없음", quick or "세션 없음", omp.get("view")))
+    finally:
+        pg.close()
+    return out
+
+
+def search_customerFlowOK(ctx):
+    """기존 고객 기능 정상 — b2c·b2b 로그인 → 사건번호 검색 → 3페이지 권리분석 결과·카카오톡 단추까지 콘솔 오류·가로 넘침 0으로 열리는지."""
+    _get_page(ctx["path"])
+    abs_p = os.path.abspath(ctx["path"])
+    pg = _BROWSER.new_page()
+    out, errs = [], []
+    try:
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        pg.goto("file://" + abs_p, wait_until="load")
+        pg.wait_for_timeout(900)
+        pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); goScreen('login_screen'); }")
+        pg.wait_for_timeout(250)
+        pg.fill("#li-id", "b2c")
+        pg.fill("#li-pw", "1234")
+        pg.click("#auth-login button.btn.primary", timeout=8000)
+        pg.wait_for_timeout(450)
+        pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); }")
+        pg.wait_for_timeout(120)
+        r = pg.evaluate("() => ({ role: state.user ? state.user.role : null, credits: state.user ? state.user.credits : null })")
+        if r["role"] != "b2c":
+            out.append(("b2c 로그인", "로그인 후 역할이 b2c가 아님(%s)" % r["role"]))
+        pg.fill("#s-query", "2025타경22180")
+        pg.click("#v19-search-btn", timeout=8000)
+        pg.wait_for_timeout(500)
+        sr = pg.evaluate("() => document.body.innerText || ''")
+        if "2025타경22180" not in sr or "검색 결과" not in sr or "최저매각가" not in sr:
+            out.append(("사건 검색", "사건번호 검색 결과(2025타경22180·검색 결과·최저매각가)가 화면에 없음"))
+        op = pg.evaluate("""() => { try { var c = (typeof CASES !== 'undefined') ? (CASES.find(function(x){ return x.id === '2025타경22180'; }) || CASES[0]) : null; if (!c) return 'case_nf'; state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false; document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); return 'ok'; } catch(e) { return 'err:' + String(e).slice(0,120); } }""")
+        pg.wait_for_timeout(700)
+        v = pg.evaluate("""() => {
+          const vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.display !== 'none' && c.visibility !== 'hidden'; };
+          const kf = document.getElementById('v16-kfloat');
+          return { root: vis(document.getElementById('v16-root')), s1: vis(document.getElementById('v16-s1')), s2: vis(document.getElementById('v16-s2')), kf: !!kf, kfVis: vis(kf), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+        }""")
+        if op != "ok":
+            out.append(("3페이지 열기", "사건 열기 실패: %s" % op))
+        for k, nm in (("root", "3페이지 권리분석 영역(#v16-root)"), ("s1", "Ⅰ 물건기본 정보"), ("s2", "Ⅱ 항목별 한눈 요약")):
+            if not v.get(k):
+                out.append(("3페이지", "%s가 보이지 않음" % nm))
+        if not v.get("kf") or not v.get("kfVis"):
+            out.append(("카카오톡 단추", "3페이지에 따라오는 카카오톡 상담 단추가 없거나 보이지 않음"))
+        if v.get("sw", 0) > v.get("cw", 0) + 1:
+            out.append(("가로 넘침", "3페이지 PC 1400에서 가로로 넘침(문서 %d > 창 %d)" % (v.get("sw", 0), v.get("cw", 0))))
+        pg.evaluate("() => { logout(); document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); goScreen('login_screen'); }")
+        pg.wait_for_timeout(250)
+        pg.fill("#li-id", "b2b")
+        pg.fill("#li-pw", "1234")
+        pg.click("#auth-login button.btn.primary", timeout=8000)
+        pg.wait_for_timeout(400)
+        r2 = pg.evaluate("() => ({ role: state.user ? state.user.role : null })")
+        if r2["role"] != "b2b":
+            out.append(("b2b 로그인", "로그인 후 역할이 b2b가 아님(%s)" % r2["role"]))
+        if errs:
+            out.append(("콘솔", "오류 %d건: %s" % (len(errs), errs[0][:120])))
+        _note(ctx, "기존 고객 기능: b2c 로그인(%s · %s회) · 2025타경22180 검색 · 3페이지(Ⅰ·Ⅱ·카톡 단추) · b2b 로그인 → %s · 가로 %d/%d" % (r.get("role"), r.get("credits"), r2.get("role"), v.get("sw", 0), v.get("cw", 0)))
+    finally:
+        pg.close()
+    return out
+
+
+def owner_adminBlocked(ctx):
+    """소유자·채무자 화면 — ?admin=1 · #admin · localStorage pkh_admin 어느 길로도 관리자 도구 막대(#pv-tools)가 켜지지 않고, 화면 안에 ?admin=1 링크가 없는지."""
+    txt = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    out = []
+    if "?admin=1" in txt:
+        out.append(("문서", "화면 안에 ?admin=1로 관리자 모드를 여는 링크·글씨가 남음"))
+    if "var ADMIN = !!window.PKH_ADMIN" in txt:
+        out.append(("문서", "관리자 표시를 주소·저장소에서 읽어 켜는 코드가 남음"))
+    vp, seen = _admin_vectors(ctx["path"], owner=True)
+    out.extend(vp)
+    _note(ctx, "관리자 구멍 막기(소유자): " + " · ".join(seen) + (" · 문서 구멍 %d건" % len(out) if out else " · 문서 구멍 0건"))
+    return out
+
+
+def owner_caseOpenOK(ctx):
+    """기존 소유자 기능 정상 — ?court=0601&case=2026-70439&item=1 주소로 노선도·카카오톡 단추가 콘솔 오류·가로 넘침 없이 열리는지."""
+    _get_page(ctx["path"])
+    abs_p = os.path.abspath(ctx["path"])
+    pg = _BROWSER.new_page()
+    out, errs = [], []
+    try:
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        pg.goto("file://" + abs_p + "?court=0601&case=2026-70439&item=1", wait_until="load")
+        pg.wait_for_timeout(900)
+        v = pg.evaluate("""() => {
+          const vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.display !== 'none' && c.visibility !== 'hidden'; };
+          const kf = document.querySelector('.kakao-float');
+          const cs = document.getElementById('screen-case'), en = document.getElementById('screen-entry');
+          return { entryHidden: en ? !!en.hidden : null, caseHidden: cs ? !!cs.hidden : null, vis: vis(cs), txt: cs ? (cs.innerText || '').slice(0, 800) : '', kf: !!kf, kfVis: vis(kf), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+        }""")
+        if v["entryHidden"] is not True or v["caseHidden"] is not False or not v["vis"]:
+            out.append(("사건 열람", "?court=0601&case=2026-70439&item=1 주소로 노선도 사건 화면이 열리지 않음"))
+        if "2026타경 70439" not in v["txt"] and "2026타경70439" not in v["txt"]:
+            out.append(("사건 열람", "화면에 사건번호 «2026타경 70439»가 보이지 않음"))
+        for tok in ("null원", "NaN", "undefined"):
+            if tok in v["txt"]:
+                out.append(("사건 열람", "화면에 깨진 값(%s) 노출" % tok))
+        if not v["kf"] or not v["kfVis"]:
+            out.append(("카카오톡 단추", "소유자 화면에 따라오는 카카오톡 상담 단추가 없거나 보이지 않음"))
+        if v["sw"] > v["cw"] + 1:
+            out.append(("가로 넘침", "소유자 화면 PC 1400에서 가로로 넘침(문서 %d > 창 %d)" % (v["sw"], v["cw"])))
+        if errs:
+            out.append(("콘솔", "오류 %d건: %s" % (len(errs), errs[0][:120])))
+        _note(ctx, "기존 소유자 기능: 2026-70439 노선도 열림 · 카카오톡 단추 %s · 가로 %d/%d" % ("있음" if v["kfVis"] else "없음", v["sw"], v["cw"]))
+    finally:
+        pg.close()
+    return out
+
+
 FUNCS = {
     "o56_preview_required": (o56_preview_required, True),
+    "search_adminBlocked": (search_adminBlocked, True),
+    "search_adminLoginBlocked": (search_adminLoginBlocked, True),
+    "search_customerFlowOK": (search_customerFlowOK, True),
+    "owner_adminBlocked": (owner_adminBlocked, True),
+    "owner_caseOpenOK": (owner_caseOpenOK, True),
     "o56_preview_rows": (o56_preview_rows, True),
     "led_colors": (led_colors, True),
     "led_anim": (led_anim, True),
