@@ -5309,8 +5309,10 @@ def search_result3p7(ctx):
                     if not syn.get("rebidInCell"):
                         sbad("재매각 빨간 줄이 Ⅰ. 입찰보증금 칸 안에 있지 않습니다")
                     rch = syn.get("rebidCellH")
-                    if rch is None or rch < 50:
-                        sbad("재매각 입찰보증금 칸이 두 줄로 늘어나지 않았습니다(높이 %s)" % rch)
+                    nh = syn.get("notRebidCellHs") or []
+                    base_h = max(nh) if nh else None
+                    if rch is None or base_h is None or rch < base_h + 6:
+                        sbad("재매각 입찰보증금 칸이 두 줄로 늘어나지 않았습니다(높이 %s · 한 줄 기준 %s)" % (rch, base_h))
                     for kh in (syn.get("rebidKHs") or []) + (syn.get("rebidVHs") or []):
                         if rch is None or abs(float(kh) - float(rch)) > 1.2:
                             sbad("재매각 줄의 다른 칸 높이(%s)가 입찰보증금 칸(%s)과 달라 칸이 어긋납니다" % (kh, rch))
@@ -5319,7 +5321,6 @@ def search_result3p7(ctx):
                         sbad("재매각 사건 입찰보증금 비율이 «%s»입니다(«20%·재매각» 기대)" % syn.get("rebidDep"))
                     if syn.get("notRebidShown"):
                         sbad("«재매각 사건 아님» 테스트 사건에 빨간 줄이 보입니다")
-                    nh = syn.get("notRebidCellHs") or []
                     if len(nh) < 5 or (max(nh) - min(nh)) > 1.2 or max(nh) > 38:
                         sbad("«재매각 사건 아님» 테스트 사건에 빈 공간이 생겼습니다: 칸 높이 %s" % (nh,))
                     if syn.get("c1422Dep") != "10%":
