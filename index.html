@@ -5041,38 +5041,43 @@ body.hide-qa .v10-mark { outline: none !important; }
   display: flex; align-items: baseline; gap: 8px 12px; flex-wrap: wrap;
   margin: 2px 0 5px; padding: 0 0 6px; border-bottom: 1px solid #EDE8DC;
 }
-#v16-root .v18-q3cnt { font-size: 12.8px; font-weight: 900; color: #3A3830; font-variant-numeric: tabular-nums; }
-#v16-root .v18-q3cnt .sep { margin: 0 6px; color: #C3BCAC; font-weight: 700; }
+#v16-root .v18-q3cnt { font-size: 12.8px; font-weight: 900; color: #1e293b; font-variant-numeric: tabular-nums; }
+#v16-root .v18-q3cnt .sep { margin: 0 6px; color: #9A948A; font-weight: 700; }
 #v16-root .v18-q3cnt b.o { color: #dc2626; }
-#v16-root .v18-q3cnt b.x { color: #15803d; }
+#v16-root .v18-q3cnt b.x { color: #1e293b; }
 #v16-root .v18-q3cnt b.n { color: #1e293b; }
-#v16-root .v18-q3leg { margin-left: auto; font-size: 11.4px; font-weight: 700; color: #8A8577; }
+#v16-root .v18-q3leg { margin-left: auto; font-size: 11.4px; font-weight: 700; color: #1e293b; }
 
 
 #v16-root .v18-q3 { list-style: none; margin: 0; padding: 0; }
 #v16-root .v18-q3 > li {
-  display: grid; grid-template-columns: 26px minmax(0, 1fr) 46px; column-gap: 5px;
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 5px;
   padding: 8px 0; border-top: 1px dotted #EFEBE1;
   font-size: 14.2px; line-height: 1.72; color: #1e293b;
 }
 #v16-root .v18-q3 > li:first-child { border-top: 0; padding-top: 2px; }
 #v16-root .v18-q3 .no { font-weight: 800; }
 #v16-root .v18-q3 .qt { font-weight: 600; min-width: 0; }
-#v16-root .v18-q3 > li.st-o, #v16-root .v18-q3 > li.st-o .no, #v16-root .v18-q3 > li.st-o .qt,
-#v16-root .v18-q3 > li.st-o .v18-opt, #v16-root .v18-q3 > li.st-o .v18-ot,
-#v16-root .v18-q3 > li.st-o .v18-pre { color: #dc2626; }
-#v16-root .v18-q3 > li.st-x, #v16-root .v18-q3 > li.st-x .no, #v16-root .v18-q3 > li.st-x .qt,
-#v16-root .v18-q3 > li.st-x .v18-opt, #v16-root .v18-q3 > li.st-x .v18-ot,
-#v16-root .v18-q3 > li.st-x .v18-pre { color: #15803d; }
-#v16-root .v18-q3 > li.st-na, #v16-root .v18-q3 > li.st-na .no, #v16-root .v18-q3 > li.st-na .qt,
-#v16-root .v18-q3 > li.st-na .v18-opt, #v16-root .v18-q3 > li.st-na .v18-ot,
+#v16-root .v18-q3 > li.st-o .no, #v16-root .v18-q3 > li.st-o .qt,
+#v16-root .v18-q3 > li.st-o .v18-ot,
+#v16-root .v18-q3 > li.st-o .v18-opt.yn-yes,
+#v16-root .v18-q3 > li.st-o .v18-opt.on,
+#v16-root .v18-q3 > li.st-o .v18-opt.hot { color: #dc2626; }
+#v16-root .v18-q3 > li.st-o .v18-opt.hot, #v16-root .v18-q3 > li.st-o .v18-opt.on,
+#v16-root .v18-q3 > li.st-o .v18-opt.yn-yes { font-weight: 800; }
+#v16-root .v18-q3 > li.st-x .no, #v16-root .v18-q3 > li.st-x .qt,
+#v16-root .v18-q3 > li.st-x .v18-ot,
+#v16-root .v18-q3 > li.st-x .v18-pre { color: #1e293b; }
+#v16-root .v18-q3 > li.st-na .no, #v16-root .v18-q3 > li.st-na .qt,
+#v16-root .v18-q3 > li.st-na .v18-ot,
 #v16-root .v18-q3 > li.st-na .v18-pre { color: #1e293b; }
 
-#v16-root .v18-q3sub { grid-column: 2 / 4; margin: 1px 0 0; }
+#v16-root .v18-q3sub { grid-column: 2 / 3; margin: 1px 0 0; }
 #v16-root .v18-oline { margin: 1px 0 0; }
 #v16-root .v18-opt {
   display: inline-block; margin: 0 0 0 4px; vertical-align: baseline;
   font-size: 13.4px; font-weight: 600; line-height: 1.72; white-space: nowrap; cursor: pointer;
+  color: #1e293b;
 }
 #v16-root .v18-opt + .v18-opt { margin-left: 9px; }
 #v16-root .v18-opt input {
@@ -5082,30 +5087,20 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v18-pre { font-weight: 600; }
 #v16-root .v18-ot { font-weight: 700; }
 
-#v16-root .v18-q3sel {
-  grid-column: 3; justify-self: end; align-self: start; margin: 3px 0 0;
-  width: 46px; height: 24px; padding: 0 0 0 9px;
-  border: 1.4px solid #B4AE9F; border-radius: 4px; background: #fff;
-  font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1.6;
-  text-align: center; cursor: pointer;
-}
-#v16-root .v18-q3sel.st-o { color: #dc2626; border-color: #dc2626; }
-#v16-root .v18-q3sel.st-x { color: #15803d; border-color: #15803d; }
-#v16-root .v18-q3sel.st-na { color: #1e293b; border-color: #9A948A; font-size: 15px; }
-
 
 #v16-root #v16-item-q3.r .v16-tt, #v16-root #v16-item-q3.r .v16-cn,
 #v16-root #v16-item-q3.v .v16-tt, #v16-root #v16-item-q3.v .v16-cn { color: #dc2626; }
 #v16-root #v16-item-q3.r .v16-gv,
 #v16-root #v16-item-q3.v .v16-gv { color: #dc2626; border-color: #dc2626; }
-#v16-root #v16-item-q3.g .v16-tt, #v16-root #v16-item-q3.g .v16-cn { color: #15803d; }
-#v16-root #v16-item-q3.g .v16-gv { color: #15803d; border-color: #15803d; }
+#v16-root #v16-item-q3.g .v16-tt, #v16-root #v16-item-q3.g .v16-cn,
+#v16-root #v16-item-q3.y .v16-tt, #v16-root #v16-item-q3.y .v16-cn { color: #1e293b; }
+#v16-root #v16-item-q3.g .v16-gv,
+#v16-root #v16-item-q3.y .v16-gv { color: #1e293b; border-color: #9A948A; }
 #v16-root #v16-item-q3.r .v16-foot,
 #v16-root #v16-item-q3.v .v16-foot { border-left-color: #dc2626; }
 
 @media (max-width: 430px) {
-  #v16-root .v18-q3 > li { grid-template-columns: 20px minmax(0, 1fr) 40px; column-gap: 4px; font-size: 13.4px; }
-  #v16-root .v18-q3sel { width: 40px; padding-left: 6px; font-size: 12.4px; }
+  #v16-root .v18-q3 > li { grid-template-columns: 20px minmax(0, 1fr); column-gap: 4px; font-size: 13.4px; }
   #v16-root .v18-q3leg { display: none; }
   #v16-root .v18-opt { font-size: 12.6px; white-space: normal; }
 }
@@ -22388,13 +22383,12 @@ function removeBatchCase(uid, ev) {
 
 
 
-  var Q3_LAB = { o: 'O', x: 'X', na: '–' };
-  var Q3_TIP = { o: '해당 있음 — 위험', x: '해당 없음 — 안전', na: '서류로 판단 불가' };
   var Q3_OPTS = {
     r1a: ['가등기', '가처분', '전세권', '지상권', '환매등기'],
     r1b: ['예고등기', '철거가처분', '구분지상권', '토지별도등기', '전소유자 가압류'],
-    r2: ['건물', '토지', '대지권'],
+    r2: ['건물', '토지', '대지권', '기타'],
     yn: ['예', '아니요'],
+    r3: ['건물', '기타'],
     r4: ['전체', '공유지분'],
     r9: ['행정재산(국공립학교, 관공서 청사, 도로, 공원)',
       '사립학교 재산 사립학교 교지(토지), 교사(학교 건물)',
@@ -22429,9 +22423,13 @@ function removeBatchCase(uid, ev) {
     var jimok = '';
     try { jimok = String((met(c) || {}).jimok || ''); } catch (e) { }
     var typeKnown = !!String(c.v15kind || c.kind || '').trim() || (!!jimok && jimok !== '미확인' && jimok !== '-');
+    var daeUnreg = (c.unregItems || []).some(function (x) {
+      x = x || {};
+      return /대지권/.test(String(x.item || '') + ' ' + String(x.sub || ''));
+    }) || /대지권\s*미등기/.test(all + ' ' + String(c.oneLine || '') + ' ' + String(c.opinion || ''));
     return {
       reg: reg, off: off, cond: cond, all: all, sn: String(c.shareNote || ''),
-      typeKnown: typeKnown,
+      typeKnown: typeKnown, daeUnreg: daeUnreg,
       farm: /(^|[\s·,\/])(전|답|과수원)([\s·,\/]|$)/.test(jimok) || /농지|과수원/.test(kind),
       motel: /모텔|여관|숙박|호텔/.test(kind + ' ' + all),
       fact: /아파트형\s*공장|공장/.test(kind + ' ' + all),
@@ -22451,14 +22449,16 @@ function removeBatchCase(uid, ev) {
     else if (/미소멸[^.]{0,16}없음|권리 없음/.test(f.reg) && !/확인 필요|미확인/.test(f.reg)) s1 = 'x';
 
     
+    var exclN = f.excl.length;
     var saleT = String(c.v15sale || '') + ' ' + String((bas(c) || {}).sale || '') + ' ' + f.cond;
+    var tokOnly = /토지만|건물\s*제외/.test(saleT);
     var s2;
-    if (/건물만|토지만|토지\s*제외|건물\s*제외|토지\s*사용권|지상권\s*협의/.test(saleT)) s2 = 'o';
+    if (exclN || f.daeUnreg || /건물만|토지만|토지\s*제외|건물\s*제외|토지\s*사용권|지상권\s*협의/.test(saleT)) s2 = 'o';
     else if (/일괄매각|토지\s*\+\s*건물|대지권/.test(saleT)) s2 = 'x';
     else s2 = f.typeKnown ? 'x' : 'na';
 
     
-    var s3 = (f.excl.length || /위반건축물|무단\s*증축|불법\s*증축|철거\s*(명령|요구)/.test(f.all)) ? 'o' : 'x';
+    var s3 = (exclN || tokOnly || anyRisk(f.all, ['위반건축물', '무단\\s*증축', '불법\\s*증축', '철거\\s*명령', '철거\\s*요구'])) ? 'o' : 'x';
 
     
     var sh = f.sn + ' ' + f.cond + ' ' + f.off;
@@ -22500,22 +22500,40 @@ function removeBatchCase(uid, ev) {
     var s9 = (noOwn || /행정재산|사립학교|복지·의료법인|법인\s*기본재산|불법전용/.test(f.all))
       ? 'o' : (f.typeKnown ? 'x' : 'na');
 
+    var rights = f.reg + ' · ' + f.cond;
+    var rightPick = function (t) {
+      var k = t === '전소유자 가압류' ? '가압류' : t, s = rights;
+      if (k === '가처분') s = s.replace(/철거가처분/g, '');
+      if (k === '지상권') s = s.replace(/구분지상권/g, '');
+      return anyRisk(s, [k]);
+    };
+    var p1 = Q3_OPTS.r1a.concat(Q3_OPTS.r1b).filter(rightPick);
+    var p4 = s4 === 'o' ? ['공유지분'] : [];
+    var p9 = [];
+    if (s9 === 'o') {
+      var nine = [/행정재산/, /사립학교/, /복지·의료법인|법인\s*기본재산/, /공용부분/, /불법전용/];
+      Q3_OPTS.r9.forEach(function (t, k) { if (nine[k].test(f.all)) p9.push(t); });
+    }
+    var hot2 = (exclN || f.daeUnreg) ? ['기타'] : [];
+    var hot3 = (exclN || tokOnly) ? ['기타'] : [];
+
     var list = [
       {
         q: '낙찰 후라도 등기부등본에 남는 위험한 권리가 있나요?', st: s1,
         lv: (/가처분/.test(f.reg + ' ' + f.cond) ? 'v' : 'r'), info: '등기부등본',
-        sub: [{ pre: '선순위(', opts: Q3_OPTS.r1a, post: true }, { opts: Q3_OPTS.r1b }]
+        opts: [Q3_OPTS.yn], picks: [],
+        sub: [{ pre: '선순위(', opts: Q3_OPTS.r1a, post: true, picks: p1 }, { opts: Q3_OPTS.r1b, picks: p1 }]
       },
-      { q: '건물과 토지 모두 낙찰받나요?', st: s2, inline: Q3_OPTS.r2, info: '매각 대상' },
-      { q: '낙찰받은 건물이 철거될 위험 등이 없나요?', st: s3, inline: Q3_OPTS.yn, info: '매각물건명세서 비고' },
-      { q: '부동산의 일부 지분이 아닌 전체를 낙찰받나요?', st: s4, inline: Q3_OPTS.r4, info: '등기부등본' },
-      { q: '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 되나요?', st: s5, inline: Q3_OPTS.yn, info: '입찰자 본인 자격' },
-      { q: '농지취득자격증명원 필요한가요?', st: s6, inline: Q3_OPTS.yn, info: '매각조건' },
-      { q: '경매부동산 모텔인데, 영업권 승계가 되나요?', st: s7, inline: Q3_OPTS.yn, info: '해당 없음' },
-      { q: '경매부동산은 아파트형 공장인데, 실제 입주가 가능한가요?', st: s8, inline: Q3_OPTS.yn, info: '해당 없음' },
+      { q: '건물과 토지를 모두 낙찰받지 못하나요?', st: s2, opts: [Q3_OPTS.yn, Q3_OPTS.r2], hot: hot2, info: '매각 대상' },
+      { q: '낙찰받은 건물이 철거될 위험 등이 있나요?', st: s3, opts: [Q3_OPTS.yn, Q3_OPTS.r3], hot: hot3, info: '매각물건명세서 비고' },
+      { q: '부동산의 전체가 아닌 일부 지분만 낙찰받나요?', st: s4, opts: [Q3_OPTS.yn, Q3_OPTS.r4], picks: p4, info: '등기부등본' },
+      { q: '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 안 되나요?', st: s5, opts: [Q3_OPTS.yn], info: '입찰자 본인 자격' },
+      { q: '농지취득자격증명원이 필요한가요?', st: s6, opts: [Q3_OPTS.yn], info: '매각조건' },
+      { q: '경매부동산 모텔인데, 영업권 승계가 안 되나요?', st: s7, opts: [Q3_OPTS.yn], info: '해당 없음' },
+      { q: '경매부동산은 아파트형 공장인데, 실제 입주가 불가능한가요?', st: s8, opts: [Q3_OPTS.yn], info: '해당 없음' },
       {
-        q: '낙찰을 받을 수 없는 부동산이 있나요?', st: s9, inline: Q3_OPTS.yn, info: '공부 · 매각조건',
-        sub: Q3_OPTS.r9.map(function (t) { return { opts: [t] }; })
+        q: '낙찰을 받을 수 없는 부동산이 있나요?', st: s9, opts: [Q3_OPTS.yn], picks: p9, info: '공부 · 매각조건',
+        sub: Q3_OPTS.r9.map(function (t) { return { opts: [t], picks: p9 }; })
       }
     ];
     list.forEach(function (x, i) {
@@ -22545,17 +22563,37 @@ function removeBatchCase(uid, ev) {
     return '<b class="o">O ' + n.o + '</b><span class="sep">·</span>' +
       '<b class="x">X ' + n.x + '</b><span class="sep">·</span><b class="n">– ' + n.na + '</b>';
   }
-  function q3Chips(opts) {
+  function q3Chips(opts, kind, st, picks, hot) {
     return (opts || []).map(function (t) {
-      return '<label class="v18-opt"><input type="checkbox" />' + ESC(t) + '</label>';
+      var cls = 'v18-opt', ck = '', ex = '';
+      if (kind === 'yn') {
+        if (t === '예') {
+          cls += ' yn-yes';
+          if (st === 'o') ck = ' checked';
+          ex = ' onclick="return false"';
+        } else {
+          cls += ' yn-no';
+          if (st === 'x') ck = ' checked';
+          ex = ' onclick="return false"';
+        }
+      } else {
+        if ((picks || []).indexOf(t) !== -1) { cls += ' on'; ck = ' checked'; }
+        if ((hot || []).indexOf(t) !== -1) cls += ' hot';
+        ex = ' onchange="v18Chip(this)"';
+      }
+      return '<label class="' + cls + '"><input type="checkbox"' + ck + ex + ' />' + ESC(t) + '</label>';
     }).join('');
   }
-  function q3Combo(st, n) {
-    var opts = ['o', 'x', 'na'].map(function (v) {
-      return '<option value="' + v + '"' + (v === st ? ' selected' : '') + '>' + Q3_LAB[v] + '</option>';
+  W.v18Chip = function (inp) {
+    var lb = inp && inp.parentNode;
+    if (lb && lb.classList) lb.classList.toggle('on', !!inp.checked);
+  };
+
+  function q3Inline(x) {
+    return (x.opts || []).map(function (g) {
+      var yn = (g === Q3_OPTS.yn);
+      return ' <span class="v18-ot">(</span>' + q3Chips(g, yn ? 'yn' : 'sub', x.st, x.picks, x.hot) + '<span class="v18-ot">)</span>';
     }).join('');
-    return '<select class="v18-q3sel st-' + st + '" data-n="' + n + '" title="' + Q3_TIP[st] +
-      '" aria-label="' + n + '번 문항 판정" onchange="v18Q3(this)">' + opts + '</select>';
   }
 
   function bodyQ3(c) {
@@ -22566,13 +22604,12 @@ function removeBatchCase(uid, ev) {
     list.forEach(function (x, i) {
       out += '<li class="st-' + x.st + '" data-n="' + (i + 1) + '">' +
         '<span class="no">' + (i + 1) + ')</span>' +
-        '<span class="qt">' + ESC(x.q) +
-        (x.inline ? ' <span class="v18-ot">(</span>' + q3Chips(x.inline) + '<span class="v18-ot">)</span>' : '') +
-        '</span>' + q3Combo(x.st, i + 1);
+        '<span class="qt">' + ESC(x.q) + q3Inline(x) + '</span>';
       if (x.sub) {
         out += '<div class="v18-q3sub">' + x.sub.map(function (s) {
+          var kind = (s.opts === Q3_OPTS.yn) ? 'yn' : 'sub';
           return '<div class="v18-oline">' + (s.pre ? '<span class="v18-pre">' + ESC(s.pre) + '</span>' : '') +
-            q3Chips(s.opts) + (s.post ? '<span class="v18-ot">)</span>' : '') + '</div>';
+            q3Chips(s.opts, kind, x.st, s.picks || x.picks, x.hot) + (s.post ? '<span class="v18-ot">)</span>' : '') + '</div>';
         }).join('') + '</div>';
       }
       out += '</li>';
@@ -22590,37 +22627,6 @@ function removeBatchCase(uid, ev) {
     });
     return lampsHtml(n).replace(/^<span[^>]*>/, '').replace(/<\/span>\s*$/, '');
   }
-  W.v18Q3 = function (sel) {
-    if (!sel || !sel.closest) return;
-    var li = sel.closest('li'), ol = sel.closest('.v18-q3');
-    if (!li || !ol) return;
-    var st = /^(o|x|na)$/.test(sel.value) ? sel.value : 'na';
-    li.className = 'st-' + st;
-    sel.className = 'v18-q3sel st-' + st;
-    sel.title = Q3_TIP[st];
-    var c = curCase16();
-    if (c) {
-      c.__v18q3 = c.__v18q3 || {};
-      c.__v18q3[li.getAttribute('data-n')] = st;
-    }
-    var list = q3Items(c || {});
-    var cntEl = ol.parentNode ? ol.parentNode.querySelector('.v18-q3cnt') : null;
-    if (cntEl) cntEl.innerHTML = q3CountHtml(q3Tally(list));
-    var g = q3Grade(list);
-    var item = document.getElementById('v16-item-q3');
-    if (item) {
-      item.classList.remove('g', 'y', 'r', 'v');
-      item.classList.add(g);
-      item.setAttribute('data-g', g);
-      var gv = item.querySelector('.v16-gv');
-      if (gv) gv.textContent = LABEL[g];
-      try { applyItemCta16(item, g); } catch (e) { }
-    }
-    var html = q3LampsInner();
-    Array.prototype.forEach.call(document.querySelectorAll('#v16-root .v16-lamps'), function (sp) {
-      sp.innerHTML = html;
-    });
-  };
 
 
   function items16(c) {

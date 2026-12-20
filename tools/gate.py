@@ -4213,6 +4213,414 @@ def search_result3p6(ctx):
     return out
 
 
+_Q3_QTEXT = [
+    '낙찰 후라도 등기부등본에 남는 위험한 권리가 있나요?',
+    '건물과 토지를 모두 낙찰받지 못하나요?',
+    '낙찰받은 건물이 철거될 위험 등이 있나요?',
+    '부동산의 전체가 아닌 일부 지분만 낙찰받나요?',
+    '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 안 되나요?',
+    '농지취득자격증명원이 필요한가요?',
+    '경매부동산 모텔인데, 영업권 승계가 안 되나요?',
+    '경매부동산은 아파트형 공장인데, 실제 입주가 불가능한가요?',
+    '낙찰을 받을 수 없는 부동산이 있나요?'
+]
+_Q3_OLD_QTEXT = [
+    '건물과 토지 모두 낙찰받나요?',
+    '낙찰받은 건물이 철거될 위험 등이 없나요?',
+    '부동산의 일부 지분이 아닌 전체를 낙찰받나요?',
+    '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 되나요?',
+    '농지취득자격증명원 필요한가요?',
+    '경매부동산 모텔인데, 영업권 승계가 되나요?',
+    '경매부동산은 아파트형 공장인데, 실제 입주가 가능한가요?'
+]
+_Q3_R9 = [
+    '행정재산(국공립학교, 관공서 청사, 도로, 공원)',
+    '사립학교 재산 사립학교 교지(토지), 교사(학교 건물)',
+    '복지·의료법인 요양원, 보육원, 병원 등 법인 기본재산',
+    '집합건물 공용부분(복도, 계단, 옥상, 관리실, 경비실 등)',
+    '불법전용 농지(불법 건축물이 들어선 전·답·과수원)'
+]
+_Q3_R1 = ['가등기', '가처분', '전세권', '지상권', '환매등기', '예고등기', '철거가처분', '구분지상권', '토지별도등기', '전소유자 가압류']
+_Q3_OPTS_EXP = [
+    ['예', '아니요'],
+    ['예', '아니요', '건물', '토지', '대지권', '기타'],
+    ['예', '아니요', '건물', '기타'],
+    ['예', '아니요', '전체', '공유지분'],
+    ['예', '아니요'], ['예', '아니요'], ['예', '아니요'], ['예', '아니요'],
+    ['예', '아니요']
+]
+_Q3_SUB_EXP = {1: _Q3_R1, 9: _Q3_R9}
+_Q3_GRADE_LABEL = {'g': '안전', 'y': '주의', 'r': '위험', 'v': '매우위험'}
+_Q3_EXP = {
+    '2025타경22180': ('xoox-oxxo', 'r', {2: ['기타'], 3: ['기타']}, {}),
+    '2025타경514170': ('-oxxxxxxx', 'r', {2: ['기타']}, {}),
+    '2025타경5912(1)': ('-oxxxxxxx', 'r', {2: ['기타']}, {}),
+    '2025타경4212': ('-oxxxxxxx', 'r', {2: ['기타']}, {}),
+    '2024타경41234': ('oooo-oxxx', 'r', {2: ['기타']}, {4: ['공유지분']}),
+    '2025타경41795': ('-xxxxxxxx', 'y', {}, {}),
+    '2025타경1970': ('xxxxxxxxx', 'g', {}, {}),
+    '2025타경102711': ('xooxxxxxx', 'r', {3: ['기타']}, {}),
+    '2025타경1422': ('xoxxxxxxx', 'r', {}, {}),
+    '2025타경22080': ('oxxxxxxxx', 'v', {}, {}),
+    '2025타경8528': ('ooxxxxxxx', 'r', {}, {}),
+    '2025타경65139': ('xxoxxxxxx', 'r', {}, {}),
+    '2025타경54777': ('xxxxxxxxx', 'g', {}, {}),
+    '2025타경65030': ('-xxxxxxxx', 'y', {}, {}),
+    '2025타경38412': ('xxxoxxxxx', 'r', {}, {4: ['공유지분']}),
+    '2025타경649': ('xxxoxxxxx', 'r', {}, {4: ['공유지분']}),
+    '2025타경1724': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
+    '2025타경1187': ('-oox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
+    '2025타경524': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
+    '2025타경52833': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
+    '2025타경30576': ('-oox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
+    '2025타경101970(1)': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
+    '2025타경510016': ('-oooxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {4: ['공유지분']}),
+    '2025타경10334': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
+}
+_Q3_SUBPICKS = {
+    '2025타경22080': ['가처분'],
+    '2024타경41234': ['전소유자 가압류'],
+    '2025타경8528': ['지상권', '전소유자 가압류'],
+}
+
+_Q3_OPEN_JS = """(cid) => {
+  try {
+    var c = CASES.find(function (x) { return x.id === cid; });
+    if (!c) return 'case_not_found';
+    state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    return 'ok';
+  } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+_Q3_READ_JS = r"""() => {
+  try {
+    var it = document.getElementById('v16-item-q3');
+    if (!it) return {err: 'no_item'};
+    if (!it.classList.contains('open')) it.querySelector('.v16-item-h').click();
+    var txt = function (e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+    var rgb = function (c) { var m = String(c || '').match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/); return m ? [+m[1], +m[2], +m[3]] : null; };
+    var opt = function (lb) {
+      var inp = lb.querySelector('input');
+      return {t: txt(lb), cls: lb.className || '', col: rgb(getComputedStyle(lb).color), ck: !!(inp && inp.checked)};
+    };
+    var head = it.querySelector('.v16-item-h');
+    var lis = Array.prototype.slice.call(it.querySelectorAll('.v18-q3 > li'));
+    var rows = lis.map(function (li) {
+      var q = li.querySelector('.qt');
+      var qtext = '';
+      Array.prototype.forEach.call(q.childNodes, function (nd) { if (nd.nodeType === 3) qtext += nd.textContent; });
+      var pre = li.querySelector('.v18-q3sub .v18-pre');
+      return {
+        n: li.getAttribute('data-n'), st: (String(li.className).match(/st-(o|x|na)/) || [])[1] || '',
+        no: txt(li.querySelector('.no')), noCol: rgb(getComputedStyle(li.querySelector('.no')).color),
+        qt: qtext.replace(/\s+/g, ' ').trim(), qtCol: rgb(getComputedStyle(q).color),
+        opts: Array.prototype.slice.call(li.querySelectorAll('.qt .v18-opt')).map(opt),
+        subopts: Array.prototype.slice.call(li.querySelectorAll('.v18-q3sub .v18-opt')).map(opt),
+        preCol: pre ? rgb(getComputedStyle(pre).color) : null
+      };
+    });
+    var cnt = it.querySelector('.v18-q3cnt');
+    var cntO = cnt ? cnt.querySelector('b.o') : null, cntX = cnt ? cnt.querySelector('b.x') : null;
+    var gv = it.querySelector('.v16-gv');
+    var body = it.querySelector('.v16-body');
+    var clips = [];
+    if (body) {
+      Array.prototype.forEach.call(body.querySelectorAll('*'), function (e) {
+        if (e.children.length === 0 && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) clips.push((e.className || e.tagName) + ':' + txt(e).slice(0, 16));
+      });
+    }
+    var lamps = Array.prototype.slice.call(document.querySelectorAll('#v16-root .v16-lamps')).map(txt);
+    var items = Array.prototype.slice.call(document.querySelectorAll('#v16-zone .v16-item')).map(function (x) {
+      return {k: x.id || '', g: x.getAttribute('data-g')};
+    });
+    return {
+      err: '', dataG: it.getAttribute('data-g'),
+      cn: txt(head.querySelector('.v16-cn')), cnCol: rgb(getComputedStyle(head.querySelector('.v16-cn')).color),
+      tt: txt(head.querySelector('.v16-tt')), ttCol: rgb(getComputedStyle(head.querySelector('.v16-tt')).color),
+      gv: txt(gv), gvCol: rgb(getComputedStyle(gv).color),
+      cnt: txt(cnt), cntColO: cntO ? rgb(getComputedStyle(cntO).color) : null, cntColX: cntX ? rgb(getComputedStyle(cntX).color) : null,
+      rows: rows, selN: it.querySelectorAll('select').length, q3selN: it.querySelectorAll('.v18-q3sel').length,
+      docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth,
+      bodySW: body ? body.scrollWidth : 0, bodyCW: body ? body.clientWidth : 0,
+      liOut: (function () { if (!body) return 0; var br = body.getBoundingClientRect(), n = 0; Array.prototype.forEach.call(it.querySelectorAll('.v18-q3 > li'), function (li) { var rr = li.getBoundingClientRect(); if (rr.right > br.right + 1 || li.scrollWidth > li.clientWidth + 1) n++; }); return n; })(),
+      clip: clips.slice(0, 4), clipN: clips.length,
+      lamps: lamps, items: items,
+      led: !!document.getElementById('v16led-canvas'), ledApi: typeof window.__v16led === 'object' && !!window.__v16led
+    };
+  } catch (e) { return {err: 'err:' + String(e).slice(0, 140)}; }
+}"""
+
+_Q3_CLICK_JS = r"""({idx, label}) => {
+  try {
+    var it = document.getElementById('v16-item-q3');
+    if (!it) return {err: 'no_item'};
+    var li = it.querySelectorAll('.v18-q3 > li')[idx];
+    if (!li) return {err: 'no_li'};
+    var lb = Array.prototype.slice.call(li.querySelectorAll('.v18-opt')).filter(function (x) { return String(x.textContent || '').trim() === label; })[0];
+    if (!lb) return {err: 'no_label'};
+    var inp = lb.querySelector('input');
+    if (!inp) return {err: 'no_input'};
+    inp.click();
+    var col = getComputedStyle(lb).color;
+    var m = String(col).match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+    var kind = 'other';
+    if (m) { var r = +m[1], g = +m[2], b = +m[3]; if (r >= 150 && g <= 90 && b <= 90) kind = 'red'; else if (r <= 90 && g <= 90 && b <= 90) kind = 'black'; }
+    return {err: '', ck: !!inp.checked, on: /(^|\s)on(\s|$)/.test(lb.className), col: kind, cls: lb.className};
+  } catch (e) { return {err: 'err:' + String(e).slice(0, 120)}; }
+}"""
+
+
+def _q3_red(c):
+    return bool(c) and c[0] >= 150 and c[1] <= 90 and c[2] <= 90 and (c[0] - max(c[1], c[2])) >= 80
+
+
+def _q3_dark(c):
+    return bool(c) and c[0] <= 90 and c[1] <= 90 and c[2] <= 90 and (max(c) - min(c)) <= 60
+
+
+def _q3_probs(say, r, stexp, grade, hotexp, pickexp, subpicks=None):
+    """③번 한 사건 실측 결과 — 상태·질문·선택지·빨강/검정·hot·선택 세부 항목·③ 제목/번호/배지·신호등·LED."""
+    out = []
+    if r.get("err"):
+        return [(say, "③번 화면을 읽지 못했습니다(%s)" % r.get("err"))]
+    if r.get("selN") or r.get("q3selN"):
+        out.append((say, "오른쪽 O/X/— 콤보박스(select)가 %d개 남아 있습니다(0개 기대)" % (r.get("selN") or r.get("q3selN"))))
+    rows = r.get("rows") or []
+    if len(rows) != 9:
+        return out + [(say, "질문이 9개가 아닙니다(%d개)" % len(rows))]
+    got = "".join("-" if x["st"] == "na" else x["st"] for x in rows)
+    if got != stexp:
+        out.append((say, "1)~9) 판정이 «%s»입니다(«%s» 기대)" % (got, stexp)))
+        return out
+    n_o = got.count("o"); n_x = got.count("x"); n_na = got.count("-")
+    exp_cnt = "O %d·X %d·– %d" % (n_o, n_x, n_na)
+    if r.get("cnt") != exp_cnt:
+        out.append((say, "상단 개수(«%s»)가 판정과 다릅니다(«%s» 기대)" % (r.get("cnt"), exp_cnt)))
+    if not _q3_red(r.get("cntColO")) or not _q3_dark(r.get("cntColX")):
+        out.append((say, "상단 개수 색이 O 빨강·X 검정이 아닙니다(O %s · X %s)" % (r.get("cntColO"), r.get("cntColX"))))
+    sp = list(subpicks or [])
+    for i, x in enumerate(rows):
+        n = i + 1
+        if x.get("qt") != _Q3_QTEXT[i]:
+            out.append((say, "%d) 질문 문구가 «%s»입니다(«%s» 기대)" % (n, x.get("qt"), _Q3_QTEXT[i])))
+        gotopts = [o["t"] for o in (x.get("opts") or [])]
+        if gotopts != _Q3_OPTS_EXP[i]:
+            out.append((say, "%d) 선택지가 %s 입니다(%s 기대)" % (n, gotopts, _Q3_OPTS_EXP[i])))
+            continue
+        gotsub = [o["t"] for o in (x.get("subopts") or [])]
+        expsub = list(_Q3_SUB_EXP.get(n, []))
+        if gotsub != expsub:
+            out.append((say, "%d) 아래 세부 항목 선택지가 %s 입니다(%s 기대)" % (n, gotsub, expsub)))
+            continue
+        st = x["st"]
+        optmap = {o["t"]: o for o in x["opts"]}
+        hot_exp = list((hotexp or {}).get(n, []))
+        pick_exp = list((pickexp or {}).get(n, []))
+        yes = optmap.get("예"); no = optmap.get("아니요")
+        if st == "o":
+            if not _q3_red(x["noCol"]) or not _q3_red(x["qtCol"]):
+                out.append((say, "%d) O인데 번호·질문 글씨가 빨간색이 아닙니다(번호 %s · 질문 %s)" % (n, x["noCol"], x["qtCol"])))
+            if yes and (not yes["ck"] or not _q3_red(yes["col"])):
+                out.append((say, "%d) O인데 «예»가 체크된 빨간 글씨가 아닙니다(%s · %s)" % (n, yes["ck"], yes["col"])))
+            if no and (no["ck"] or not _q3_dark(no["col"])):
+                out.append((say, "%d) O인데 «아니요»가 검정 미체크가 아닙니다(%s · %s)" % (n, no["ck"], no["col"])))
+            for o in x["opts"]:
+                if o["t"] in ("예", "아니요"):
+                    continue
+                cl = (o["cls"] or "").split()
+                is_hot = "hot" in cl; is_on = "on" in cl
+                if o["t"] in hot_exp:
+                    if not is_hot or not _q3_red(o["col"]):
+                        out.append((say, "%d) «%s»가 빨간색(hot)이 아닙니다(색 %s · 클래스 %s)" % (n, o["t"], o["col"], o["cls"])))
+                elif is_hot:
+                    out.append((say, "%d) «%s»가 빨간 강조(hot)면 안 되는데 강조되어 있습니다" % (n, o["t"])))
+                if o["t"] in pick_exp:
+                    if not (is_on and o["ck"] and _q3_red(o["col"])):
+                        out.append((say, "%d) «%s»가 선택된 빨간 글씨가 아닙니다(on %s · 체크 %s · 색 %s)" % (n, o["t"], is_on, o["ck"], o["col"])))
+                elif is_on:
+                    out.append((say, "%d) «%s»가 선택되어 있으면 안 되는데 선택되어 있습니다" % (n, o["t"])))
+                if not is_on and not is_hot and not _q3_dark(o["col"]):
+                    out.append((say, "%d) O인데 선택 안 된 «%s»가 검정이 아닙니다(%s)" % (n, o["t"], o["col"])))
+        else:
+            if not _q3_dark(x["noCol"]) or not _q3_dark(x["qtCol"]):
+                out.append((say, "%d) %s인데 번호·질문 글씨가 검정이 아닙니다(번호 %s · 질문 %s)" % (n, st, x["noCol"], x["qtCol"])))
+            if yes and (yes["ck"] or not _q3_dark(yes["col"])):
+                out.append((say, "%d) %s인데 «예»가 검정 미체크가 아닙니다(%s · %s)" % (n, st, yes["ck"], yes["col"])))
+            if no and (no["ck"] != (st == "x") or not _q3_dark(no["col"])):
+                out.append((say, "%d) %s인데 «아니요» 표시가 다릅니다(체크 %s · 색 %s)" % (n, st, no["ck"], no["col"])))
+            for o in x["opts"]:
+                if o["t"] in ("예", "아니요"):
+                    continue
+                if "hot" in (o["cls"] or "").split():
+                    out.append((say, "%d) %s인데 «%s»가 빨간 강조(hot)입니다" % (n, st, o["t"])))
+                if o["ck"]:
+                    out.append((say, "%d) %s인데 «%s»가 선택되어 있습니다" % (n, st, o["t"])))
+                if not _q3_dark(o["col"]):
+                    out.append((say, "%d) %s인데 «%s»가 검정이 아닙니다(%s)" % (n, st, o["t"], o["col"])))
+        if x.get("preCol") and not _q3_dark(x["preCol"]):
+            out.append((say, "%d) «선순위(» 글씨가 검정이 아닙니다(%s)" % (n, x["preCol"])))
+        for o in x.get("subopts") or []:
+            cl = (o["cls"] or "").split()
+            is_on = "on" in cl
+            if st == "o" and o["t"] in sp:
+                if not (is_on and o["ck"] and _q3_red(o["col"])):
+                    out.append((say, "%d) 세부 항목 «%s»가 선택된 빨간 글씨가 아닙니다(on %s · 체크 %s · 색 %s)" % (n, o["t"], is_on, o["ck"], o["col"])))
+            else:
+                if is_on or o["ck"]:
+                    out.append((say, "%d) 세부 항목 «%s»가 선택되어 있으면 안 됩니다" % (n, o["t"])))
+                if not _q3_dark(o["col"]):
+                    out.append((say, "%d) 세부 항목 «%s»가 검정이 아닙니다(%s)" % (n, o["t"], o["col"])))
+    if r.get("dataG") != grade:
+        out.append((say, "③번 항목 등급이 «%s»입니다(«%s» 기대)" % (r.get("dataG"), grade)))
+    if r.get("gv") != _Q3_GRADE_LABEL.get(grade):
+        out.append((say, "③번 배지 글씨가 «%s»입니다(«%s» 기대)" % (r.get("gv"), _Q3_GRADE_LABEL.get(grade))))
+    red_grade = grade in ("r", "v")
+    for nm, col in (("③ 제목", r.get("ttCol")), ("③ 번호", r.get("cnCol")), ("③ 배지", r.get("gvCol"))):
+        if red_grade and not _q3_red(col):
+            out.append((say, "%s 색이 빨간색이 아닙니다(%s)" % (nm, col)))
+        if (not red_grade) and not _q3_dark(col):
+            out.append((say, "%s 색이 검정이 아닙니다(%s — 주황·초록 등 불가)" % (nm, col)))
+    items = r.get("items") or []
+    cnt = {"g": 0, "y": 0, "r": 0, "v": 0}
+    for itx in items:
+        g = itx.get("g")
+        if g in cnt:
+            cnt[g] += 1
+    exp_lamp = "●안전(%d)/●주의(%d)/●위험(%d)/●매우위험(%d)" % (cnt["g"], cnt["y"], cnt["r"], cnt["v"])
+    lamps = r.get("lamps") or []
+    if len(lamps) < 2:
+        out.append((say, "상단·Ⅱ 한눈 요약 신호등이 2곳에서 보이지 않습니다(%d곳)" % len(lamps)))
+    for lp in lamps:
+        if lp != exp_lamp:
+            out.append((say, "신호등 «%s»가 항목 등급 합계(«%s»)와 다릅니다" % (lp, exp_lamp)))
+    q3i = next((x for x in items if x.get("k") == "v16-item-q3"), None)
+    if not q3i or q3i.get("g") != grade:
+        out.append((say, "Ⅱ. 항목별 한눈 요약 ③번 등급이 «%s»입니다(«%s» 기대)" % ((q3i or {}).get("g"), grade)))
+    if not r.get("led") or not r.get("ledApi"):
+        out.append((say, "LED 계기판이 없거나 동작하지 않습니다(canvas %s · API %s)" % (r.get("led"), r.get("ledApi"))))
+    if r.get("clipN"):
+        out.append((say, "③번 안에 잘린 글씨 %d곳: %s" % (r.get("clipN"), " / ".join(r.get("clip") or []))))
+    if (r.get("bodySW") or 0) > (r.get("bodyCW") or 0) + 1:
+        out.append((say, "③번 본문이 가로로 넘칩니다(본문 %s > 칸 %s)" % (r.get("bodySW"), r.get("bodyCW"))))
+    if r.get("liOut"):
+        out.append((say, "③번 질문 줄 %d개가 본문 오른쪽 밖으로 넘칩니다" % r.get("liOut")))
+    return out
+
+
+def search_result3pQ3(ctx):
+    """③번 1)~9) 부정문 통일·2)·3) 기타 빨간색 연동·오른쪽 O/X/— 콤보박스 9개 삭제 — 질문·선택지·색·상태·⑤⑥ 샘플 연동·신호등·LED·인쇄·모바일."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    a0 = raw.find("var Q3_OPTS = {")
+    a1 = raw.find("function items16(c)", a0 if a0 > 0 else 0)
+    q3raw = raw[a0:a1] if (a0 > 0 and a1 > a0) else raw
+    for t in _Q3_QTEXT:
+        if t not in q3raw:
+            out.append(("파일", "새 질문 문구가 ③번 코드에 없습니다: «%s»" % t))
+    for t in _Q3_OLD_QTEXT:
+        if t in q3raw:
+            out.append(("파일", "옛 질문 문구가 ③번 코드에 남아 있습니다: «%s»" % t))
+    if "v18-q3sel" in raw:
+        out.append(("파일", "삭제한 오른쪽 콤보박스 클래스(v18-q3sel)가 파일에 남아 있습니다"))
+    if "q3Combo" in raw:
+        out.append(("파일", "삭제한 콤보박스 함수(q3Combo)가 파일에 남아 있습니다"))
+    if "r3: ['건물', '기타']" not in raw:
+        out.append(("파일", "Q3_OPTS.r3 = ['건물', '기타'] 선택지가 파일에 없습니다"))
+    if "r2: ['건물', '토지', '대지권', '기타']" not in raw:
+        out.append(("파일", "Q3_OPTS.r2 = ['건물', '토지', '대지권', '기타'] 선택지가 파일에 없습니다"))
+    if ".v18-opt.hot" not in raw:
+        out.append(("파일", "«기타» 빨간색 규칙(.v18-opt.hot)이 파일에 없습니다"))
+    if "v18Chip" not in raw:
+        out.append(("파일", "세부 항목 선택 표시(v18Chip)가 파일에 없습니다"))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("③번", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    mp = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(1100)
+        pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+        pg.wait_for_timeout(200)
+        for cid, (stexp, grade, hotexp, pickexp) in _Q3_EXP.items():
+            ok = pg.evaluate(_Q3_OPEN_JS, cid)
+            if ok != "ok":
+                out.append(("③번 %s" % cid, "사건을 열지 못했습니다(%s)" % ok))
+                continue
+            pg.wait_for_timeout(620)
+            r = pg.evaluate(_Q3_READ_JS)
+            out.extend(_q3_probs("③번 " + cid, r, stexp, grade, hotexp, pickexp, _Q3_SUBPICKS.get(cid)))
+        ok = pg.evaluate(_Q3_OPEN_JS, "2025타경22180")
+        if ok == "ok":
+            pg.wait_for_timeout(620)
+            pg.evaluate("() => { var it=document.getElementById('v16-item-q3'); if (it && !it.classList.contains('open')) it.querySelector('.v16-item-h').click(); }")
+            cl = pg.evaluate(_Q3_CLICK_JS, {"idx": 3, "label": "공유지분"})
+            if cl.get("err") or not cl.get("on") or cl.get("col") != "black":
+                out.append(("클릭", "X(안전) 줄의 세부 항목을 선택했을 때 검정 글씨로 남지 않았습니다: %s" % (cl,)))
+            cl = pg.evaluate(_Q3_CLICK_JS, {"idx": 1, "label": "토지"})
+            if cl.get("err") or not cl.get("on") or cl.get("col") != "red":
+                out.append(("클릭", "O(위험) 줄의 세부 항목을 선택했을 때 빨간 글씨가 되지 않았습니다: %s" % (cl,)))
+            cl = pg.evaluate(_Q3_CLICK_JS, {"idx": 1, "label": "토지"})
+            if cl.get("err") or cl.get("on") or cl.get("col") != "black":
+                out.append(("클릭", "O 줄의 세부 항목을 다시 눌러 해제했을 때 검정으로 돌아오지 않았습니다: %s" % (cl,)))
+            cl = pg.evaluate(_Q3_CLICK_JS, {"idx": 1, "label": "예"})
+            if cl.get("err") or not cl.get("ck") or cl.get("col") != "red":
+                out.append(("클릭", "«예» 표시를 눌렀을 때 체크·빨강이 유지되지 않았습니다: %s" % (cl,)))
+            pg.emulate_media(media="print")
+            pr = pg.evaluate("() => { var it=document.getElementById('v16-item-q3'); var b=it?it.querySelector('.v16-body'):null; return {disp:it?getComputedStyle(it).display:'', body:b?getComputedStyle(b).display:'', h:b?Math.round(b.getBoundingClientRect().height):0, selN:it?it.querySelectorAll('select').length:-1, txtLen:it?String(it.innerText||'').length:0}; }")
+            pg.emulate_media(media="screen")
+            if not pr.get("disp") or pr.get("disp") == "none" or pr.get("h", 0) < 200 or not pr.get("txtLen"):
+                out.append(("인쇄", "인쇄 화면에서 ③번 본문이 보이지 않습니다: %s" % (pr,)))
+            if pr.get("selN"):
+                out.append(("인쇄", "인쇄 화면에 콤보박스가 남아 있습니다: %s개" % pr.get("selN")))
+            _note(ctx, "③번 부정문·기타 연동: PC 1400에서 %d개 사건 실측 — 콤보박스 0개 · 질문 9개(부정문) · ⑤ 대지권미등기 3건+checks 1건→2) O·기타 빨강 · ⑥ 매각제외 8건→2)·3) O·기타 빨강 · 토지만 매각 1건→3) O·기타 빨강 · 위반건축물 «등재 없음» 오탐 0 · 선택 세부 항목 O만 빨강 · 신호등·Ⅱ 요약·LED·인쇄 연동" % len(_Q3_EXP))
+        if errs:
+            out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        pg.close()
+        pg = None
+
+        mp = _BROWSER.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        merrs = []
+        mp.on("console", lambda m, e=merrs: e.append(m.text) if m.type == "error" else None)
+        mp.on("pageerror", lambda ex, e=merrs: e.append("pageerror: " + str(ex)))
+        mp.goto(url, wait_until="load")
+        mp.wait_for_timeout(1100)
+        mp.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+        mp.wait_for_timeout(200)
+        for cid in ("2025타경22180", "2025타경514170", "2024타경41234"):
+            stexp, grade, hotexp, pickexp = _Q3_EXP[cid]
+            ok = mp.evaluate(_Q3_OPEN_JS, cid)
+            if ok != "ok":
+                out.append(("모바일 " + cid, "사건을 열지 못했습니다(%s)" % ok))
+                continue
+            mp.wait_for_timeout(620)
+            r = mp.evaluate(_Q3_READ_JS)
+            out.extend(_q3_probs("모바일 " + cid, r, stexp, grade, hotexp, pickexp, _Q3_SUBPICKS.get(cid)))
+        if merrs:
+            out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
+    except Exception as e:
+        out.append(("③번", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        for p in (pg, mp):
+            try:
+                if p is not None:
+                    p.close()
+            except Exception:
+                pass
+    return out
+
+
 _TEN_OPEN_JS = """(cid) => {
     try {
         if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
@@ -8252,6 +8660,7 @@ FUNCS = {
     "search_ledDash": (search_ledDash, True),
     "search_incomeCalc": (search_incomeCalc, True),
     "search_result3p6": (search_result3p6, True),
+    "search_result3pQ3": (search_result3pQ3, True),
     "search_tenantNewForm": (search_tenantNewForm, True),
     "search_cartTenantExamples": (search_cartTenantExamples, True),
     "search_unregExclForm": (search_unregExclForm, True),
