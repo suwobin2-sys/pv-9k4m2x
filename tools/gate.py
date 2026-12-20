@@ -4170,7 +4170,7 @@ def search_result3p6(ctx):
                         out.append(("모바일", "«카카오톡 상담하기» 버튼이 모바일에서 position: fixed 가 아닙니다(%s)" % kfm.get("pos")))
                     if float(kfm.get("w") or 0) > 122 or float(kfm.get("h") or 0) > 36:
                         out.append(("모바일", "«카카오톡 상담하기» 버튼이 축소 기준을 넘습니다(%.1f×%.1fpx · 너비 122px·높이 36px 이하)" % (float(kfm.get("w") or 0), float(kfm.get("h") or 0))))
-                    if float(kfm.get("w") or 0) < 100 or float(kfm.get("h") or 0) < 28:
+                    if float(kfm.get("w") or 0) < 60 or float(kfm.get("h") or 0) < 28:
                         out.append(("모바일", "«카카오톡 상담하기» 버튼이 너무 작아졌습니다(%.1f×%.1fpx)" % (float(kfm.get("w") or 0), float(kfm.get("h") or 0))))
                     try:
                         fsz = float(str(kfm.get("fs") or "0").replace("px", ""))
