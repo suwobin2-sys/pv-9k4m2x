@@ -1680,6 +1680,268 @@ def pre_dateSwitchClean(ctx):
     return out
 
 
+def pre_printDone(ctx):
+    """① 인쇄 완료 기록·🖨 인쇄/미인쇄 배지·「미인쇄건만 보기」 — 경매개시일(pre)에서도 인쇄하면
+    그 건의 개시일 칸에 기록되고, 목록 배지·필터·건수가 실제 인쇄 상태와 맞는지 본다.
+    인쇄 기록 저장 칸은 낙찰용과 따로 쓴다(낙찰용 칸을 건드리지 않는다)."""
+    js = r"""
+    async () => {
+      const out = {fails: [], notes: []};
+      const need = (c, m) => { if (!c) out.fails.push(m); };
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        window.print = function(){};
+        await wait(700);
+        const lsKey = (typeof V33_PRINT_KEY !== 'undefined') ? V33_PRINT_KEY : '';
+        const rows0 = document.querySelectorAll('#tbody tr[data-key]').length;
+        const pm0 = document.querySelectorAll('#tbody .pmark').length;
+        const todo0 = document.querySelectorAll('#tbody .pmark.todo').length;
+        need(rows0 === 920, '처음 목록 줄 수(' + rows0 + ')가 920이 아닙니다');
+        need(pm0 === rows0 && todo0 === rows0, '처음 목록의 인쇄 배지(🖨 인쇄/미인쇄)가 모든 줄(' + rows0 + ')에 붙지 않았습니다: 배지 ' + pm0 + ' · 미인쇄 ' + todo0);
+        need(!!lsKey && lsKey !== 'DM_20261204_PRINTED', '인쇄 기록 저장 칸이 낙찰용과 분리되지 않았습니다: ' + lsKey);
+        const d8 = (typeof preD8 === 'function') ? preD8 : (s => String(s || '').replace(/\./g, '-'));
+        const a = ITEMS.filter(it => d8(it.openDate) === '2026-12-15')[0];
+        const b = ITEMS.filter(it => d8(it.openDate) === '2026-11-18')[0];
+        if (!a || !b){ out.fails.push('시험할 12-15·11-18 건을 찾지 못했습니다'); return out; }
+        const sharedBefore = JSON.stringify({'2026-12-15': {'2025-0001-1': {at: 'x'}}});
+        localStorage.setItem('DM_20261204_PRINTED', sharedBefore);
+        const before = v33Count('notprinted');
+        printKeys([a.key, b.key]);
+        await wait(2600);
+        const stored = JSON.parse(localStorage.getItem(lsKey) || '{}');
+        need(!!(stored['2026-12-15'] && stored['2026-12-15'][a.key]), '12-15 건이 그 개시일(2026-12-15) 인쇄 기록으로 남지 않았습니다');
+        need(!!(stored['2026-11-18'] && stored['2026-11-18'][b.key]), '11-18 건이 그 개시일(2026-11-18) 인쇄 기록으로 남지 않았습니다');
+        need(localStorage.getItem('DM_20261204_PRINTED') === sharedBefore, '낙찰용 인쇄 기록 저장 칸을 건드렸습니다');
+        const done = document.querySelectorAll('#tbody .pmark.done').length;
+        const after = v33Count('notprinted');
+        need(done === 2, '인쇄한 2줄의 배지가 🖨 인쇄로 바뀌지 않았습니다: ' + done + '줄');
+        need(before - after === 2, '「미인쇄건만 보기」 건수가 2 줄지 않았습니다: ' + before + ' → ' + after);
+        const trA = document.querySelector('#tbody tr[data-key="' + CSS.escape(a.key) + '"]');
+        const pmA = trA ? trA.querySelector('.pmark') : null;
+        need(!!pmA && pmA.textContent.indexOf('인쇄') >= 0 && pmA.textContent.indexOf('미인쇄') < 0, '인쇄한 줄의 배지 글씨가 🖨 인쇄가 아닙니다: ' + (pmA ? pmA.textContent : '없음'));
+        const sel = document.getElementById('fView');
+        sel.value = 'printed'; sel.dispatchEvent(new Event('change', {bubbles: true}));
+        await wait(1000);
+        const nPr = document.querySelectorAll('#tbody tr[data-key]').length;
+        sel.value = 'notprinted'; sel.dispatchEvent(new Event('change', {bubbles: true}));
+        await wait(2600);
+        const nNot = document.querySelectorAll('#tbody tr[data-key]').length;
+        need(nPr === 2, '「인쇄 완료한 건만」 필터 줄 수가 2가 아닙니다: ' + nPr);
+        need(nNot === 918, '「미인쇄건만 보기」 필터 줄 수가 918이 아닙니다: ' + nNot);
+        sel.value = ''; sel.dispatchEvent(new Event('change', {bubbles: true}));
+        await wait(2200);
+        out.notes.push('인쇄 기록 — 저장 칸 ' + lsKey + ' · 12-15·11-18 칸에 따로 기록 · 배지 2줄 🖨 인쇄 · 미인쇄 920→'
+                       + after + ' · 「인쇄 완료한 건만」 ' + nPr + '줄 / 「미인쇄건만 보기」 ' + nNot + '줄 · 낙찰용 기록 칸 그대로');
+      } catch(e){ out.fails.push('검사 중 오류: ' + (e && e.message ? e.message : e)); }
+      return out;
+    }
+    """
+    try:
+        r = _dom_check(ctx["path"], js)
+    except Exception as e:
+        return [("전체", "인쇄 완료 기록 동작을 확인하지 못했습니다: %s" % e)]
+    out = [("전체", m) for m in (r.get("fails") or [])]
+    if not out:
+        for m in (r.get("notes") or []):
+            _note(ctx, m)
+    return out
+
+
+def pre_sentBadge(ctx):
+    """③ 지난 날짜 목록의 「발송 / 미발송」 글씨 — 최신 날짜(기준일) 12-16 줄에는 안 붙고
+    지난 날짜 줄에는 붙으며, 인쇄하면 그 건이 발송으로 바뀌는지 본다."""
+    js = r"""
+    async () => {
+      const out = {fails: [], notes: []};
+      const need = (c, m) => { if (!c) out.fails.push(m); };
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        window.print = function(){};
+        await wait(700);
+        const d8 = (typeof preD8 === 'function') ? preD8 : (s => String(s || '').replace(/\./g, '-'));
+        const rows = [...document.querySelectorAll('#tbody tr[data-key]')];
+        const sm = document.querySelectorAll('#tbody .sentmark');
+        need(sm.length === rows.length - 5, '지난 날짜 줄의 발송/미발송 글씨 수(' + sm.length + ')가 최신 날짜(12-16) 5줄을 뺀 ' + (rows.length - 5) + '와 다릅니다');
+        const bad = [];
+        rows.forEach(tr => {
+          const it = byKey(tr.getAttribute('data-key'));
+          if (!it) return;
+          const d = d8(it.openDate || it.gaesi || PRE_BASE);
+          const has = !!tr.querySelector('.sentmark');
+          if (String(d) === String(PRE_BASE) && has) bad.push(d + ' 있음');
+          if (String(d) !== String(PRE_BASE) && !has) bad.push(d + ' 없음');
+        });
+        need(!bad.length, '최신 날짜(12-16)·지난 날짜의 발송/미발송 글씨가 잘못 붙었습니다: ' + bad.slice(0, 4).join(', '));
+        const texts = [...document.querySelectorAll('#tbody .sentmark')].map(e => e.textContent.trim());
+        need(texts.length > 0 && texts.every(t => t === '발송' || t === '미발송'), '발송/미발송 글씨가 아닌 다른 글이 있습니다');
+        const a = ITEMS.filter(it => d8(it.openDate) === '2026-12-15')[0];
+        if (!a){ out.fails.push('시험할 12-15 건을 찾지 못했습니다'); return out; }
+        printOne(a.key);
+        await wait(1800);
+        const trA = document.querySelector('#tbody tr[data-key="' + CSS.escape(a.key) + '"]');
+        const txt = trA && trA.querySelector('.sentmark') ? trA.querySelector('.sentmark').textContent.trim() : '';
+        need(txt === '발송', '인쇄한 12-15 건의 글씨가 발송으로 바뀌지 않았습니다: ' + (txt || '글씨 없음'));
+        const yes = document.querySelectorAll('#tbody .sentmark:not(.no)').length;
+        need(yes === 1, '발송 글씨가 1줄이 아닙니다: ' + yes + '줄');
+        v9ApplyDate('2026-12-15');
+        await wait(1300);
+        const r15 = document.querySelectorAll('#tbody tr[data-key]').length;
+        const s15 = document.querySelectorAll('#tbody .sentmark').length;
+        need(r15 === 69 && s15 === 69, '2026-12-15 한 날짜 목록(' + r15 + '줄)에 발송/미발송 글씨가 ' + s15 + '개입니다');
+        v9ApplyDate('2026-12-16');
+        await wait(1300);
+        const s16 = document.querySelectorAll('#tbody .sentmark').length;
+        need(s16 === 0, '최신 날짜(2026-12-16) 목록에 발송/미발송 글씨가 ' + s16 + '개 붙었습니다');
+        out.notes.push('발송/미발송 글씨 — 전체 920줄 중 지난 날짜 915줄 표시 · 최신 12-16 5줄 없음 · 인쇄한 12-15 1줄 「발송」 · 12-15 목록 69줄 표시 · 12-16 목록 0개');
+      } catch(e){ out.fails.push('검사 중 오류: ' + (e && e.message ? e.message : e)); }
+      return out;
+    }
+    """
+    try:
+        r = _dom_check(ctx["path"], js)
+    except Exception as e:
+        return [("전체", "발송/미발송 글씨 동작을 확인하지 못했습니다: %s" % e)]
+    out = [("전체", m) for m in (r.get("fails") or [])]
+    if not out:
+        for m in (r.get("notes") or []):
+            _note(ctx, m)
+    return out
+
+
+def pre_addrOverBadge(ctx):
+    """④ 목록에서 주소 3줄 초과 빨간 경고 — 인쇄·미리보기를 하지 않아도
+    주소를 길게 고치면 그 줄에 바로 빨간 표시와 경고 배지가 붙고 인쇄면 줄 수와 맞는지 본다."""
+    js = r"""
+    async () => {
+      const out = {fails: [], notes: []};
+      const need = (c, m) => { if (!c) out.fails.push(m); };
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        await wait(700);
+        const it = ITEMS[0], k = it.key;
+        openEdit(k);
+        document.getElementById('f_road').value = '서울특별시 강북구 도봉로123길 45-67 삼성아트빌 제2단지 에이동 101동 지하2층 상가 301호 앞 관리사무소 옆 근린생활시설';
+        document.getElementById('f_bldg').value = '';
+        saveEdit();
+        await wait(900);
+        const tr = document.querySelector('#tbody tr[data-key="' + CSS.escape(k) + '"]');
+        const hasTxt = !!tr && !!tr.querySelector('td.acell .txt.addrover');
+        const badge = tr ? tr.querySelector('td.acell .badge.warn') : null;
+        need(hasTxt, '주소를 길게 고친 줄의 주소 글씨가 빨간 표시(주소 초과)로 바뀌지 않았습니다');
+        need(!!badge && /주소 초과 \d+줄/.test(badge.textContent), '목록에서 주소 3줄 초과 빨간 경고 배지가 보이지 않습니다: ' + (badge ? badge.textContent : '없음'));
+        const af = it.addrFit;
+        const arpt = (af.pt && af.pt < 11.99 && linesAt(af.t, 11.99) > 2) ? af.pt : 11.99;
+        const al = addrPrintLines(af.t, arpt);
+        need(al > 2, '시험용으로 길게 바꾼 주소가 인쇄면에서 3줄이 아닙니다: ' + al + '줄');
+        need(!!badge && badge.textContent.indexOf(al + '줄') >= 0, '목록 경고 줄 수(' + (badge ? badge.textContent : '없음') + ')가 인쇄면 계산(' + al + '줄)과 다릅니다');
+        let calc = 0;
+        ITEMS.forEach(function(x){
+          const f = x.addrFit || fitAddr(x);
+          const p = (f.pt && f.pt < 11.99 && linesAt(f.t, 11.99) > 2) ? f.pt : 11.99;
+          if (addrPrintLines(f.t, p) > 2) calc++;
+        });
+        const shown = document.querySelectorAll('#tbody td.acell .addrover').length;
+        need(shown === calc, '목록의 빨간 주소 표시 수(' + shown + ')가 인쇄면 계산(' + calc + ')과 다릅니다');
+        out.notes.push('주소 3줄 초과 경고 — 주소를 길게 고친 1줄에 인쇄 전 바로 빨간 표시 「' + (badge ? badge.textContent : '') + '」 · 인쇄면 계산 ' + al + '줄과 일치 · 목록 빨간 표시 ' + shown + '줄 = 계산 ' + calc + '줄');
+      } catch(e){ out.fails.push('검사 중 오류: ' + (e && e.message ? e.message : e)); }
+      return out;
+    }
+    """
+    try:
+        r = _dom_check(ctx["path"], js)
+    except Exception as e:
+        return [("전체", "주소 3줄 초과 경고 동작을 확인하지 못했습니다: %s" % e)]
+    out = [("전체", m) for m in (r.get("fails") or [])]
+    if not out:
+        for m in (r.get("notes") or []):
+            _note(ctx, m)
+    return out
+
+
+def pre_tempRestore(ctx):
+    """⑤ 임시 저장 자동 복원 — 저장한 뒤 페이지를 새로 열면 체크·고친 주소·음영이 그대로 돌아오고,
+    다른 조회 기준(낙찰용)이 저장한 내역은 거절하며, 전체 초기화가 임시저장 칸을 지우는지 본다."""
+    out = []
+    pg = None
+    errs = []
+    try:
+        pg = _own_page(ctx["path"])
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.wait_for_timeout(1200)
+        pg.evaluate("""() => {
+          window.print = function(){};
+          const its = ITEMS;
+          its[0].sel = true; its[5].sel = true; its[10].sel = true;
+          openEdit(its[1].key);
+          document.getElementById('f_road').value = '서울특별시 강북구 도봉로123길 45-67 삼성아트빌 제2단지 에이동 101동 지하2층 상가 301호 앞 관리사무소 옆 근린생활시설';
+          document.getElementById('f_bldg').value = '';
+          saveEdit();
+        }""")
+        pg.wait_for_timeout(800)
+        r = pg.evaluate("""() => {
+          saveTemp();
+          const o = JSON.parse(localStorage.getItem('DM_20261213_V49_TEMP') || '{}');
+          return {mode: o.mode, n: o.items ? o.items.length : 0, sel: o.items ? o.items.filter(x => x.sel).length : 0,
+                  shadeLS: localStorage.getItem('DM_20261204_SHADE')};
+        }""")
+        if not (r.get("mode") == "pre" and r.get("sel") == 3):
+            return [("전체", "임시 저장본이 제대로 만들어지지 않았습니다: %s" % r)]
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(3800)
+        r2 = pg.evaluate("""() => ({
+          items: ITEMS.length, sel: ITEMS.filter(x => x.sel).length,
+          checked: document.querySelectorAll('#tbody input.cb:checked').length,
+          rows: document.querySelectorAll('#tbody tr[data-key]').length,
+          over: document.querySelectorAll('#tbody td.acell .addrover').length,
+          shadeRows: document.querySelectorAll('#tbody tr.shade').length,
+          shade: ITEMS.filter(x => x.shade).length,
+          all: (typeof V49_PRE !== 'undefined') ? !!V49_PRE.on : null,
+          dateTxt: document.getElementById('bidDateTxt').textContent
+        })""")
+        if not (r2.get("rows") == 920 and r2.get("sel") == 3 and r2.get("checked") >= 3):
+            out.append(("전체", "새로 열었을 때 체크한 3건이 되살아나지 않았습니다: 선택 %s · 체크칸 %s · 줄 %s"
+                        % (r2.get("sel"), r2.get("checked"), r2.get("rows"))))
+        if r2.get("over") != 1 or r2.get("shadeRows", 0) < 1:
+            out.append(("전체", "새로 열었을 때 고친 주소(%s줄 빨간 표시)·노란 음영(%s줄)이 되살아나지 않았습니다"
+                        % (r2.get("over"), r2.get("shadeRows"))))
+        if errs:
+            out.append(("전체", "새로 여는 동안 오류가 났습니다: %s" % " / ".join(errs[:2])))
+        pg.evaluate("""() => { const o = JSON.parse(localStorage.getItem('DM_20261213_V49_TEMP') || '{}'); o.mode = 'post'; localStorage.setItem('DM_20261213_V49_TEMP', JSON.stringify(o)); }""")
+        errs.clear()
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(3500)
+        r3 = pg.evaluate("""() => ({items: ITEMS.length, sel: ITEMS.filter(x => x.sel).length,
+          over: document.querySelectorAll('#tbody td.acell .addrover').length,
+          road0: String((ITEMS[0] || {}).road || '').length})""")
+        if not (r3.get("items") == 920 and r3.get("sel") == 0 and r3.get("over") == 0):
+            out.append(("전체", "다른 조회 기준(낙찰용)이 저장한 내역을 되살렸습니다: 선택 %s · 빨간 표시 %s · 줄 %s"
+                        % (r3.get("sel"), r3.get("over"), r3.get("items"))))
+        if errs:
+            out.append(("전체", "낙찰용 저장본을 거절하는 동안 오류가 났습니다: %s" % " / ".join(errs[:2])))
+        r4 = pg.evaluate("""() => {
+          saveTemp();
+          const has1 = localStorage.getItem('DM_20261213_V49_TEMP') !== null;
+          resetAll();
+          const has2 = localStorage.getItem('DM_20261213_V49_TEMP') !== null;
+          return {has1, has2};
+        }""")
+        if not r4.get("has1") or r4.get("has2"):
+            out.append(("전체", "전체 초기화가 임시저장 칸을 지우지 않았습니다: 저장됨 %s · 남음 %s" % (r4.get("has1"), r4.get("has2"))))
+        if not out:
+            _note(ctx, "임시 저장 자동 복원 — 새로 열면 선택 3건·체크칸 %s·고친 주소 빨간 표시 1줄·노란 음영 %s줄 복원 · 낙찰용 저장본 거절 · 전체 초기화가 임시저장 칸 삭제"
+                  % (r2.get("checked"), r2.get("shadeRows")))
+    except Exception as e:
+        out.append(("전체", "임시 저장 자동 복원을 확인하지 못했습니다: %s" % e))
+    finally:
+        try:
+            if pg is not None:
+                pg.close()
+        except Exception:
+            pass
+    return out
+
+
 def load_owner(path):
     txt = open(path, encoding="utf-8").read()
     m = re.search(r'<script id="case-db" type="application/json">([\s\S]*?)</script>', txt)
@@ -2541,19 +2803,470 @@ def owner_preSyncWithDm(ctx):
     return out
 
 
-def owner_kakaoScroll(ctx):
-    """카카오톡 버튼이 PC·휴대폰 모두 화면에 고정되어 스크롤을 따라오는지 검사"""
-    txt = open(ctx["path"], encoding="utf-8").read()
-    m = re.search(r'\.kakao-float\{([^}]*)\}', txt)
-    if not m:
-        return [("전체", "카카오톡 버튼 규칙을 찾을 수 없음")]
-    if "position:fixed" not in m.group(1):
-        return [("전체", "카카오톡 버튼이 화면에 고정되어 있지 않음(스크롤하면 사라짐)")]
-    mm = re.search(r'@media \(max-width:1099px\)\{\s*\.kakao-float\{([^}]*)\}', txt)
-    if mm and "position:fixed" not in mm.group(1):
-        return [("전체", "휴대폰에서 카카오톡 버튼이 화면에 고정되어 있지 않음(스크롤하면 사라짐)")]
-    return []
+_KF_MEASURE_JS = r"""async (sel) => {
+  const el = document.querySelector(sel);
+  if (!el) return {err: '버튼 없음'};
+  const de = document.documentElement;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const snap = () => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return {top: Math.round(r.top * 10) / 10, left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10,
+            w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, oh: el.offsetHeight,
+            pos: cs.position, trans: cs.transitionProperty || '', dur: cs.transitionDuration || '',
+            radius: cs.borderRadius || '', dir: cs.flexDirection || '', sy: Math.round(window.scrollY)};
+  };
+  const max = Math.max(0, de.scrollHeight - window.innerHeight);
+  const out = {max: max, innerH: window.innerHeight, innerW: window.innerWidth, docSW: de.scrollWidth, docCW: de.clientWidth};
+  window.scrollTo(0, 0); window.dispatchEvent(new Event('scroll')); await wait(240); out.top = snap();
+  window.scrollTo(0, Math.round(max / 2)); window.dispatchEvent(new Event('scroll')); await wait(240); out.mid = snap();
+  window.scrollTo(0, max); window.dispatchEvent(new Event('scroll')); await wait(240); out.end = snap();
+  window.scrollTo(0, 0); window.dispatchEvent(new Event('scroll')); await wait(240); out.back = snap();
+  return out;
+}"""
 
+
+def _kf_static_probs(txt, kind):
+    out = []
+    if kind == "owner":
+        m = re.search(r'(?:^|\n)\.kakao-float\s*\{([^}]*)\}', txt)
+        mm = re.search(r'@media\s*\(max-width:\s*1099px\)\s*\{\s*\.kakao-float\s*\{([^}]*)\}', txt)
+        nm = "카카오톡 버튼(.kakao-float)"
+        jsok = ("kb.style.top =" in txt) and ("qa-search-wrap" in txt) and ("classList.toggle('kf-hide'" in txt)
+        jsmsg = "스크롤 때 카카오톡 버튼 top 을 바꾸는 코드·검색창 겹침 숨김(kf-hide) 연결이 없습니다"
+    else:
+        m = re.search(r'#v16-root\s+\.v16-kfloat\s*\{([^}]*)\}', txt)
+        mm = re.search(r'@media\s*\(max-width:\s*1099px\)\s*\{[^{}]*?#v16-root\s+\.v16-kfloat\s*\{([^}]*)\}', txt)
+        nm = "카카오톡 버튼(#v16-kfloat)"
+        jsok = ("function placeKfloat16()" in txt) and ("el.style.top =" in txt) and (txt.count("placeKfloat16") >= 3)
+        jsmsg = "스크롤 때 카카오톡 버튼 top 을 바꾸는 코드(placeKfloat16)가 없습니다"
+    if not m:
+        return [("전체", "%s 기본 규칙을 찾을 수 없음" % nm)]
+    base = m.group(1)
+    if "position:fixed" not in base.replace(" ", "") and "position: fixed" not in base:
+        out.append(("전체", "%s 기본 규칙이 position:fixed 가 아닙니다" % nm))
+    if "bottom" in base:
+        out.append(("전체", "%s 에 바닥 고정(bottom)이 다시 들어갔습니다" % nm))
+    if not re.search(r'transition\s*:[^;]*\btop\b', base):
+        out.append(("전체", "%s 이동이 부드럽지 않습니다(top transition 없음)" % nm))
+    if not mm:
+        out.append(("전체", "%s 휴대폰·태블릿@media (max-width:1099px) 규칙이 없습니다" % nm))
+    else:
+        mob = mm.group(1)
+        if "bottom" in mob:
+            out.append(("전체", "%s 휴대폰·태블릿 규칙에 바닥 고정(bottom:14px)이 다시 들어갔습니다" % nm))
+        if "top:auto" in mob.replace(" ", "") or "top: auto" in mob:
+            out.append(("전체", "%s 휴대폰·태블릿 규칙에 top:auto 고정이 다시 들어갔습니다" % nm))
+    if not jsok:
+        out.append(("전체", jsmsg))
+    return out
+
+
+def _kf_probs(tag, m, pill=False):
+    out = []
+    if not m or m.get("err"):
+        return [(tag, "카카오톡 버튼을 재지 못했습니다: %s" % ((m or {}).get("err") or "값 없음"))]
+    a, mid, e, back = m.get("top") or {}, m.get("mid") or {}, m.get("end") or {}, m.get("back") or {}
+    ih = float(m.get("innerH") or 0)
+    if m.get("max", 0) < 200:
+        out.append((tag, "스크롤할 내용이 너무 짧아 이동을 확인하지 못했습니다(최대 스크롤 %spx)" % m.get("max")))
+    if m.get("docSW", 0) > m.get("docCW", 0) + 1:
+        out.append((tag, "화면에서 가로로 넘칩니다(문서 %s > 창 %s)" % (m.get("docSW"), m.get("docCW"))))
+    for k, nm in (("top", "처음"), ("mid", "중간"), ("end", "바닥"), ("back", "되돌림")):
+        s = m.get(k) or {}
+        if s.get("pos") != "fixed":
+            out.append((tag, "%s 위치일 때 카카오톡 버튼이 position: fixed 가 아닙니다(%s)" % (nm, s.get("pos"))))
+    t0 = float(a.get("top", 0))
+    if not (100 <= t0 <= 130):
+        out.append((tag, "처음(맨 위) 카카오톡 버튼 top 이 110~120px 범위가 아닙니다(%spx)" % a.get("top")))
+    eo = float(e.get("oh") or e.get("h") or 0)
+    want_end = ih - eo - 20
+    if abs(float(e.get("top", 0)) - want_end) > 4:
+        out.append((tag, "바닥까지 내리면 카카오톡 버튼이 아래(창 높이 - 버튼 높이 - 20px = %.1fpx)에 오지 않습니다(%spx)" % (want_end, e.get("top"))))
+    tm = float(mid.get("top", 0))
+    te = float(e.get("top", 0))
+    if tm <= t0 + 30:
+        out.append((tag, "스크롤 중간에서 카카오톡 버튼이 아래로 이동하지 않았습니다(처음 %s → 중간 %s)" % (a.get("top"), mid.get("top"))))
+    want_mid = (t0 + te) / 2
+    if abs(tm - want_mid) > 15:
+        out.append((tag, "스크롤 중간의 카카오톡 버튼 top 이 진행률에 맞지 않습니다(중간 %s · 기대 %.1f)" % (mid.get("top"), want_mid)))
+    if te <= tm + 30:
+        out.append((tag, "바닥에서 카카오톡 버튼이 더 아래로 이동하지 않았습니다(중간 %s → 바닥 %s)" % (mid.get("top"), e.get("top"))))
+    if abs(float(back.get("top", 0)) - t0) > 2:
+        out.append((tag, "맨 위로 되돌리면 카카오톡 버튼이 처음 자리로 돌아오지 않습니다(처음 %s → 되돌림 %s)" % (a.get("top"), back.get("top"))))
+    if abs(float(e.get("left", 0)) - float(a.get("left", 0))) > 1 or abs(float(mid.get("left", 0)) - float(a.get("left", 0))) > 1:
+        out.append((tag, "스크롤할 때 카카오톡 버튼이 좌우로 움직입니다(처음 %s · 중간 %s · 바닥 %s)" % (a.get("left"), mid.get("left"), e.get("left"))))
+    if m.get("innerW") and float(e.get("right", 0)) > float(m.get("innerW")) + 1:
+        out.append((tag, "카카오톡 버튼이 화면 오른쪽 밖으로 넘칩니다(오른쪽 %s > 창 %s)" % (e.get("right"), m.get("innerW"))))
+    if "top" not in (a.get("trans") or "") or not any(x.strip() not in ("0s", "0ms", "") for x in (a.get("dur") or "").split(",")):
+        out.append((tag, "카카오톡 버튼 이동이 부드럽지 않습니다(top transition 없음: %s · %s)" % (a.get("trans"), a.get("dur"))))
+    if pill:
+        if float(a.get("h", 0)) > 54 or float(a.get("w", 0)) > 200:
+            out.append((tag, "휴대폰·태블릿에서 카카오톡 버튼이 작은 알약 크기를 넘습니다(%.1f×%.1fpx)" % (float(a.get("w", 0)), float(a.get("h", 0)))))
+        if a.get("dir") != "row":
+            out.append((tag, "휴대폰·태블릿에서 카카오톡 버튼이 가로 알약 모양이 아닙니다(%s)" % a.get("dir")))
+    return out
+
+
+def _kf_note(ctx, label, tag, m):
+    if not m or m.get("err"):
+        return
+    a, mid, e, back = m.get("top") or {}, m.get("mid") or {}, m.get("end") or {}, m.get("back") or {}
+    _note(ctx, "%s 카카오톡 버튼 스크롤 이동(%s): top %s → 중간 %s → 바닥 %s → 되돌림 %s · 창높이 %s · 버튼높이 %s · 최대 스크롤 %s · 가로 %s/%s"
+          % (label, tag, a.get("top"), mid.get("top"), e.get("top"), back.get("top"), m.get("innerH"), a.get("h"), m.get("max"), m.get("docSW"), m.get("docCW")))
+
+
+def owner_kakaoScroll(ctx):
+    """소유자 화면 카카오톡 버튼이 PC·태블릿·휴대폰에서 스크롤 진행률에 따라 위→아래로 부드럽게 이동하는지 검사"""
+    txt = open(ctx["path"], encoding="utf-8").read()
+    out = _kf_static_probs(txt, "owner")
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("전체", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    for tag, w, h, pill in (("PC 1400", 1400, 900, False), ("태블릿·폴드 800", 800, 1000, True), ("모바일 390", 390, 844, True)):
+        pg = None
+        try:
+            pg = _BROWSER.new_page(viewport={"width": w, "height": h}, is_mobile=pill, has_touch=pill)
+            errs = []
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(800)
+            op = pg.evaluate("""() => { var r = RECS.find(function (x) { return x.code && x.code.length > 2; }); if (!r) r = RECS[0]; if (!r) return 'none'; openCase(r); return r.case_no; }""")
+            if op == "none":
+                out.append((tag, "소유자 화면에서 사건을 열지 못했습니다(사례 없음)"))
+                continue
+            pg.wait_for_timeout(500)
+            m = pg.evaluate(_KF_MEASURE_JS, "#kakao-float")
+            out.extend(_kf_probs(tag, m, pill=pill))
+            _kf_note(ctx, "소유자 화면", tag, m)
+            pg.emulate_media(media="print")
+            pd = pg.evaluate("() => { const e = document.getElementById('kakao-float'); return e ? getComputedStyle(e).display : null; }")
+            pg.emulate_media(media="screen")
+            if pd != "none":
+                out.append((tag, "@media print 인쇄에서 카카오톡 버튼이 숨겨지지 않았습니다(display %s)" % pd))
+            if errs:
+                out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(errs), str(errs[0])[:80])))
+        except Exception as e:
+            out.append((tag, "소유자 화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+        finally:
+            if pg is not None:
+                try:
+                    pg.close()
+                except Exception:
+                    pass
+    return out
+
+
+def search_kakaoScroll(ctx):
+    """권리분석 3페이지 카카오톡 버튼이 PC·태블릿·휴대폰에서 스크롤 진행률에 따라 위→아래로 부드럽게 이동하는지 검사"""
+    txt = open(ctx["path"], encoding="utf-8").read()
+    out = _kf_static_probs(txt, "search")
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("전체", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    for tag, w, h, pill in (("PC 1400", 1400, 900, False), ("태블릿·폴드 800", 800, 1000, True), ("모바일 390", 390, 844, True)):
+        pg = None
+        try:
+            pg = _BROWSER.new_page(viewport={"width": w, "height": h}, is_mobile=pill, has_touch=pill)
+            errs = []
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(900)
+            op = pg.evaluate(_LED_OPEN_JS)
+            if op != "ok":
+                out.append((tag, "2025타경22180 화면을 열지 못했습니다(%s)" % op))
+                continue
+            pg.wait_for_timeout(500)
+            m = pg.evaluate(_KF_MEASURE_JS, "#v16-kfloat")
+            out.extend(_kf_probs(tag, m, pill=pill))
+            _kf_note(ctx, "권리분석 화면", tag, m)
+            pg.emulate_media(media="print")
+            pd = pg.evaluate("() => { const e = document.getElementById('v16-kfloat'); return e ? getComputedStyle(e).display : null; }")
+            pg.emulate_media(media="screen")
+            if pd != "none":
+                out.append((tag, "@media print 인쇄에서 «카카오톡 상담하기» 버튼이 숨겨지지 않았습니다(display %s)" % pd))
+            if errs:
+                out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(errs), str(errs[0])[:80])))
+        except Exception as e:
+            out.append((tag, "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+        finally:
+            if pg is not None:
+                try:
+                    pg.close()
+                except Exception:
+                    pass
+    return out
+
+
+_RESULT3P272_OPEN_JS = """(cid) => {
+  try {
+    var c = CASES.find(function (x) { return x.id === cid; });
+    if (!c) return 'case_not_found';
+    state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    return 'ok';
+  } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+_RESULT3P272_READ_JS = r"""() => {
+  var B = function (e) { var r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height}; };
+  var inter = function (a, b) { return !(a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5); };
+  var ST = function (e) { if (!e) return null; var c = getComputedStyle(e); return {ff: c.fontFamily, fs: c.fontSize, fw: c.fontWeight, col: c.color, lh: c.lineHeight, td: c.textShadow}; };
+  var hdr = document.querySelector('#v16-tbl-pin .v16-hdr');
+  var lineRects = function (el) {
+    var lines = [];
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var n, rg = document.createRange(), rs = [];
+    while ((n = walk.nextNode())) { if (!String(n.nodeValue || '').trim()) continue; rg.selectNodeContents(n); rs = rs.concat(Array.prototype.slice.call(rg.getClientRects())); }
+    rs.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
+    rs.forEach(function (r) { var last = lines[lines.length - 1]; if (last && Math.abs(last.t - r.top) < 6) { last.l = Math.min(last.l, r.left); last.r = Math.max(last.r, r.right); last.b = Math.max(last.b, r.bottom); } else { lines.push({l: r.left, r: r.right, t: r.top, b: r.bottom}); } });
+    return lines;
+  };
+  var items = Array.prototype.slice.call(document.querySelectorAll('#v16-zone .v16-item')).map(function (it) {
+    var h = it.querySelector('.v16-item-h');
+    var cn = it.querySelector('.v16-cn'), tt = it.querySelector('.v16-tt'), gv = it.querySelector('.v16-gv'), ch = it.querySelector('.v16-chev');
+    var lines = lineRects(tt);
+    var last = lines.length ? lines[lines.length - 1] : B(tt);
+    var q = {id: it.id, g: it.getAttribute('data-g'),
+      item: B(it), head: B(h), cn: B(cn), tt: B(tt), gv: B(gv), ch: B(ch), ttLines: lines.length, ttLast: last,
+      blItem: parseFloat(getComputedStyle(it).borderLeftWidth) || 0,
+      blHead: parseFloat(getComputedStyle(h).borderLeftWidth) || 0,
+      blKids: Array.prototype.map.call(h.children, function (e) { return parseFloat(getComputedStyle(e).borderLeftWidth) || 0; }),
+      footN: it.querySelectorAll('.v16-foot, .v16-cta, .vk-cta-btn').length,
+      kakaoN: (String(it.textContent || '').match(/카카오톡/g) || []).length,
+      warnN: (String(it.textContent || '').match(/항목입니다/g) || []).length,
+      open: it.classList.contains('open'), flat: it.classList.contains('v16-flat'),
+      sw: it.scrollWidth, cw: it.clientWidth
+    };
+    q.overTTGV = lines.some(function (L) { return inter(L, q.gv); });
+    q.overTTCH = lines.some(function (L) { return inter(L, q.ch); });
+    q.overGVCH = inter(q.gv, q.ch);
+    q.gvGap = q.gv.l - last.r; q.chGap = q.ch.l - q.gv.r;
+    q.sameRow = Math.abs((q.gv.t + q.gv.b) / 2 - (last.t + last.b) / 2) < 12;
+    q.chSameRow = Math.abs((q.ch.t + q.ch.b) / 2 - (q.gv.t + q.gv.b) / 2) < 10;
+    q.rightGap = q.head.r - q.gv.r;
+    q.wrapBelow = q.gv.t >= last.b - 2;
+    return q;
+  });
+  var s2 = document.getElementById('v16-s2');
+  var sw = document.querySelector('#v16-s2 .v16-sumbar');
+  return {
+    bandN: document.querySelectorAll('#v16-kakao-band, #v16-root .vk-band').length,
+    kfloatN: document.querySelectorAll('#v16-root #v16-kfloat').length,
+    s2KakaoN: s2 ? (String(s2.innerText || '').match(/카카오톡/g) || []).length : -1,
+    s2WarnN: s2 ? (String(s2.innerText || '').match(/항목입니다/g) || []).length : -1,
+    s2ItemN: items.length,
+    lampsN: s2 ? s2.querySelectorAll('.v16-lamps').length : 0,
+    toggleAll: !!(s2 && s2.querySelector('.v16-sumbar button')),
+    sumbarKakaoN: sw ? (String(sw.innerText || '').match(/카카오톡/g) || []).length : -1,
+    items: items,
+    hdr: hdr ? {txt: String(hdr.innerText || '').replace(/\s+/g, ' ').trim(), ow: String((hdr.querySelector('.ow') || {}).innerText || '').replace(/\s+/g, ' ').trim(), box: B(hdr), sw: hdr.scrollWidth, cw: hdr.clientWidth, hdr: ST(hdr), no: ST(hdr.querySelector('.no')), ct: ST(hdr.querySelector('.ct')), kd: ST(hdr.querySelector('.kd')), owCS: ST(hdr.querySelector('.ow'))} : null,
+    docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth
+  };
+}"""
+
+
+def _r3p272_masked(s):
+    s = str(s or "").strip()
+    if not s:
+        return False
+    if s in ("미확인", "확인 필요"):
+        return True
+    if re.search(r"주식회사|유한회사|㈜|\(주\)", s):
+        return True
+    return bool(re.search(r"^[가-힣A-Za-z]○+(\s*외\s*\d+명)?$", s))
+
+
+def _r3p272_style(st, fs, fw, col, lh=None, td=False):
+    if not st:
+        return False
+    if st.get("fs") != fs or st.get("fw") != fw or st.get("col") != col:
+        return False
+    if lh and st.get("lh") != lh:
+        return False
+    if td and st.get("td") == "none":
+        return False
+    return True
+
+
+def _r3p272_probs(tag, cid, r, mobile):
+    out = []
+    if r.get("err"):
+        return [(tag, "화면을 읽지 못했습니다(%s)" % r.get("err"))]
+    if r.get("bandN"):
+        out.append((tag, "Ⅰ. 물건기본 정보 위 경고 배너가 남아 있습니다(%d개)" % r.get("bandN")))
+    if r.get("kfloatN") != 1:
+        out.append((tag, "따라오는 «카카오톡 상담하기» 버튼이 3페이지에 1개가 아닙니다(%s개)" % r.get("kfloatN")))
+    if r.get("s2KakaoN") or r.get("sumbarKakaoN"):
+        out.append((tag, "Ⅱ 항목 안에 «카카오톡» 글씨가 남아 있습니다(항목 %s개)" % r.get("s2KakaoN")))
+    if r.get("s2WarnN"):
+        out.append((tag, "Ⅱ 항목 안에 «항목입니다» 안내 줄이 남아 있습니다(%d개)" % r.get("s2WarnN")))
+    if r.get("s2ItemN") != 7:
+        out.append((tag, "Ⅱ 항목이 7개가 아닙니다(%s개)" % r.get("s2ItemN")))
+    if r.get("lampsN") != 1 or not r.get("toggleAll"):
+        out.append((tag, "Ⅱ 제목 줄의 신호등/전체 펼치기 단추가 없습니다(신호등 %s · 단추 %s)" % (r.get("lampsN"), r.get("toggleAll"))))
+    sw, cw = r.get("docSW") or 0, r.get("docCW") or 0
+    if sw > cw + 1:
+        out.append((tag, "가로로 넘칩니다(문서 %s > 창 %s)" % (sw, cw)))
+    for q in r.get("items") or []:
+        nm = q.get("id")
+        if q.get("footN"):
+            out.append((tag, "%s 아래 주의·위험 카톡 상담 줄이 남아 있습니다(%s개)" % (nm, q.get("footN"))))
+        if q.get("kakaoN") or q.get("warnN"):
+            out.append((tag, "%s 안에 «카카오톡»·«항목입니다» 글이 남아 있습니다" % nm))
+        if q.get("blItem") >= 2.5 or q.get("blHead") >= 2.5 or any(x >= 2.5 for x in (q.get("blKids") or [])):
+            out.append((tag, "%s 왼쪽 세로 색깔 막대가 남아 있습니다" % nm))
+        if not q.get("flat") and not q.get("open") and q.get("item", {}).get("h", 0) > q.get("head", {}).get("h", 0) + 2:
+            out.append((tag, "%s 아래 빈 줄·여백이 남아 있습니다(항목 %s > 머리 %s)" % (nm, round(q["item"]["h"]), round(q["head"]["h"]))))
+        if q.get("overTTGV") or q.get("overGVCH") or q.get("overTTCH"):
+            out.append((tag, "%s 제목·배지·화살표가 겹칩니다" % nm))
+        if q.get("gvGap", -1) < -0.5 and q.get("sameRow"):
+            out.append((tag, "%s 배지가 제목 왼쪽에 있습니다" % nm))
+        if q.get("chGap") is None or q.get("chGap") < -0.5 or q.get("chGap") > 20:
+            out.append((tag, "%s 화살표가 배지 오른쪽 바로 뒤가 아닙니다(간격 %spx)" % (nm, q.get("chGap"))))
+        if not q.get("chSameRow"):
+            out.append((tag, "%s 화살표가 배지와 다른 줄에 있습니다" % nm))
+        if q.get("rightGap", 0) < 40:
+            out.append((tag, "%s 배지가 오른쪽 끝에 붙어 있습니다(오른쪽 여백 %.0fpx)" % (nm, q.get("rightGap") or 0)))
+        if q.get("sw", 0) > q.get("cw", 0) + 1:
+            out.append((tag, "%s 줄이 가로로 넘칩니다(%s > %s)" % (nm, q.get("sw"), q.get("cw"))))
+        for k in ("gv", "ch", "tt"):
+            if q.get(k, {}).get("r", 0) > q.get("head", {}).get("r", 0) + 1:
+                out.append((tag, "%s %s 칸이 줄 오른쪽 밖으로 넘칩니다" % (nm, k)))
+                break
+        if not mobile:
+            if not q.get("sameRow"):
+                out.append((tag, "%s 배지가 제목과 다른 줄로 내려갔습니다" % nm))
+            elif q.get("gvGap", 99) > 20:
+                out.append((tag, "%s 배지가 제목 바로 옆이 아닙니다(간격 %.0fpx)" % (nm, q.get("gvGap"))))
+        else:
+            if q.get("sameRow") and q.get("gvGap", 99) > 20:
+                out.append((tag, "%s 배지가 제목 바로 옆이 아닙니다(간격 %.0fpx)" % (nm, q.get("gvGap"))))
+            if not q.get("sameRow"):
+                if not q.get("wrapBelow"):
+                    out.append((tag, "%s 배지가 제목 아래 줄에 있지 않습니다" % nm))
+                if q.get("gv", {}).get("l", 999) - q.get("head", {}).get("l", 0) > 26:
+                    out.append((tag, "%s 줄바꿈된 배지가 왼쪽에 붙어 있지 않습니다" % nm))
+    h = r.get("hdr")
+    if not h:
+        out.append((tag, "%s Ⅰ. 물건기본 정보 머리줄이 없습니다" % cid))
+        return out
+    ow = h.get("ow") or ""
+    mm = re.match(r"^소유자\s+(.+?)\s+·\s+채무자\s+(.+)$", ow)
+    if not mm:
+        out.append((tag, "%s 머리줄에 «소유자 … · 채무자 …»가 없습니다: «%s»" % (cid, ow)))
+    else:
+        if not _r3p272_masked(mm.group(1)):
+            out.append((tag, "%s 소유자 이름이 마스킹되지 않았습니다: «%s»" % (cid, mm.group(1))))
+        if not _r3p272_masked(mm.group(2)):
+            out.append((tag, "%s 채무자 이름이 마스킹되지 않았습니다: «%s»" % (cid, mm.group(2))))
+    for raw in ("서윤희", "김우진", "김관후", "이철수", "정해성", "한지우", "박선영", "서동민", "최영호", "김상식"):
+        if raw in h.get("txt", ""):
+            out.append((tag, "%s 머리줄에 실명이 그대로 보입니다: %s" % (cid, raw)))
+    exp = _R3P272_OW.get(cid)
+    if exp and ow != exp:
+        out.append((tag, "%s 머리줄 소유자·채무자 글씨가 «%s»입니다(«%s» 기대)" % (cid, ow, exp)))
+    hc = h.get("hdr") or {}
+    if not str(hc.get("ff") or "").startswith('"Noto Serif KR"'):
+        out.append((tag, "%s 머리줄 글꼴이 소유자·채무자 화면과 다릅니다(%s)" % (cid, str(hc.get("ff"))[:48])))
+    if mobile:
+        checks = ((h.get("no"), "15.6px", "900", "rgb(11, 20, 32)", "사건번호", False),
+                  (h.get("ct"), "10.6px", "700", "rgb(62, 70, 83)", "법원", False),
+                  (h.get("kd"), "14.6px", "900", "rgb(31, 79, 163)", "용도", True),
+                  (h.get("owCS"), "10.6px", "700", "rgb(28, 38, 52)", "소유자·채무자", False))
+        if not _r3p272_style(hc, "11.8px", "400", "rgb(11, 20, 32)", lh="15.34px"):
+            out.append((tag, "%s 머리줄 글씨 크기·색이 소유자·채무자 화면(휴대폰)과 다릅니다(%s %s %s %s)" % (cid, hc.get("fs"), hc.get("fw"), hc.get("col"), hc.get("lh"))))
+    else:
+        checks = ((h.get("no"), "17.4px", "900", "rgb(11, 20, 32)", "사건번호", False),
+                  (h.get("ct"), "10.8px", "700", "rgb(62, 70, 83)", "법원", False),
+                  (h.get("kd"), "14.6px", "900", "rgb(31, 79, 163)", "용도", True),
+                  (h.get("owCS"), "12.8px", "700", "rgb(28, 38, 52)", "소유자·채무자", False))
+        if not _r3p272_style(hc, "15.5px", "400", "rgb(11, 20, 32)", lh="22.475px"):
+            out.append((tag, "%s 머리줄 글씨 크기·색이 소유자·채무자 화면과 다릅니다(%s %s %s %s)" % (cid, hc.get("fs"), hc.get("fw"), hc.get("col"), hc.get("lh"))))
+    for st, fs, fw, col, nm, td in checks:
+        if not _r3p272_style(st, fs, fw, col, td=td):
+            out.append((tag, "%s 머리줄 «%s» 글꼴·크기·색이 소유자·채무자 화면과 다릅니다(%s %s %s%s)" % (cid, nm, (st or {}).get("fs"), (st or {}).get("fw"), (st or {}).get("col"), " · 그림자 없음" if td and (st or {}).get("td") == "none" else "")))
+    if (h.get("sw") or 0) > (h.get("cw") or 0) + 1:
+        out.append((tag, "%s 머리줄 안에서 가로로 잘립니다(%s > %s)" % (cid, h.get("sw"), h.get("cw"))))
+    if (h.get("box") or {}).get("r", 0) > cw + 1:
+        out.append((tag, "%s 머리줄이 화면 오른쪽 밖으로 넘칩니다" % cid))
+    return out
+
+
+_R3P272_OW = {
+    "2025타경22180": "소유자 신○○ · 채무자 신○○",
+    "2025타경510016": "소유자 서○○ · 채무자 서○○",
+    "2025타경5912(1)": "소유자 미확인 · 채무자 미확인",
+    "2025타경54777": "소유자 주식회사 ○○개발 · 채무자 주식회사 ○○개발",
+}
+
+
+def search_result3p272(ctx):
+    """3페이지 272~275행 정리 — 상단 경고 배너 0 · Ⅱ 왼쪽 막대·하단 카톡 상담 줄 0 · 배지·화살표를 제목 바로 옆 · Ⅰ 머리줄 소유자·채무자 마스킹과 소유자·채무자 화면 글꼴·색 일치 — PC 1400·태블릿 800·모바일 390 실측."""
+    out = []
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    if "v16-kakao-band" in raw or "kakaoBand16" in raw:
+        out.append(("파일", "삭제한 상단 경고 배너(v16-kakao-band·kakaoBand16) 코드가 남아 있습니다"))
+    if "applyItemCta16" in raw or "mountCta16" in raw or "vk-cta-btn" in raw:
+        out.append(("파일", "삭제한 Ⅱ 항목 하단 카톡 상담 줄(applyItemCta16·mountCta16·vk-cta-btn) 코드가 남아 있습니다"))
+    if re.search(r"v16-foot(?![-a-z])", raw):
+        out.append(("파일", "삭제한 Ⅱ 항목 하단 줄(.v16-foot) 코드가 남아 있습니다"))
+    m = re.search(r"#v16-root\s+\.v16-gv\s*\{[^}]*margin-left\s*:\s*auto", raw)
+    if m:
+        out.append(("파일", "신호등 딱지(.v16-gv)에 오른쪽 끝으로 미는 margin-left:auto 가 남아 있습니다"))
+    if "debtorTxt" not in raw or "· 채무자 " not in raw:
+        out.append(("파일", "Ⅰ 머리줄에 채무자 표시(· 채무자)가 없습니다"))
+    url = "file://" + os.path.abspath(path)
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("전체", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    cases = ("2025타경22180", "2025타경5912(1)", "2025타경510016", "2025타경54777")
+    for tag, w, h, pill in (("PC 1400", 1400, 1000, False), ("태블릿 800", 800, 1000, True), ("모바일 390", 390, 844, True)):
+        pg = None
+        try:
+            pg = _BROWSER.new_page(viewport={"width": w, "height": h}, is_mobile=pill, has_touch=pill)
+            errs = []
+            pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(1000)
+            pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+            pg.wait_for_timeout(200)
+            notes = []
+            for cid in cases:
+                ok = pg.evaluate(_RESULT3P272_OPEN_JS, cid)
+                if ok != "ok":
+                    out.append((tag, "%s 화면을 열지 못했습니다(%s)" % (cid, ok)))
+                    continue
+                pg.wait_for_timeout(480)
+                r = pg.evaluate(_RESULT3P272_READ_JS)
+                out.extend(_r3p272_probs(tag, cid, r, w <= 640))
+                notes.append("%s: 배지 간격 %s·%s·%s·%s · 배너 %s · 머리줄 %s" % (cid, r["items"][0]["gvGap"] if r.get("items") else "-", r["items"][1]["sameRow"] if len(r.get("items") or []) > 1 else "-", r["items"][2]["sameRow"] if len(r.get("items") or []) > 2 else "-", r["items"][3]["gvGap"] if len(r.get("items") or []) > 3 else "-", r.get("bandN"), (r.get("hdr") or {}).get("ow")))
+            _note(ctx, "3페이지 272~275행(%s): %s · 콘솔 오류 %d건" % (tag, " / ".join(notes), len(errs)))
+            if errs:
+                out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(errs), str(errs[0])[:80])))
+        except Exception as e:
+            out.append((tag, "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+        finally:
+            if pg is not None:
+                try:
+                    pg.close()
+                except Exception:
+                    pass
+    return out
 
 def owner_qaGoBtn(ctx):
     """자주 묻는 질문 검색칸에 «검색» 단추가 있고, 휴대폰에서 칸이 커지지 않는지 검사"""
@@ -4077,12 +4790,6 @@ def _result3p6_probs(r, ctx=None):
             bad("따라오는 «카카오톡 상담하기» 버튼이 fixed 가 아닙니다(%s)" % kf.get("pos"))
         if "open.kakao.com" not in (kf.get("href") or "") or kf.get("target") != "_blank":
             bad("«카카오톡 상담하기» 링크가 카카오 오픈채팅 새 창이 아닙니다(%s · %s)" % (kf.get("href"), kf.get("target")))
-        if abs(float(r.get("kfTopScroll", -999)) - float(kf.get("top0", 0))) > 1.0:
-            bad("스크롤을 내리면 «카카오톡 상담하기» 버튼이 화면에 붙어 따라오지 않습니다(처음 %s → 스크롤 뒤 %s)" % (kf.get("top0"), r.get("kfTopScroll")))
-        if r.get("kfPosScroll") != "fixed" or r.get("kfPosUp") != "fixed":
-            bad("스크롤 내림·올림 때 «카카오톡 상담하기» 버튼 position 이 fixed 가 아닙니다(내림 %s · 올림 %s)" % (r.get("kfPosScroll"), r.get("kfPosUp")))
-        if abs(float(r.get("kfTopUp", -999)) - float(kf.get("top0", 0))) > 1.0 or abs(float(r.get("kfLeftScroll", -999)) - float(kf.get("left0", 0))) > 1.0 or abs(float(r.get("kfLeftUp", -999)) - float(kf.get("left0", 0))) > 1.0:
-            bad("스크롤 내림·올림 때 «카카오톡 상담하기» 버튼 위치가 화면에 고정되지 않았습니다(처음 top %s · 내림 top %s · 올림 top %s)" % (kf.get("top0"), r.get("kfTopScroll"), r.get("kfTopUp")))
     return out
 
 
@@ -4111,7 +4818,7 @@ def search_result3p6(ctx):
         r = pg.evaluate(_RESULT3P6_JS)
         out.extend(_result3p6_probs(r, ctx))
         kfr = r.get("kf") or {}
-        _note(ctx, "3페이지 6건(PC 1400): 따라오는 카톡 버튼 %s×%spx · position %s · top %s(스크롤 700 뒤 %s · 올림 200 뒤 %s) · 글씨 %s" % (kfr.get("w0"), kfr.get("h0"), kfr.get("pos"), kfr.get("top0"), r.get("kfTopScroll"), r.get("kfTopUp"), kfr.get("fs")))
+        _note(ctx, "3페이지 6건(PC 1400): 카톡 버튼 %s×%spx · position %s · 처음 top %s · 글씨 %s (스크롤 이동은 항목 14에서 잼)" % (kfr.get("w0"), kfr.get("h0"), kfr.get("pos"), kfr.get("top0"), kfr.get("fs")))
         pg.emulate_media(media="print")
         pdisp = pg.evaluate("() => { const e = document.getElementById('v16-kfloat'); return e ? getComputedStyle(e).display : null; }")
         pg.emulate_media(media="screen")
@@ -4184,13 +4891,11 @@ def search_result3p6(ctx):
                         sk = m.get(skey) or {}
                         if sk.get("pos") != "fixed":
                             out.append(("모바일", "%s 때 «카카오톡 상담하기» 버튼이 fixed 가 아닙니다(%s)" % (sname, sk.get("pos"))))
-                        if abs(float(sk.get("t", -999)) - float(kfm.get("t") or 0)) > 1.0 or abs(float(sk.get("l", -999)) - float(kfm.get("l") or 0)) > 1.0:
-                            out.append(("모바일", "%s 때 «카카오톡 상담하기» 버튼이 화면에 붙어 따라오지 않습니다(처음 %.1f,%.1f → %s %.1f,%.1f)" % (sname, float(kfm.get("l") or 0), float(kfm.get("t") or 0), sname, float(sk.get("l") or 0), float(sk.get("t") or 0))))
                 if m.get("on0") != [12]:
                     out.append(("모바일", "처음 선택된 투자 기간이 1년이 아닙니다(%s)" % m.get("on0")))
                 if m.get("pinKeys") != ["입찰일", "입찰보증금"]:
                     out.append(("모바일", "고정 표 마지막 칸이 입찰일·입찰보증금이 아닙니다(%s)" % m.get("pinKeys")))
-                _note(ctx, "3페이지 6건(모바일 390): 5번 자리 메모 박스 %.0fpx · 낙찰가율 아코디언 0/13칸 · 따라오는 카톡 버튼 %s · %.1f×%.1fpx(글씨 %s · 아이콘 %.0fpx · position %s · 스크롤 600/1600/200 뒤 top %.1f/%.1f/%.1f) · 콘솔 오류 %d건" % (float(m.get("memoH") or 0), ("보임" if (kfm and kfm.get("vis")) else "안 보임"), float((kfm or {}).get("w") or 0), float((kfm or {}).get("h") or 0), (kfm or {}).get("fs"), float((kfm or {}).get("icW") or 0), (kfm or {}).get("pos"), float((m.get("kfScroll") or {}).get("t") or 0), float((m.get("kfScroll2") or {}).get("t") or 0), float((m.get("kfScrollUp") or {}).get("t") or 0), len(merrs)))
+                _note(ctx, "3페이지 6건(모바일 390): 5번 자리 메모 박스 %.0fpx · 낙찰가율 아코디언 0/13칸 · 카톡 버튼 %s · %.1f×%.1fpx(글씨 %s · 아이콘 %.0fpx · position %s) · 콘솔 오류 %d건" % (float(m.get("memoH") or 0), ("보임" if (kfm and kfm.get("vis")) else "안 보임"), float((kfm or {}).get("w") or 0), float((kfm or {}).get("h") or 0), (kfm or {}).get("fs"), float((kfm or {}).get("icW") or 0), (kfm or {}).get("pos"), len(merrs)))
             mp.emulate_media(media="print")
             mpdisp = mp.evaluate("() => { const e = document.getElementById('v16-kfloat'); return e ? getComputedStyle(e).display : null; }")
             mp.emulate_media(media="screen")
@@ -8624,6 +9329,10 @@ FUNCS = {
     "pre_crossCode": (pre_crossCode, False),
     "pre_autoExclude4": (pre_autoExclude4, True),
     "pre_dateSwitchClean": (pre_dateSwitchClean, True),
+    "pre_printDone": (pre_printDone, True),
+    "pre_sentBadge": (pre_sentBadge, True),
+    "pre_addrOverBadge": (pre_addrOverBadge, True),
+    "pre_tempRestore": (pre_tempRestore, True),
     "owner_hasCases": (owner_hasCases, True),
     "owner_noRealName": (owner_noRealName, True),
     "owner_noDetailAddr": (owner_noDetailAddr, True),
@@ -8638,6 +9347,8 @@ FUNCS = {
     "owner_decisionBlink": (owner_decisionBlink, True),
     "owner_preGreen": (owner_preGreen, True),
     "owner_kakaoScroll": (owner_kakaoScroll, True),
+    "search_kakaoScroll": (search_kakaoScroll, True),
+    "search_result3p272": (search_result3p272, True),
     "owner_preNoPlan2": (owner_preNoPlan2, True),
     "owner_printPop": (owner_printPop, True),
     "owner_deliveryName": (owner_deliveryName, True),

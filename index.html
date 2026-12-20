@@ -4204,7 +4204,7 @@ body.hide-qa .v10-mark { outline: none !important; }
 
 
 #v16-root .v16-pin {
-  position: sticky; top: var(--v16-pin-top, var(--v16-top, 58px)); z-index: 15;
+  position: sticky; top: var(--v16-top, 58px); z-index: 15;
   background: #fff; padding: 2px 0 0; margin: 0;
   transition: box-shadow 0.15s ease;
 }
@@ -4247,17 +4247,19 @@ body.hide-qa .v10-mark { outline: none !important; }
 
 #v16-root .v16-hdr {
   grid-column: 1 / -1;
-  display: flex; align-items: baseline; gap: 9px; flex-wrap: nowrap;
-  white-space: nowrap; overflow: hidden;
-  font-size: 16.2px; font-weight: 700; color: #14140F;
+  display: flex; align-items: baseline; gap: 2px 10px; flex-wrap: wrap;
+  white-space: normal;
+  font-family: "Noto Serif KR", "Nanum Myeongjo", "Noto Serif CJK KR", 함초롬바탕, AppleMyungjo, Batang, 바탕, Georgia, serif;
+  font-size: 15.5px; font-weight: 400; color: #0B1420; line-height: 1.45; letter-spacing: -0.18px;
   padding: 3px 2px 9px; margin: 0;
   border-bottom: 2px solid #14140F;
 }
-#v16-root .v16-hdr .no { font-weight: 900; letter-spacing: -0.01em; }
-#v16-root .v16-hdr .ct { color: #2C2B25; }
-#v16-root .v16-hdr .kd { color: #0F2238; font-weight: 800; }
-#v16-root .v16-hdr .ow { color: #4A4840; }
-#v16-root .v16-hdr .ow b { color: #14140F; font-weight: 800; }
+#v16-root .v16-hdr, #v16-root .v16-hdr * { font-family: "Noto Serif KR", "Nanum Myeongjo", "Noto Serif CJK KR", 함초롬바탕, AppleMyungjo, Batang, 바탕, Georgia, serif !important; }
+#v16-root .v16-hdr .no { font-weight: 900; font-size: 17.4px; color: #0B1420; letter-spacing: 0; white-space: nowrap; }
+#v16-root .v16-hdr .ct { font-size: 10.8px; font-weight: 700; color: #3E4653; letter-spacing: -0.01em; }
+#v16-root .v16-hdr .kd { font-size: 14.6px; font-weight: 900; color: #1F4FA3; letter-spacing: -0.18px; text-shadow: .34px 0 0 currentColor, -.34px 0 0 currentColor; }
+#v16-root .v16-hdr .ow { font-size: 12.8px; font-weight: 700; color: #1C2634; letter-spacing: -0.18px; }
+#v16-root .v16-hdr .ow b { color: #1C2634; font-weight: 700; }
 
 
 #v16-root .v16-bf {
@@ -4350,7 +4352,7 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v16-cn { flex: 0 0 auto; width: 24px; font-size: 17.5px; font-weight: 900; line-height: 1.2; }
 #v16-root .v16-tt { font-size: 16.4px; font-weight: 800; color: #1A1A18; letter-spacing: -0.015em; }
 #v16-root .v16-gv {
-  margin-left: auto; flex: 0 0 auto;
+  margin-left: 0; flex: 0 0 auto;
   border: 1.4px solid #B4AE9F; border-radius: 4px; background: #fff;
   padding: 0 7px 1px; font-size: 11.6px; font-weight: 900; line-height: 1.72; white-space: nowrap;
 }
@@ -4413,53 +4415,6 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v16-tb tr:last-child td { border-bottom: 0; }
 #v16-root .v16-empty { margin: 6px 0 0; font-size: 13.6px; line-height: 1.72; color: #2C2B26; }
 #v16-root .v16-note { margin: 7px 0 0; font-size: 11.8px; line-height: 1.62; color: #7A7468; }
-#v16-root .v16-foot {
-  margin: 13px 0 0; padding: 9px 12px; background: #FFF6F4;
-  border-left: 3px solid var(--v16-danger); border-radius: 0 6px 6px 0;
-  font-size: 12.9px; font-weight: 800; color: #8A2B22; line-height: 1.65;
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-}
-
- 
-#v16-root .v16-foot.v16-cta { margin: 0 0 9px; padding: 8px 12px; }
-#v16-root .v16-foot.is-y {
-  background: #FFFBF0; border-left-color: #C08A00; color: #8A5A00;
-}
-#v16-root .v16-foot .v16-foot-t { flex: 1 1 220px; }
-#v16-root .v16-foot .vk-cta-btn {
-  margin-left: auto; flex: 0 0 auto;
-  background: #FFFFFF !important; border: 1px solid #E0CFC9 !important;
-  color: #0F2238 !important; font-weight: 900; white-space: nowrap; padding: 3px 11px !important;
-}
-#v16-root .v16-foot.is-y .vk-cta-btn { border-color: #E3C88A !important; color: #6B4600 !important; }
-#v16-root .v16-foot .vk-cta-btn:hover { background: #F7F3EA !important; }
-
-#v16-root .vk-band {
-  position: sticky; top: var(--v16-top, 58px); z-index: 16;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  margin: 0 0 11px; padding: 10px 14px; border-radius: 9px; color: #FFFFFF;
-  box-shadow: 0 10px 18px -14px rgba(15, 34, 56, 0.6);
-}
-#v16-root .vk-band.is-red { background: #C0392B; }
-#v16-root .vk-band.is-yellow { background: #C08A00; }
-#v16-root .vk-band .vk-t { font-size: 13.4px; font-weight: 800; line-height: 1.55; letter-spacing: -0.01em; }
-#v16-root .vk-band .vk-t strong { font-weight: 900; }
-@media (max-width: 640px) {
-  #v16-root .vk-band { padding: 9px 12px; gap: 8px 10px; }
-  #v16-root .vk-band .vk-t { font-size: 12.6px; }
-  #v16-root .vk-band .vk-t .vk-sub { display: none; }
-  #v16-root .vk-band .vk-btn { font-size: 11.8px; padding: 3px 10px !important; }
-  #v16-root .v16-foot .v16-foot-t { flex: 1 1 0; font-size: 11.6px; line-height: 1.5; }
-  #v16-root .v16-foot .vk-cta-btn { font-size: 11.4px; padding: 2px 8px !important; }
-  #v16-root .v16-foot.v16-cta { padding: 7px 10px; }
-}
-#v16-root .vk-band { min-height: 44px; }
-#v16-root .vk-band .vk-btn {
-  background: #FFFFFF !important; border: 0 !important; color: #0F2238 !important;
-  font-weight: 900; white-space: nowrap;
-}
-#v16-root .vk-band .vk-btn:hover { background: #F4F0E6 !important; }
-
 .vk-lband {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; color: #FFFFFF;
@@ -4501,7 +4456,9 @@ body.hide-qa .v10-mark { outline: none !important; }
   #v16-root .v16-tbl { grid-template-columns: 88px minmax(0, 1fr); }
   #v16-root .v16-k { font-size: 12.2px; padding: 6px 6px 6px 0; height: auto; }
   #v16-root .v16-v { font-size: 13.2px; white-space: normal; padding: 6px 4px 6px 2px; height: auto; display: block; }
-  #v16-root .v16-hdr { font-size: 13.6px; flex-wrap: wrap; white-space: normal; gap: 4px 7px; }
+  #v16-root .v16-hdr { font-size: 11.8px; gap: 2px 7px; line-height: 1.3; }
+  #v16-root .v16-hdr .no { font-size: 15.6px; }
+  #v16-root .v16-hdr .ct, #v16-root .v16-hdr .ow { font-size: 10.6px; }
   #v16-root .v16-oblock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #v16-root .v16-bf { justify-self: start; }
   #v16-root .v16-bf { grid-template-columns: 34px auto; column-gap: 4px; }
@@ -4509,7 +4466,11 @@ body.hide-qa .v10-mark { outline: none !important; }
   #v16-root .v16-body { padding-left: 12px; }
   #v16-root .v16-sh { font-size: 18.5px; }
   #v16-root .v16-tt { font-size: 14.6px; }
-  #v16-root .v16-item-h { flex-wrap: wrap; padding: 10px 2px; }
+  #v16-root .v16-item-h { display: block; padding: 10px 2px; line-height: 1.5; }
+  #v16-root .v16-cn { display: inline; margin-right: 4px; }
+  #v16-root .v16-tt { display: inline; }
+  #v16-root .v16-gv { display: inline-block; margin-left: 6px; vertical-align: 2px; }
+  #v16-root .v16-chev { display: inline-block; width: auto; margin-left: 5px; vertical-align: 0; }
   #v16-root .v16-q1 > li, #v16-root .v16-q3 > li { font-size: 13.2px; }
 }
 
@@ -5096,8 +5057,6 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root #v16-item-q3.y .v16-tt, #v16-root #v16-item-q3.y .v16-cn { color: #1e293b; }
 #v16-root #v16-item-q3.g .v16-gv,
 #v16-root #v16-item-q3.y .v16-gv { color: #1e293b; border-color: #9A948A; }
-#v16-root #v16-item-q3.r .v16-foot,
-#v16-root #v16-item-q3.v .v16-foot { border-left-color: #dc2626; }
 
 @media (max-width: 430px) {
   #v16-root .v18-q3 > li { grid-template-columns: 20px minmax(0, 1fr); column-gap: 4px; font-size: 13.4px; }
@@ -5864,13 +5823,13 @@ html { background: var(--bg); }
 #v16-root .v16memo-b.pri { background: var(--v16-navy); border-color: var(--v16-navy); color: #FFFFFF; }
 #v16-root .v16memo-b.pri:hover { background: #16314F; }
 
-#v16-root .v16-kfloat { position: fixed; right: 0; top: 120px; z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 66px; padding: 9px 4px 8px; background: #FEE500; color: #191600; text-decoration: none; border-radius: 14px 0 0 14px; box-shadow: 0 8px 22px rgba(0,0,0,.24); font-size: 10.4px; font-weight: 900; line-height: 1.2; letter-spacing: -.03em; text-align: center; }
+#v16-root .v16-kfloat { position: fixed; right: 0; top: 120px; transition: top 0.12s ease-out; z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 66px; padding: 9px 4px 8px; background: #FEE500; color: #191600; text-decoration: none; border-radius: 14px 0 0 14px; box-shadow: 0 8px 22px rgba(0,0,0,.24); font-size: 10.4px; font-weight: 900; line-height: 1.2; letter-spacing: -.03em; text-align: center; }
 #v16-root .v16-kfloat:hover { background: #FFEB3B; }
 #v16-root .v16-kfloat .kf-ic { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #191600; }
 #v16-root .v16-kfloat .kf-ic svg { display: block; }
 #v16-root .v16-kfloat .kf-tx { white-space: nowrap; }
 @media (max-width: 1099px) {
-  #v16-root .v16-kfloat { top: auto; bottom: 14px; right: 8px; flex-direction: row; border-radius: 999px; width: auto; padding: 7px 5px 7px 4px; font-size: 11.5px; letter-spacing: -.05em; gap: 2px; }
+  #v16-root .v16-kfloat { right: 8px; flex-direction: row; border-radius: 999px; width: auto; padding: 7px 5px 7px 4px; font-size: 11.5px; letter-spacing: -.05em; gap: 2px; }
   #v16-root .v16-kfloat .kf-ic { width: 18px; height: 18px; }
   #v16-root .v16-kfloat .kf-ic svg { width: 12px; height: 12px; }
   #v16-root .v16-kfloat .kf-tx br { display: none; }
@@ -22676,8 +22635,17 @@ function removeBatchCase(uid, ev) {
 
   function ownerTxt(c) {
     var list = c.ownerList || null;
-    if (list && list.length > 1) return ESC(list[0]) + ' 외 ' + (list.length - 1) + '명';
-    return ESC(String(c.owner || '-').replace(/\s*\(.*\)\s*$/, ''));
+    if (list && list.length > 1) return ESC(maskName(list[0])) + ' 외 ' + (list.length - 1) + '명';
+    return ESC(maskName(String(c.owner || '-').replace(/\s*\(([^)]*)\)\s*$/, function (m0, g1) { return g1 === '주' ? m0 : ''; })));
+  }
+  function debtorTxt(c) {
+    var list = c.ownerList || null;
+    var v = (c.debtor != null && String(c.debtor).trim() !== '') ? c.debtor : null;
+    if (v == null) {
+      if (list && list.length > 1) return ESC(maskName(list[0])) + ' 외 ' + (list.length - 1) + '명';
+      v = String(c.owner || '-');
+    }
+    return ESC(maskName(String(v).replace(/\s*\(([^)]*)\)\s*$/, function (m0, g1) { return g1 === '주' ? m0 : ''; })));
   }
   function qBtn(k, label) {
     return '<button type="button" class="v16-q" data-bub="' + k + '" aria-label="' + ESC(label || '설명 보기') + '" ' +
@@ -22697,7 +22665,7 @@ function removeBatchCase(uid, ev) {
     return '<div class="v16-hdr"><b class="no">' + ESC(c.id) + ESC(m.no || '') + '</b>' +
       '<span class="ct">' + ESC(c.court) + ' 경매 ' + ESC(m.acc || '-') + '</span>' +
       '<span class="kd">' + ESC(kind) + '</span>' +
-      '<span class="ow">소유자 <b>' + ownerTxt(c) + '</b></span></div>';
+      '<span class="ow">소유자 <b>' + ownerTxt(c) + '</b> · 채무자 ' + debtorTxt(c) + '</span></div>';
   }
 
   function pinRows(c) {
@@ -22821,13 +22789,16 @@ function removeBatchCase(uid, ev) {
 
 
   function maskName(n) {
-    var s = String(n == null ? '' : n).trim();
-    if (!s) return '-';
-    if (/[○●*]/.test(s)) return s;
-    if (/^(주식회사|\(주\)|유한회사)/.test(s)) return s;
-    if (/^[가-힣]{3}$/.test(s)) return s.charAt(0) + '○○';
-    if (/^[가-힣]{2}$/.test(s)) return s.charAt(0) + '○';
-    return s;
+    var s = String(n == null ? '' : n).replace(/\|h:.*$/, '').trim();
+    if (!s || s === '-') return '-';
+    if (/^(미확인|확인\s*필요|원자료\s*공란|없음)$/.test(s)) return s;
+    return s.split(/(\s*[,·]\s*)/).map(function (part) {
+      if (!part.trim() || /^[,·\s]+$/.test(part)) return part;
+      if (/(주식회사|유한회사|㈜|\(주\))/.test(part)) return part;
+      var m = part.match(/^(\S+)(\s*외\s*\d+)$/);
+      if (m) return m[1].charAt(0) + m[1].slice(1).replace(/\S/g, '○') + m[2];
+      return part.charAt(0) + part.slice(1).replace(/\S/g, '○');
+    }).join('');
   }
 
   function optHtml(list)
@@ -23441,9 +23412,6 @@ function removeBatchCase(uid, ev) {
     else if (it.key === 'unreg') out = bodyUnreg(c);
     else if (it.key === 'noown') out = bodyNoown(c);
     else if (it.key === 'viol') out = bodyViol(c);
-    if (it.g === 'r' || it.g === 'v') {
-      out += '<div class="v16-foot">⚠️ 위험 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.</div>';
-    }
     return out;
   }
 
@@ -23942,63 +23910,18 @@ function removeBatchCase(uid, ev) {
   }
 
    
-  function kakaoSig16(c) {
-    var s = 'green';
-    try { s = window.v7DerivedSig(c) || 'green'; } catch (e) { }
-    return (s === 'red' || s === 'danger') ? 'red' : (s === 'yellow' || s === 'caution') ? 'yellow' : 'green';
-  }
-  function kakaoBand16(c) {
-    var k = kakaoSig16(c);
-    if (k === 'green') return '';
-    var word = k === 'red' ? '위험' : '주의';
-    return '<div class="vk-band vk-mark no-print is-' + k + '" id="v16-kakao-band" data-sig="' + k + '">' +
-      '<div class="vk-t">⚠️ <strong>' + word + ' 사건입니다.</strong><span class="vk-sub"> 입찰 전 변호사에게 심층 검토를 권합니다.</span></div>' +
-      '<button type="button" class="btn sm vk-btn" onclick="kakaoConsult()">💬 카카오톡 상담하기</button>' +
-      '</div>';
-  }
-
-   
-  function applyItemCta16(item, g) {
-    if (!item) return;
-    var head = item.querySelector('.v16-item-h');
-    var body = item.querySelector('.v16-body');
-    var foot = item.querySelector('.v16-foot');
-    var want = (g === 'r' || g === 'v' || g === 'y');
-    if (!want) {
-      if (foot) { foot.style.display = 'none'; foot.classList.remove('is-y', 'v16-cta'); }
-      return;
-    }
-    if (!foot) {
-      foot = document.createElement('div');
-      foot.className = 'v16-foot';
-      if (head && head.parentNode) head.parentNode.insertBefore(foot, head.nextSibling);
-      else if (body && body.parentNode) body.parentNode.insertBefore(foot, body);
-    } else {
-      if (head && head.parentNode && head.nextSibling !== foot) head.parentNode.insertBefore(foot, head.nextSibling);
-    }
-    foot.classList.add('v16-cta');
-    foot.classList.toggle('is-y', g === 'y');
-    foot.style.display = '';
-    foot.innerHTML = '<span class="v16-foot-t">⚠️ ' + (g === 'y' ? '주의' : '위험') + ' 항목입니다. ' +
-      (g === 'y' ? '입찰 전에 변호사에게 한 번 더 확인해 보세요.' : '혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.') + '</span>' +
-      '<button type="button" class="btn sm vk-cta-btn no-print" onclick="kakaoConsult()">💬 카카오톡 상담하기</button>';
-  }
-  function mountCta16() {
-    var root = document.getElementById('v16-root');
-    if (!root) return;
-    Array.prototype.forEach.call(root.querySelectorAll('.v16-item'), function (it) {
-      applyItemCta16(it, it.getAttribute('data-g'));
-    });
-  }
-   
-  function syncKakao16() {
-    var root = document.getElementById('v16-root');
-    if (!root) return;
-    var top = 0;
-    try { top = parseFloat(getComputedStyle(root).getPropertyValue('--v16-top')) || 0; } catch (e) { }
-    var band = document.getElementById('v16-kakao-band');
-    if (band) root.style.setProperty('--v16-pin-top', (top + (band.offsetHeight || 0)) + 'px');
-    else root.style.removeProperty('--v16-pin-top');
+  function placeKfloat16() {
+    var el = document.getElementById('v16-kfloat');
+    if (!el) return;
+    var h = el.offsetHeight;
+    if (!h) return;
+    var de = document.documentElement;
+    var max = de.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    var s = window.innerWidth <= 1099 ? 110 : 120;
+    var e = window.innerHeight - h - 20;
+    if (e < s) e = s;
+    el.style.top = Math.round(s + (e - s) * p) + 'px';
   }
 
   function ledDash16() {
@@ -24071,7 +23994,7 @@ function removeBatchCase(uid, ev) {
       : '';
 
     return '<div id="v16-root" data-locked="' + (locked ? '1' : '0') + '">' +
-      kakaoBand16(c) + docbar16(c) + s1 + mid + lockBadge +
+      docbar16(c) + s1 + mid + lockBadge +
       '<div class="v16-zone' + (locked ? ' v16-locked' : '') + '" id="v16-zone">' + s2 + s3 + s4 + s5 + '</div>' + kfloat +
       '</div>';
   }
@@ -24112,8 +24035,7 @@ function removeBatchCase(uid, ev) {
     try { bindHover16(); } catch (e) { }
     if (!locked) { try { v16SimInit(); } catch (e) { } }
     try { setTop16(); } catch (e) { }
-    try { mountCta16(); } catch (e) { }
-    try { syncKakao16(); } catch (e) { }
+    try { placeKfloat16(); } catch (e) { }
     try { fitAddr16(); } catch (e) { }
     try { pinWatch16(); } catch (e) { }
     try { patchAuthUI(); } catch (e) { }
@@ -24149,11 +24071,11 @@ function removeBatchCase(uid, ev) {
     if (!pin) return;
     var root = document.getElementById('v16-root');
     var cs = getComputedStyle(root);
-    var top = parseFloat(cs.getPropertyValue('--v16-pin-top')) || parseFloat(cs.getPropertyValue('--v16-top')) || 0;
+    var top = parseFloat(cs.getPropertyValue('--v16-top')) || 0;
     pin.classList.toggle('is-pin', pin.getBoundingClientRect().top <= top + 1.5);
   }
-  window.addEventListener('scroll', function () { try { pinWatch16(); } catch (e) { } }, { passive: true });
-  window.addEventListener('resize', function () { try { setTop16(); fitAddr16(); syncKakao16(); } catch (e) { } });
+  window.addEventListener('scroll', function () { try { pinWatch16(); } catch (e) { } try { placeKfloat16(); } catch (e) { } }, { passive: true });
+  window.addEventListener('resize', function () { try { setTop16(); fitAddr16(); placeKfloat16(); } catch (e) { } });
 
   
   function fitAddr16() {
