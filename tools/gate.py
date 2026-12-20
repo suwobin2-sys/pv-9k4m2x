@@ -4436,7 +4436,25 @@ _RESULT3P6_JS = r"""() => {
     out.hasOldAddon = /부가서비스/.test(norm(root.innerText));
     out.hasOldConsult = Array.from(root.querySelectorAll('button')).some(e => norm(e.textContent).includes('상담신청'));
     out.hasOldActbar = !!document.querySelector('#v16-root .v15-actbar');
-    out.secV = Array.from(root.querySelectorAll('.v16-sh')).map(e => norm(e.innerText));
+    out.secV = Array.from(root.querySelectorAll('.v16-sh')).map(e => Array.from(e.children).filter(c => c.tagName === 'SPAN' && !c.classList.contains('sub')).map(c => norm(c.textContent)).join(' '));
+    const s4 = q('v16-s4'), s5 = q('v16-s5');
+    const sh4 = s4 ? s4.querySelector('.v16-sh') : null;
+    const togEl = q('b16-tog');
+    out.togInHead = !!(togEl && sh4 && togEl.parentNode === sh4);
+    out.togInBars = !!(togEl && bars && bars.contains(togEl));
+    out.s4SubTxt = sh4 ? norm((sh4.querySelector('.sub') || {}).textContent || '') : null;
+    out.oldSubInRoot = /같은 지역\s*·\s*비슷한 물건\s*·\s*가로 막대/.test(norm(root.innerText));
+    out.togTitleGap = (function () { if (!togEl || !sh4) return null; const sp = Array.from(sh4.children).filter(c => c.tagName === 'SPAN' && !c.classList.contains('sub')); if (!sp.length) return null; const r = sp[sp.length - 1].getBoundingClientRect(), tr = togEl.getBoundingClientRect(); return Math.round((tr.left - r.right) * 10) / 10; })();
+    out.togSameRow = (function () { if (!togEl || !sh4) return null; const r = sh4.getBoundingClientRect(), tr = togEl.getBoundingClientRect(); return tr.top >= r.top - 1 && tr.bottom <= r.bottom + 2; })();
+    out.s5HasHead = !!(s5 && s5.querySelector('.v16-sh'));
+    out.s5Text = s5 ? norm(s5.innerText) : null;
+    out.s5HasSend = /보내기/.test(s5 ? norm(s5.innerText) : '');
+    out.memoBorder = memo ? [getComputedStyle(memo).borderTopWidth, getComputedStyle(memo).borderRightWidth, getComputedStyle(memo).borderBottomWidth, getComputedStyle(memo).borderLeftWidth].join(',') : null;
+    out.memoPad = memo ? getComputedStyle(memo).paddingTop : null;
+    out.memoBg = memo ? getComputedStyle(memo).backgroundColor : null;
+    out.barsChildren = bars ? Array.from(bars.children).map(e => e.id || e.className) : null;
+    const foot = s4 ? s4.querySelector('.v15-barfoot') : null;
+    out.footText = foot ? norm(foot.innerText) : null;
     const kf = document.getElementById('v16-kfloat');
     out.kf = kf ? {inRoot: !!kf.closest('#v16-root'), txt: norm(kf.innerText), pos: getComputedStyle(kf).position, href: kf.getAttribute('href') || '', target: kf.getAttribute('target') || '', top0: Math.round(kf.getBoundingClientRect().top * 10) / 10, right0: Math.round(kf.getBoundingClientRect().right * 10) / 10, left0: Math.round(kf.getBoundingClientRect().left * 10) / 10, w0: Math.round(kf.getBoundingClientRect().width * 10) / 10, h0: Math.round(kf.getBoundingClientRect().height * 10) / 10, fs: getComputedStyle(kf).fontSize} : null;
     window.scrollTo(0, 700);
@@ -4767,10 +4785,43 @@ def _result3p6_probs(r, ctx=None):
     if r.get("hasOldActbar"):
         bad("옛 큰 아이콘 버튼 줄(.v15-actbar)이 아직 화면에 있습니다")
     secs = r.get("secV") or []
-    if not any(x.startswith("Ⅴ.") and "인쇄" in x for x in secs):
-        bad("아코디언 순서: Ⅴ번 자리에 인쇄·PDF·이메일·팩스·문자 구역이 안 옵니다: %s" % secs)
+    if not any(x.startswith("Ⅳ.") and "최근 1년간 낙찰가율" in x for x in secs):
+        bad("Ⅳ. 최근 1년간 낙찰가율 제목 줄이 없습니다: %s" % secs)
+    if any(x.startswith("Ⅴ.") or "인쇄 · PDF" in x for x in secs):
+        bad("Ⅴ. 인쇄·PDF·이메일·팩스·문자 제목 줄이 아직 남아 있습니다: %s" % secs)
     if any("Ⅵ" in x for x in secs):
         bad("Ⅵ번 구역이 아직 남아 있습니다: %s" % secs)
+    if r.get("oldSubInRoot"):
+        bad("옛 부제 «같은 지역 · 비슷한 물건 · 가로 막대»가 아직 화면에 있습니다")
+    if (r.get("s4SubTxt") or ""):
+        bad("Ⅳ 제목 줄에 부제(.sub)가 남아 있습니다: %s" % r.get("s4SubTxt"))
+    if not r.get("togInHead"):
+        bad("«월별 낙찰가율 12개월 모두 보기» 버튼이 Ⅳ 제목 줄로 옮겨지지 않았습니다")
+    if r.get("togInBars"):
+        bad("«월별 낙찰가율 12개월 모두 보기» 버튼이 아래 자리(#v15-bars)에 아직 있습니다")
+    tg = r.get("togTitleGap")
+    if tg is None or tg < 2 or tg > 60:
+        bad("«월별 낙찰가율» 버튼이 제목 바로 오른쪽(%s px)이 아닙니다(2~60px 기대)" % tg)
+    if not r.get("togSameRow"):
+        bad("«월별 낙찰가율» 버튼이 Ⅳ 제목 줄과 같은 줄이 아닙니다")
+    bc = r.get("barsChildren") or []
+    if any("b16-tog" in str(x) for x in bc):
+        bad("막대 상자(#v15-bars) 안에 낱개 버튼이 남아 있습니다: %s" % bc)
+    want_foot = "이 자료는 해당 경매사건과 같은 지역 그리고 비슷한 물건의 최근 1년의 통계치로, 고객님의 입찰가를 추천하는 것이 아니니 참고용으로만 사용하시기 바랍니다."
+    if (r.get("footText") or "") != want_foot:
+        bad("Ⅳ 낙찰가율 하단 안내 문구가 %s" % ("없습니다" if not r.get("footText") else "«%s»입니다" % (r.get("footText") or "")[:120]))
+    if r.get("s5HasHead"):
+        bad("Ⅴ. 인쇄·PDF·이메일·팩스·문자 제목 줄이 아직 있습니다")
+    if r.get("s5HasSend"):
+        bad("«보내기» 글씨가 아직 남아 있습니다")
+    mb = r.get("memoBorder") or ""
+    if mb and mb != "0px,0px,0px,0px":
+        bad("5개 버튼 바깥 사각 테두리 박스가 아직 남아 있습니다(테두리 %s)" % mb)
+    if (r.get("memoPad") or "0px") != "0px":
+        bad("5개 버튼을 감싸는 박스 안쪽 여백이 남아 있습니다(%s)" % r.get("memoPad"))
+    mgb = r.get("memoBg") or ""
+    if mgb and mgb not in ("rgba(0, 0, 0, 0)", "transparent"):
+        bad("5개 버튼 바깥 박스 바탕색이 남아 있습니다(%s)" % mgb)
     mh = r.get("memoH")
     mbh = r.get("memoBtnMaxH")
     if mh is None or mh > 90:
@@ -4915,6 +4966,394 @@ def search_result3p6(ctx):
                     p.close()
             except Exception:
                 pass
+    return out
+
+
+_R3P7_PROBE_JS = """(cid) => {
+  try {
+    if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
+    var c = CASES.find(function (x) { return x.id === cid; });
+    if (!c) return 'case_not_found';
+    state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    return 'ok';
+  } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+_R3P7_EXPAND_JS = """() => {
+  try {
+    ['q3', 'ten'].forEach(function (k) { var it = document.getElementById('v16-item-' + k); if (it && !it.classList.contains('open')) it.querySelector('.v16-item-h').click(); });
+    return 'ok';
+  } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+_R3P7_READ_JS = r"""() => {
+  const q = s => document.querySelector(s);
+  const qa = s => Array.from(document.querySelectorAll(s));
+  const norm = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const R = e => { const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height}; };
+  const out = {};
+  try {
+    const root = document.getElementById('v16-root');
+    if (!root) return {err: 'no_root'};
+    const pin = document.getElementById('v16-tbl-pin');
+    const rb = pin ? pin.querySelector('.v16-rebidline') : null;
+    out.rebid = rb ? norm(rb.textContent) : null;
+    out.rebidColor = rb ? getComputedStyle(rb).color : null;
+    out.rebidInCell = !!(rb && rb.closest('.v16-v.v16-rebidcell'));
+    out.rebidCellH = pin && pin.querySelector('.v16-v.v16-rebidcell') ? Math.round(R(pin.querySelector('.v16-v.v16-rebidcell')).h * 10) / 10 : null;
+    out.pinVH = pin ? Array.from(pin.querySelectorAll(':scope > .v16-v')).map(e => Math.round(R(e).h * 10) / 10) : [];
+    out.pinTxt = pin ? norm(pin.innerText) : '';
+    const lg = q('#v16-item-q3 .v18-lgwarn');
+    out.lg = lg ? norm(lg.textContent) : null;
+    out.lgCount = qa('#v16-root .v18-lgwarn').length;
+    out.lgIn2 = !!(lg && lg.closest('li') && lg.closest('li').getAttribute('data-n') === '2');
+    out.lgColor = lg ? getComputedStyle(lg).color : null;
+    out.lgAfterQ = !!(lg && lg.previousElementSibling && (lg.previousElementSibling.classList.contains('v18-q3sub') || lg.previousElementSibling.classList.contains('qt')));
+    const tw = q('#v16-root .v16-tenwrap .v16-taxwarn');
+    out.tax = tw ? norm(tw.textContent) : null;
+    out.taxCount = qa('#v16-root .v16-taxwarn').length;
+    out.taxColor = tw ? getComputedStyle(tw).color : null;
+    const tn = q('#v16-root .v16-tenwrap .v16-tennote');
+    out.taxAfterNote = !!(tw && tn && tn.nextElementSibling === tw);
+    const crit = q('#v16-root .v16-tenwrap .v16-tencrit');
+    const ctbl = crit ? crit.querySelector('.v16-crit') : null;
+    out.critTitle = crit ? norm((crit.querySelector('.v16-cgt') || {}).textContent) : null;
+    out.critH = ctbl ? Array.from(ctbl.querySelectorAll('thead th')).map(t => String(t.textContent || '').replace(/\s+/g, '').trim()) : [];
+    out.critRows = ctbl ? Array.from(ctbl.querySelectorAll('tbody tr')).map(tr => Array.from(tr.children).map(td => norm(td.textContent))) : [];
+    out.cnote = ctbl ? norm((ctbl.querySelector('td.cc-note') || {}).textContent) : null;
+    out.cnoteColor = ctbl && ctbl.querySelector('td.cc-note') ? getComputedStyle(ctbl.querySelector('td.cc-note')).color : null;
+    out.cnoteRowSpan = ctbl && ctbl.querySelector('td.cc-note') ? ctbl.querySelector('td.cc-note').rowSpan : 0;
+    const dates = q('#v16-root .v16-tenwrap .v16-tendates');
+    out.critToDates = (crit && dates) ? Math.round((R(dates).t - R(crit).b) * 10) / 10 : null;
+    out.critClipped = [];
+    if (crit) Array.from(crit.querySelectorAll('*')).forEach(e => { if (e.children.length === 0 && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) out.critClipped.push(e.tagName + ':' + norm(e.textContent).slice(0, 16)); });
+    const s4 = document.getElementById('v16-s4'), s5 = document.getElementById('v16-s5');
+    const sh4 = s4 ? s4.querySelector('.v16-sh') : null;
+    const tog = document.getElementById('b16-tog');
+    const bars = document.getElementById('v15-bars');
+    out.s4Title = sh4 ? Array.from(sh4.children).filter(c => c.tagName === 'SPAN' && !c.classList.contains('sub')).map(c => norm(c.textContent)).join(' ') : null;
+    out.s4Sub = sh4 && sh4.querySelector('.sub') ? norm(sh4.querySelector('.sub').textContent) : null;
+    out.togInHead = !!(tog && sh4 && tog.parentNode === sh4);
+    out.togInBars = !!(tog && bars && bars.contains(tog));
+    out.togTxt = tog ? norm(tog.textContent) : null;
+    out.togW = tog ? Math.round(R(tog).w) : 0;
+    out.togGap = (function () { if (!tog || !sh4) return null; const sp = Array.from(sh4.children).filter(c => c.tagName === 'SPAN' && !c.classList.contains('sub')); if (!sp.length) return null; return Math.round((R(tog).l - R(sp[sp.length - 1]).r) * 10) / 10; })();
+    out.togSameRow = (function () { if (!tog || !sh4) return null; const r = R(sh4), tr = R(tog); return tr.t >= r.t - 1 && tr.b <= r.b + 2; })();
+    out.oldSub = /같은 지역\s*·\s*비슷한 물건\s*·\s*가로 막대/.test(norm(root.innerText));
+    out.barsKids = bars ? Array.from(bars.children).map(e => e.id || e.className) : null;
+    const foot = s4 ? s4.querySelector('.v15-barfoot') : null;
+    out.footText = foot ? norm(foot.textContent) : null;
+    out.footAfterList = !!(foot && bars && foot.parentNode === bars && Array.from(bars.children).indexOf(foot) === Array.from(bars.children).length - 1 && bars.querySelector('#b16-list'));
+    out.togGoneFromBars = !!(!bars || !bars.querySelector('.b16-tog'));
+    out.s5HasHead = !!(s5 && s5.querySelector('.v16-sh'));
+    out.s5HasSend = /보내기/.test(s5 ? norm(s5.innerText) : '');
+    const memo = document.getElementById('v16memo');
+    out.memoBtns = memo ? Array.from(memo.querySelectorAll('button')).map(e => norm(e.textContent)) : [];
+    out.memoBorder = memo ? [getComputedStyle(memo).borderTopWidth, getComputedStyle(memo).borderRightWidth, getComputedStyle(memo).borderBottomWidth, getComputedStyle(memo).borderLeftWidth].join(',') : null;
+    out.memoBg = memo ? getComputedStyle(memo).backgroundColor : null;
+    out.memoPad = memo ? getComputedStyle(memo).paddingTop + ' ' + getComputedStyle(memo).paddingLeft : null;
+    out.memoW = memo ? Math.round(R(memo).w) : null;
+    out.memoH = memo ? Math.round(R(memo).h * 10) / 10 : null;
+    out.s5FirstIsMemo = !!(s5 && s5.firstElementChild === memo);
+    out.s5FootAfter = !!(s5 && memo && s5.querySelector('.v16-foot-note') && Array.from(s5.children).indexOf(s5.querySelector('.v16-foot-note')) === Array.from(s5.children).indexOf(memo) + 1);
+    const kf = document.getElementById('v16-kfloat');
+    out.kf = kf ? {vis: kf.getClientRects().length > 0, pos: getComputedStyle(kf).position, inRoot: !!kf.closest('#v16-root')} : null;
+    out.sw = document.documentElement.scrollWidth; out.cw = document.documentElement.clientWidth;
+    out.bad = /undefined|NaN|null/.test(root.innerText || '');
+    const clips = [];
+    [s4, s5, pin].forEach(sc => { if (!sc) return; const b = R(sc); Array.from(sc.querySelectorAll('*')).forEach(e => { const r = R(e); if (r.w > 0 && (r.r > b.r + 1.5 || r.l < b.l - 1.5)) clips.push((e.id || e.className || e.tagName) + ':' + norm(e.textContent).slice(0, 16)); }); });
+    out.outClips = clips.slice(0, 6); out.outClipN = clips.length;
+  } catch (e) { out.err = String(e).slice(0, 200); }
+  return out;
+}"""
+
+_R3P7_SYNTH_JS = r"""() => {
+  const norm = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const out = {};
+  const base = () => JSON.parse(JSON.stringify(CASES.find(x => x.id === '2025타경1422' && x.court === '인천지방법원')));
+  const mk = (id, patch) => {
+    const c = base();
+    c.id = id; c.uid = '테스트법원|' + id; c.court = '테스트법원'; c.v15test = false;
+    Object.assign(c, patch);
+    const box = document.createElement('div');
+    box.style.cssText = 'width:890px;margin:0 auto;background:#fff;';
+    box.innerHTML = window.v17.page(c, false);
+    document.body.appendChild(box);
+    return box;
+  };
+  const W = '재매각 사건으로 입찰보증금이 최저매각가의 20%(또는 30%)일 수 있습니다';
+  const TW = '*세금 압류로 임차인에 대한 배당금이 전부 지급되지 않으면, 낙찰자가 임차인의 보증금 전부 또는 일부를 인수할 수 있습니다.';
+  const c0 = base();
+  const A = mk('T-REBID', {checks: Object.assign({}, c0.checks, {cond: '재매각 사건 · 농취증 해당없음'})});
+  const rl = A.querySelector('.v16-rebidline');
+  out.rebidShown = rl ? (norm(rl.textContent) === W) : false;
+  out.rebidColor = rl ? getComputedStyle(rl).color : null;
+  out.rebidInCell = !!(rl && rl.closest('.v16-v.v16-rebidcell'));
+  const rc = A.querySelector('.v16-v.v16-rebidcell');
+  out.rebidCellH = rc ? Math.round(rc.getBoundingClientRect().height * 10) / 10 : null;
+  out.rebidKHs = Array.from(A.querySelectorAll('#v16-tbl-pin .v16-k.v16-rebidrow')).map(e => Math.round(e.getBoundingClientRect().height * 10) / 10);
+  out.rebidVHs = Array.from(A.querySelectorAll('#v16-tbl-pin .v16-v.v16-rebidrow')).map(e => Math.round(e.getBoundingClientRect().height * 10) / 10);
+  out.rebidPinTail = norm(A.querySelector('#v16-tbl-pin').innerText).slice(-140);
+  out.rebidDep = calcBidDeposit(Object.assign({}, c0, {checks: Object.assign({}, c0.checks, {cond: '재매각 사건 · 농취증 해당없음'})})).pct;
+  const B = mk('T-NOTREBID', {checks: Object.assign({}, c0.checks, {cond: '재매각 사건 아님 · 농취증 해당없음'})});
+  out.notRebidShown = !!B.querySelector('.v16-rebidline');
+  out.notRebidCellHs = Array.from(B.querySelectorAll('#v16-tbl-pin .v16-v')).map(e => Math.round(e.getBoundingClientRect().height * 10) / 10);
+  out.c1422Dep = calcBidDeposit(c0).pct;
+  const tb = base(); tb.endDate = '2026-01-21';
+  const okT = [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '2020-01-05', div: '2026-01-10', judge: '대항력 있음 · 일부 인수 (소액최우선 2,500만)'}];
+  let n = 0;
+  const taxPage = (extra, checkPatch) => {
+    const p = Object.assign({}, tb, extra);
+    if (checkPatch) p.checks = Object.assign({}, tb.checks, checkPatch);
+    return mk('T-TAX-' + (++n), p);
+  };
+  const C = taxPage({taxSeizure: true, tenants: okT});
+  const tw = C.querySelector('.v16-taxwarn');
+  out.taxShown = tw ? (norm(tw.textContent) === TW) : false;
+  out.taxColor = tw ? getComputedStyle(tw).color : null;
+  out.taxAfterNote = !!(tw && tw.previousElementSibling && tw.previousElementSibling.classList.contains('v16-tennote'));
+  out.taxInsideWrap = !!(tw && tw.closest('.v16-tenwrap'));
+  const neg = [];
+  neg.push(['세금압류 없음', taxPage({tenants: okT})]);
+  neg.push(['대항력 없음', taxPage({taxSeizure: true, tenants: [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '2020-01-05', div: '2026-01-10', judge: '대항력 없음 · 소멸'}]})]);
+  neg.push(['확정일자 없음', taxPage({taxSeizure: true, tenants: [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '-', div: '2026-01-10', judge: '대항력 있음 · 일부 인수'}]})]);
+  neg.push(['종기일 뒤 신청', taxPage({taxSeizure: true, tenants: [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '2020-01-05', div: '2026-01-22', judge: '대항력 있음 · 일부 인수'}]})]);
+  neg.push(['배당요구 미신청', taxPage({taxSeizure: true, tenants: [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '2020-01-05', div: '미신청', judge: '대항력 있음 · 일부 인수'}]})]);
+  out.taxNeg = {};
+  neg.forEach(pair => { out.taxNeg[pair[0]] = pair[1].querySelectorAll('.v16-taxwarn').length; });
+  out.taxTxt = !!taxPage({tenants: okT}, {reg: '미소멸 등기 권리 없음 · 국세 압류 2021.05.01 접수'}).querySelector('.v16-taxwarn');
+  out.taxTxtNo = !!taxPage({tenants: okT}, {reg: '국세 압류 없음 · 미소멸 등기 권리 없음'}).querySelector('.v16-taxwarn');
+  return out;
+}"""
+
+
+def search_result3p7(ctx):
+    """3페이지 7건 수정 — ① 재매각 입찰보증금 빨간 줄(해당 사건만·빈 공간 없음) ② 법정지상권 빨간 줄(③ 2)·해당만) ③ 세금 압류 4조건 AND 경고문(임차인 표 아래·해당만) ④ [소액임차인 최우선변제 기준] 5칸 표(월세·세로 간격) ⑤ Ⅳ 제목 줄 정리(부제 삭제·토글 옮김) ⑥ 하단 안내 문구 교체 ⑦ Ⅴ 제목·보내기·박스 삭제 — PC 1400·모바일 390 실측."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    REB = "재매각 사건으로 입찰보증금이 최저매각가의 20%(또는 30%)일 수 있습니다"
+    LG = "※ 법정지상권이 성립하지 않으면 건물 철거·토지 사용료 청구 위험이 있습니다"
+    TW = "*세금 압류로 임차인에 대한 배당금이 전부 지급되지 않으면, 낙찰자가 임차인의 보증금 전부 또는 일부를 인수할 수 있습니다."
+    FOOT = "이 자료는 해당 경매사건과 같은 지역 그리고 비슷한 물건의 최근 1년의 통계치로, 고객님의 입찰가를 추천하는 것이 아니니 참고용으로만 사용하시기 바랍니다."
+    for tok, nm in [
+        ("[소액임차인 최우선변제 기준]", "새 기준표 제목"),
+        ("상가 적용범위 =<br> 보증금 + (월세 × 100)", "기준표 비고(월세)"),
+        (REB, "재매각 빨간 줄"),
+        (LG, "법정지상권 빨간 줄"),
+        (TW, "세금 압류 경고문"),
+        (FOOT, "낙찰가율 하단 안내 문구"),
+    ]:
+        if tok not in raw:
+            out.append(("파일", "%s가 파일에 없습니다: «%s»" % (nm, tok[:40])))
+    for badtok, nm in [
+        ("[주택 최우선]", "옛 [주택 최우선] 표"),
+        ("[상가 최우선]", "옛 [상가 최우선] 표"),
+        ("주) 상가 환산보증금", "옛 상가 환산보증금 주석"),
+        ("월새", "«월새» 오타"),
+        ("가로 막대 = 월별 낙찰가율", "옛 낙찰가율 안내 문구"),
+        ('<span class="v16memo-t">보내기</span>', "옛 «보내기» 글씨"),
+        ("secH('Ⅴ'", "옛 Ⅴ 제목 줄"),
+    ]:
+        if badtok in raw:
+            out.append(("파일", "%s가 파일에 남아 있습니다" % nm))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("7건 수정", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        for tag, w, h, is_mob in (("PC 1400", 1400, 1000, False), ("모바일 390", 390, 844, True)):
+            kw = {"viewport": {"width": w, "height": h}}
+            if is_mob:
+                kw.update(device_scale_factor=2, is_mobile=True, has_touch=True)
+            pg = _BROWSER.new_page(**kw)
+            errs = []
+            pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(1000)
+            notes = []
+            for cid, kind in (("2024타경1234", "normal"), ("2025타경22180", "normal"), ("2025타경8528", "legal"), ("2025타경1422", "legal")):
+                ok = pg.evaluate(_R3P7_PROBE_JS, cid)
+                if ok != "ok":
+                    out.append((tag, "%s 화면을 열지 못했습니다(%s)" % (cid, ok)))
+                    continue
+                pg.wait_for_timeout(750)
+                ex = pg.evaluate(_R3P7_EXPAND_JS)
+                if ex != "ok":
+                    out.append((tag + " " + cid, "질문 항목을 펼치지 못했습니다(%s)" % ex))
+                    continue
+                pg.wait_for_timeout(350)
+                r = pg.evaluate(_R3P7_READ_JS)
+                if r.get("err"):
+                    out.append((tag + " " + cid, "화면을 읽지 못했습니다(%s)" % r.get("err")))
+                    continue
+                def bad(msg, _t=tag, _c=cid):
+                    out.append(("%s %s" % (_t, _c), msg))
+                if kind == "normal":
+                    if r.get("rebid"):
+                        bad("일반 사건인데 재매각 빨간 줄이 보입니다: «%s»" % r.get("rebid")[:60])
+                    if r.get("rebidCellH") is not None:
+                        bad("일반 사건인데 입찰보증금 칸이 재매각 칸으로 바뀌었습니다(높이 %s)" % r.get("rebidCellH"))
+                    vh = r.get("pinVH") or []
+                    if len(vh) < 5 or (max(vh) - min(vh)) > 1.5:
+                        bad("일반 사건인데 물건기본 정보 칸 높이가 달라 빈 공간이 생겼습니다: %s" % vh)
+                    if r.get("lgCount"):
+                        bad("법정지상권 해당 없는 사건인데 빨간 줄이 %d개 보입니다: «%s»" % (r.get("lgCount"), (r.get("lg") or "")[:60]))
+                    if r.get("taxCount"):
+                        bad("세금 압류 4조건 해당 없는 사건인데 경고문이 %d개 보입니다: «%s»" % (r.get("taxCount"), (r.get("tax") or "")[:60]))
+                else:
+                    if r.get("lgCount") != 1 or r.get("lg") != LG:
+                        bad("법정지상권 빨간 줄이 정확히 1개(«%s»)가 아닙니다: 개수 %s · «%s»" % (LG[:30], r.get("lgCount"), (r.get("lg") or "")[:60]))
+                    if not r.get("lgIn2"):
+                        bad("법정지상권 빨간 줄이 ③번 2) 아래가 아닙니다")
+                    if not r.get("lgAfterQ"):
+                        bad("법정지상권 빨간 줄이 2) 선택지 바로 밑 줄이 아닙니다")
+                    if not _ten_red_ok(r.get("lgColor")):
+                        bad("법정지상권 빨간 줄이 빨간 글씨가 아닙니다(%s)" % (r.get("lgColor") or ""))
+                    if r.get("rebid"):
+                        bad("재매각 해당 없는 사건인데 재매각 빨간 줄이 보입니다")
+                    if r.get("taxCount"):
+                        bad("세금 압류 해당 없는 사건인데 경고문이 보입니다")
+                if r.get("critTitle"):
+                    if r.get("critTitle") != "[소액임차인 최우선변제 기준]":
+                        bad("기준표 제목이 «%s»입니다" % (r.get("critTitle") or ""))
+                    if r.get("critH") != ["구분", "적용범위", "보증금", "보증금중일정액", "비고"]:
+                        bad("기준표 열 머리글이 %s입니다" % (r.get("critH"),))
+                    cr = r.get("critRows") or []
+                    w1 = ["주택 (21.02.21.~)", "-", "7,500만원 이하", "2,500만원까지", "상가 적용범위 = 보증금 + (월세 × 100)"]
+                    w2 = ["상가 (21.02.21.~)", "24,500만원", "7,500만원 이하", "2,500만원까지"]
+                    if len(cr) != 2 or (cr[0] or []) != w1 or (cr[1] or []) != w2:
+                        bad("기준표 5칸 내용이 다릅니다: %s / %s" % (cr[0] if len(cr) > 0 else None, cr[1] if len(cr) > 1 else None))
+                    if r.get("cnoteRowSpan") != 2:
+                        bad("비고 칸이 두 줄 병합이 아닙니다(%s)" % r.get("cnoteRowSpan"))
+                    if not _ten_red_ok(r.get("cnoteColor")):
+                        bad("비고가 빨간 글씨가 아닙니다(%s)" % (r.get("cnoteColor") or ""))
+                    if (r.get("critToDates") is None) or (r.get("critToDates") or 0) < 30:
+                        bad("기준표와 아래 임차인 표 사이 세로 간격이 %spx입니다(30px 이상 기대)" % (r.get("critToDates") or 0))
+                    if r.get("critClipped"):
+                        bad("기준표 안에 잘린 칸이 있습니다: %s" % (r.get("critClipped")[:3],))
+                elif kind == "normal":
+                    bad("임차인 현황 기준표가 없습니다")
+                if cid == "2025타경1422" and "최저매각가의 10%" not in (r.get("pinTxt") or ""):
+                    bad("«재매각 사건 아님» 사건의 입찰보증금이 최저매각가의 10%%로 계산되지 않았습니다: «%s»" % (r.get("pinTxt") or "")[-60:])
+                if cid == "2025타경22180":
+                    if not (r.get("s4Title") or "").startswith("Ⅳ. 최근 1년간 낙찰가율"):
+                        bad("Ⅳ 제목 줄이 «%s»입니다" % (r.get("s4Title") or ""))
+                    if r.get("s4Sub"):
+                        bad("Ⅳ 제목 줄에 부제가 남아 있습니다: «%s»" % r.get("s4Sub"))
+                    if r.get("oldSub"):
+                        bad("옛 «같은 지역 · 비슷한 물건 · 가로 막대» 부제가 아직 보입니다")
+                    if not r.get("togInHead"):
+                        bad("«월별 낙찰가율 12개월 모두 보기» 버튼이 Ⅳ 제목 줄로 옮겨지지 않았습니다")
+                    if r.get("togInBars") or not r.get("togGoneFromBars"):
+                        bad("«월별 낙찰가율» 버튼이 막대 상자(#v15-bars) 안에 아직 남아 있습니다")
+                    if not (r.get("togTxt") or "").startswith("월별 낙찰가율 12개월 모두 보기") or not r.get("togW"):
+                        bad("«월별 낙찰가율 12개월 모두 보기» 버튼 글씨/크기가 다릅니다: «%s» · 폭 %s" % (r.get("togTxt"), r.get("togW")))
+                    if not is_mob:
+                        if not r.get("togSameRow"):
+                            bad("«월별 낙찰가율» 버튼이 Ⅳ 제목 줄과 같은 줄이 아닙니다")
+                        tg = r.get("togGap")
+                        if tg is None or tg < 2 or tg > 60:
+                            bad("«월별 낙찰가율» 버튼이 Ⅳ 제목 바로 오른쪽(%s px)이 아닙니다(2~60px 기대)" % tg)
+                    if (r.get("footText") or "") != FOOT:
+                        bad("낙찰가율 하단 안내 문구가 다릅니다: «%s»" % ((r.get("footText") or "")[:100]))
+                    if not r.get("footAfterList"):
+                        bad("낙찰가율 안내 문구가 막대·12개월 목록 아래가 아닙니다")
+                    if r.get("s5HasHead"):
+                        bad("Ⅴ. 인쇄·PDF·이메일·팩스·문자 제목 줄이 아직 있습니다")
+                    if r.get("s5HasSend"):
+                        bad("«보내기» 글씨가 아직 남아 있습니다")
+                    if r.get("memoBorder") != "0px,0px,0px,0px":
+                        bad("5개 버튼 바깥 사각 테두리 박스가 남아 있습니다(%s)" % r.get("memoBorder"))
+                    if r.get("memoBg") not in ("rgba(0, 0, 0, 0)", "transparent"):
+                        bad("5개 버튼 감싸는 박스 바탕색이 남아 있습니다(%s)" % r.get("memoBg"))
+                    if r.get("memoPad") != "0px 0px":
+                        bad("5개 버튼 감싸는 박스 안쪽 여백이 남아 있습니다(%s)" % r.get("memoPad"))
+                    mb = r.get("memoBtns") or []
+                    if len(mb) != 5 or not all(any(x in b for b in mb) for x in ("인쇄", "PDF", "이메일", "팩스", "문자")):
+                        bad("5개 버튼이 인쇄·PDF·이메일·팩스·문자 5개가 아닙니다: %s" % (mb,))
+                    if not r.get("s5FirstIsMemo"):
+                        bad("Ⅴ 구역 맨 위가 5개 버튼 줄이 아닙니다(제목 줄이 아직 맨 위)")
+                    if not r.get("s5FootAfter"):
+                        bad("5개 버튼 아래 안내·기준일 문구 순서가 다릅니다")
+                    kf = r.get("kf") or {}
+                    if not kf.get("vis") or kf.get("pos") != "fixed" or not kf.get("inRoot"):
+                        bad("따라오는 «카카오톡 상담하기» 버튼이 정상이 아닙니다: %s" % (kf,))
+                    if r.get("outClipN"):
+                        bad("Ⅳ·Ⅴ·Ⅰ 구역에서 칸 밖으로 넘친 글씨 %d곳: %s" % (r.get("outClipN"), (r.get("outClips") or [""])[0]))
+                    if r.get("bad"):
+                        bad("화면에 깨진 값(undefined·NaN·null)이 보입니다")
+                    notes.append("%s: 재매각줄 %s · 법정지상권줄 %s · 세금경고 %s · 기준표 %s(간격 %spx) · 토글머리 %s(간격 %s) · 5버튼 %s" % (
+                        cid, "없음" if not r.get("rebid") else "있음", "없음" if not r.get("lg") else "있음", "없음" if not r.get("tax") else "있음",
+                        "OK" if r.get("critTitle") else "-", r.get("critToDates"), r.get("togInHead"), r.get("togGap"), len(mb)))
+                if (r.get("sw") or 0) > (r.get("cw") or 0) + 1:
+                    bad("가로로 넘칩니다(문서 %s > 창 %s)" % (r.get("sw"), r.get("cw")))
+            if not is_mob:
+                syn = pg.evaluate(_R3P7_SYNTH_JS)
+                def sbad(msg):
+                    out.append(("PC 1400 테스트 사건", msg))
+                if syn.get("err"):
+                    sbad("테스트 사건을 만들지 못했습니다: %s" % str(syn.get("err"))[:120])
+                else:
+                    if not syn.get("rebidShown"):
+                        sbad("재매각 테스트 사건에 빨간 줄(«%s»)이 없습니다" % REB[:24])
+                    if not _ten_red_ok(syn.get("rebidColor")):
+                        sbad("재매각 빨간 줄이 빨간 글씨가 아닙니다(%s)" % (syn.get("rebidColor") or ""))
+                    if not syn.get("rebidInCell"):
+                        sbad("재매각 빨간 줄이 Ⅰ. 입찰보증금 칸 안에 있지 않습니다")
+                    rch = syn.get("rebidCellH")
+                    if rch is None or rch < 50:
+                        sbad("재매각 입찰보증금 칸이 두 줄로 늘어나지 않았습니다(높이 %s)" % rch)
+                    for kh in (syn.get("rebidKHs") or []) + (syn.get("rebidVHs") or []):
+                        if rch is None or abs(float(kh) - float(rch)) > 1.2:
+                            sbad("재매각 줄의 다른 칸 높이(%s)가 입찰보증금 칸(%s)과 달라 칸이 어긋납니다" % (kh, rch))
+                            break
+                    if syn.get("rebidDep") != "20%·재매각":
+                        sbad("재매각 사건 입찰보증금 비율이 «%s»입니다(«20%·재매각» 기대)" % syn.get("rebidDep"))
+                    if syn.get("notRebidShown"):
+                        sbad("«재매각 사건 아님» 테스트 사건에 빨간 줄이 보입니다")
+                    nh = syn.get("notRebidCellHs") or []
+                    if len(nh) < 5 or (max(nh) - min(nh)) > 1.2 or max(nh) > 38:
+                        sbad("«재매각 사건 아님» 테스트 사건에 빈 공간이 생겼습니다: 칸 높이 %s" % (nh,))
+                    if syn.get("c1422Dep") != "10%":
+                        sbad("«재매각 사건 아님»(2025타경1422 인천) 보증금 비율이 «%s»입니다(«10%» 기대)" % syn.get("c1422Dep"))
+                    if not syn.get("taxShown"):
+                        sbad("세금 압류 4조건 테스트 사건에 경고문이 없습니다")
+                    if not _ten_red_ok(syn.get("taxColor")):
+                        sbad("세금 압류 경고문이 빨간 글씨가 아닙니다(%s)" % (syn.get("taxColor") or ""))
+                    if not syn.get("taxAfterNote"):
+                        sbad("세금 압류 경고문이 «* 빨간색 날짜는…» 바로 밑 줄이 아닙니다")
+                    if not syn.get("taxInsideWrap"):
+                        sbad("세금 압류 경고문이 임차인 현황 표(.v16-tenwrap) 안에 있지 않습니다")
+                    for k, v in (syn.get("taxNeg") or {}).items():
+                        if v != 0:
+                            sbad("세금 압류 4조건 중 «%s»인데 경고문이 %s개 보입니다(0개 기대)" % (k, v))
+                    if not syn.get("taxTxt"):
+                        sbad("등기 요약 글에 «국세 압류 … 접수»가 있으면 경고문이 보여야 하는데 없습니다")
+                    if syn.get("taxTxtNo"):
+                        sbad("«국세 압류 없음»인데 경고문이 보입니다")
+                _note(ctx, "3페이지 7건 수정(PC 1400 테스트 사건): 재매각 칸 높이 %s · 재매각줄 %s · 세금 경고 %s · 4조건 미충족 5가지 모두 0개" % (
+                    syn.get("rebidCellH"), syn.get("rebidShown"), syn.get("taxShown")))
+            if errs:
+                out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(errs), str(errs[0])[:80])))
+            _note(ctx, "3페이지 7건 수정(%s): %s" % (tag, " / ".join(notes)))
+            pg.close()
+            pg = None
+    except Exception as e:
+        out.append(("7건 수정", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        try:
+            if pg is not None:
+                pg.close()
+        except Exception:
+            pass
     return out
 
 
@@ -5362,23 +5801,30 @@ _TEN_READ_JS = r"""() => {
   const txt = e => e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : '';
   const crit = wrap.querySelector('.v16-tencrit');
   out.crit = !!crit;
-  out.houseT = txt(wrap.querySelector('.v16-tencrit .cgrp.house .v16-cgh'));
-  out.shopT = txt(wrap.querySelector('.v16-tencrit .cgrp.shop .v16-cgh'));
-  out.houseCells = [...wrap.querySelectorAll('.v16-tencrit .cgrp.house .v16-ci')].map(txt);
-  out.shopCells = [...wrap.querySelectorAll('.v16-tencrit .cgrp.shop .v16-ci')].map(txt);
-  const cf = wrap.querySelector('.v16-cfix');
-  out.cfix = txt(cf);
-  out.cfixColor = cf ? getComputedStyle(cf).color : '';
+  out.critTitle = txt(wrap.querySelector('.v16-tencrit .v16-cgt'));
+  const ctbl = wrap.querySelector('.v16-tencrit .v16-crit');
+  out.critTable = !!ctbl;
+  const cth = ctbl ? [...ctbl.querySelectorAll('thead th')] : [];
+  out.critHeaders = cth.map(t => String(t.textContent || '').replace(/\s+/g, '').trim());
+  out.critHeadAlign = cth[0] ? getComputedStyle(cth[0]).textAlign : '';
+  out.critHeadBg = cth[0] ? getComputedStyle(cth[0]).backgroundColor : '';
+  const ctr = ctbl ? [...ctbl.querySelectorAll('tbody tr')] : [];
+  out.critRows = ctr.map(tr => [...tr.children].map(td => txt(td)));
+  const cnote = ctbl ? ctbl.querySelector('td.cc-note') : null;
+  out.cnote = txt(cnote);
+  out.cnoteColor = cnote ? getComputedStyle(cnote).color : '';
+  out.cnoteRowSpan = cnote ? cnote.rowSpan : 0;
   const hr = wrap.querySelector('.v16-tenhr');
   const dates = wrap.querySelector('.v16-tendates');
   const tbl = wrap.querySelector('.v16-ten');
   if (hr) {
     out.hrW = Math.round(R(hr).w * 10) / 10;
     out.wrapW = Math.round(R(wrap).w * 10) / 10;
-    out.hrGapTop = cf ? Math.round((R(hr).t - R(cf).b) * 10) / 10 : null;
+    out.hrGapTop = crit ? Math.round((R(hr).t - R(crit).b) * 10) / 10 : null;
     out.hrGapBottom = dates ? Math.round((R(dates).t - R(hr).b) * 10) / 10 : null;
+    out.critToDates = (crit && dates) ? Math.round((R(dates).t - R(crit).b) * 10) / 10 : null;
     out.hrBorder = getComputedStyle(hr).borderTopWidth;
-    out.orderOk = !!(crit && cf && dates && tbl && (crit.compareDocumentPosition(hr) & Node.DOCUMENT_POSITION_FOLLOWING) && (hr.compareDocumentPosition(dates) & Node.DOCUMENT_POSITION_FOLLOWING) && (dates.compareDocumentPosition(tbl) & Node.DOCUMENT_POSITION_FOLLOWING));
+    out.orderOk = !!(crit && ctbl && dates && tbl && (crit.compareDocumentPosition(hr) & Node.DOCUMENT_POSITION_FOLLOWING) && (hr.compareDocumentPosition(dates) & Node.DOCUMENT_POSITION_FOLLOWING) && (dates.compareDocumentPosition(tbl) & Node.DOCUMENT_POSITION_FOLLOWING));
   }
   out.unit = txt(dates ? dates.querySelector('.unit') : null);
   out.dks = dates ? [...dates.querySelectorAll('.v16-dk')].map(txt) : [];
@@ -5430,15 +5876,19 @@ _TEN_MODAL_JS = r"""() => {
   const box = m.querySelector('.v17-tenmodal-in');
   const txt = e => e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : '';
   const crit = box.querySelector('.v16-tencrit');
+  const ctbl = box.querySelector('.v16-tencrit .v16-crit');
+  const cnote = box.querySelector('.v16-crit td.cc-note');
   const hr = box.querySelector('.v16-tenhr');
   const tbl = box.querySelector('.v16-ten');
   return {
     open: true,
     title: txt(box.querySelector('#v17-tenmodal-t')),
     crit: !!crit,
-    houseT: txt(box.querySelector('.v16-tencrit .cgrp.house .v16-cgh')),
-    shopT: txt(box.querySelector('.v16-tencrit .cgrp.shop .v16-cgh')),
-    cfix: txt(box.querySelector('.v16-cfix')),
+    critTitle: txt(box.querySelector('.v16-tencrit .v16-cgt')),
+    critHeaders: ctbl ? [...ctbl.querySelectorAll('thead th')].map(t => String(t.textContent || '').replace(/\s+/g, '').trim()) : [],
+    critRows: ctbl ? [...ctbl.querySelectorAll('tbody tr')].map(tr => [...tr.children].map(td => txt(td))) : [],
+    cnote: txt(cnote),
+    cnoteColor: cnote ? getComputedStyle(cnote).color : '',
     hasHr: !!hr,
     unit: txt(box.querySelector('.v16-tendates .unit')),
     dks: [...box.querySelectorAll('.v16-tendates .v16-dk')].map(txt),
@@ -5489,33 +5939,50 @@ def _ten_red_ok(col):
     return bool(m) and (int(m.group(1)) - int(m.group(2)) > 60)
 
 
+def _ten_light_blue(col):
+    m = re.match(r"rgba?\((\d+),\s*(\d+),\s*(\d+)", col or "")
+    if not m:
+        return False
+    r, g, b = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    return b >= 225 and b > r + 8 and b >= g
+
+
 def _ten_probs(tag, cid, n, exp_reds, r, is_mobile=False):
     out = []
     def bad(msg):
         out.append(("%s %s" % (tag, cid), msg))
-    if not r.get("crit"):
-        return ["기준 블록(.v16-tencrit)이 없습니다"]
-    ht, st = r.get("houseT") or "", r.get("shopT") or ""
-    if not ht.startswith("[주택 최우선]"):
-        bad("«[주택 최우선]» 제목이 없습니다 («%s»)" % ht[:40])
-    if not st.startswith("[상가 최우선]"):
-        bad("«[상가 최우선]» 제목이 없습니다 («%s»)" % st[:40])
-    hc = r.get("houseCells") or []
-    if len(hc) != 2 or not re.search(r"^보증금\s*\S.*만원\s*이하$", hc[0]) or not re.search(r"^보증금일정액\s*\S.*만원$", hc[1]):
-        bad("주택 최우선 칸이 «보증금 …만원 이하»·«보증금일정액 …만원» 2칸이 아닙니다: %s" % hc)
-    sc = r.get("shopCells") or []
-    if len(sc) != 3 or not re.search(r"^적용범위\s*\S.*만원$", sc[0]) or not re.search(r"^보증금\s*\S.*만원\s*이하$", sc[1]) or not re.search(r"^보증금일정액\s*\S.*만원$", sc[2]):
-        bad("상가 최우선 칸이 «적용범위»·«보증금 …만원 이하»·«보증금일정액 …만원» 3칸이 아닙니다: %s" % sc)
-    if (r.get("cfix") or "") != "주) 상가 환산보증금 = 보증금 + (월세 × 100)":
-        bad("상가 환산보증금 주석이 «%s»입니다" % (r.get("cfix") or ""))
-    if not _ten_red_ok(r.get("cfixColor")):
-        bad("상가 환산보증금 주석이 빨간 글씨가 아닙니다(%s)" % (r.get("cfixColor") or ""))
-    if r.get("hrW") is None or abs(float(r.get("hrW") or 0) - float(r.get("wrapW") or 0)) > 1.0:
+    if not r.get("crit") or not r.get("critTable"):
+        return [("%s %s" % (tag, cid), "기준 블록(.v16-tencrit .v16-crit)이 없습니다")]
+    if (r.get("critTitle") or "") != "[소액임차인 최우선변제 기준]":
+        bad("기준표 제목이 «%s»입니다(«[소액임차인 최우선변제 기준]» 기대)" % (r.get("critTitle") or ""))
+    ch = r.get("critHeaders") or []
+    if ch != ["구분", "적용범위", "보증금", "보증금중일정액", "비고"]:
+        bad("기준표 열 머리글이 %s 입니다(«구분·적용범위·보증금·보증금 중 일정액·비고» 5칸 기대)" % (ch,))
+    if (r.get("critHeadAlign") or "") != "center":
+        bad("기준표 열 머리글 정렬이 가운데가 아닙니다(%s)" % (r.get("critHeadAlign") or ""))
+    if not _ten_light_blue(r.get("critHeadBg")):
+        bad("기준표 열 머리글 바탕이 옅은 파랑이 아닙니다(%s)" % (r.get("critHeadBg") or ""))
+    cr = r.get("critRows") or []
+    w1 = ["주택 (21.02.21.~)", "-", "7,500만원 이하", "2,500만원까지", "상가 적용범위 = 보증금 + (월세 × 100)"]
+    w2 = ["상가 (21.02.21.~)", "24,500만원", "7,500만원 이하", "2,500만원까지"]
+    if len(cr) != 2 or (cr[0] or []) != w1 or (cr[1] or []) != w2:
+        bad("기준표 5칸 표 내용이 사진과 다릅니다: %s / %s" % (cr[0] if len(cr) > 0 else None, cr[1] if len(cr) > 1 else None))
+    if (r.get("cnote") or "") != "상가 적용범위 = 보증금 + (월세 × 100)":
+        bad("비고 «상가 적용범위 = 보증금 + (월세 × 100)»가 «%s»입니다" % (r.get("cnote") or ""))
+    if "월새" in (r.get("wrapText") or ""):
+        bad("비고에 «월새» 오타가 남아 있습니다")
+    if not _ten_red_ok(r.get("cnoteColor")):
+        bad("비고가 빨간 글씨가 아닙니다(%s)" % (r.get("cnoteColor") or ""))
+    if r.get("cnoteRowSpan") != 2:
+        bad("비고 칸이 두 줄 병합(rowspan 2)이 아닙니다(%s)" % r.get("cnoteRowSpan"))
+    if (r.get("hrW") is None) or abs(float(r.get("hrW") or 0) - float(r.get("wrapW") or 0)) > 1.0:
         bad("전체 가로 구분선 너비(%s)가 구역 너비(%s)와 다릅니다" % (r.get("hrW"), r.get("wrapW")))
     if (r.get("hrGapTop") or 0) < 12:
         bad("구분선 위 여백이 %spx로 좁습니다(12px 이상)" % (r.get("hrGapTop")))
     if (r.get("hrGapBottom") or 0) < 6:
         bad("구분선 아래 여백이 %spx로 좁습니다" % (r.get("hrGapBottom")))
+    if (r.get("critToDates") is None) or (r.get("critToDates") or 0) < 30:
+        bad("기준표와 아래 임차인 현황(단위:만원) 사이 세로 간격이 %spx입니다(30px 이상 기대)" % (r.get("critToDates") or 0))
     if (r.get("hrBorder") or "0px") == "0px":
         bad("구분선이 그려지지 않았습니다")
     if not r.get("orderOk"):
@@ -5577,10 +6044,17 @@ def _ten_modal_probs(tag, cid, n, m):
         out.append(("%s %s 팝업" % (tag, cid), msg))
     if not m.get("crit") or not m.get("hasHr"):
         bad("팝업에 최우선 기준 블록·가로 구분선이 없습니다")
-    if not (m.get("houseT") or "").startswith("[주택 최우선]") or not (m.get("shopT") or "").startswith("[상가 최우선]"):
-        bad("팝업에 [주택 최우선]·[상가 최우선]이 없습니다")
-    if (m.get("cfix") or "") != "주) 상가 환산보증금 = 보증금 + (월세 × 100)":
-        bad("팝업의 상가 환산보증금 주석이 «%s»입니다" % (m.get("cfix") or ""))
+    if (m.get("critTitle") or "") != "[소액임차인 최우선변제 기준]":
+        bad("팝업의 기준표 제목이 «%s»입니다" % (m.get("critTitle") or ""))
+    if m.get("critHeaders") != ["구분", "적용범위", "보증금", "보증금중일정액", "비고"]:
+        bad("팝업의 기준표 열 머리글이 %s입니다" % (m.get("critHeaders"),))
+    mcr = m.get("critRows") or []
+    if len(mcr) != 2 or (mcr[0] or []) != ["주택 (21.02.21.~)", "-", "7,500만원 이하", "2,500만원까지", "상가 적용범위 = 보증금 + (월세 × 100)"] or (mcr[1] or []) != ["상가 (21.02.21.~)", "24,500만원", "7,500만원 이하", "2,500만원까지"]:
+        bad("팝업의 기준표 5칸 내용이 다릅니다: %s" % (mcr,))
+    if (m.get("cnote") or "") != "상가 적용범위 = 보증금 + (월세 × 100)":
+        bad("팝업의 비고가 «%s»입니다" % (m.get("cnote") or ""))
+    if not _ten_red_ok(m.get("cnoteColor")):
+        bad("팝업의 비고가 빨간 글씨가 아닙니다(%s)" % (m.get("cnoteColor") or ""))
     if (m.get("unit") or "") != "(단위:만원)":
         bad("팝업의 단위가 «%s»입니다" % (m.get("unit") or ""))
     if m.get("dks") != ["*최선순위설정일", "*경매개시일", "*배당요구종기일"]:
@@ -5615,11 +6089,15 @@ def search_tenantNewForm(ctx):
     except Exception:
         raw = ""
     for tok, nm in [
-        ("주) 상가 환산보증금 = 보증금 + (월세 × 100)", "상가 환산보증금 주석"),
+        ("[소액임차인 최우선변제 기준]", "최우선변제 기준표 제목"),
+        ("상가 적용범위 =<br> 보증금 + (월세 × 100)", "비고 빨간 글씨"),
         ("* 빨간색 날짜는 기준일보다 앞선 날이며, 실제 대항력은 점유 여부 등에 따라 달라질 수 있습니다.", "빨간 날짜 공통 주석"),
     ]:
         if tok not in raw:
             out.append(("새 양식", "«%s»가 파일에 없습니다" % nm))
+    for badtok, nm in (("[주택 최우선]", "옛 [주택 최우선] 표"), ("[상가 최우선]", "옛 [상가 최우선] 표"), ("월새", "«월새» 오타")):
+        if badtok in raw:
+            out.append(("새 양식", "«%s»가 파일에 남아 있습니다" % nm))
     try:
         _get_page(path)
     except Exception as e:
@@ -5664,12 +6142,11 @@ def search_tenantNewForm(ctx):
                 out.extend(_ten_probs(tag, cid, n, exp_reds, r, is_mobile=is_mob))
                 if (tag == "PC 1400" and n in (1, 2, 7, 16)) or (tag == "모바일 390" and n in (1, 7, 16)):
                     if r.get("crit"):
-                        _note(ctx, "Ⅱ. 점유자(임차인) 현황(%s · %s · %d명): 주택 %s / 상가 %s · 구분선 위 %.0fpx·아래 %.0fpx·너비 %.0fpx/%.0fpx · 헤더 %d칸 · 줄 %s(기타 %s · %s) · 빨간 날짜 %d · 세로줄 %s · 정렬 %s · 클립 %d · 가로넘침 %d"
-                              % (tag, cid, n, " · ".join(r.get("houseCells") or []), " · ".join(r.get("shopCells") or []),
-                                 r.get("hrGapTop") or 0, r.get("hrGapBottom") or 0, r.get("hrW") or 0, r.get("wrapW") or 0,
+                        _note(ctx, "Ⅱ. 점유자(임차인) 현황(%s · %s · %d명): %s · 기준표 5칸(%s) · 기준표~기준일 %.0fpx · 구분선 위 %.0fpx·아래 %.0fpx·너비 %.0fpx/%.0fpx · 헤더 %d칸 · 줄 %s(기타 %s · %s) · 빨간 날짜 %d · 클립 %d · 가로넘침 %d"
+                              % (tag, cid, n, r.get("critTitle") or "", " / ".join(" ".join(x) for x in (r.get("critRows") or [])),
+                                 r.get("critToDates") or 0, r.get("hrGapTop") or 0, r.get("hrGapBottom") or 0, r.get("hrW") or 0, r.get("wrapW") or 0,
                                  len(r.get("headers") or []), r.get("rows"), r.get("etc") or "-", r.get("tot"),
-                                 len(r.get("reds") or []), r.get("tdBorder"), r.get("tdAlign"),
-                                 r.get("clipCount") or 0, max(0, (r.get("sw") or 0) - (r.get("cw") or 0))))
+                                 len(r.get("reds") or []), r.get("clipCount") or 0, max(0, (r.get("sw") or 0) - (r.get("cw") or 0))))
                 if n >= 4 and ((tag == "PC 1400") or (tag == "모바일 390" and cid == "2024타경1234")):
                     btn = pg.query_selector("#v16-item-ten .v16-tenbtn button")
                     if not btn:
@@ -9659,6 +10136,7 @@ FUNCS = {
     "search_ledDash": (search_ledDash, True),
     "search_incomeCalc": (search_incomeCalc, True),
     "search_result3p6": (search_result3p6, True),
+    "search_result3p7": (search_result3p7, True),
     "search_result3pQ3": (search_result3pQ3, True),
     "search_tenantNewForm": (search_tenantNewForm, True),
     "search_cartTenantExamples": (search_cartTenantExamples, True),
