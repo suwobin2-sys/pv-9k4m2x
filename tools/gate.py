@@ -3120,7 +3120,7 @@ _SIM_EXPECT_HEAD = "Ⅲ. 예상수익 분석"
 _SIM_BAD_LABEL = "취·등록세"
 _SIM_EXPECT_ROWS = ["sale", "bid", "tax", "deliv", "repair", "int", "comm", "take", "other"]
 _SIM_EXPECT_LABELS = ["① 예상매도가(최초매각가)", "입찰가(낙찰가)", "취득세 등", "인도비용", "수리비(인테리어)",
-                      "대출이자", "부동산중개수수료", "인수금(보증금 등)", "기타(미납관리비 등)"]
+                      "대출이자 (1년 기준)", "부동산중개수수료", "인수금(보증금 등)", "기타(미납관리비 등)"]
 
 
 def _sim_rgb(col):
@@ -3174,12 +3174,14 @@ def _sim_default_probs(r):
             out.append(("지출 8개", "왼쪽 표에 «%s» 항목이 없습니다" % want))
     if any(_SIM_BAD_LABEL in lb for lb in labels):
         out.append(("명칭", "«취·등록세» 이름이 남아 있습니다 — «취득세 등»이어야 합니다"))
-    # % 칸 정리 — 5곳은 % 칸이 없고(금액만), 4곳은 % 칸이 있어야 한다
+    # % 칸 정리 — 5곳 + 예상수익은 % 칸이 없고(금액만), 입찰가·취득세 등·부동산중개수수료·지출 계 4곳은 % 칸이 있어야 한다
     px = r.get("pctExists") or {}
     for k in ("deliv", "repair", "int", "take", "other"):
         if px.get(k):
             out.append(("5곳 % 없음", "«%s» 줄에 오른쪽 %% 칸이 아직 있습니다 — 금액만 표시해야 합니다" % k))
-    for k in ("bid", "tax", "comm", "total", "profit"):
+    if px.get("profit"):
+        out.append(("예상수익 % 삭제", "«profit» 줄(③ 예상수익)에 오른쪽 % 칸이 남아 있습니다 — 예상 수익 금액만 표시해야 합니다"))
+    for k in ("bid", "tax", "comm", "total"):
         if not px.get(k):
             out.append(("4곳 % 유지", "«%s» 줄의 오른쪽 %% 칸이 없습니다" % k))
     for k in ("delivp", "repairp", "takep", "otherp", "intp"):
@@ -3191,10 +3193,10 @@ def _sim_default_probs(r):
         "sale": "320,510,000", "bid": "", "bidp": "", "tax": "", "taxp": "",
         "deliv": "", "repair": "", "comm": "", "commp": "",
         "take": "0", "other": "0",
-        "int": "—", "total": "—", "totalp": "—", "profit": "—", "profitp": "—",
+        "int": "—", "total": "—", "totalp": "—", "profit": "—", "profitp": None,
         "loan": "", "loanp": "", "rate": "", "yearint": "—", "equity": "—", "profit2": "—",
         "roi": "—", "roi3": "—", "roi6": "—", "roi12": "—",
-        "cap": "② 예상수익 (6개월 이자 반영)",
+        "cap": "② 예상수익 (1년 이자 반영)",
     }
     for k, want in exp.items():
         got = r.get(k)
@@ -3204,8 +3206,8 @@ def _sim_default_probs(r):
         out.append(("입찰가 공란", "입찰가가 공란일 때 취득세 등 «기본값» 딱지·⚠ 가 숨겨져 있어야 하는데 보입니다(%s)" % r.get("taxBadgeVis")))
     if r.get("taxBtnVis") is not False:
         out.append(("입찰가 공란", "입찰가가 공란일 때 취득세 등 ⚠ 단추가 숨겨져 있어야 하는데 보입니다(%s)" % r.get("taxBtnVis")))
-    if r.get("on") != [6]:
-        out.append(("기본값", "처음 선택된 보유기간 버튼이 6개월이 아닙니다(%s)" % r.get("on")))
+    if r.get("on") != [12]:
+        out.append(("기본값", "처음 선택된 투자 기간 버튼이 1년이 아닙니다(%s)" % r.get("on")))
     if "금액" not in (r.get("bidPh") or ""):
         out.append(("입찰가 공란", "입찰가 칸에 placeholder(«금액»)가 없습니다: %s" % r.get("bidPh")))
     if "is-def" in (r.get("taxDefCls") or ""):
@@ -3281,7 +3283,7 @@ def _sim_flow_probs(f):
     # 입찰가 80,000,000 — 6억 이하 1% → 취득세 800,000 + 지방교육세 80,000 = 880,000
     d = f.get("b80") or {}
     for k, want in {"bidp": "25.0", "tax": "880,000", "taxp": "1.1", "total": "80,880,000", "totalp": "25.2",
-                    "profit": "239,630,000", "profitp": "74.8", "equity": "80,880,000", "profit2": "239,630,000",
+                    "profit": "239,630,000", "profitp": None, "equity": "80,880,000", "profit2": "239,630,000",
                     "roi": "296.3", "roi3": "296.3%", "roi6": "296.3%", "roi12": "296.3%"}.items():
         chk("입찰가 8천만", d.get(k), want, k)
     has("입찰가 8천만", d.get("taxDef"), "is-def", "입찰가에 따른 취득세 등은 기본값(회색)")
@@ -3311,7 +3313,7 @@ def _sim_flow_probs(f):
     # 입찰가 지우면 취득세 등 금액·% 도 다시 공란으로 돌아가고(기본값 딱지·⚠ 숨김), 값은 '—'
     d = f.get("bBlank") or {}
     for k, want in {"bid": "", "bidp": "", "tax": "", "taxp": "", "total": "—", "totalp": "—",
-                    "profit": "—", "profitp": "—", "equity": "—", "profit2": "—", "roi": "—",
+                    "profit": "—", "profitp": None, "equity": "—", "profit2": "—", "roi": "—",
                     "roi3": "—", "roi6": "—", "roi12": "—"}.items():
         chk("입찰가 공란", d.get(k), want, k)
     if "is-def" in (d.get("taxDef") or ""):
@@ -3384,7 +3386,7 @@ def _sim_flow_probs(f):
         chk("대출 % 75", d.get(k), want, k)
     d = f.get("rate45") or {}
     for k, want in {"rate": "4.5", "yearint": "2,700,000", "int": "1,350,000",
-                    "total": "82,230,000", "totalp": "25.7", "profit": "238,280,000", "profitp": "74.3",
+                    "total": "82,230,000", "totalp": "25.7", "profit": "238,280,000", "profitp": None,
                     "equity": "22,230,000", "roi": "1071.9"}.items():
         chk("연이율 4.5", d.get(k), want, k)
     chk("연이율 4.5", d.get("intp"), None, "대출이자 줄 오른쪽 % 없음")
@@ -3400,7 +3402,7 @@ def _sim_flow_probs(f):
     # 10% → 80,000,000 × 10% = 8,000,000
     d = f.get("taxPct10") or {}
     for k, want in {"bid": "80,000,000", "tax": "8,000,000", "taxp": "10", "total": "89,350,000", "totalp": "27.9",
-                    "profit": "231,160,000", "profitp": "72.1", "equity": "29,350,000", "roi": "787.6"}.items():
+                    "profit": "231,160,000", "profitp": None, "equity": "29,350,000", "roi": "787.6"}.items():
         chk("취득세 %→금액(10%)", d.get(k), want, k)
     if "is-def" in (d.get("taxDef") or ""):
         out.append(("취득세 %→금액(10%)", "손으로 %를 넣은 취득세에 기본값(회색) 표시가 남아 있습니다"))
@@ -3408,7 +3410,7 @@ def _sim_flow_probs(f):
     # 8.4% (다주택·법인 예시) → 80,000,000 × 8.4% = 6,720,000
     d = f.get("taxPct84") or {}
     for k, want in {"bid": "80,000,000", "tax": "6,720,000", "taxp": "8.4", "total": "88,070,000", "totalp": "27.5",
-                    "profit": "232,440,000", "profitp": "72.5", "equity": "28,070,000", "roi": "828.1"}.items():
+                    "profit": "232,440,000", "profitp": None, "equity": "28,070,000", "roi": "828.1"}.items():
         chk("취득세 %→금액(8.4%)", d.get(k), want, k)
     if "is-def" in (d.get("taxDef") or ""):
         out.append(("취득세 %→금액(8.4%)", "손으로 8.4%를 넣은 취득세에 기본값(회색) 표시가 남아 있습니다"))
@@ -3435,7 +3437,7 @@ def _sim_flow_probs(f):
     chk("취득세 금액→%", d.get("taxBadge"), False, "금액을 직접 고치면 «기본값» 딱지(숨김)")
     d = f.get("sale200") or {}
     for k, want in {"bidp": "40.0", "taxp": "2.5", "loanp": "75.0", "total": "83,350,000",
-                    "totalp": "41.7", "profit": "116,650,000", "profitp": "58.3", "roi": "499.6"}.items():
+                    "totalp": "41.7", "profit": "116,650,000", "profitp": None, "roi": "499.6"}.items():
         chk("예상매도가 2억", d.get(k), want, k)
     chk("예상매도가 2억", d.get("intp"), None, "예상매도가를 바꿔도 대출이자 줄 오른쪽 % 없음")
     d = f.get("delivSet") or {}
@@ -3648,6 +3650,567 @@ def search_incomeCalc(ctx):
                 pass
     return out
 
+
+
+_RESULT3P6_JS = r"""() => {
+  const q = id => document.getElementById(id);
+  const norm = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const txt = el => el ? norm(el.innerText || el.textContent) : null;
+  const out = {};
+  try {
+    const root = document.getElementById('v16-root');
+    if (!root) return {err: 'v16-root 없음'};
+    const sim = document.getElementById('v16sim');
+    if (!sim) return {err: 'v16sim 없음'};
+    const set = (id, val) => { const e = q(id); if (!e) throw new Error(id + ' 없음'); e.value = val; e.dispatchEvent(new Event('input', {bubbles: true})); };
+    const t = id => { const e = q(id); return e ? norm(e.textContent) : null; };
+    const v = id => { const e = q(id); return e ? e.value : null; };
+    const onNow = () => [3, 6, 12].filter(p => { const b = q('sim-b' + p); return b && b.classList.contains('is-on'); });
+    out.intLabel = norm((document.querySelector('#v16sim-left .v16sim-row[data-f="int"] .v16sim-kl') || {}).textContent);
+    out.pb1 = Array.from(document.querySelectorAll('#v16sim .v16sim-pb1')).map(e => norm(e.textContent));
+    out.on0 = onNow();
+    out.cap0 = t('sim-profcap');
+    out.profitPctExists = !!document.getElementById('sim-profit-p');
+    out.profitRowPct = !!document.querySelector('#v16sim-profitrow .v16sim-pct');
+    out.totalPctExists = !!document.querySelector('#v16sim-totalrow .v16sim-pct');
+    out.simText = norm(sim.innerText);
+    const cres = document.getElementById('v16sim-cres');
+    out.cresText = txt(cres);
+    out.custom = !!q('sim-custom');
+    out.customPh = q('sim-custom') ? q('sim-custom').placeholder : null;
+    set('sim-bid', '256408000'); set('sim-loan-p', '100'); set('sim-rate', '5');
+    out.d1 = {int: t('sim-int'), yearint: t('sim-yearint'), roi: t('sim-roi'), cap: t('sim-profcap'), on: onNow(), profit: t('sim-profit'), totalp: t('sim-total-p'), profitPct: t('sim-profit-p')};
+    q('sim-b3').click(); out.m3 = {int: t('sim-int'), roi: t('sim-roi'), cap: t('sim-profcap'), on: onNow()};
+    q('sim-b6').click(); out.m6 = {int: t('sim-int'), roi: t('sim-roi'), cap: t('sim-profcap')};
+    q('sim-b12').click(); out.m12 = {int: t('sim-int'), roi: t('sim-roi'), cap: t('sim-profcap')};
+    set('sim-custom', '4'); out.c4 = {int: t('sim-int'), roi: t('sim-roi'), profit: t('sim-profit'), cap: t('sim-profcap'), on: onNow()};
+    set('sim-custom', '15개월'); out.c15 = {int: t('sim-int'), roi: t('sim-roi'), cap: t('sim-profcap')};
+    set('sim-custom', '2년'); out.c24 = {int: t('sim-int'), roi: t('sim-roi'), cap: t('sim-profcap')};
+    set('sim-custom', ''); out.cEmpty = {int: t('sim-int'), cap: t('sim-profcap'), on: onNow()};
+    set('sim-custom', '7'); q('sim-b6').click(); out.cResetVal = v('sim-custom'); out.cResetCap = t('sim-profcap');
+    const pinEl = q('v16-tbl-pin'), restEl = q('v16-tbl-rest');
+    out.pinKeys = pinEl ? Array.from(pinEl.querySelectorAll('.v16-k')).map(e => norm(e.textContent)) : null;
+    out.restKeys = restEl ? Array.from(restEl.querySelectorAll('.v16-k')).map(e => norm(e.textContent)) : null;
+    const pinWrap = q('v16-pin');
+    out.pinPos = pinWrap ? getComputedStyle(pinWrap).position : null;
+    const bars = document.getElementById('v15-bars');
+    out.barsSummary = bars ? Array.from(bars.querySelectorAll('.b16-srow')).map(e => norm(e.innerText)) : null;
+    out.barsSummaryVis = bars ? Array.from(bars.querySelectorAll('.b16-srow')).filter(e => e.getClientRects().length > 0).length : 0;
+    const sumBar = e => { const f = e.querySelector('.fill'), tr = e.querySelector('.tr'), p = e.querySelector('.pct'); const fr = f ? f.getBoundingClientRect() : null, trr = tr ? tr.getBoundingClientRect() : null; return {k: e.getAttribute('data-k'), v: Number(e.getAttribute('data-v')), hasFill: !!f, hasTr: !!tr, fillW: fr ? Math.round(fr.width * 10) / 10 : 0, trW: trr ? Math.round(trr.width * 10) / 10 : 0, bg: f ? getComputedStyle(f).backgroundImage : '', pct: p ? norm(p.textContent) : ''}; };
+    out.sumBars = bars ? Array.from(bars.querySelectorAll('.b16-srow')).map(sumBar) : null;
+    const list = document.getElementById('b16-list');
+    const visBars = () => Array.from(document.querySelectorAll('#v16-root .b16-list .v15-bar')).filter(e => e.getClientRects().length > 0).length;
+    out.barsClosedVis = visBars();
+    out.listOpen0 = list ? list.classList.contains('open') : null;
+    out.togExp0 = q('b16-tog') ? q('b16-tog').getAttribute('aria-expanded') : null;
+    out.monthBars = bars ? Array.from(bars.querySelectorAll('#b16-list .v15-bar[data-m]')).map(e => ({m: e.getAttribute('data-m'), v: e.getAttribute('data-v'), bg: e.querySelector('.fill') ? getComputedStyle(e.querySelector('.fill')).backgroundImage : '', pct: norm(e.querySelector('.pct').textContent)})) : [];
+    const avgRow = bars ? bars.querySelector('#b16-list .v15-bar.b16-avg') : null;
+    out.avgRowTxt = avgRow ? norm(avgRow.innerText) : null;
+    if (q('b16-tog')) q('b16-tog').click();
+    out.barsOpenVis = visBars();
+    const avgBar = bars ? bars.querySelector('#b16-list .v15-bar.b16-avg') : null;
+    out.avgRowBar = avgBar ? sumBar(avgBar) : null;
+    out.barsOpenAll = Array.from(document.querySelectorAll('#v16-root .b16-list .v15-bar')).map(e => norm(e.innerText));
+    out.listOpen1 = list ? list.classList.contains('open') : null;
+    out.togExp1 = q('b16-tog') ? q('b16-tog').getAttribute('aria-expanded') : null;
+    out.togTxt1 = q('b16-tog') ? norm(q('b16-tog').textContent) : null;
+    const memo = document.getElementById('v16memo');
+    out.memoTxt = txt(memo);
+    out.memoBtns = memo ? Array.from(memo.querySelectorAll('button')).map(e => norm(e.textContent)) : [];
+    out.memoH = memo ? Math.round(memo.getBoundingClientRect().height * 10) / 10 : null;
+    out.memoBtnMaxH = memo ? Math.max(0, ...Array.from(memo.querySelectorAll('button')).map(e => e.getBoundingClientRect().height)) : null;
+    out.memoW = memo ? Math.round(memo.getBoundingClientRect().width * 10) / 10 : null;
+    out.hasOldAddon = /부가서비스/.test(norm(root.innerText));
+    out.hasOldConsult = Array.from(root.querySelectorAll('button')).some(e => norm(e.textContent).includes('상담신청'));
+    out.hasOldActbar = !!document.querySelector('#v16-root .v15-actbar');
+    out.secV = Array.from(root.querySelectorAll('.v16-sh')).map(e => norm(e.innerText));
+    const kf = document.getElementById('v16-kfloat');
+    out.kf = kf ? {inRoot: !!kf.closest('#v16-root'), txt: norm(kf.innerText), pos: getComputedStyle(kf).position, href: kf.getAttribute('href') || '', target: kf.getAttribute('target') || '', top0: Math.round(kf.getBoundingClientRect().top * 10) / 10, right0: Math.round(kf.getBoundingClientRect().right * 10) / 10, left0: Math.round(kf.getBoundingClientRect().left * 10) / 10, w0: Math.round(kf.getBoundingClientRect().width * 10) / 10, h0: Math.round(kf.getBoundingClientRect().height * 10) / 10, fs: getComputedStyle(kf).fontSize} : null;
+    window.scrollTo(0, 700);
+    window.dispatchEvent(new Event('scroll'));
+    if (kf) {
+      out.kfTopScroll = Math.round(kf.getBoundingClientRect().top * 10) / 10;
+      out.kfLeftScroll = Math.round(kf.getBoundingClientRect().left * 10) / 10;
+      out.kfPosScroll = getComputedStyle(kf).position;
+      window.scrollTo(0, 200);
+      window.dispatchEvent(new Event('scroll'));
+      out.kfTopUp = Math.round(kf.getBoundingClientRect().top * 10) / 10;
+      out.kfLeftUp = Math.round(kf.getBoundingClientRect().left * 10) / 10;
+      out.kfPosUp = getComputedStyle(kf).position;
+      window.scrollTo(0, 700);
+    }
+    const pinR = q('v16-pin') ? q('v16-pin').getBoundingClientRect() : null;
+    out.pinTopScroll = pinR ? Math.round(pinR.top * 10) / 10 : null;
+    out.pinCssTop = pinWrap ? (parseFloat(getComputedStyle(pinWrap).top) || 0) : null;
+    out.pinIsPin = q('v16-pin') ? q('v16-pin').classList.contains('is-pin') : null;
+    window.scrollTo(0, 0);
+  } catch (e) { out.err = String(e).slice(0, 200); }
+  return out;
+}
+"""
+
+_RESULT3P6_MOB_JS = r"""() => {
+  const q = id => document.getElementById(id);
+  const norm = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const R = e => { const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height}; };
+  const out = {docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth};
+  try {
+    const root = document.getElementById('v16-root');
+    if (!root) return {err: 'v16-root 없음'};
+    const memo = q('v16memo');
+    if (memo) {
+      const mr = R(memo);
+      out.memoH = Math.round(mr.h * 10) / 10;
+      out.memoBtns = Array.from(memo.querySelectorAll('button')).map(e => norm(e.textContent));
+      out.memoBtnMaxH = Math.max(0, ...Array.from(memo.querySelectorAll('button')).map(e => e.getBoundingClientRect().height));
+      out.memoOut = Array.from(memo.querySelectorAll('button')).filter(e => { const r = e.getBoundingClientRect(); return r.right > mr.r + 1 || r.left < mr.l - 1; }).length;
+      out.memoSw = memo.scrollWidth; out.memoCw = memo.clientWidth;
+    } else out.memoMissing = true;
+    const sumBar = e => { const f = e.querySelector('.fill'), tr = e.querySelector('.tr'), p = e.querySelector('.pct'); const fr = f ? f.getBoundingClientRect() : null, trr = tr ? tr.getBoundingClientRect() : null; return {k: e.getAttribute('data-k'), v: Number(e.getAttribute('data-v')), hasFill: !!f, hasTr: !!tr, fillW: fr ? Math.round(fr.width * 10) / 10 : 0, trW: trr ? Math.round(trr.width * 10) / 10 : 0, bg: f ? getComputedStyle(f).backgroundImage : '', pct: p ? norm(p.textContent) : ''}; };
+    const sum = q('b16-sum');
+    if (sum) { const r = R(sum); out.sumOut = Array.from(sum.querySelectorAll('.b16-srow')).filter(e => { const b = e.getBoundingClientRect(); return b.right > r.r + 1; }).length; out.sumSw = sum.scrollWidth; out.sumCw = sum.clientWidth; out.sumBars = Array.from(sum.querySelectorAll('.b16-srow')).map(sumBar); }
+    out.barsClosedVis = Array.from(document.querySelectorAll('#v16-root .b16-list .v15-bar')).filter(e => e.getClientRects().length > 0).length;
+    if (q('b16-tog')) q('b16-tog').click();
+    out.barsOpenVis = Array.from(document.querySelectorAll('#v16-root .b16-list .v15-bar')).filter(e => e.getClientRects().length > 0).length;
+    const avg = document.querySelector('#b16-list .b16-avg');
+    if (avg) { out.avgOut = Math.max(0, avg.scrollWidth - avg.clientWidth); out.avgRowBar = sumBar(avg); }
+    const cres = q('v16sim-cres');
+    if (cres) {
+      const cr = R(cres);
+      out.cresOut = Array.from(cres.children).filter(e => { const b = e.getBoundingClientRect(); return b.right > cr.r + 1 || b.left < cr.l - 1 || b.bottom > cr.b + 1 || b.top < cr.t - 1; }).length;
+      const ci = q('sim-custom');
+      out.custom = !!ci; out.customW = ci ? Math.round(ci.getBoundingClientRect().width) : 0;
+    }
+    const kf = q('v16-kfloat');
+    if (kf) {
+      const K = () => { const kr = kf.getBoundingClientRect(); const ic = kf.querySelector('.kf-ic'); const ir = ic ? ic.getBoundingClientRect() : null; return {vis: kf.getClientRects().length, l: Math.round(kr.left * 10) / 10, r: Math.round(kr.right * 10) / 10, t: Math.round(kr.top * 10) / 10, b: Math.round(kr.bottom * 10) / 10, w: Math.round(kr.width * 10) / 10, h: Math.round(kr.height * 10) / 10, ih: window.innerHeight, iw: window.innerWidth, pos: getComputedStyle(kf).position, fs: getComputedStyle(kf).fontSize, icW: ir ? Math.round(ir.width * 10) / 10 : 0}; };
+      out.kf = K();
+      window.scrollTo(0, 600); window.dispatchEvent(new Event('scroll'));
+      out.kfScroll = K();
+      window.scrollTo(0, 1600); window.dispatchEvent(new Event('scroll'));
+      out.kfScroll2 = K();
+      window.scrollTo(0, 200); window.dispatchEvent(new Event('scroll'));
+      out.kfScrollUp = K();
+      window.scrollTo(0, 0); window.dispatchEvent(new Event('scroll'));
+    }
+    else out.kfMissing = true;
+    out.on0 = [3, 6, 12].filter(p => { const b = q('sim-b' + p); return b && b.classList.contains('is-on'); });
+    out.pb1 = Array.from(document.querySelectorAll('#v16sim .v16sim-pb1')).map(e => norm(e.textContent));
+    out.pinKeys = Array.from(document.querySelectorAll('#v16-tbl-pin .v16-k')).map(e => norm(e.textContent)).slice(-2);
+  } catch (e) { out.err = String(e).slice(0, 200); }
+  return out;
+}
+"""
+
+
+def _bar_stops(style):
+    """computed backgroundImage 에서 rgb(...) 색 정지점을 꺼낸다."""
+    return [(int(r), int(g), int(b)) for r, g, b in re.findall(r"rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", style or "")]
+
+
+def _bar_red(st):
+    return bool(st) and max(r - b for r, g, b in st) >= 40
+
+
+def _bar_blue(st):
+    return bool(st) and all(b > g > r for r, g, b in st)
+
+
+def _bar_purple(st):
+    return bool(st) and all(b > r > g for r, g, b in st)
+
+
+def _bars3p6_probs(tag, sumbars, avgbar):
+    """낙찰가율 요약 3줄(최저·최고·평균)의 가로 막대가 값에 비례해 서로 다른지, 색(최저 파랑·최고 빨강·평균 보라)이 맞는지, 아코디언 13번째 평균 칸도 같은 막대·색인지 본다."""
+    out = []
+
+    def bad(msg):
+        out.append(("3페이지 6건", "[%s] %s" % (tag, msg)))
+
+    if not sumbars or len(sumbars) != 3:
+        bad("최저·최고·평균 요약 3줄의 가로 막대 정보가 3줄이 아닙니다(%s)" % (len(sumbars) if sumbars else 0))
+        return out
+    keys = [b.get("k") for b in sumbars]
+    if keys != ["min", "max", "avg"]:
+        bad("요약 막대 3줄의 순서가 최저 → 최고 → 평균이 아닙니다(%s)" % keys)
+        return out
+    for b in sumbars:
+        if not b.get("hasFill") or not b.get("hasTr"):
+            bad("«%s» 줄에 가로 막대(.tr·.fill)가 없습니다" % b.get("k"))
+            continue
+        if (b.get("trW") or 0) <= 0 or (b.get("fillW") or 0) <= 0:
+            bad("«%s» 줄 가로 막대가 그려지지 않았습니다(트랙 %s · 채움 %s)" % (b.get("k"), b.get("trW"), b.get("fillW")))
+        if b.get("pct") != "%s%%" % int(b.get("v") or 0):
+            bad("«%s» 줄 %% 숫자가 값과 다릅니다(%s)" % (b.get("k"), b.get("pct")))
+    byk = {b.get("k"): b for b in sumbars}
+    cols = {k: _bar_stops(byk.get(k, {}).get("bg")) for k in ("min", "max", "avg")}
+    if not cols["max"]:
+        bad("«최고 낙찰가율» 요약 막대의 색을 읽지 못했습니다")
+    elif not _bar_red(cols["max"]):
+        bad("요약 3줄 중 «최고 낙찰가율» 막대가 빨간색 계열로 그려지지 않았습니다(R > B 아님 · %s)" % (byk["max"].get("bg") or ""))
+    if not cols["min"]:
+        bad("«최저 낙찰가율» 요약 막대의 색을 읽지 못했습니다")
+    elif not _bar_blue(cols["min"]):
+        bad("요약 3줄 중 «최저 낙찰가율» 막대가 파란색 계열로 그려지지 않았습니다(%s)" % (byk["min"].get("bg") or ""))
+    if not cols["avg"]:
+        bad("«평균 낙찰가율» 요약 막대의 색을 읽지 못했습니다")
+    elif not _bar_purple(cols["avg"]):
+        bad("요약 3줄 중 «평균 낙찰가율» 막대가 보라색 계열로 그려지지 않았습니다(%s)" % (byk["avg"].get("bg") or ""))
+    if cols["max"] and cols["min"] and cols["max"] == cols["min"]:
+        bad("«최고 낙찰가율» 막대 색이 «최저 낙찰가율» 막대와 같습니다")
+    ok = [b for b in sumbars if (b.get("trW") or 0) > 0 and (b.get("fillW") or 0) > 0]
+    if len(ok) == 3:
+        ratios = {b["k"]: b["fillW"] / float(b["trW"]) for b in ok}
+        mxv = max(b["v"] for b in ok) or 1
+        for b in ok:
+            exp = b["v"] / float(mxv)
+            if abs(ratios[b["k"]] - exp) > 0.02:
+                bad("«%s» 막대 너비(%.1f%%)가 값 %d의 비례(%.1f%%)와 어긋납니다" % (b["k"], ratios[b["k"]] * 100, b["v"], exp * 100))
+        if not (ratios["min"] < ratios["avg"] < ratios["max"]):
+            bad("요약 3줄 막대 너비가 값 순서(최저 < 평균 < 최고)대로 서로 다르지 않습니다(최저 %.1f%% · 평균 %.1f%% · 최고 %.1f%%)" % (ratios["min"] * 100, ratios["avg"] * 100, ratios["max"] * 100))
+        if ratios["max"] - ratios["min"] < 0.05:
+            bad("요약 3줄 막대 너비 차이가 너무 작아 값에 비례한 막대로 보이지 않습니다(%.1f%% ~ %.1f%%)" % (ratios["min"] * 100, ratios["max"] * 100))
+        ab = avgbar or {}
+        if not ab.get("hasFill") or not ab.get("hasTr") or (ab.get("trW") or 0) <= 0 or (ab.get("fillW") or 0) <= 0:
+            bad("아코디언 맨 아래 «평균 낙찰가율» 13번째 칸에 가로 막대가 그려지지 않았습니다")
+        else:
+            ra = (ab.get("fillW") or 0) / float(ab.get("trW") or 1)
+            if abs(ra - ratios["avg"]) > 0.015:
+                bad("아코디언 13번째 «평균 낙찰가율» 막대(%.1f%%)가 요약 3줄의 평균 막대(%.1f%%)와 다른 모양입니다" % (ra * 100, ratios["avg"] * 100))
+        abg = _bar_stops(ab.get("bg"))
+        if not abg:
+            bad("아코디언 13번째 «평균 낙찰가율» 칸 막대의 색을 읽지 못했습니다")
+        elif not _bar_purple(abg):
+            bad("아코디언 13번째 «평균 낙찰가율» 칸 막대가 보라색 계열이 아닙니다(%s)" % (ab.get("bg") or ""))
+        elif cols["avg"] and abg != cols["avg"]:
+            bad("아코디언 13번째 «평균 낙찰가율» 칸 막대 색이 요약 3줄의 평균 막대 색과 다릅니다(%s ≠ %s)" % (ab.get("bg"), byk["avg"].get("bg")))
+    return out
+
+
+def _result3p6_probs(r, ctx=None):
+    """PC 1400 — 3페이지 6건 수정 결과를 재어 문제 목록으로."""
+    out = []
+
+    def bad(msg):
+        out.append(("3페이지 6건", msg))
+
+    if r.get("err"):
+        return [("3페이지 6건", r["err"])]
+    if r.get("intLabel") != "대출이자 (1년 기준)":
+        bad("왼쪽 대출이자 라벨이 «대출이자 (1년 기준)»이어야 하는데 «%s»입니다" % r.get("intLabel"))
+    pb = r.get("pb1") or []
+    for want in ("투자 기간 3개월", "투자 기간 6개월", "투자 기간 1년"):
+        if not any(want in x for x in pb):
+            bad("투자 기간 카드에 «%s»가 없습니다: %s" % (want, pb))
+    if any("보유" in x for x in pb):
+        bad("투자 기간 카드에 «보유» 표현이 남아 있습니다: %s" % pb)
+    st = r.get("simText") or ""
+    if "보유" in st:
+        bad("Ⅲ 구역 글씨에 «보유» 표현이 남아 있습니다")
+    if "선택 기간" in st:
+        bad("Ⅲ 구역 글씨에 «선택 기간» 표현이 남아 있습니다")
+    if r.get("on0") != [12]:
+        bad("처음 선택된 투자 기간이 1년이 아닙니다(%s)" % r.get("on0"))
+    if r.get("cap0") != "② 예상수익 (1년 이자 반영)":
+        bad("기본 ② 예상수익 제목이 «② 예상수익 (1년 이자 반영)»이 아닙니다: %s" % r.get("cap0"))
+    if r.get("profitPctExists") or r.get("profitRowPct"):
+        bad("왼쪽 ③ 예상수익 줄에 %% 표시가 남아 있습니다 — 예상 수익 금액만 표시해야 합니다")
+    if not r.get("totalPctExists"):
+        bad("왼쪽 ② 지출 계 줄의 %% 칸이 없어졌습니다")
+    if not r.get("custom"):
+        bad("투자 기간 직접 입력 칸(#sim-custom)이 없습니다")
+    if not r.get("cresText") or ("③" in (r.get("cresText") or "")) or ("선택 기간" in (r.get("cresText") or "")):
+        bad("투자 기간 입력 줄에 «③» 번호나 «선택 기간» 문구가 남아 있습니다: %s" % r.get("cresText"))
+    if "개월" not in (r.get("customPh") or "") or "년" not in (r.get("customPh") or ""):
+        bad("투자 기간 입력 칸 안내문(placeholder)에 개월·년 예시가 없습니다: %s" % r.get("customPh"))
+
+    d1 = r.get("d1") or {}
+    for k, want in {"int": "12,820,400", "yearint": "12,820,400", "roi": "309.8", "profit": "48,461,112",
+                    "totalp": "84.9", "cap": "② 예상수익 (1년 이자 반영)", "profitPct": None}.items():
+        if d1.get(k) != want:
+            bad("기본 1년 기준 값: %s 가 «%s»이어야 하는데 «%s»입니다" % (k, want, d1.get(k)))
+    if d1.get("on") != [12]:
+        bad("입찰가·대출 입력 뒤 선택된 투자 기간이 1년이 아닙니다(%s)" % d1.get("on"))
+    for tag, got, want in (
+        ("3개월 클릭", r.get("m3"), {"int": "3,205,100", "roi": "963.8", "cap": "② 예상수익 (3개월 이자 반영)", "on": [3]}),
+        ("6개월 클릭", r.get("m6"), {"int": "6,410,200", "roi": "594.4", "cap": "② 예상수익 (6개월 이자 반영)"}),
+        ("1년 클릭", r.get("m12"), {"int": "12,820,400", "roi": "309.8", "cap": "② 예상수익 (1년 이자 반영)"}),
+    ):
+        got = got or {}
+        for k, wantv in want.items():
+            if got.get(k) != wantv:
+                bad("%s: %s 가 «%s»이어야 하는데 «%s»입니다" % (tag, k, wantv, got.get(k)))
+    c4 = r.get("c4") or {}
+    for k, want in {"int": "4,273,467", "roi": "803.6", "profit": "57,008,045", "cap": "② 예상수익 (4개월 이자 반영)", "on": []}.items():
+        if c4.get(k) != want:
+            bad("투자 기간 4 직접 입력: %s 가 «%s»이어야 하는데 «%s»입니다" % (k, want, c4.get(k)))
+    c15 = r.get("c15") or {}
+    for k, want in {"int": "16,025,500", "roi": "240.1", "cap": "② 예상수익 (15개월 이자 반영)"}.items():
+        if c15.get(k) != want:
+            bad("투자 기간 15개월 직접 입력: %s 가 «%s»이어야 하는데 «%s»입니다" % (k, want, c15.get(k)))
+    c24 = r.get("c24") or {}
+    for k, want in {"int": "25,640,800", "roi": "125.2", "cap": "② 예상수익 (2년 이자 반영)"}.items():
+        if c24.get(k) != want:
+            bad("투자 기간 2년 직접 입력: %s 가 «%s»이어야 하는데 «%s»입니다" % (k, want, c24.get(k)))
+    ce = r.get("cEmpty") or {}
+    for k, want in {"int": "12,820,400", "cap": "② 예상수익 (1년 이자 반영)", "on": [12]}.items():
+        if ce.get(k) != want:
+            bad("직접 입력을 지우면: %s 가 «%s»이어야 하는데 «%s»입니다" % (k, want, ce.get(k)))
+    if r.get("cResetVal") != "":
+        bad("카드(6개월)를 누르면 직접 입력 칸이 비워져야 하는데 «%s»가 남아 있습니다" % r.get("cResetVal"))
+    if r.get("cResetCap") != "② 예상수익 (6개월 이자 반영)":
+        bad("카드(6개월) 클릭 뒤 ② 예상수익 제목이 «6개월»로 돌아오지 않았습니다: %s" % r.get("cResetCap"))
+
+    pk = r.get("pinKeys") or []
+    if not pk or pk[-1] != "입찰보증금":
+        bad("화면 고정(스티키) 표의 마지막 칸이 «입찰보증금»이어야 하는데 «%s»입니다" % (pk[-1] if pk else None))
+    for k in ("다음입찰일", "다음최저매각가", "낙찰일", "매각결정기일"):
+        if k in pk:
+            bad("«%s» 칸이 아직 고정(스티키) 표 안에 있습니다" % k)
+    rk = r.get("restKeys") or []
+    if rk[:4] != ["다음입찰일", "다음최저매각가", "낙찰일", "매각결정기일"]:
+        bad("고정 아래 표의 첫 네 칸이 다음입찰일·다음최저매각가·낙찰일·매각결정기일이 아닙니다: %s" % rk[:5])
+    if r.get("pinPos") != "sticky":
+        bad("물건 기본 정보 고정 표의 position 이 sticky 가 아닙니다(%s)" % r.get("pinPos"))
+    if not r.get("pinIsPin"):
+        bad("스크롤을 내려도 물건 기본 정보 표가 고정(is-pin)되지 않았습니다")
+    pt, pc = r.get("pinTopScroll"), r.get("pinCssTop")
+    if pt is None or pc is None or abs(float(pt) - float(pc)) > 2.0:
+        bad("스크롤 뒤 고정 표 윗변(%.1f)이 고정 위치(%.1f)에 붙어 있지 않습니다" % (float(pt or 0), float(pc or 0)))
+
+    sums = r.get("barsSummary") or []
+    if len(sums) != 3 or r.get("barsSummaryVis") != 3:
+        bad("닫힌 상태에서 낙찰가율 요약이 딱 3줄(최저·최고·평균)이 아닙니다: %d줄 %s" % (len(sums), sums))
+    else:
+        if "최저 낙찰가율" not in sums[0] or "최고 낙찰가율" not in sums[1] or "평균 낙찰가율" not in sums[2]:
+            bad("낙찰가율 요약 3줄 순서가 최저 → 최고 → 평균이 아닙니다: %s" % sums)
+    mb = r.get("monthBars") or []
+    if len(mb) != 12:
+        bad("아코디언 안 월별 낙찰가율 칸이 12개가 아닙니다(%d)" % len(mb))
+    else:
+        vals = [int(x.get("v")) for x in mb]
+        mn, mx = min(vals), max(vals)
+        av = int(round(sum(vals) / len(vals)))
+        lo = [x for x in mb if int(x.get("v")) == mn][-1]
+        hi = [x for x in mb if int(x.get("v")) == mx][-1]
+        s0 = sums[0] if len(sums) > 0 else ""
+        s1 = sums[1] if len(sums) > 1 else ""
+        s2 = sums[2] if len(sums) > 2 else ""
+        if ("%d%%" % mn) not in s0 or lo.get("m") not in s0:
+            bad("최저 낙찰가율 줄이 «%d%% · %s(가장 최근 동률)»이 아닙니다: %s" % (mn, lo.get("m"), s0))
+        if ("%d%%" % mx) not in s1 or hi.get("m") not in s1:
+            bad("최고 낙찰가율 줄이 «%d%% · %s(가장 최근 동률)»이 아닙니다: %s" % (mx, hi.get("m"), s1))
+        if ("%d%%" % av) not in s2:
+            bad("평균 낙찰가율 줄이 «%d%%»가 아닙니다: %s" % (av, s2))
+        ties = [x.get("m") for x in mb if int(x.get("v")) == mx]
+        if len(ties) > 1 and hi.get("m") != ties[-1]:
+            bad("최고 낙찰가율 동률(%s) 가운데 가장 최근 월(%s)이 아니라 %s를 보여 줍니다" % (ties, ties[-1], hi.get("m")))
+        ties2 = [x.get("m") for x in mb if int(x.get("v")) == mn]
+        if len(ties2) > 1 and lo.get("m") != ties2[-1]:
+            bad("최저 낙찰가율 동률(%s) 가운데 가장 최근 월(%s)이 아니라 %s를 보여 줍니다" % (ties2, ties2[-1], lo.get("m")))
+        for x in mb:
+            st = _bar_stops(x.get("bg"))
+            is_hi = int(x.get("v")) >= av + 6
+            if not st:
+                bad("아코디언 %s 월별 막대의 색을 읽지 못했습니다" % x.get("m"))
+            elif is_hi and not _bar_red(st):
+                bad("아코디언 %s 월별 막대(기준 %d%% 이상)가 빨간색 계열이 아닙니다(%s)" % (x.get("m"), av + 6, x.get("bg") or ""))
+            elif (not is_hi) and not _bar_blue(st):
+                bad("아코디언 %s 월별 막대가 파란색 계열이 아닙니다(%s)" % (x.get("m"), x.get("bg") or ""))
+        if ctx is not None:
+            sb = r.get("sumBars") or []
+            bw = ""
+            if len(sb) == 3 and all((x.get("trW") or 0) > 0 for x in sb):
+                bw = " · 요약 가로 막대 " + "/".join("%.1f%%" % ((x.get("fillW") or 0) / float(x.get("trW") or 1) * 100) for x in sb)
+                mxbg = [x.get("bg") for x in sb if x.get("k") == "max"]
+                if mxbg and mxbg[0]:
+                    bw += " · 최고 막대 배경 " + mxbg[0]
+            _note(ctx, "낙찰가율: 최저 %d%%(%s) · 최고 %d%%(%s, 동률 %d개월) · 평균 %d%%%s" % (mn, lo.get("m"), mx, hi.get("m"), len(ties), av, bw))
+    out.extend(_bars3p6_probs("PC 1400", r.get("sumBars"), r.get("avgRowBar")))
+    if r.get("barsClosedVis") != 0 or r.get("listOpen0") is not False or r.get("togExp0") != "false":
+        bad("기본(닫힘) 상태에서 월별 막대가 보이거나 아코디언 상태가 닫힘이 아닙니다(보임 %s · open %s · aria %s)" % (r.get("barsClosedVis"), r.get("listOpen0"), r.get("togExp0")))
+    if r.get("barsOpenVis") != 13:
+        bad("아코디언을 열면 12개월 + 맨 아래 평균까지 13칸이어야 하는데 %s칸입니다" % r.get("barsOpenVis"))
+    if r.get("listOpen1") is not True or r.get("togExp1") != "true":
+        bad("아코디언을 눌렀는데 열림 상태가 아닙니다(open %s · aria %s)" % (r.get("listOpen1"), r.get("togExp1")))
+    avgt = r.get("avgRowTxt") or ""
+    if "평균 낙찰가율" not in avgt or "81%" not in avgt:
+        bad("아코디언 맨 아래 13번째 칸이 «평균 낙찰가율 81%»가 아닙니다: %s" % avgt)
+    allo = r.get("barsOpenAll") or []
+    if len(allo) != 13 or "평균 낙찰가율" not in (allo[-1] if allo else ""):
+        bad("아코디언 13칸의 맨 아래 칸이 평균 낙찰가율이 아닙니다(%d칸)" % len(allo))
+
+    bts = r.get("memoBtns") or []
+    if len(bts) != 5:
+        bad("5번 자리 버튼이 인쇄·PDF·이메일·팩스·문자 5개가 아닙니다(%d개: %s)" % (len(bts), bts))
+    else:
+        for want in ("인쇄", "PDF", "이메일", "팩스", "문자"):
+            if not any(want in x for x in bts):
+                bad("5번 자리 버튼에 «%s»가 없습니다: %s" % (want, bts))
+    if r.get("hasOldAddon"):
+        bad("부가서비스 구역 글씨가 아직 화면에 남아 있습니다")
+    if r.get("hasOldConsult"):
+        bad("«상담신청» 버튼이 아직 남아 있습니다")
+    if r.get("hasOldActbar"):
+        bad("옛 큰 아이콘 버튼 줄(.v15-actbar)이 아직 화면에 있습니다")
+    secs = r.get("secV") or []
+    if not any(x.startswith("Ⅴ.") and "인쇄" in x for x in secs):
+        bad("아코디언 순서: Ⅴ번 자리에 인쇄·PDF·이메일·팩스·문자 구역이 안 옵니다: %s" % secs)
+    if any("Ⅵ" in x for x in secs):
+        bad("Ⅵ번 구역이 아직 남아 있습니다: %s" % secs)
+    mh = r.get("memoH")
+    mbh = r.get("memoBtnMaxH")
+    if mh is None or mh > 90:
+        bad("5번 자리 메모 박스가 작게 축소되지 않았습니다(높이 %spx)" % mh)
+    if mbh is None or mbh > 42:
+        bad("5번 자리 버튼 높이가 작은 메모 박스 스타일이 아닙니다(최대 %.0fpx)" % float(mbh or 0))
+
+    kf = r.get("kf")
+    if not kf:
+        bad("따라오는 «카카오톡 상담하기» 버튼(#v16-kfloat)이 없습니다")
+    else:
+        if not kf.get("inRoot"):
+            bad("«카카오톡 상담하기» 버튼이 3페이지(#v16-root) 안에 있지 않습니다")
+        if "카카오톡" not in (kf.get("txt") or "") or "상담하기" not in (kf.get("txt") or ""):
+            bad("따라오는 버튼 글씨가 «카카오톡 상담하기»가 아닙니다: %s" % kf.get("txt"))
+        if kf.get("pos") != "fixed":
+            bad("따라오는 «카카오톡 상담하기» 버튼이 fixed 가 아닙니다(%s)" % kf.get("pos"))
+        if "open.kakao.com" not in (kf.get("href") or "") or kf.get("target") != "_blank":
+            bad("«카카오톡 상담하기» 링크가 카카오 오픈채팅 새 창이 아닙니다(%s · %s)" % (kf.get("href"), kf.get("target")))
+        if abs(float(r.get("kfTopScroll", -999)) - float(kf.get("top0", 0))) > 1.0:
+            bad("스크롤을 내리면 «카카오톡 상담하기» 버튼이 화면에 붙어 따라오지 않습니다(처음 %s → 스크롤 뒤 %s)" % (kf.get("top0"), r.get("kfTopScroll")))
+        if r.get("kfPosScroll") != "fixed" or r.get("kfPosUp") != "fixed":
+            bad("스크롤 내림·올림 때 «카카오톡 상담하기» 버튼 position 이 fixed 가 아닙니다(내림 %s · 올림 %s)" % (r.get("kfPosScroll"), r.get("kfPosUp")))
+        if abs(float(r.get("kfTopUp", -999)) - float(kf.get("top0", 0))) > 1.0 or abs(float(r.get("kfLeftScroll", -999)) - float(kf.get("left0", 0))) > 1.0 or abs(float(r.get("kfLeftUp", -999)) - float(kf.get("left0", 0))) > 1.0:
+            bad("스크롤 내림·올림 때 «카카오톡 상담하기» 버튼 위치가 화면에 고정되지 않았습니다(처음 top %s · 내림 top %s · 올림 top %s)" % (kf.get("top0"), r.get("kfTopScroll"), r.get("kfTopUp")))
+    return out
+
+
+def search_result3p6(ctx):
+    """3페이지 6건 수정 — 대출이자 (1년 기준) 기본·투자 기간 명칭/직접 입력·왼쪽 ％ 삭제·입찰보증금 스티키·낙찰가율 3줄+아코디언 13칸·5번 자리 작은 메모 박스(인쇄·PDF·이메일·팩스·문자)·따라오는 카톡 버튼을 PC 1400·모바일 390에서 잰다."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        _get_page(path)
+    except Exception as e:
+        return [("3페이지 6건", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    mp = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(1000)
+        ok = pg.evaluate(_LED_OPEN_JS)
+        if ok != "ok":
+            return out + [("3페이지 6건", "2025타경22180 화면을 열지 못했습니다(%s)" % ok)]
+        pg.wait_for_timeout(500)
+        r = pg.evaluate(_RESULT3P6_JS)
+        out.extend(_result3p6_probs(r, ctx))
+        kfr = r.get("kf") or {}
+        _note(ctx, "3페이지 6건(PC 1400): 따라오는 카톡 버튼 %s×%spx · position %s · top %s(스크롤 700 뒤 %s · 올림 200 뒤 %s) · 글씨 %s" % (kfr.get("w0"), kfr.get("h0"), kfr.get("pos"), kfr.get("top0"), r.get("kfTopScroll"), r.get("kfTopUp"), kfr.get("fs")))
+        pg.emulate_media(media="print")
+        pdisp = pg.evaluate("() => { const e = document.getElementById('v16-kfloat'); return e ? getComputedStyle(e).display : null; }")
+        pg.emulate_media(media="screen")
+        if pdisp != "none":
+            out.append(("3페이지 6건", "@media print 인쇄에서 «카카오톡 상담하기» 버튼이 숨겨지지 않았습니다(display %s)" % pdisp))
+        sv = pg.evaluate("() => { try { goScreen('search_screen'); } catch (e) { return -9; } const k = document.getElementById('v16-kfloat'); return k ? k.getClientRects().length : -1; }")
+        if sv != 0:
+            out.append(("3페이지 6건", "1·2페이지(검색 화면)로 가면 따라오는 카톡 버튼이 아직 보입니다(사각형 %s개)" % sv))
+        if errs:
+            out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        pg.close()
+        pg = None
+
+        mp = _BROWSER.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        merrs = []
+        mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
+        mp.on("pageerror", lambda e: merrs.append("pageerror: " + str(e)))
+        mp.goto(url, wait_until="load")
+        mp.wait_for_timeout(1000)
+        okm = mp.evaluate(_LED_OPEN_JS)
+        if okm != "ok":
+            out.append(("모바일", "2025타경22180 화면을 열지 못했습니다(%s)" % okm))
+        else:
+            mp.wait_for_timeout(500)
+            m = mp.evaluate(_RESULT3P6_MOB_JS)
+            if m.get("err"):
+                out.append(("모바일", m["err"]))
+            else:
+                if m.get("docSW", 0) > m.get("docCW", 0) + 1:
+                    out.append(("모바일", "화면에서 가로로 넘칩니다(문서 %s > 창 %s)" % (m.get("docSW"), m.get("docCW"))))
+                if m.get("memoMissing"):
+                    out.append(("모바일", "5번 자리 메모 박스가 없습니다"))
+                else:
+                    if (m.get("memoH") or 0) > 150:
+                        out.append(("모바일", "5번 자리 메모 박스가 너무 큽니다(%.0fpx)" % m.get("memoH")))
+                    if m.get("memoOut"):
+                        out.append(("모바일", "5번 자리 메모 박스 버튼이 밖으로 넘칩니다(%s개)" % m.get("memoOut")))
+                    if (m.get("memoSw") or 0) > (m.get("memoCw") or 0) + 1:
+                        out.append(("모바일", "5번 자리 메모 박스 안에서 가로 넘침"))
+                if m.get("sumOut") or (m.get("sumSw") or 0) > (m.get("sumCw") or 0) + 1:
+                    out.append(("모바일", "낙찰가율 요약 3줄이 화면 밖으로 넘칩니다"))
+                out.extend(_bars3p6_probs("모바일 390", m.get("sumBars"), m.get("avgRowBar")))
+                if m.get("barsClosedVis") != 0 or m.get("barsOpenVis") != 13:
+                    out.append(("모바일", "낙찰가율 아코디언 칸 수가 다릅니다(닫힘 %s · 열림 %s)" % (m.get("barsClosedVis"), m.get("barsOpenVis"))))
+                if m.get("cresOut"):
+                    out.append(("모바일", "투자 기간 입력 줄 칸이 밖으로 넘칩니다(%s개)" % m.get("cresOut")))
+                if not m.get("custom"):
+                    out.append(("모바일", "투자 기간 직접 입력 칸이 없습니다"))
+                kfm = m.get("kf")
+                if m.get("kfMissing") or not kfm or not kfm.get("vis"):
+                    out.append(("모바일", "따라오는 «카카오톡 상담하기» 버튼이 모바일에서 안 보입니다"))
+                else:
+                    if kfm.get("r", 0) > kfm.get("iw", 0) + 1 or kfm.get("b", 0) > kfm.get("ih", 0) + 1 or kfm.get("l", 0) < -1:
+                        out.append(("모바일", "«카카오톡 상담하기» 버튼이 화면 밖으로 벗어납니다(%s)" % kfm))
+                    if kfm.get("pos") != "fixed":
+                        out.append(("모바일", "«카카오톡 상담하기» 버튼이 모바일에서 position: fixed 가 아닙니다(%s)" % kfm.get("pos")))
+                    if float(kfm.get("w") or 0) > 122 or float(kfm.get("h") or 0) > 36:
+                        out.append(("모바일", "«카카오톡 상담하기» 버튼이 축소 기준을 넘습니다(%.1f×%.1fpx · 너비 122px·높이 36px 이하)" % (float(kfm.get("w") or 0), float(kfm.get("h") or 0))))
+                    if float(kfm.get("w") or 0) < 100 or float(kfm.get("h") or 0) < 28:
+                        out.append(("모바일", "«카카오톡 상담하기» 버튼이 너무 작아졌습니다(%.1f×%.1fpx)" % (float(kfm.get("w") or 0), float(kfm.get("h") or 0))))
+                    try:
+                        fsz = float(str(kfm.get("fs") or "0").replace("px", ""))
+                    except Exception:
+                        fsz = 0.0
+                    if not (11.4 <= fsz <= 12.6):
+                        out.append(("모바일", "«카카오톡 상담하기» 버튼 글씨 크기가 11.5~12px 범위가 아닙니다(%spx)" % kfm.get("fs")))
+                    if not (kfm.get("icW") or 0) or float(kfm.get("icW") or 0) > 20:
+                        out.append(("모바일", "«카카오톡 상담하기» 아이콘이 비례 축소되지 않았습니다(%.1fpx)" % float(kfm.get("icW") or 0)))
+                    for sname, skey in (("스크롤 내림 600", "kfScroll"), ("더 내림 1600", "kfScroll2"), ("스크롤 올림 200", "kfScrollUp")):
+                        sk = m.get(skey) or {}
+                        if sk.get("pos") != "fixed":
+                            out.append(("모바일", "%s 때 «카카오톡 상담하기» 버튼이 fixed 가 아닙니다(%s)" % (sname, sk.get("pos"))))
+                        if abs(float(sk.get("t", -999)) - float(kfm.get("t") or 0)) > 1.0 or abs(float(sk.get("l", -999)) - float(kfm.get("l") or 0)) > 1.0:
+                            out.append(("모바일", "%s 때 «카카오톡 상담하기» 버튼이 화면에 붙어 따라오지 않습니다(처음 %.1f,%.1f → %s %.1f,%.1f)" % (sname, float(kfm.get("l") or 0), float(kfm.get("t") or 0), sname, float(sk.get("l") or 0), float(sk.get("t") or 0))))
+                if m.get("on0") != [12]:
+                    out.append(("모바일", "처음 선택된 투자 기간이 1년이 아닙니다(%s)" % m.get("on0")))
+                if m.get("pinKeys") != ["입찰일", "입찰보증금"]:
+                    out.append(("모바일", "고정 표 마지막 칸이 입찰일·입찰보증금이 아닙니다(%s)" % m.get("pinKeys")))
+                _note(ctx, "3페이지 6건(모바일 390): 5번 자리 메모 박스 %.0fpx · 낙찰가율 아코디언 0/13칸 · 따라오는 카톡 버튼 %s · %.1f×%.1fpx(글씨 %s · 아이콘 %.0fpx · position %s · 스크롤 600/1600/200 뒤 top %.1f/%.1f/%.1f) · 콘솔 오류 %d건" % (float(m.get("memoH") or 0), ("보임" if (kfm and kfm.get("vis")) else "안 보임"), float((kfm or {}).get("w") or 0), float((kfm or {}).get("h") or 0), (kfm or {}).get("fs"), float((kfm or {}).get("icW") or 0), (kfm or {}).get("pos"), float((m.get("kfScroll") or {}).get("t") or 0), float((m.get("kfScroll2") or {}).get("t") or 0), float((m.get("kfScrollUp") or {}).get("t") or 0), len(merrs)))
+            mp.emulate_media(media="print")
+            mpdisp = mp.evaluate("() => { const e = document.getElementById('v16-kfloat'); return e ? getComputedStyle(e).display : null; }")
+            mp.emulate_media(media="screen")
+            if mpdisp != "none":
+                out.append(("모바일", "@media print 인쇄에서 «카카오톡 상담하기» 버튼이 숨겨지지 않았습니다(display %s)" % mpdisp))
+            msv = mp.evaluate("() => { try { goScreen('search_screen'); } catch (e) { return -9; } const k = document.getElementById('v16-kfloat'); return k ? k.getClientRects().length : -1; }")
+            if msv != 0:
+                out.append(("모바일", "1·2페이지(검색 화면)로 가면 따라오는 카톡 버튼이 모바일에서 아직 보입니다(사각형 %s개)" % msv))
+            if merrs:
+                out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
+    except Exception as e:
+        out.append(("3페이지 6건", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        for p in (pg, mp):
+            try:
+                if p is not None:
+                    p.close()
+            except Exception:
+                pass
+    return out
 
 
 _TEN_OPEN_JS = """(cid) => {
@@ -7688,6 +8251,7 @@ FUNCS = {
     "search_works": (search_works, True),
     "search_ledDash": (search_ledDash, True),
     "search_incomeCalc": (search_incomeCalc, True),
+    "search_result3p6": (search_result3p6, True),
     "search_tenantNewForm": (search_tenantNewForm, True),
     "search_cartTenantExamples": (search_cartTenantExamples, True),
     "search_unregExclForm": (search_unregExclForm, True),

@@ -5841,6 +5841,61 @@ html { background: var(--bg); }
 #v16-root .v16sim-resk { font-size: 14.4px; font-weight: 800; color: #16150F; letter-spacing: -0.02em; }
 #v16-root .v16sim-resv { margin-left: auto; white-space: nowrap; font-size: 22px; font-weight: 900; color: #1D4ED8; font-variant-numeric: tabular-nums; line-height: 1.1; }
 #v16-root .v16sim-resv .v16sim-u { font-size: 14px; font-weight: 800; color: #1D4ED8; }
+#v16-root .v16sim-cres { gap: 6px; }
+#v16-root .v16sim-cin { display: flex; align-items: baseline; justify-content: flex-end; gap: 2px; flex: 1 1 70px; min-width: 0; margin-left: auto; }
+#v16-root .v16sim-cin .v16sim-in { flex: 0 1 110px; width: 110px; font-size: 13.2px; text-align: right; }
+#v16-root .v16sim-cin .v16sim-in::placeholder { font-size: 11px; }
+
+#v16-root .b16-sum { display: grid; gap: 0; margin: 0 0 7px; }
+#v16-root .b16-srow { display: grid; grid-template-columns: 96px minmax(0, 1fr) 52px; align-items: center; column-gap: 9px; padding: 5px 0; border-bottom: 1px solid #ECE7DC; }
+#v16-root .b16-srow:last-child { border-bottom: 0; }
+#v16-root .b16-srow .m.b16-km { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.25; }
+#v16-root .b16-k { font-size: 12.6px; font-weight: 800; color: #16150F; letter-spacing: -0.02em; white-space: nowrap; }
+#v16-root .b16-m { font-size: 11px; font-weight: 700; color: #6B6455; white-space: nowrap; }
+#v16-root .b16-srow[data-k="avg"] .fill { background: linear-gradient(90deg, #A995E0 0%, #6B4BC0 100%); }
+#v16-root .b16-srow[data-k="max"] .fill { background: linear-gradient(90deg, #F0A99F 0%, #C0392B 100%); }
+#v16-root .b16-tog { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 5px; margin: 2px 0 0; padding: 5px 12px; border: 1px solid #C5CFDD; border-radius: 999px; background: #F7FAFF; color: #1B4D9B; font: inherit; font-size: 12.2px; font-weight: 800; line-height: 1.3; cursor: pointer; }
+#v16-root .b16-tog:hover { background: #EAF1FC; }
+#v16-root .b16-list { display: none; margin: 8px 0 0; padding: 7px 0 0; border-top: 1px solid #E9E4DA; }
+#v16-root .b16-list.open { display: block; }
+#v16-root .v15-bar.b16-avg { grid-template-columns: 88px minmax(0, 1fr) 52px; margin-top: 4px; padding-top: 6px; border-top: 1px solid #E9E4DA; }
+#v16-root .v15-bar.b16-avg .m { font-size: 11.4px; }
+#v16-root .v15-bar.b16-avg .fill { background: linear-gradient(90deg, #A995E0 0%, #6B4BC0 100%); }
+
+#v16-root .v16memo { margin: 10px 0 0; padding: 8px 12px 9px; border: 1px solid var(--v16-line); border-radius: 11px; background: #FFFFFF; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+#v16-root .v16memo-t { margin-right: 2px; font-size: 12px; font-weight: 900; color: #596374; letter-spacing: -0.01em; white-space: nowrap; }
+#v16-root .v16memo-b { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 6px 12px; border: 1px solid #C5CFDD; border-radius: 8px; background: #F7FAFF; color: #1B4D9B; font: inherit; font-size: 12.4px; font-weight: 800; line-height: 1.2; cursor: pointer; white-space: nowrap; }
+#v16-root .v16memo-b:hover { background: #EAF1FC; }
+#v16-root .v16memo-b.pri { background: var(--v16-navy); border-color: var(--v16-navy); color: #FFFFFF; }
+#v16-root .v16memo-b.pri:hover { background: #16314F; }
+
+#v16-root .v16-kfloat { position: fixed; right: 0; top: 120px; z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 66px; padding: 9px 4px 8px; background: #FEE500; color: #191600; text-decoration: none; border-radius: 14px 0 0 14px; box-shadow: 0 8px 22px rgba(0,0,0,.24); font-size: 10.4px; font-weight: 900; line-height: 1.2; letter-spacing: -.03em; text-align: center; }
+#v16-root .v16-kfloat:hover { background: #FFEB3B; }
+#v16-root .v16-kfloat .kf-ic { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #191600; }
+#v16-root .v16-kfloat .kf-ic svg { display: block; }
+#v16-root .v16-kfloat .kf-tx { white-space: nowrap; }
+@media (max-width: 1099px) {
+  #v16-root .v16-kfloat { top: auto; bottom: 14px; right: 8px; flex-direction: row; border-radius: 999px; width: auto; padding: 7px 5px 7px 4px; font-size: 11.5px; letter-spacing: -.05em; gap: 2px; }
+  #v16-root .v16-kfloat .kf-ic { width: 18px; height: 18px; }
+  #v16-root .v16-kfloat .kf-ic svg { width: 12px; height: 12px; }
+  #v16-root .v16-kfloat .kf-tx br { display: none; }
+}
+@media (max-width: 640px) {
+  #v16-root .v16sim-cin { flex: 1 1 80px; }
+  #v16-root .v16sim-cin .v16sim-in { flex-basis: 86px; width: 86px; font-size: 11.8px; }
+  #v16-root .v16sim-cin .v16sim-in::placeholder { font-size: 10px; }
+  #v16-root .b16-k { font-size: 11.8px; }
+  #v16-root .b16-srow { grid-template-columns: 84px minmax(0, 1fr) 44px; column-gap: 7px; }
+  #v16-root .b16-tog { font-size: 11.4px; }
+  #v16-root .v15-bar.b16-avg { grid-template-columns: 80px minmax(0, 1fr) 48px; }
+  #v16-root .v15-bar.b16-avg .m { font-size: 10.6px; }
+  #v16-root .v16memo { padding: 7px 9px 8px; gap: 5px; }
+  #v16-root .v16memo-t { font-size: 11px; }
+  #v16-root .v16memo-b { padding: 5px 9px; font-size: 11.4px; }
+}
+@media print {
+  #v16-root .v16-kfloat { display: none !important; }
+}
 
 @media (max-width: 860px) {
   #v16-root .v16sim-grid { grid-template-columns: minmax(0, 1fr); }
@@ -21379,15 +21434,29 @@ function removeBatchCase(uid, ev) {
       rows.push({ m: yy + '.' + String(mm).padStart(2, '0'), v: CLAMP(v, 55, 98) });
     }
     var mx = Math.max.apply(null, rows.map(function (r) { return r.v; }));
+    var mn = Math.min.apply(null, rows.map(function (r) { return r.v; }));
     var sum = rows.reduce(function (a, b) { return a + b.v; }, 0);
     var avg = Math.round(sum / rows.length);
+    var lo = rows[0], hi = rows[0];
+    rows.forEach(function (r) { if (r.v <= mn) lo = r; if (r.v >= mx) hi = r; });
     var out = '<div class="v15-bars" id="v15-bars">';
+    out += '<div class="b16-sum" id="b16-sum">' +
+      '<div class="v15-bar b16-srow" data-k="min" data-v="' + mn + '"><span class="m b16-km"><span class="b16-k">최저 낙찰가율</span><span class="b16-m">' + lo.m + '</span></span><span class="tr"><i class="fill" style="width:' + (mn / mx * 100).toFixed(1) + '%"></i></span><span class="pct" id="b16-min">' + mn + '%</span></div>' +
+      '<div class="v15-bar b16-srow" data-k="max" data-v="' + mx + '"><span class="m b16-km"><span class="b16-k">최고 낙찰가율</span><span class="b16-m">' + hi.m + '</span></span><span class="tr"><i class="fill" style="width:100.0%"></i></span><span class="pct" id="b16-max">' + mx + '%</span></div>' +
+      '<div class="v15-bar b16-srow" data-k="avg" data-v="' + avg + '"><span class="m b16-km"><span class="b16-k">평균 낙찰가율</span><span class="b16-m">12개월</span></span><span class="tr"><i class="fill" style="width:' + (avg / mx * 100).toFixed(1) + '%"></i></span><span class="pct" id="b16-avg">' + avg + '%</span></div>' +
+      '</div>';
+    out += '<button type="button" class="b16-tog" id="b16-tog" aria-expanded="false" aria-controls="b16-list" onclick="v16BarsTog(this)">월별 낙찰가율 12개월 모두 보기 ▾</button>';
+    out += '<div class="b16-list" id="b16-list">';
     rows.forEach(function (r) {
-      var hi = r.v >= avg + 6;
-      out += '<div class="v15-bar' + (hi ? ' hi' : '') + '"><span class="m">' + r.m + '</span>' +
+      var hiB = r.v >= avg + 6;
+      out += '<div class="v15-bar' + (hiB ? ' hi' : '') + '" data-m="' + r.m + '" data-v="' + r.v + '"><span class="m">' + r.m + '</span>' +
         '<span class="tr"><i class="fill" style="width:' + (r.v / mx * 100).toFixed(1) + '%"></i></span>' +
         '<span class="pct">' + r.v + '%</span></div>';
     });
+    out += '<div class="v15-bar b16-avg" data-k="avg"><span class="m">평균 낙찰가율</span>' +
+      '<span class="tr"><i class="fill" style="width:' + (avg / mx * 100).toFixed(1) + '%"></i></span>' +
+      '<span class="pct">' + avg + '%</span></div>';
+    out += '</div>';
     out += '<p class="v15-barfoot">가로 막대 = 월별 낙찰가율(최저매각가 대비 낙찰가). 12개월 평균 <b>' + avg + '%</b> · 최고 ' + mx + '%. ' +
       '※ 지금은 <b>표본 예시 데이터(프로토타입)</b>이며, 상용화 시 지지옥션 실거래 데이터 연동 후 실제 값으로 표시됩니다. ' +
       '같은 지역·비슷한 물건의 최근 1년 분포를 참고용으로만 보시고, <b>입찰가를 추천하지 않습니다.</b></p>';
@@ -22639,6 +22708,12 @@ function removeBatchCase(uid, ev) {
         '<span class="sm">(' + (s.fail || 0) + '회 유찰 / ' + pctOf(c) + '%)</span>');
     h += cellK('입찰일') + cellV(wd(c.bidDate)) +
       cellK('입찰보증금') + cellV(WON(d.amt) + '<span class="sm">(최저매각가의 ' + ESC(d.pct || '10%') + ')</span>');
+    return h;
+  }
+
+  function restRows(c) {
+    var s = sit(c);
+    var h = '';
     h += cellK('다음입찰일') + cellV(wd(nextBid(c))) +
       cellK('다음최저매각가') + cellV(WON(nextMin(c)) +
         '<span class="sm">(최초대비 ' + Math.round((Number(nextMin(c)) / Number(c.appraisal || 1)) * 100) + '%)</span>');
@@ -22652,13 +22727,6 @@ function removeBatchCase(uid, ev) {
     } catch (e) { dec = ''; }
     h += cellK('낙찰일') + cellV(ESC(c.winDate || '미정')) +
       cellK('매각결정기일') + cellV(dec ? wd(dec) : '-');
-    return h;
-  }
-
-  function restRows(c) {
-    var s = sit(c);
-    
-
     var bf = (s.bcr || s.far)
       ? '<span class="v16-bf"><span class="val w1">' + ESC(s.bcr || '-') + '</span>' +
         '<span class="k">용적률</span><span class="val w2">' + ESC(s.far || '-') + '</span></span>'
@@ -22670,7 +22738,6 @@ function removeBatchCase(uid, ev) {
     if (s.buildable) etc.push('건축 ' + s.buildable);
     if (has(c.checks && c.checks.cond, /농취증|농지취득자격/)) etc.push('농취증 필요');
     if (c.violation) etc.push('위반건축물');
-    var h = '';
     h += cellK('용도지역') + cellV(ESC(s.zone || '미확인')) +
       cellK('건폐율', '', qBtn('far', '건폐율·용적률 설명')) + cellV(bf);
     h += cellK('가능업종', '', qBtn('shop', '가능업종 설명')) + cellV(ESC(s.shop || '미확인')) +
@@ -23488,8 +23555,15 @@ function removeBatchCase(uid, ev) {
   function v16SimDefault(c) {
     var sale = (c && Number(c.appraisal) > 0) ? Number(c.appraisal) : 0;
     return { sale: sale, bid: null, tax: null, deliv: null, repair: null, comm: null,
-      take: v16SimTake(c), other: 0, loan: null, rate: null, period: 6,
+      take: v16SimTake(c), other: 0, loan: null, rate: null, period: 12, cardPeriod: 12,
       def: { sale: true, tax: true, take: true, other: true } };
+  }
+  function v16SimPLabel(p) {
+    if (p === 3) return '3개월';
+    if (p === 6) return '6개월';
+    if (p === 12) return '1년';
+    if (p > 0 && p % 12 === 0) return (p / 12) + '년';
+    return p + '개월';
   }
   function v16SimDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
   function v16SimInt(v) { var d = v16SimDigits(v); return d ? Number(d) : 0; }
@@ -23624,12 +23698,11 @@ function removeBatchCase(uid, ev) {
     v16SimSetText('sim-total', hasBid ? v16SimFmt(r.expense) : D);
     v16SimSetText('sim-total-p', hasBid ? pctOut(r.expense) : D);
     v16SimSetText('sim-profit', hasBid ? v16SimFmt(r.profit) : D);
-    v16SimSetText('sim-profit-p', hasBid ? pctOut(r.profit) : D);
     v16SimSetText('sim-yearint', r.annual === null ? D : v16SimFmt(r.annual));
     v16SimSetText('sim-equity', hasBid ? v16SimFmt(r.equity) : D);
     v16SimSetText('sim-profit2', hasBid ? v16SimFmt(r.profit) : D);
     v16SimSetText('sim-roi', v16SimRoiTxt(r.roi));
-    v16SimSetText('sim-profcap', '② 예상수익 (' + (SIM16_PLABEL[s.period] || '') + ' 이자 반영)');
+    v16SimSetText('sim-profcap', '② 예상수익 (' + v16SimPLabel(s.period) + ' 이자 반영)');
     [3, 6, 12].forEach(function (per) {
       var pr = per === 3 ? r.p3 : per === 6 ? r.p6 : r.p12;
       v16SimSetText('sim-roi-' + per, pr.roi == null ? D : v16SimP1(pr.roi) + '%');
@@ -23700,12 +23773,52 @@ function removeBatchCase(uid, ev) {
     SIM16.rate = v16SimDigits(v) !== '' ? Math.min(100, Math.max(0, v16SimDec(v))) : null;
     v16SimRender('sim-rate');
   };
-  W.v16SimPeriod = function (p) { if (!SIM16) return; if (p !== 3 && p !== 6 && p !== 12) return; SIM16.period = p; v16SimRender(); };
+  W.v16SimPeriod = function (p) {
+    if (!SIM16) return;
+    if (p !== 3 && p !== 6 && p !== 12) return;
+    SIM16.period = p;
+    SIM16.cardPeriod = p;
+    var ci = document.getElementById('sim-custom');
+    if (ci) ci.value = '';
+    v16SimRender();
+  };
+  W.v16SimCustom = function (v) {
+    if (!SIM16) return;
+    var raw = String(v == null ? '' : v).replace(/\s+/g, '');
+    if (!raw) { SIM16.period = SIM16.cardPeriod || 12; v16SimRender('sim-custom'); return; }
+    var yr = /년$|y$/i.test(raw);
+    var num = parseFloat(raw.replace(/[^0-9.]/g, ''));
+    if (!isFinite(num) || num <= 0) { v16SimRender('sim-custom'); return; }
+    var months = Math.round(yr ? num * 12 : num);
+    if (months < 1) months = 1;
+    if (months > 360) months = 360;
+    SIM16.period = months;
+    v16SimRender('sim-custom');
+  };
   W.v16SimFmtEl = function (el) {
     if (!el) return;
     if (v16SimDigits(el.value) === '') { el.value = ''; return; }
     if (el.getAttribute('data-k') === 'pct') el.value = String(Math.round(v16SimDec(el.value) * 100) / 100);
     else el.value = v16SimFmt(v16SimInt(el.value));
+  };
+  W.v16BarsTog = function (btn) {
+    var list = document.getElementById('b16-list');
+    var b = btn || document.getElementById('b16-tog');
+    if (!list || !b) return;
+    var open = !list.classList.contains('open');
+    list.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    b.textContent = open ? '월별 낙찰가율 접기 ▴' : '월별 낙찰가율 12개월 모두 보기 ▾';
+  };
+  W.v16Pdf = function () {
+    try { exportAct('print'); } catch (e) { }
+    setTimeout(function () { try { window.print(); } catch (e) { } }, 700);
+  };
+  W.v16Fax = function () {
+    if (typeof showNotice === 'function') showNotice('팩스 발송은 사무실에서 직접 접수합니다.\n상담은 화면 오른쪽 «카카오톡 상담하기»로 접수해 주세요.', '팩스 안내');
+  };
+  W.v16Sms = function () {
+    if (typeof showNotice === 'function') showNotice('문자 발송은 사무실에서 직접 접수합니다.\n상담은 화면 오른쪽 «카카오톡 상담하기»로 접수해 주세요.', '문자 안내');
   };
   function v16SimInit() {
     if (!SIM16_C) { try { SIM16_C = curCase16(); } catch (e) { } }
@@ -23751,7 +23864,7 @@ function removeBatchCase(uid, ev) {
       var pr = per === 3 ? r.p3 : per === 6 ? r.p6 : r.p12;
       var on = d.period === per;
       return '<button type="button" class="v16sim-pbtn' + (on ? ' is-on' : '') + '" id="sim-b' + per + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="v16SimPeriod(' + per + ')">' +
-        '<span class="v16sim-pb1">' + label + ' 보유<span class="v16sim-chk"> ✓</span></span>' +
+        '<span class="v16sim-pb1">투자 기간 ' + label + '<span class="v16sim-chk"> ✓</span></span>' +
         '<span class="v16sim-pb2">수익률 <b id="sim-roi-' + per + '">' + (pr.roi == null ? D : v16SimP1(pr.roi) + '%') + '</b></span></button>';
     };
     var saleBadge = '<span class="v16sim-badge" id="sim-badge-sale">' + simBadge16('def', 'sim_sale', '예상매도가 기본값 안내') + '</span>';
@@ -23768,7 +23881,7 @@ function removeBatchCase(uid, ev) {
           simRow16('deliv', '인도비용', d, c, { nopct: true }) +
           simRow16('repair', '수리비(인테리어)', d, c, { nopct: true }) +
           '<div class="v16sim-row" data-f="int">' +
-            '<span class="v16sim-k"><span class="v16sim-bul">⊖</span> <span class="v16sim-kl">대출이자</span></span>' +
+            '<span class="v16sim-k"><span class="v16sim-bul">⊖</span> <span class="v16sim-kl">대출이자 (1년 기준)</span></span>' +
             '<span class="v16sim-amt v16sim-out"><b id="sim-int">' + D + '</b><span class="v16sim-u">원</span></span>' +
           '</div>' +
           simRow16('comm', '부동산중개수수료', d, c, {}) +
@@ -23782,14 +23895,13 @@ function removeBatchCase(uid, ev) {
           '<div class="v16sim-sum v16sim-profit" id="v16sim-profitrow">' +
             '<span class="v16sim-k"><span class="v16sim-no">③</span> 예상수익 (① - ②)</span>' +
             '<span class="v16sim-amt v16sim-out"><b id="sim-profit">' + D + '</b><span class="v16sim-u">원</span></span>' +
-            '<span class="v16sim-pct v16sim-out"><b id="sim-profit-p">' + D + '</b><span class="v16sim-u">%</span></span>' +
           '</div>' +
           '<div class="v16sim-warn" id="v16sim-warn">' +
             '<button type="button" class="v16-q v16sim-warnbtn v16sim-red v16sim-blink" data-bub="sim_warn" aria-label="기본값 경고 안내" onclick="v16Bubble(this,event)">⚠</button>' +
             '<span class="v16sim-warnt">회색 숫자는 미리 채워 둔 기본값입니다. 실제와 다를 수 있으니 확인 후 고쳐 주세요.</span>' +
           '</div>' +
-          '<p class="v16sim-note">주) % 칸은 입찰가·부동산중개수수료·지출 계·예상수익만 있고, %↔금액이 서로 자동 계산됩니다. 취득세 등은 입력한 입찰가 기준 세율로 자동 계산됩니다.</p>' +
-          '<p class="v16sim-note">주) 오른쪽 보유기간(3개월·6개월·1년)을 선택하면 왼쪽 대출이자가 해당 기간만큼 자동으로 줄어듭니다.</p>' +
+          '<p class="v16sim-note">주) % 칸은 입찰가·부동산중개수수료·지출 계만 있고, %↔금액이 서로 자동 계산됩니다. 취득세 등은 입력한 입찰가 기준 세율로 자동 계산됩니다.</p>' +
+          '<p class="v16sim-note">주) 오른쪽 투자 기간(3개월·6개월·1년 또는 직접 입력)에 따라 왼쪽 대출이자가 그 기간만큼 자동으로 계산됩니다.</p>' +
         '</section>' +
         '<div class="v16sim-right">' +
           '<section class="v16sim-card v16sim-loan" id="v16sim-loan">' +
@@ -23813,10 +23925,10 @@ function removeBatchCase(uid, ev) {
           '<section class="v16sim-card v16sim-roi" id="v16sim-roi">' +
             '<div class="v16sim-ph"><span id="sim-roi-title">[투자 수익률]</span> <span class="v16sim-pre">(세전 기준)</span></div>' +
             '<div class="v16sim-rrow"><span class="v16sim-lk">① 실투자금 (지출 계 - 대출)</span><span class="v16sim-lv"><b id="sim-equity">' + D + '</b> 원</span></div>' +
-            '<div class="v16sim-rrow"><span class="v16sim-lk" id="sim-profcap">② 예상수익 (' + SIM16_PLABEL[d.period] + ' 이자 반영)</span><span class="v16sim-lv"><b id="sim-profit2">' + D + '</b> 원</span></div>' +
+            '<div class="v16sim-rrow"><span class="v16sim-lk" id="sim-profcap">② 예상수익 (' + v16SimPLabel(d.period) + ' 이자 반영)</span><span class="v16sim-lv"><b id="sim-profit2">' + D + '</b> 원</span></div>' +
             '<div class="v16sim-pbtns">' + pbtn(3, '3개월') + pbtn(6, '6개월') + pbtn(12, '1년') + '</div>' +
-            '<div class="v16sim-res"><span class="v16sim-resk">③ 선택 기간 투자수익률</span><span class="v16sim-resv"><b id="sim-roi">' + D + '</b><span class="v16sim-u">%</span></span></div>' +
-            '<p class="v16sim-note v16sim-taxnote">※ 보유기간별 양도소득세 등 세금은 별도입니다.</p>' +
+            '<div class="v16sim-res v16sim-cres" id="v16sim-cres"><span class="v16sim-resk">투자 기간</span><span class="v16sim-cin"><input type="text" class="v16sim-in" id="sim-custom" value="" placeholder="예: 4개월·2년" aria-label="투자 기간 직접 입력(개월 또는 년)" oninput="v16SimCustom(this.value)"></span><span class="v16sim-resv"><b id="sim-roi">' + D + '</b><span class="v16sim-u">%</span></span></div>' +
+            '<p class="v16sim-note v16sim-taxnote">※ 투자 기간별 양도소득세 등 세금은 별도입니다.</p>' +
           '</section>' +
         '</div>' +
       '</div>' +
@@ -23926,26 +24038,35 @@ function removeBatchCase(uid, ev) {
 
     
     var s3 = '<div class="v16-sec" id="v16-s3">' +
-      secH('Ⅲ', '예상수익 분석', '예상매도가·지출·대출·보유기간에 따라 실투자금과 수익률이 자동 계산됩니다') +
+      secH('Ⅲ', '예상수익 분석', '예상매도가·지출·대출·투자 기간에 따라 실투자금과 수익률이 자동 계산됩니다') +
       simBlock16(c) + '</div>';
     var s4 = '<div class="v16-sec" id="v16-s4">' + secH('Ⅳ', '최근 1년간 낙찰가율', '같은 지역 · 비슷한 물건 · 가로 막대') +
       (VC('bars', c) || '') + '</div>';
-    var s5 = '<div class="v16-sec" id="v16-s5">' + secH('Ⅴ', '부가서비스', '낙찰 전·후에 바로 쓰는 서비스') +
-      (VC('addons', c) || '') + '</div>';
-    var s6 = '<div class="v16-sec" id="v16-s6">' + secH('Ⅵ', '인쇄, 이메일, 팩스, 상담신청') +
-      (VC('actbar') || '') +
+    var s5 = '<div class="v16-sec" id="v16-s5">' + secH('Ⅴ', '인쇄 · PDF · 이메일 · 팩스 · 문자') +
+      '<div class="v16memo" id="v16memo">' +
+        '<span class="v16memo-t">보내기</span>' +
+        '<button type="button" class="v16memo-b pri" id="v16m-print" onclick="exportAct(\'print\')">🖨️ 인쇄</button>' +
+        '<button type="button" class="v16memo-b" id="v16m-pdf" onclick="v16Pdf()">📄 PDF</button>' +
+        '<button type="button" class="v16memo-b" id="v16m-email" onclick="exportAct(\'email\')">✉️ 이메일</button>' +
+        '<button type="button" class="v16memo-b" id="v16m-fax" onclick="v16Fax()">📠 팩스</button>' +
+        '<button type="button" class="v16memo-b" id="v16m-sms" onclick="v16Sms()">📱 문자</button>' +
+      '</div>' +
       '<p class="v16-foot-note">※ 본 리포트는 참고용 권리분석 자료이며, 최종 입찰 전 등기부등본·매각물건명세서 재열람과 현장 직접 확인이 필요합니다.<br>' +
       '조회 기준일시 ' + ESC(VC('stamp') || '') + ' · 공적 공부 및 매각물건명세서 기준(대법원 경매정보·국토교통부 건축물대장)</p>' +
       '</div>';
 
+    var kfloat = '<a class="v16-kfloat no-print" id="v16-kfloat" href="' + KAKAO_URL + '" target="_blank" rel="noopener" aria-label="카카오톡 상담하기">' +
+      '<span class="kf-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#FEE500" d="M12 3.2c-5.1 0-9.2 3.2-9.2 7.1 0 2.5 1.5 4.7 3.8 6.1l-.9 3.5c-.1.3.2.5.5.3l4.1-2.4c.6.1 1.1.2 1.7.2 5.1 0 9.2-3.2 9.2-7.1S17.1 3.2 12 3.2z"/></svg></span>' +
+      '<span class="kf-tx">카카오톡 <br>상담하기</span></a>';
+
     var lockBadge = locked
-      ? '<div class="v16-lockbadge">🔒 무료 고객은 <b>[주의사항] 신호등 개수까지만</b> 공개됩니다. Ⅱ~Ⅵ 상세는 유료 분석 후 열립니다.' +
+      ? '<div class="v16-lockbadge">🔒 무료 고객은 <b>[주의사항] 신호등 개수까지만</b> 공개됩니다. Ⅱ~Ⅴ 상세는 유료 분석 후 열립니다.' +
         '<button type="button" class="btn primary sm" style="margin-left:auto;" onclick="openModal(\'modal-pay\')">유료 결제하고 바로 보기</button></div>'
       : '';
 
     return '<div id="v16-root" data-locked="' + (locked ? '1' : '0') + '">' +
       kakaoBand16(c) + docbar16(c) + s1 + mid + lockBadge +
-      '<div class="v16-zone' + (locked ? ' v16-locked' : '') + '" id="v16-zone">' + s2 + s3 + s4 + s5 + s6 + '</div>' +
+      '<div class="v16-zone' + (locked ? ' v16-locked' : '') + '" id="v16-zone">' + s2 + s3 + s4 + s5 + '</div>' + kfloat +
       '</div>';
   }
 
