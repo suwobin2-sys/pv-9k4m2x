@@ -3006,6 +3006,352 @@ def search_kakaoScroll(ctx):
     return out
 
 
+_KF_DF_OWNER_OPEN_JS = """() => {
+  try {
+    var r = RECS.find(function (x) { return x.code && x.code.length > 2; });
+    if (!r) r = RECS[0];
+    if (!r) return 'none';
+    openCase(r);
+    return r.case_no;
+  } catch (e) { return 'err:' + String(e).slice(0, 120); }
+}"""
+
+_KF_DF_RECT_JS = """(sel) => {
+  var e = document.querySelector(sel);
+  if (!e) return null;
+  var r = e.getBoundingClientRect();
+  var cs = getComputedStyle(e);
+  return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height,
+    vis: e.getClientRects().length > 0, disp: cs.display, cls: String(e.className || ''),
+    pe: cs.pointerEvents};
+}"""
+
+_KF_DF_STATE_JS = """() => {
+  try { return JSON.parse(localStorage.getItem('pkh_kakao_float_v1') || 'null'); } catch (e) { return 'err'; }
+}"""
+
+_KF_DF_TXT_JS = """(sel) => {
+  var e = document.querySelector(sel + ' .kf-tx');
+  if (!e) return null;
+  var c = getComputedStyle(e);
+  var r = e.getBoundingClientRect();
+  return {disp: c.display, w: r.width, h: r.height};
+}"""
+
+_KF_DF_PRINT_JS = """(a) => {
+  var f = function (e) { if (!e) return null; return {d: getComputedStyle(e).display, n: e.getClientRects().length, w: e.getBoundingClientRect().width}; };
+  return {e: f(document.querySelector(a[0])), m: f(document.querySelector(a[1]))};
+}"""
+
+
+def _kf_df_static_probs(txt, kind):
+    """카카오톡 버튼 드래그 이동·접기(펼치기) 구현의 정적 확인 — 권리분석·소유자 두 화면."""
+    out = []
+    flat = txt.replace(" ", "")
+    if kind == "owner":
+        nm = "카카오톡 버튼(.kakao-float)"
+        need = {
+            "접기 단추(.kf-min)와 이름(kakao-float-min)": ('class="kf-min" id="kakao-float-min"' in txt),
+            "접힘 규칙(.kakao-float.kf-collapsed)": (".kakao-float.kf-collapsed" in txt),
+            "드래그 중 규칙(.kakao-float.kf-drag)": (".kakao-float.kf-drag" in txt),
+            "접기 단추 규칙(.kf-min)": (".kakao-float .kf-min" in txt),
+        }
+    else:
+        nm = "카카오톡 버튼(#v16-kfloat)"
+        need = {
+            "접기 단추(.kf-min)와 이름(v16-kfloat-min)": ('class="kf-min no-print" id="v16-kfloat-min"' in txt),
+            "접힘 규칙(.v16-kfloat.kf-collapsed)": (".v16-kfloat.kf-collapsed" in txt),
+            "드래그 중 규칙(.v16-kfloat.kf-drag)": (".v16-kfloat.kf-drag" in txt),
+            "접기 단추 규칙(.kf-min)": (".v16-kfloat .kf-min" in txt),
+        }
+    need.update({
+        "접힘 때 글씨 숨김(.kf-collapsed .kf-tx)": ("kf-collapsed .kf-tx" in txt),
+        "접기·펼치기 이름(aria-label·aria-expanded)": (('aria-label="카카오톡 버튼 접기"' in txt) and ("aria-expanded" in txt)),
+        "저장소 키(pkh_kakao_float_v1)와 읽기·쓰기": (("pkh_kakao_float_v1" in txt) and ("localStorage.getItem" in txt) and ("localStorage.setItem" in txt)),
+        "포인터 끌기(pointerdown·pointermove·pointerup)": all(x in txt for x in ("pointerdown", "pointermove", "pointerup")),
+        "포인터 붙잡기(setPointerCapture)": ("setPointerCapture" in txt),
+        "이동 거리 임계값(6px)": ("Math.sqrt(dx*dx+dy*dy)<6" in flat),
+        "터치에서 끌기(touch-action:none)": ("touch-action:none" in flat),
+        "글자 선택 막기(user-select:none)": ("user-select:none" in flat),
+        "링크 기본 끌기 막기(draggable=false)": ('draggable="false"' in txt),
+        "링크 기본 동작 막기(dragstart)": ("dragstart" in txt),
+        "클릭 오작동 막기(preventDefault)": ("preventDefault" in txt),
+    })
+    for k, ok in need.items():
+        if not ok:
+            out.append(("전체", "%s 드래그·접기 구현이 빠졌습니다 — %s" % (nm, k)))
+    return out
+
+
+def _kf_df_check(ctx, kind):
+    """카카오톡 상담하기 버튼 — 드래그 이동·접기(펼치기)·상태 유지·클릭 상담 열기를 PC·모바일에서 실측."""
+    txt = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    out = _kf_df_static_probs(txt, kind)
+    label = "권리분석 화면" if kind == "search" else "소유자 화면"
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    sel = "#v16-kfloat" if kind == "search" else "#kakao-float"
+    msel = "#v16-kfloat-min" if kind == "search" else "#kakao-float-min"
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("전체", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    for tag, w, h, mob in (("PC 1400", 1400, 900, False), ("모바일 390", 390, 844, True)):
+        pg = None
+        try:
+            pg = _BROWSER.new_page(viewport={"width": w, "height": h}, is_mobile=mob, has_touch=mob)
+            errs = []
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+            pg.route("https://open.kakao.com/**", lambda route: route.fulfill(status=200, content_type="text/html", body="<html><body>ok</body></html>"))
+
+            def bad(msg):
+                out.append((tag, "[%s] %s" % (label, msg)))
+
+            def rect(s):
+                return pg.evaluate(_KF_DF_RECT_JS, s)
+
+            def state():
+                return pg.evaluate(_KF_DF_STATE_JS)
+
+            def close_extra():
+                extra = pg.context.pages[1:]
+                for p in extra:
+                    try:
+                        p.close()
+                    except Exception:
+                        pass
+                return len(extra)
+
+            def open_screen(reload=False):
+                if reload:
+                    pg.reload(wait_until="load")
+                    pg.wait_for_timeout(800)
+                else:
+                    pg.goto(url, wait_until="load")
+                    pg.wait_for_timeout(900)
+                if kind == "search":
+                    op = pg.evaluate(_LED_OPEN_JS)
+                else:
+                    op = pg.evaluate(_KF_DF_OWNER_OPEN_JS)
+                    pg.wait_for_timeout(300)
+                    try:
+                        if pg.evaluate("() => { var b = document.getElementById('pv-brief'); return !!b && !b.hidden; }"):
+                            pg.click("#pv-brief-ok", timeout=2500)
+                    except Exception:
+                        pass
+                pg.wait_for_timeout(550)
+                return op
+
+            op = open_screen(False)
+            if op in (None, "none", "case_not_found") or str(op).startswith("err"):
+                bad("사건 화면을 열지 못했습니다(%s)" % op)
+                continue
+            r0 = rect(sel)
+            m0 = rect(msel)
+            if not r0 or not r0["vis"]:
+                bad("처음에 카카오톡 버튼이 보이지 않습니다")
+                continue
+            if not (100 <= r0["t"] <= 130):
+                bad("처음 카카오톡 버튼 top 이 110~120px 범위가 아닙니다(%.1fpx)" % r0["t"])
+            if not m0 or not m0["vis"] or m0["w"] < 14 or m0["h"] < 14:
+                bad("접기 단추(−)가 버튼 모서리에 보이지 않습니다(%s)" % (m0,))
+                continue
+            if m0["w"] > 34 or m0["h"] > 34:
+                bad("접기 단추가 너무 큽니다(%.1fx%.1fpx · 34px 이하 기대)" % (m0["w"], m0["h"]))
+            if m0 and (m0["l"] < -0.5 or m0["t"] < -0.5 or m0["r"] > w + 0.5 or m0["b"] > h + 0.5):
+                bad("접기 단추가 화면 밖으로 벗어납니다(%s)" % (m0,))
+            if state() is not None:
+                bad("처음 열었는데 저장소에 이전 위치·접기 상태가 남아 있습니다(%s)" % (state(),))
+
+            cx = r0["l"] + r0["w"] * 0.55
+            cy = r0["t"] + r0["h"] * 0.62
+            pop_url = None
+            try:
+                with pg.context.expect_page(timeout=2500) as pi:
+                    pg.mouse.move(cx, cy)
+                    pg.mouse.down()
+                    pg.mouse.move(cx + 3, cy + 2, steps=2)
+                    pg.mouse.up()
+                pop = pi.value
+                pg.wait_for_timeout(80)
+                pop_url = pop.url
+                pop.close()
+            except Exception:
+                pop_url = None
+                close_extra()
+            pg.wait_for_timeout(150)
+            r1 = rect(sel)
+            if not pop_url or "open.kakao.com" not in pop_url:
+                bad("작은 흔들림(3px)은 클릭으로 봐야 하는데 카카오 상담 창이 열리지 않았습니다")
+            if state() is not None:
+                bad("작은 흔들림(3px)에 위치가 저장되었습니다(임계값 6px 밖)")
+            if r1 and (abs(r1["l"] - r0["l"]) > 1 or abs(r1["t"] - r0["t"]) > 1):
+                bad("작은 흔들림(3px)에 버튼이 움직였습니다(%.1f,%.1f → %.1f,%.1f)" % (r0["l"], r0["t"], r1["l"], r1["t"]))
+
+            dx, dy = -120, 60
+            pg.mouse.move(cx, cy)
+            pg.mouse.down()
+            pg.mouse.move(cx + dx, cy + dy, steps=8)
+            pg.mouse.up()
+            pg.wait_for_timeout(250)
+            if close_extra():
+                bad("드래그로 놓았을 때 카카오 상담 창이 함께 열렸습니다(오작동)")
+            rd = rect(sel)
+            st = state()
+            if abs((rd["l"] - r0["l"]) - dx) > 4 or abs((rd["t"] - r0["t"]) - dy) > 4:
+                bad("마우스로 끌어 옮긴 거리만큼 버튼이 이동하지 않았습니다(끌기 %d,%d · 실제 %.1f,%.1f → %.1f,%.1f)" % (dx, dy, r0["l"], r0["t"], rd["l"], rd["t"]))
+            if not isinstance(st, dict) or st.get("moved") != 1:
+                bad("드래그한 위치가 저장소(localStorage)에 저장되지 않았습니다(%s)" % (st,))
+            elif abs(float(st.get("x") or 0) - rd["l"]) > 1.5 or abs(float(st.get("y") or 0) - rd["t"]) > 1.5:
+                bad("저장소의 위치(%s,%s)가 실제 버튼 자리(%.1f,%.1f)와 다릅니다" % (st.get("x"), st.get("y"), rd["l"], rd["t"]))
+
+            pg.evaluate("() => { window.scrollTo(0, document.documentElement.scrollHeight); window.dispatchEvent(new Event('scroll')); }")
+            pg.wait_for_timeout(300)
+            rsc = rect(sel)
+            if abs(rsc["t"] - rd["t"]) > 1.5 or abs(rsc["l"] - rd["l"]) > 1.5:
+                bad("위치를 옮긴 뒤 스크롤하니 고객이 정한 자리를 벗어났습니다(%.1f,%.1f → %.1f,%.1f)" % (rd["l"], rd["t"], rsc["l"], rsc["t"]))
+            pg.evaluate("() => { window.scrollTo(0, 0); window.dispatchEvent(new Event('scroll')); }")
+            pg.wait_for_timeout(250)
+
+            rc = rect(sel)
+            ccx = rc["l"] + rc["w"] * 0.55
+            ccy = rc["t"] + rc["h"] * 0.62
+            pg.mouse.move(ccx, ccy)
+            pg.mouse.down()
+            pg.mouse.move(w + 400, h + 400, steps=8)
+            pg.mouse.up()
+            pg.wait_for_timeout(250)
+            close_extra()
+            rbr = rect(sel)
+            if rbr["r"] > w + 0.6 or rbr["b"] > h + 0.6 or rbr["l"] < 0 or rbr["t"] < 0:
+                bad("오른쪽 아래로 아무리 끌어도 화면 밖으로 나갔습니다(오른쪽 %.1f>%d · 아래 %.1f>%d)" % (rbr["r"], w, rbr["b"], h))
+            if rbr["r"] < w - 2 or rbr["b"] < h - 2:
+                bad("오른쪽 아래 끝까지 끌면 화면 경계에 붙어야 하는데 덜 갔습니다(오른쪽 %.1f · 아래 %.1f · 창 %dx%d)" % (rbr["r"], rbr["b"], w, h))
+
+            gcx = rbr["l"] + rbr["w"] * 0.55
+            gcy = rbr["t"] + rbr["h"] * 0.62
+            pg.mouse.move(gcx, gcy)
+            pg.mouse.down()
+            pg.mouse.move(-300, -300, steps=8)
+            pg.mouse.up()
+            pg.wait_for_timeout(250)
+            close_extra()
+            rtl = rect(sel)
+            mtl = rect(msel)
+            if rtl["l"] < 0 or rtl["t"] < 0:
+                bad("왼쪽 위로 아무리 끌어도 화면 밖으로 나갔습니다(왼쪽 %.1f · 위 %.1f)" % (rtl["l"], rtl["t"]))
+            if rtl["l"] > 12 or rtl["t"] > 12:
+                bad("왼쪽 위 끝까지 끌면 화면 경계에 붙어야 하는데 덜 갔습니다(왼쪽 %.1f · 위 %.1f)" % (rtl["l"], rtl["t"]))
+            if mtl and (mtl["l"] < -0.5 or mtl["t"] < -0.5):
+                bad("왼쪽 위 구석에 두면 접기 단추가 화면 밖으로 잘립니다(단추 왼쪽 %.1f · 위 %.1f)" % (mtl["l"], mtl["t"]))
+            st2 = state()
+            if isinstance(st2, dict) and (abs(float(st2.get("x") or 0) - rtl["l"]) > 1.5 or abs(float(st2.get("y") or 0) - rtl["t"]) > 1.5):
+                bad("화면 경계에 맞춘 자리가 저장소와 다릅니다(%s,%s vs %.1f,%.1f)" % (st2.get("x"), st2.get("y"), rtl["l"], rtl["t"]))
+
+            open_screen(True)
+            rr = rect(sel)
+            if not rr or abs(rr["l"] - rtl["l"]) > 2 or abs(rr["t"] - rtl["t"]) > 2:
+                bad("새로고침 뒤에 저장한 위치로 돌아오지 않았습니다(저장 %.1f,%.1f → 새로고침 %.1f,%.1f)" % (rtl["l"], rtl["t"], rr["l"] if rr else -1, rr["t"] if rr else -1))
+
+            m1 = rect(msel)
+            pg.mouse.click(m1["l"] + m1["w"] / 2, m1["t"] + m1["h"] / 2)
+            pg.wait_for_timeout(300)
+            if close_extra():
+                bad("접기 단추를 눌렀을 때 카카오 상담 창이 함께 열렸습니다(오작동)")
+            rcol = rect(sel)
+            mcol = rect(msel)
+            stc = state()
+            if "kf-collapsed" not in rcol["cls"]:
+                bad("접기 단추(−)를 눌러도 작게 접히지 않았습니다(분류 %s)" % rcol["cls"])
+            if not (rcol["w"] <= 45 and rcol["h"] <= 45):
+                bad("접힌 버튼이 작은 아이콘 크기가 아닙니다(%.1fx%.1fpx · 45px 이하 기대)" % (rcol["w"], rcol["h"]))
+            if not (rcol["w"] >= 28 and rcol["h"] >= 28):
+                bad("접힌 버튼이 너무 작아 눌러 펼치기 어렵습니다(%.1fx%.1fpx)" % (rcol["w"], rcol["h"]))
+            tx = pg.evaluate(_KF_DF_TXT_JS, sel)
+            if tx and tx["disp"] != "none" and tx["w"] > 1:
+                bad("접힌 상태에서도 «카카오톡 상담하기» 글씨가 보입니다(%.1fx%.1fpx)" % (tx["w"], tx["h"]))
+            if not isinstance(stc, dict) or not stc.get("coll"):
+                bad("접힌 상태가 저장소에 저장되지 않았습니다(%s)" % (stc,))
+            if not mcol or not mcol["vis"] or mcol["w"] < 14:
+                bad("접힌 뒤 다시 펼칠 손잡이(접기 단추)가 사라졌습니다")
+            elif mcol["l"] < -0.5 or mcol["t"] < -0.5 or mcol["r"] > w + 0.5 or mcol["b"] > h + 0.5:
+                bad("접힌 뒤 다시 펼칠 손잡이가 화면 밖으로 나갔습니다(%.1f,%.1f)" % (mcol["l"], mcol["t"]))
+
+            open_screen(True)
+            rrc = rect(sel)
+            if "kf-collapsed" not in rrc["cls"] or rrc["w"] > 45:
+                bad("새로고침 뒤에 접힌 상태가 풀렸습니다(분류 %s · %.1fx%.1fpx)" % (rrc["cls"], rrc["w"], rrc["h"]))
+            mrc = rect(msel)
+            pg.mouse.click(mrc["l"] + mrc["w"] / 2, mrc["t"] + mrc["h"] / 2)
+            pg.wait_for_timeout(300)
+            if close_extra():
+                bad("다시 펼치기를 눌렀을 때 카카오 상담 창이 함께 열렸습니다(오작동)")
+            rex = rect(sel)
+            ste = state()
+            if "kf-collapsed" in rex["cls"] or rex["w"] < r0["w"] - 1 or rex["h"] < r0["h"] - 1:
+                bad("접힌 손잡이를 다시 눌러도 펼쳐지지 않았습니다(%.1fx%.1fpx · 처음 %.1fx%.1fpx)" % (rex["w"], rex["h"], r0["w"], r0["h"]))
+            tx2 = pg.evaluate(_KF_DF_TXT_JS, sel)
+            if tx2 and (tx2["disp"] == "none" or tx2["w"] < 1):
+                bad("다시 펼친 뒤에도 «카카오톡 상담하기» 글씨가 보이지 않습니다")
+            if isinstance(ste, dict) and ste.get("coll"):
+                bad("다시 펼친 상태가 저장소에 반영되지 않았습니다(%s)" % (ste,))
+
+            pop_url2 = None
+            try:
+                with pg.context.expect_page(timeout=2500) as pi2:
+                    pg.mouse.click(rex["l"] + rex["w"] * 0.55, rex["t"] + rex["h"] * 0.62)
+                p2 = pi2.value
+                pg.wait_for_timeout(80)
+                pop_url2 = p2.url
+                p2.close()
+            except Exception:
+                pop_url2 = None
+                close_extra()
+            if not pop_url2 or "open.kakao.com" not in pop_url2:
+                bad("드래그·접기 뒤에도 버튼을 누르면 카카오 상담 창이 열려야 하는데 열리지 않았습니다")
+            pg.wait_for_timeout(150)
+
+            pg.emulate_media(media="print")
+            pd = pg.evaluate(_KF_DF_PRINT_JS, [sel, msel])
+            pg.emulate_media(media="screen")
+            pe, pm = pd.get("e") or {}, pd.get("m") or {}
+            if pe.get("d") != "none" and pe.get("n"):
+                bad("@media print 인쇄에서 카카오톡 버튼이 숨겨지지 않았습니다(display %s)" % pe.get("d"))
+            if pm.get("d") != "none" and pm.get("n"):
+                bad("@media print 인쇄에서 접기 단추가 숨겨지지 않았습니다(display %s)" % pm.get("d"))
+
+            sw = pg.evaluate("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+            if sw[0] > sw[1] + 1:
+                bad("화면에서 가로로 넘칩니다(문서 %s > 창 %s)" % (sw[0], sw[1]))
+            if errs:
+                bad("브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:100]))
+            _note(ctx, "카톡 드래그·접기(%s %s): 처음 top %.0f·단추 %.0fx%.0fpx · 끌기 %.0f,%.0f→%.0f,%.0f · 경계 오른쪽 %.0f·아래 %.0f / 왼쪽 %.0f·위 %.0f · 접힘 %.0fx%.0fpx · 펼침 %.0fx%.0fpx · 새로고침 유지 · 클릭 열림 · 인쇄 숨김 · 콘솔 오류 %d건 · 가로 %s/%s"
+                  % (label, tag, r0["t"], m0["w"] if m0 else 0, m0["h"] if m0 else 0,
+                     r0["l"], r0["t"], rd["l"], rd["t"], rbr["r"], rbr["b"], rtl["l"], rtl["t"],
+                     rcol["w"], rcol["h"], rex["w"], rex["h"], len(errs), sw[0], sw[1]))
+        except Exception as e:
+            out.append((tag, "[%s] 드래그·접기를 재지 못했습니다: %s" % (label, str(e).splitlines()[0][:160])))
+        finally:
+            if pg is not None:
+                try:
+                    pg.close()
+                except Exception:
+                    pass
+    return out
+
+
+def owner_kakaoDragFold(ctx):
+    """소유자 화면 카카오톡 버튼 — 드래그 이동·접기(펼치기)·저장 유지·클릭 상담 열기를 PC·모바일에서 실측."""
+    return _kf_df_check(ctx, "owner")
+
+
+def search_kakaoDragFold(ctx):
+    """권리분석 3페이지 카카오톡 버튼 — 드래그 이동·접기(펼치기)·저장 유지·클릭 상담 열기를 PC·모바일에서 실측."""
+    return _kf_df_check(ctx, "search")
+
+
+
 _RESULT3P272_OPEN_JS = """(cid) => {
   try {
     var c = CASES.find(function (x) { return x.id === cid; });
@@ -5756,6 +6102,318 @@ def search_result3pQ3(ctx):
             out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
     except Exception as e:
         out.append(("③번", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        for p in (pg, mp):
+            try:
+                if p is not None:
+                    p.close()
+            except Exception:
+                pass
+    return out
+
+
+_Q1_QTEXT = [
+    '전입세대열람의 이름과 실제 점유자가 일치하지 않나요?',
+    '외국인체류확인서에, 외국인 점유자가 있나요?',
+    '상가건물 임대차 현황서의 이름과 실제 점유자가 일치하지 않나요?',
+    '체납 관리비가 있나요?',
+    '유치권이 있나요?',
+    '산소나 묘지가 있나요(분묘기지권)?',
+    '주변도로를 제한없이 사용할 수 없나요?',
+    '폐기물, 쓰레기 등이 있나요?',
+    '토지가 오염되었나요?',
+    '건물은 위반(불법)건축물이 있나요?',
+    '건물에 누전, 누수, 동파되어 수리할 곳이 있나요?',
+    '낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있나요?'
+]
+_Q1_OLD_QTEXT = [
+    '체납 관리비(공용부분)가 있는지',
+    '경매부동산에 유치권이 있는지',
+    '경매부동산에 산소나 묘지가 있는지',
+    '경매부동산의 주변도로를 제한없이 사용이 가능한지',
+    '경매부동산에 폐기물, 쓰레기 등이 있는지',
+    '경매부동산 토지가 오염되었는지',
+    '경매부동산 건물에 누전이나 누수 등 수리할 곳이 있는지',
+    '낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있는지'
+]
+_Q1_LEAD = '※ 법원 등에서 제공하는 내용과 실제는 다를 수 있으니, 별도 경매부동산을 꼭 현장실사하여 직접 확인해보셔야 할 사항입니다.'
+_Q1_OLD_LEAD = '☞ 경매부동산 현장실사를 직접 확인해보셔야 할 사항입니다.'
+_Q1_CHK = {
+    'o': '(☑예  □아니오)',
+    'x': '(□예  ☑아니오)',
+    'na': '(□예  □아니오)',
+}
+_Q1_FIXED_NA = (0, 1, 2, 8)
+_Q1_EXP = {
+    '2024타경41234': '---xooo--o-x',
+    '2025타경514170': '---o-----x-x',
+    '2025타경8582': '---o-----x-x',
+    '2025타경65139': '---------o--',
+    '2025타경1187': '------o--x-o',
+    '2025타경54777': '----x----x-x',
+    '2025타경1422': '----x----x-x',
+    '2025타경102711': '----xx---x-x',
+    '2025타경649': '----x-o-----',
+    '2025타경10837': '----xx------',
+    '2025타경1724': '----o----x-o',
+    '2026타경17': '------------',
+}
+_Q1_MOBILE = ('2024타경41234', '2025타경514170', '2025타경65139', '2025타경54777', '2026타경17')
+_Q1_OPEN_JS = """(cid) => {
+  try {
+    var c = CASES.find(function (x) { return x.id === cid; });
+    if (!c) return 'case_not_found';
+    state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    return 'ok';
+  } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+_Q1_READ_JS = r"""() => {
+  try {
+    var it = document.getElementById('v16-item-q1');
+    if (!it) return {err: 'no_item'};
+    if (!it.classList.contains('open')) it.querySelector('.v16-item-h').click();
+    var txt = function (e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+    var rawtx = function (e) { return e ? String(e.textContent || '') : ''; };
+    var rgb = function (c) { var m = String(c || '').match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/); return m ? [+m[1], +m[2], +m[3]] : null; };
+    var head = it.querySelector('.v16-item-h');
+    var lis = Array.prototype.slice.call(it.querySelectorAll('.v16-q1 > li'));
+    var rows = lis.map(function (li) {
+      var q = li.querySelector('.qt'), chk = li.querySelector('.v16-q1chk');
+      var qtext = '';
+      Array.prototype.forEach.call(q.childNodes, function (nd) { if (nd.nodeType === 3) qtext += nd.textContent; });
+      var cs = chk ? getComputedStyle(chk) : null;
+      return {
+        n: li.getAttribute('data-n'), st: (String(li.className).match(/st-(o|x|na)/) || [])[1] || '',
+        no: txt(li.querySelector('.no')), noCol: rgb(getComputedStyle(li.querySelector('.no')).color),
+        qt: qtext.replace(/\s+/g, ' ').trim(), qtCol: rgb(getComputedStyle(q).color),
+        chk: chk ? rawtx(chk) : null, chkCol: cs ? rgb(cs.color) : null,
+        chkDeco: cs ? String(cs.textDecorationLine || cs.textDecoration || '') : '',
+        chkN: li.querySelectorAll('.v16-q1chk').length,
+        oldRes: li.querySelector('.v16-q1r') ? txt(li.querySelector('.v16-q1r')) : null
+      };
+    });
+    var gv = it.querySelector('.v16-gv');
+    var body = it.querySelector('.v16-body');
+    var lead = it.querySelector('.v16-lead');
+    var clips = [];
+    if (body) {
+      Array.prototype.forEach.call(body.querySelectorAll('*'), function (e) {
+        if (e.children.length === 0 && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) clips.push((e.className || e.tagName) + ':' + txt(e).slice(0, 16));
+      });
+    }
+    var lamps = Array.prototype.slice.call(document.querySelectorAll('#v16-root .v16-lamps')).map(txt);
+    var items = Array.prototype.slice.call(document.querySelectorAll('#v16-zone .v16-item')).map(function (x) {
+      return {k: x.id || '', g: x.getAttribute('data-g'), t: txt(x.querySelector('.v16-tt'))};
+    });
+    return {
+      err: '', dataG: it.getAttribute('data-g'),
+      cnCol: rgb(getComputedStyle(head.querySelector('.v16-cn')).color),
+      ttCol: rgb(getComputedStyle(head.querySelector('.v16-tt')).color),
+      gv: txt(gv), gvCol: rgb(getComputedStyle(gv).color),
+      lead: lead ? txt(lead) : null, leadCol: lead ? rgb(getComputedStyle(lead).color) : null,
+      rows: rows, selN: it.querySelectorAll('select').length, inpN: it.querySelectorAll('input').length,
+      docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth,
+      bodySW: body ? body.scrollWidth : 0, bodyCW: body ? body.clientWidth : 0,
+      clip: clips.slice(0, 4), clipN: clips.length,
+      lamps: lamps, items: items,
+      kfloat: !!document.getElementById('v16-kfloat'), kmin: !!document.getElementById('v16-kfloat-min')
+    };
+  } catch (e) { return {err: 'err:' + String(e).slice(0, 140)}; }
+}"""
+
+_Q1_GRADE_LABEL = {'g': '안전', 'y': '주의', 'r': '위험', 'v': '매우위험'}
+
+
+def _q1_probs(say, r, stexp):
+    out = []
+    if r.get("err"):
+        return [(say, "①번 화면을 읽지 못했습니다(%s)" % r.get("err"))]
+    if r.get("selN") or r.get("inpN"):
+        out.append((say, "①번에 콤보박스·선택칸이 남아 있습니다(select %d · input %d)" % (r.get("selN"), r.get("inpN"))))
+    if r.get("lead") != _Q1_LEAD:
+        out.append((say, "①번 안내 문구가 «%s»입니다(«%s» 기대)" % (r.get("lead"), _Q1_LEAD)))
+    if not _q3_dark(r.get("leadCol")) and not _q3_red(r.get("leadCol")):
+        out.append((say, "①번 안내 문구 색이 검정·빨강이 아닙니다(%s)" % (r.get("leadCol"),)))
+    rows = r.get("rows") or []
+    if len(rows) != 12:
+        return out + [(say, "①번 질문이 12개가 아닙니다(%d개)" % len(rows))]
+    got = "".join("-" if x["st"] == "na" else x["st"] for x in rows)
+    if got != stexp:
+        out.append((say, "1)~12) 판정이 «%s»입니다(«%s» 기대)" % (got, stexp)))
+        return out
+    for i, x in enumerate(rows):
+        n = i + 1
+        if str(x.get("n")) != str(n):
+            out.append((say, "%d) 줄 번호(data-n)가 %s입니다" % (n, x.get("n"))))
+        if x.get("qt") != _Q1_QTEXT[i]:
+            out.append((say, "%d) 질문 문구가 «%s»입니다(«%s» 기대)" % (n, x.get("qt"), _Q1_QTEXT[i])))
+        if x.get("oldRes") is not None:
+            out.append((say, "%d) 옛 판정 글씨(.v16-q1r)가 남아 있습니다(«%s»)" % (n, x.get("oldRes"))))
+        if x.get("chkN") != 1:
+            out.append((say, "%d) 두 칸 체크 표기(.v16-q1chk)가 1개가 아닙니다(%s개)" % (n, x.get("chkN"))))
+        want = _Q1_CHK.get(x["st"], "")
+        if x.get("chk") != want:
+            out.append((say, "%d) 줄 끝 체크 표기가 «%s»입니다(«%s» 기대)" % (n, x.get("chk"), want)))
+        deco = "line-through" in (x.get("chkDeco") or "")
+        if x["st"] == "na" and not deco:
+            out.append((say, "%d) 문서 표시 없음(가로선)인데 취소선이 없습니다(«%s»)" % (n, x.get("chk"))))
+        if x["st"] != "na" and deco:
+            out.append((say, "%d) %s인데 체크 표기에 취소선이 그어져 있습니다" % (n, "예" if x["st"] == "o" else "아니오")))
+        if x["st"] == "o":
+            if not _q3_red(x.get("chkCol")) or not _q3_red(x.get("noCol")) or not _q3_red(x.get("qtCol")):
+                out.append((say, "%d) 예인데 빨간 글씨가 아닙니다(번호 %s · 질문 %s · 체크 %s)" % (n, x.get("noCol"), x.get("qtCol"), x.get("chkCol"))))
+        else:
+            if not _q3_dark(x.get("chkCol")) or not _q3_dark(x.get("noCol")) or not _q3_dark(x.get("qtCol")):
+                out.append((say, "%d) %s인데 검정 글씨가 아닙니다(번호 %s · 질문 %s · 체크 %s)" % (n, "아니오" if x["st"] == "x" else "가로선", x.get("noCol"), x.get("qtCol"), x.get("chkCol"))))
+    for idx in _Q1_FIXED_NA:
+        rr = rows[idx]
+        if rr["st"] != "na" or not ("line-through" in (rr.get("chkDeco") or "")) or rr.get("chk") != _Q1_CHK["na"]:
+            out.append((say, "%d) 판단 불가 고정 항목이 «(□예  □아니오)» 가로선이 아닙니다(st-%s · %s · %s)" % (idx + 1, rr["st"], rr.get("chk"), rr.get("chkDeco"))))
+    grade = "r" if "o" in got else "y"
+    if r.get("dataG") != grade:
+        out.append((say, "①번 항목 등급이 «%s»입니다(«%s» 기대)" % (r.get("dataG"), grade)))
+    if r.get("gv") != _Q1_GRADE_LABEL.get(grade):
+        out.append((say, "①번 배지 글씨가 «%s»입니다(«%s» 기대)" % (r.get("gv"), _Q1_GRADE_LABEL.get(grade))))
+    red_grade = grade in ("r", "v")
+    for nm, col in (("① 번호", r.get("cnCol")), ("① 제목", r.get("ttCol")), ("① 배지", r.get("gvCol"))):
+        if red_grade and not _q3_red(col):
+            out.append((say, "%s 색이 빨간색이 아닙니다(%s)" % (nm, col)))
+        if (not red_grade) and not _q3_dark(col):
+            out.append((say, "%s 색이 검정이 아닙니다(%s)" % (nm, col)))
+    items = r.get("items") or []
+    if len(items) != 7:
+        out.append((say, "Ⅱ. 한눈 요약 항목이 7개가 아닙니다(%d개)" % len(items)))
+    cnt = {"g": 0, "y": 0, "r": 0, "v": 0}
+    for itx in items:
+        g = itx.get("g")
+        if g in cnt:
+            cnt[g] += 1
+    exp_lamp = "●안전(%d)/●주의(%d)/●위험(%d)/●매우위험(%d)" % (cnt["g"], cnt["y"], cnt["r"], cnt["v"])
+    lamps = r.get("lamps") or []
+    if len(lamps) < 2:
+        out.append((say, "상단·Ⅱ 한눈 요약 신호등이 2곳에서 보이지 않습니다(%d곳)" % len(lamps)))
+    for lp in lamps:
+        if lp != exp_lamp:
+            out.append((say, "신호등 «%s»가 항목 등급 합계(«%s»)와 다릅니다" % (lp, exp_lamp)))
+    q1i = next((x for x in items if x.get("k") == "v16-item-q1"), None)
+    if not q1i or q1i.get("g") != grade:
+        out.append((say, "Ⅱ. 항목별 한눈 요약 ①번 등급이 «%s»입니다(«%s» 기대)" % ((q1i or {}).get("g"), grade)))
+    vi = next((x for x in items if x.get("k") == "v16-item-viol"), None)
+    if not vi or "위반건축물" not in (vi.get("t") or ""):
+        out.append((say, "Ⅱ. 한눈 요약 ⑦번(불법증축 등 위반건축물) 항목이 사라졌습니다"))
+    else:
+        exp7 = "r" if got[9] == "o" else "g"
+        if vi.get("g") != exp7:
+            out.append((say, "⑦번 등급(«%s»)이 ①번 10) 판정(«%s»)과 다릅니다" % (vi.get("g"), got[9])))
+    if r.get("clipN"):
+        out.append((say, "①번 안에 잘린 글씨 %d곳: %s" % (r.get("clipN"), " / ".join(r.get("clip") or []))))
+    if (r.get("bodySW") or 0) > (r.get("bodyCW") or 0) + 1:
+        out.append((say, "①번 본문이 가로로 넘칩니다(본문 %s > 칸 %s)" % (r.get("bodySW"), r.get("bodyCW"))))
+    if (r.get("docSW") or 0) > (r.get("docCW") or 0) + 1:
+        out.append((say, "화면에서 가로로 넘칩니다(문서 %s > 창 %s)" % (r.get("docSW"), r.get("docCW"))))
+    if not r.get("kfloat") or not r.get("kmin"):
+        out.append((say, "카카오톡 상담하기 버튼·접기 단추가 사라졌습니다(kfloat %s · min %s)" % (r.get("kfloat"), r.get("kmin"))))
+    return out
+
+
+def search_result3pQ1(ctx):
+    """3페이지 ①번 워드 원안 1)~12) 두 칸 체크·가로선 — 문구·예(빨강)/아니오(검정)/가로선 취소선·원자료 판정·새 안내 문구·① 헤더·Ⅱ 요약·⑦ 연동·PC 1400·모바일 390 실측."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    a0 = raw.find("var Q1_NEU")
+    a1 = raw.find("function q3Flags", a0 if a0 > 0 else 0)
+    q1raw = raw[a0:a1] if (a0 > 0 and a1 > a0) else raw
+    if a0 < 0:
+        out.append(("파일", "①번 새 판정 코드(Q1_NEU·q1Judge·q1Set)가 파일에 없습니다"))
+    for t in _Q1_QTEXT:
+        if t not in q1raw:
+            out.append(("파일", "새 질문 문구가 ①번 코드에 없습니다: «%s»" % t))
+    for t in _Q1_OLD_QTEXT:
+        if t in q1raw:
+            out.append(("파일", "옛 질문 문구가 ①번 코드에 남아 있습니다: «%s»" % t))
+    for badtok in ("o: ['체납관리비']", "o: ['유치권']", "o: ['분묘기지권']", "'맹지', '주변도로 유무'", "function q1Fee("):
+        if badtok in q1raw or badtok in raw:
+            out.append(("파일", "①번 옛 판정 코드가 남아 있습니다: %s" % badtok))
+    for key in ("관리비", "유치권", "분묘", "맹지", "폐기물", "위반", "누전", "수목"):
+        if key not in q1raw:
+            out.append(("파일", "①번 판정 기준어(«%s»)가 ①번 코드에 없습니다" % key))
+    if q1raw.count("st: 'na'") != len(_Q1_FIXED_NA):
+        out.append(("파일", "①번 무조건 판단 불가(na 고정)가 4개가 아닙니다(%d개)" % q1raw.count("st: 'na'")))
+    if "q1[9].st === 'o'" not in raw:
+        out.append(("파일", "⑦번 등급을 ①번 10) 판정과 묶는 코드(q1[9].st === 'o')가 파일에 없습니다"))
+    if _Q1_LEAD not in raw:
+        out.append(("파일", "①번 새 안내 문구가 파일에 없습니다"))
+    if _Q1_OLD_LEAD in raw:
+        out.append(("파일", "①번 옛 안내 문구가 파일에 남아 있습니다"))
+    if "v16-q1chk" not in raw:
+        out.append(("파일", "①번 두 칸 체크 클래스(v16-q1chk)가 파일에 없습니다"))
+    if "v16-q1r" in raw:
+        out.append(("파일", "①번 옛 판정 글씨 클래스(v16-q1r)가 파일에 남아 있습니다"))
+    for st_key in ("o", "x", "na"):
+        if _Q1_CHK[st_key] not in raw:
+            out.append(("파일", "①번 두 칸 체크 표기 «%s»가 파일에 없습니다" % _Q1_CHK[st_key]))
+    if ".v16-q1 > li.st-na .v16-q1chk" not in raw or "text-decoration: line-through" not in raw:
+        out.append(("파일", "①번 판단 불가 줄(li.st-na)에만 가로선을 긋는 규칙이 파일에 없습니다"))
+    if '\'<li class="st-\' + x.st' not in raw:
+        out.append(("파일", "①번 판정 상태 클래스(st-o/x/na) 출력이 파일에 없습니다"))
+    if "불법증축 등 위반건축물이 있나요?" not in raw:
+        out.append(("파일", "Ⅱ. 한눈 요약 ⑦번(불법증축 등 위반건축물) 항목이 파일에서 사라졌습니다"))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("①번", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    mp = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(1100)
+        pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+        pg.wait_for_timeout(200)
+        for cid, stexp in _Q1_EXP.items():
+            ok = pg.evaluate(_Q1_OPEN_JS, cid)
+            if ok != "ok":
+                out.append(("①번 %s" % cid, "사건을 열지 못했습니다(%s)" % ok))
+                continue
+            pg.wait_for_timeout(620)
+            r = pg.evaluate(_Q1_READ_JS)
+            out.extend(_q1_probs("①번 " + cid, r, stexp))
+        if errs:
+            out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        pg.close()
+        pg = None
+
+        mp = _BROWSER.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        merrs = []
+        mp.on("console", lambda m, e=merrs: e.append(m.text) if m.type == "error" else None)
+        mp.on("pageerror", lambda ex, e=merrs: e.append("pageerror: " + str(ex)))
+        mp.goto(url, wait_until="load")
+        mp.wait_for_timeout(1100)
+        mp.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+        mp.wait_for_timeout(200)
+        for cid in _Q1_MOBILE:
+            stexp = _Q1_EXP[cid]
+            ok = mp.evaluate(_Q1_OPEN_JS, cid)
+            if ok != "ok":
+                out.append(("모바일 " + cid, "사건을 열지 못했습니다(%s)" % ok))
+                continue
+            mp.wait_for_timeout(620)
+            r = mp.evaluate(_Q1_READ_JS)
+            out.extend(_q1_probs("모바일 " + cid, r, stexp))
+        if merrs:
+            out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
+        _note(ctx, "①번 1)~12): PC 1400에서 %d개 사건 실측 — 두 칸 체크(☑예 빨강/☑아니오 검정/□예 □아니오 가로선 취소선) · 1)·2)·3)·9) 가로선 고정 · 원자료 미기재→가로선 · 새 안내 문구 · ① 헤더·Ⅱ 요약·⑦ 연동" % len(_Q1_EXP))
+    except Exception as e:
+        out.append(("①번", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
     finally:
         for p in (pg, mp):
             try:
@@ -9460,6 +10118,220 @@ def fx_wrongPw(ctx):
     return out
 
 
+# ── 사장님 전용 암호 잠금 관리자 페이지 검사 — 2026-12-21 ──────────────────
+#  나가는 파일: pv-deploy/adm-9k4m2x-lock.html
+#  잠금 파일에는 잠금 화면과 암호문만 있어야 한다. 관리자 메뉴·신호등 설정표 글씨는
+#  비밀번호(DM_URL_PASSWORD)를 넣어야 브라우저 안에서 풀린다.
+#  비밀번호는 이 검사에서 쓰지 않는다 — 틀린 비밀번호만 넣어 막히는지 본다.
+#  그래서 인터넷도 비밀번호도 없이 push 직전 «창고 전체 검사»에서 그대로 돌 수 있다.
+#  맞는 비밀번호로 3개 탭이 실제로 열리는지는 배포 뒤 라이브 검수에서 따로 잰다.
+ADM_AAD = "pv-adm-lock|v1"
+ADM_STORE = "pv.adm.lock.pw.v1"
+ADM_PLAIN_MARKERS = [
+    "작업중", "신호등", "설정표", "구글 메모장", "위험 계기판", "매우위험",
+    "권리분석", "소유자", "정책자금", "낙찰", "경매개시일", "체납 관리비",
+    "임차보증금", "유치권", "대항력", "법정지상권", "미등기", "위반건축물",
+    "발생 체크", "기본값으로", "내보내기", "계기판", "admApp", "CONFIRMED",
+]
+ADM_BODY_TRACES = ['id="admApp"', "var CONFIRMED", 'data-tab="signal"', 'id="tab-work"']
+
+
+def load_adm_lock(path):
+    """잠금 파일은 글자 그대로 한 번만 읽어 두고 검사 6가지가 나눠 쓴다."""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        html = f.read()
+    return {"path": path, "html": html, "groups": {}}
+
+
+def adm_lockUI(ctx):
+    """① 잠금 화면이 제대로 서 있는가 — 제목·비밀번호칸·[잠금 해제]·기억하기 체크박스."""
+    s = ctx["html"]
+    out = []
+    m = re.search(r"<title>(.*?)</title>", s, re.S)
+    title = (m.group(1) if m else "").strip()
+    if "사장님 전용 페이지" not in title or "암호 잠금" not in title:
+        out.append(("전체", "제목에 «사장님 전용 페이지 — 암호 잠금»이 없습니다: %r" % title[:50]))
+    has_pw = bool(re.search(r'<input[^>]*type="password"', s)) and 'id="pw"' in s
+    has_go = bool(re.search(r"<button[^>]*>\s*잠금 해제\s*</button>", s))
+    has_mem = 'id="remember"' in s and "기억하기" in s
+    has_robots = bool(re.search(r'<meta\s+name="robots"[^>]*noindex', s, re.I))
+    if not has_pw:
+        out.append(("전체", "비밀번호 입력칸(type=password id=pw)이 없습니다"))
+    if not has_go:
+        out.append(("전체", "[잠금 해제] 단추가 없습니다"))
+    if not has_mem:
+        out.append(("전체", "«이 PC(브라우저)에 비밀번호 기억하기» 체크박스가 없습니다"))
+    if not has_robots:
+        out.append(("전체", "검색 로봇 막기(meta robots noindex)가 없습니다"))
+    _note(ctx, "잠금 화면: 제목 %r · 비밀번호칸 %s · 잠금 해제 %s · 기억하기 %s · noindex %s"
+          % (title, has_pw, has_go, has_mem, has_robots))
+    return out
+
+
+def adm_noPlain(ctx):
+    """② 관리자 내용이 «평문»으로 한 글자도 남지 않았는가 — 잠금 파일에는 암호문만."""
+    s = ctx["html"]
+    out = []
+    hits = []
+    for tok in ADM_PLAIN_MARKERS:
+        n = s.count(tok)
+        if n:
+            hits.append("%s %d곳" % (tok, n))
+    if hits:
+        out.append(("전체", "관리자 내용 평문 표시가 남아 있습니다: %s" % ", ".join(hits[:6])))
+    traces = [t for t in ADM_BODY_TRACES if t in s]
+    if traces:
+        out.append(("전체", "풀린 관리자 화면 흔적이 그대로 붙어 있습니다: %s" % ", ".join(traces)))
+    _note(ctx, "평문 검사: 표시 %d가지·본문 흔적 %d가지 — 잠금 파일 %s자"
+          % (len(ADM_PLAIN_MARKERS), len(ADM_BODY_TRACES), format(len(s), ",")))
+    return out
+
+
+def adm_noCdn(ctx):
+    """③ 바깥(CDN)에서 불러오는 것이 하나도 없어야 한다 — 인터넷 없이도 열려야 한다."""
+    s = ctx["html"]
+    out = []
+    ext_script = re.findall(r"<script[^>]*\bsrc\s*=", s, re.I)
+    if ext_script:
+        out.append(("전체", "바깥 스크립트를 불러옵니다(<script src=>) %d곳" % len(ext_script)))
+    ext_link = re.findall(r"(?:src|href)\s*=\s*[\"']?https?://", s, re.I)
+    if ext_link:
+        out.append(("전체", "바깥 주소를 불러옵니다(src·href=http) %d곳" % len(ext_link)))
+    plain = s.count("http://") + s.count("https://")
+    if plain:
+        out.append(("전체", "바깥 주소 글씨(http://·https://) %d곳" % plain))
+    _note(ctx, "외부 불러오기: <script src=> %d곳 · http 주소 %d곳" % (len(ext_script), plain))
+    return out
+
+
+def adm_crypto(ctx):
+    """④ 암호 규격이 약속대로인가 — PBKDF2 200,000회 → AES-256-GCM, AAD, 암호문 길이."""
+    s = ctx["html"]
+    out = []
+    if "PBKDF2" not in s:
+        out.append(("전체", "PBKDF2(비밀번호→열쇠)가 없습니다"))
+    if not re.search(r"ITER\s*=\s*200000\b", s):
+        out.append(("전체", "PBKDF2 반복 횟수가 200,000회가 아닙니다"))
+    if "AES-GCM" not in s:
+        out.append(("전체", "AES-GCM(암호 방식)이 없습니다"))
+    if not re.search(r"length:\s*256", s):
+        out.append(("전체", "AES-256(열쇠 길이 256)이 아닙니다"))
+    salt = re.search(r'SALT\s*=\s*"([0-9a-fA-F]+)"', s)
+    iv = re.search(r'IV\s*=\s*"([0-9a-fA-F]+)"', s)
+    if not salt or len(salt.group(1)) != 32:
+        out.append(("전체", "소금(SALT)이 16바이트(32자리)가 아닙니다"))
+    if not iv or len(iv.group(1)) != 24:
+        out.append(("전체", "초기값(IV)이 12바이트(24자리)가 아닙니다"))
+    if ('AAD = "%s"' % ADM_AAD) not in s and ("AAD = '%s'" % ADM_AAD) not in s:
+        out.append(("전체", "화면 구분표시(AAD)가 %s 가 아닙니다" % ADM_AAD))
+    if ADM_STORE not in s:
+        out.append(("전체", "기억하기 저장 이름(%s)이 없습니다" % ADM_STORE))
+    ct = re.search(r'<script type="text/plain" id="ct">(.*?)</script>', s, re.S)
+    size = 0
+    if not ct:
+        out.append(("전체", "암호문(ct)이 없습니다"))
+    else:
+        body = re.sub(r"\s+", "", ct.group(1))
+        if not body:
+            out.append(("전체", "암호문이 비어 있습니다"))
+        else:
+            try:
+                if len(body) % 4 or not re.fullmatch(r"[A-Za-z0-9+/]+=*", body):
+                    raise ValueError("base64 형식이 아님")
+                size = len(base64.b64decode(body, validate=True))
+            except Exception as e:
+                out.append(("전체", "암호문이 손상되었습니다(base64): %s" % e))
+            else:
+                if size < 40000:
+                    out.append(("전체", "암호문이 너무 짧습니다(풀린 바이트 %s) — 본문이 덜 들어갔을 수 있습니다"
+                                % format(size, ",")))
+    _note(ctx, "암호 규격: PBKDF2 200,000회 → AES-256-GCM · AAD %s · 암호문 %s바이트(base64 %s자)"
+          % (ADM_AAD, format(size, ","), format(len(re.sub(r'\s+', '', ct.group(1))) if ct else 0, ",")))
+    return out
+
+
+def adm_wrongPw(ctx):
+    """⑤ 틀린 비밀번호로는 절대 열리지 않는가 — 실제 브라우저로 넣어 보고 막히는지 잰다."""
+    path = ctx["path"]
+    out = []
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as e:
+        return [("전체", "화면을 띄울 수 없어 확인하지 못했습니다(Playwright 없음): %s" % e)]
+    pw = br = None
+    try:
+        pw = sync_playwright().start()
+        br = _launch(pw)
+        c = br.new_context(viewport={"width": 1280, "height": 900})
+        pg = c.new_page()
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        pg.goto("file://" + os.path.abspath(path), wait_until="load")
+        pg.wait_for_selector("#pw", timeout=30000)
+        pg.fill("#pw", "wrong-password-000")
+        pg.click("#go")
+        shown = False
+        try:
+            pg.wait_for_function(
+                "() => { var e = document.getElementById('err');"
+                " return !!(e && e.className.indexOf('hide') < 0 && e.textContent.trim()); }",
+                timeout=30000)
+            shown = True
+        except Exception:
+            pass
+        msg = pg.evaluate(
+            "() => { var e = document.getElementById('err');"
+            " return e ? e.textContent.trim() : '(안내문 칸 없음)'; }")
+        locked = pg.evaluate("() => !!document.getElementById('lockCard') && !!document.getElementById('pw')")
+        adm_app = pg.evaluate("() => !!document.querySelector('#admApp') || document.body.innerText.indexOf('작업중') >= 0 || document.body.innerText.indexOf('신호등') >= 0")
+        pw_val = pg.evaluate("() => { var p = document.getElementById('pw'); return p ? p.value : '(칸 없음)'; }")
+        title_after = pg.title()
+        if not shown:
+            out.append(("전체", "틀린 비밀번호에 안내문이 뜨지 않았습니다: %r" % (msg or "")[:60]))
+        elif "맞지 않" not in msg:
+            out.append(("전체", "틀린 비밀번호 안내문이 다릅니다: %r" % msg[:60]))
+        if not locked:
+            out.append(("전체", "틀린 비밀번호인데 잠금 화면이 사라졌습니다(본문이 열림)"))
+        if adm_app:
+            out.append(("전체", "틀린 비밀번호인데 관리자 화면(#admApp·작업중·신호등)이 열렸습니다"))
+        if pw_val != "":
+            out.append(("전체", "틀린 비밀번호 뒤 입력칸이 비워지지 않았습니다: %r" % str(pw_val)[:20]))
+        if "사장님 전용 페이지" not in (title_after or ""):
+            out.append(("전체", "틀린 비밀번호인데 화면 제목이 바뀌었습니다: %r" % (title_after or "")[:40]))
+        if errs:
+            out.append(("전체", "잠금 화면 콘솔 오류 %d건: %s" % (len(errs), errs[0])))
+        _note(ctx, "틀린 비밀번호 시험: 안내문 %r · 잠금 유지 %s · 관리자 화면 열림 %s · 입력칸 비움 %s · 콘솔 오류 %d건"
+              % ((msg or "")[:30], locked, adm_app, pw_val == "", len(errs)))
+    except Exception as e:
+        out.append(("전체", "잠금 화면을 띄우지 못해 확인하지 못했습니다: %s" % str(e)[:120]))
+    finally:
+        try:
+            if br is not None:
+                br.close()
+        except Exception:
+            pass
+        try:
+            if pw is not None:
+                pw.stop()
+        except Exception:
+            pass
+    return out
+
+
+def adm_commentZero(ctx):
+    """⑥ 코드 주석이 0개인가 — HTML 주석(<!-- -->)과 CSS·JS 덩어리 주석(/* */)."""
+    s = ctx["html"]
+    out = []
+    n_html = s.count("<!--")
+    n_css = s.count("/*") + s.count("*/")
+    if n_html:
+        out.append(("전체", "HTML 주석(<!--)이 %d곳 남아 있습니다" % n_html))
+    if n_css:
+        out.append(("전체", "덩어리 주석(/* */)이 %d곳 남아 있습니다" % n_css))
+    _note(ctx, "코드 주석: HTML 주석 %d곳 · 덩어리 주석 %d곳" % (n_html, n_css))
+    return out
+
+
 # ── LED 자동차 계기판 샘플 (2026-12-18) ────────────────────────────────────────
 # 사장님 지시 «계기판 샘플 하나 작업 시작해»로 나간 별도 시험용 화면.
 # 파일 글씨(색값·애니메이션 코드)와 실제 화면(브라우저로 열어 바늘 각도·버튼·넘침)을 함께 잰다.
@@ -10014,6 +10886,12 @@ FUNCS = {
     "fx_noCdn": (fx_noCdn, True),
     "fx_crypto": (fx_crypto, True),
     "fx_wrongPw": (fx_wrongPw, True),
+    "adm_lockUI": (adm_lockUI, True),
+    "adm_noPlain": (adm_noPlain, True),
+    "adm_noCdn": (adm_noCdn, True),
+    "adm_crypto": (adm_crypto, True),
+    "adm_wrongPw": (adm_wrongPw, True),
+    "adm_commentZero": (adm_commentZero, True),
     "ui_noTempText": (ui_noTempText, True),
     "ui_noBoxLines": (ui_noBoxLines, True),
     "ui_centerAlign": (ui_centerAlign, True),
@@ -10114,6 +10992,8 @@ FUNCS = {
     "owner_preGreen": (owner_preGreen, True),
     "owner_kakaoScroll": (owner_kakaoScroll, True),
     "search_kakaoScroll": (search_kakaoScroll, True),
+    "owner_kakaoDragFold": (owner_kakaoDragFold, True),
+    "search_kakaoDragFold": (search_kakaoDragFold, True),
     "search_result3p272": (search_result3p272, True),
     "owner_preNoPlan2": (owner_preNoPlan2, True),
     "owner_printPop": (owner_printPop, True),
@@ -10139,6 +11019,7 @@ FUNCS = {
     "search_result3p6": (search_result3p6, True),
     "search_result3p7": (search_result3p7, True),
     "search_result3pQ3": (search_result3pQ3, True),
+    "search_result3pQ1": (search_result3pQ1, True),
     "search_tenantNewForm": (search_tenantNewForm, True),
     "search_cartTenantExamples": (search_cartTenantExamples, True),
     "search_unregExclForm": (search_unregExclForm, True),
@@ -10226,6 +11107,8 @@ def run(items_path, target):
         ctx = {"path": target, "items": [], "groups": {}}
     elif spec.get("대상") == "dm_fixed_html":
         ctx = load_fixed_dm(target)
+    elif spec.get("대상") == "adm_lock_html":
+        ctx = load_adm_lock(target)
     elif spec.get("대상") == "dm_pre_html":
         ctx = load_pre(target)
     elif spec.get("대상") == "owner_html":
@@ -10335,6 +11218,8 @@ TABLES = [
     #  우편물 고정 URL — 암호로 잠근 화면 (2026-12-17 사장님 허락)
     ("dm-bid", "items/dm_fixed.json"),
     ("dm-pre", "items/dm_fixed.json"),
+    #  사장님 전용 암호 잠금 관리자 페이지 — 암호로 잠근 화면 (2026-12-21)
+    ("adm-9k4m2x", "items/adm_lock.json"),
     ("policy-fund-envelope", "items/envelope.json"),
     ("policy-fund-b2b", "items/policy.json"),
     #  LED 자동차 계기판 샘플 (2026-12-18 사장님 «계기판 샘플 하나 작업 시작해»)

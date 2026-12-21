@@ -5068,6 +5068,27 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root #v16-item-q3.g .v16-gv,
 #v16-root #v16-item-q3.y .v16-gv { color: #1e293b; border-color: #9A948A; }
 
+#v16-root #v16-item-q1 .v16-body { --v17-sig: #1e293b; }
+#v16-root .v16-q1 > li.st-o .no,
+#v16-root .v16-q1 > li.st-o .qt,
+#v16-root .v16-q1 > li.st-o .v16-q1chk { color: #dc2626; }
+#v16-root .v16-q1 > li.st-x .no,
+#v16-root .v16-q1 > li.st-x .qt,
+#v16-root .v16-q1 > li.st-x .v16-q1chk,
+#v16-root .v16-q1 > li.st-na .no,
+#v16-root .v16-q1 > li.st-na .qt,
+#v16-root .v16-q1 > li.st-na .v16-q1chk { color: #1e293b; }
+#v16-root .v16-q1chk { font-weight: 800; margin-left: 4px; white-space: pre; text-decoration: none; }
+#v16-root .v16-q1 > li.st-na .v16-q1chk { text-decoration: line-through; }
+#v16-root #v16-item-q1.r .v16-tt, #v16-root #v16-item-q1.r .v16-cn,
+#v16-root #v16-item-q1.v .v16-tt, #v16-root #v16-item-q1.v .v16-cn { color: #dc2626; }
+#v16-root #v16-item-q1.r .v16-gv,
+#v16-root #v16-item-q1.v .v16-gv { color: #dc2626; border-color: #dc2626; }
+#v16-root #v16-item-q1.g .v16-tt, #v16-root #v16-item-q1.g .v16-cn,
+#v16-root #v16-item-q1.y .v16-tt, #v16-root #v16-item-q1.y .v16-cn { color: #1e293b; }
+#v16-root #v16-item-q1.g .v16-gv,
+#v16-root #v16-item-q1.y .v16-gv { color: #1e293b; border-color: #9A948A; }
+
 @media (max-width: 430px) {
   #v16-root .v18-q3 > li { grid-template-columns: 20px minmax(0, 1fr); column-gap: 4px; font-size: 13.4px; }
   #v16-root .v18-q3leg { display: none; }
@@ -5832,7 +5853,7 @@ html { background: var(--bg); }
 #v16-root .v16memo-b.pri { background: var(--v16-navy); border-color: var(--v16-navy); color: #FFFFFF; }
 #v16-root .v16memo-b.pri:hover { background: #16314F; }
 
-#v16-root .v16-kfloat { position: fixed; right: 0; top: 120px; transition: top 0.12s ease-out; z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 66px; padding: 9px 4px 8px; background: #FEE500; color: #191600; text-decoration: none; border-radius: 14px 0 0 14px; box-shadow: 0 8px 22px rgba(0,0,0,.24); font-size: 10.4px; font-weight: 900; line-height: 1.2; letter-spacing: -.03em; text-align: center; }
+#v16-root .v16-kfloat { position: fixed; right: 0; top: 120px; transition: top 0.12s ease-out; z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 66px; padding: 9px 4px 8px; background: #FEE500; color: #191600; text-decoration: none; border-radius: 14px 0 0 14px; box-shadow: 0 8px 22px rgba(0,0,0,.24); font-size: 10.4px; font-weight: 900; line-height: 1.2; letter-spacing: -.03em; text-align: center; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 #v16-root .v16-kfloat:hover { background: #FFEB3B; }
 #v16-root .v16-kfloat .kf-ic { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #191600; }
 #v16-root .v16-kfloat .kf-ic svg { display: block; }
@@ -5843,6 +5864,11 @@ html { background: var(--bg); }
   #v16-root .v16-kfloat .kf-ic svg { width: 12px; height: 12px; }
   #v16-root .v16-kfloat .kf-tx br { display: none; }
 }
+#v16-root .v16-kfloat .kf-min { position: absolute; top: -8px; left: -8px; width: 22px; height: 22px; padding: 0; margin: 0; border: 1px solid rgba(25,22,0,.3); border-radius: 50%; background: #FFFFFF; color: #191600; font: inherit; font-size: 14px; font-weight: 900; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 2; touch-action: manipulation; }
+#v16-root .v16-kfloat .kf-min:hover { background: #F2F2F2; }
+#v16-root .v16-kfloat.kf-collapsed { width: 40px; height: 40px; padding: 6px; gap: 0; justify-content: center; border-radius: 50%; }
+#v16-root .v16-kfloat.kf-collapsed .kf-tx { display: none; }
+#v16-root .v16-kfloat.kf-drag { transition: none; cursor: grabbing; }
 @media (max-width: 640px) {
   #v16-root .v16sim-cin { flex: 1 1 80px; }
   #v16-root .v16sim-cin .v16sim-in { flex-basis: 86px; width: 86px; font-size: 11.8px; }
@@ -22320,28 +22346,72 @@ function removeBatchCase(uid, ev) {
   }
 
   
-  function q1Fee(c, off, cond) {
-    var t = [String(off || ''), String(cond || ''), String(c.rawNote || ''),
-      String(c.opinion || ''), String((c.checks || {}).excl || '')].join(' · ');
-    if (/체납\s*관리비[^.\n]{0,12}(낙찰자\s*부담|부담임|부담)|관리비[^.\n]{0,12}낙찰자\s*부담/.test(t)) return 'r';
-    if (/체납\s*관리비\s*(없음|특이사항\s*없음)|관리비\s*특이사항\s*없음/.test(t)) return 'g';
-    if (/체납\s*관리비|관리비/.test(t)) return 'y';
-    return 'g';
+  var Q1_NEU = /확인\s*(?:을|이|가)?\s*(?:필요|권장|요함|해야|바람)|확인\s*권장|여부\s*(?:확인|판단)/;
+  var Q1_SPEC = {
+    fee: { kw: /관리비/, abs: /없음|없다|아님|해당\s*없/, pres: /미납|연체|\d[\d,]*\s*원|낙찰자\s*부담(?!\s*여부)/ },
+    lien: { kw: /유치권/, abs: /없음|없다|아님|신고\s*없|미신고|해당\s*없/, pres: /있음|있고|있다|주장|행사|성립|등재|신고\s*있/ },
+    grave: { kw: /분묘|산소|묘지/, abs: /없음|없다|아님/, pres: /있음|있고|있다|\d+\s*기|조성|설치|성립/ },
+    road: { kw: /맹지|경계|측량|(?:^|[^별])도로|침범|통행|접근/, abs: /없음|없다|아님|문제\s*없|제한\s*없|불편\s*없/, self: true },
+    waste: { kw: /폐기물|쓰레기/, abs: /없음|없다|아님/, pres: /있음|있고|있다|방치|적치|매립|산재|투기/ },
+    viol: { kw: /위반\s*건축물|위반건축|무단\s*증축|불법\s*증축|불법\s*건축/, abs: /없음|없다|아님|등재\s*없|해당\s*없|미등재/, self: true },
+    leak: { kw: /누전|누수|동파|수리\s*할/, abs: /없음|없다|아님|해당\s*없/, self: true },
+    own: { kw: /수목|농작물|컨테이너|제시외|매각\s*제외|입찰외|매각\s*에서\s*제외/, abs: /없음|없다|아님|해당\s*없|불포함/, pres: /있음|있고|\d+\s*건|매각\s*제외|매각\s*에서\s*제외|입찰외|수목|농작물|컨테이너/, neu: /매각\s*포함|취득\s*가능|포함\s*평가/ }
+  };
+
+  function q1Sents(t) {
+    return String(t == null ? '' : t).split(/\n|\s+\/\s+|\s+—\s+|;\s+|\.\s+(?=[^\d])/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 0; });
+  }
+
+  function q1Seg(seg, sp) {
+    if (sp.abs.test(seg)) return 'x';
+    if (Q1_NEU.test(seg)) return 'n';
+    if (sp.neu && sp.neu.test(seg)) return 'n';
+    if (sp.self && sp.kw.test(seg)) return 'o';
+    if (sp.pres && sp.pres.test(seg)) return 'o';
+    return '';
+  }
+
+  function q1Judge(t, sp) {
+    var sts = [], sents = q1Sents(t);
+    for (var i = 0; i < sents.length; i++) {
+      var segs = sents[i].split('·').map(function (x) { return x.trim(); });
+      for (var j = 0; j < segs.length; j++) {
+        if (!sp.kw.test(segs[j])) continue;
+        var c = q1Seg(segs[j], sp);
+        if (!c) {
+          for (var k = j + 1; k < segs.length; k++) { c = q1Seg(segs[k], sp); if (c) break; }
+        }
+        sts.push(c || 'na');
+      }
+    }
+    if (sts.indexOf('o') >= 0) return 'o';
+    if (sts.indexOf('x') >= 0) return 'x';
+    return 'na';
   }
 
   function q1Set(c) {
-    var chk = c.checks || {}, off = String(chk.offReg || ''), cond = String(chk.cond || '');
-    var extra = c.extraItems || [], excl = c.exclItems || [];
-    return [
-      { q: '체납 관리비(공용부분)가 있는지', g: q1Fee(c, off, cond), o: ['체납관리비'] },
-      { q: '경매부동산에 유치권이 있는지', g: riskOn(off, '유치권') ? 'r' : 'g', o: ['유치권'] },
-      { q: '경매부동산에 산소나 묘지가 있는지', g: riskOn(off, '(분묘|산소)') ? 'r' : 'g', o: ['분묘기지권'] },
-      { q: '경매부동산의 주변도로를 제한없이 사용이 가능한지', g: has(off, /맹지|경계측량|도로/) ? 'y' : 'g', o: ['맹지', '주변도로 유무'] },
-      { q: '경매부동산에 폐기물, 쓰레기 등이 있는지', g: has(off, /폐기물|쓰레기/) ? 'y' : 'g' },
-      { q: '경매부동산 토지가 오염되었는지', g: has(off, /오염/) ? 'y' : 'g' },
-      { q: '경매부동산 건물에 누전이나 누수 등 수리할 곳이 있는지', g: has(off, /누수|누전|수리할/) ? 'y' : 'g' },
-      { q: '낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있는지', g: (extra.length || excl.length) ? 'y' : 'g' }
+    var chk = c.checks || {};
+    var extra = c.extraItems || [], exclItems = c.exclItems || [];
+    var all = [chk.offReg, chk.cond, chk.excl, c.violation, c.rawNote, c.rawSurvey, c.shareNote, c.survey].map(function (x) { return String(x == null ? '' : x); }).filter(function (x) { return x.length > 0; }).join('\n');
+    var own = 'na';
+    if (exclItems.length || extra.some(function (x) { var s = String(x.item || '') + ' ' + String(x.sale || '') + ' ' + String(x.status || '') + ' ' + String(x.own || '') + ' ' + String(x.note || ''); return /제외|불가/.test(s); })) own = 'o';
+    else own = q1Judge(all, Q1_SPEC.own);
+    var list = [
+      { q: '전입세대열람의 이름과 실제 점유자가 일치하지 않나요?', st: 'na' },
+      { q: '외국인체류확인서에, 외국인 점유자가 있나요?', st: 'na' },
+      { q: '상가건물 임대차 현황서의 이름과 실제 점유자가 일치하지 않나요?', st: 'na' },
+      { q: '체납 관리비가 있나요?', st: q1Judge(all, Q1_SPEC.fee) },
+      { q: '유치권이 있나요?', st: q1Judge(all, Q1_SPEC.lien) },
+      { q: '산소나 묘지가 있나요(분묘기지권)?', st: q1Judge(all, Q1_SPEC.grave) },
+      { q: '주변도로를 제한없이 사용할 수 없나요?', st: q1Judge(all, Q1_SPEC.road) },
+      { q: '폐기물, 쓰레기 등이 있나요?', st: q1Judge(all, Q1_SPEC.waste) },
+      { q: '토지가 오염되었나요?', st: 'na' },
+      { q: '건물은 위반(불법)건축물이 있나요?', st: q1Judge(all, Q1_SPEC.viol) },
+      { q: '건물에 누전, 누수, 동파되어 수리할 곳이 있나요?', st: q1Judge(all, Q1_SPEC.leak) },
+      { q: '낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있나요?', st: own }
     ];
+    list.forEach(function (x) { x.g = (x.st === 'o') ? 'r' : (x.st === 'na' ? 'y' : 'g'); });
+    return list;
   }
 
   
@@ -22624,7 +22694,7 @@ function removeBatchCase(uid, ev) {
       : ((has(c.occ, /불명|미상/) || ten.some(function (t) { return has(t.judge, /확인 필요/); })) ? 'y' : 'g');
     var g5 = ((c.unregItems && c.unregItems.length) || has(cond + off, /미등기|대지권 미등기/)) ? 'y' : 'g';
     var g6 = excl.length ? 'v' : 'g';
-    var g7 = has(cond + off + String(c.violation || ''), /위반건축물|무단\s*증축|불법\s*증축/) ? 'r' : 'g';
+    var g7 = q1[9].st === 'o' ? 'r' : 'g';
 
     return [
       { no: '①', key: 'q1', title: '입찰 전 꼭 확인해보아야 할 사항', g: g1 },
@@ -22841,12 +22911,12 @@ function removeBatchCase(uid, ev) {
 
   function bodyQ1(c) {
     var q1 = q1Set(c);
-    var out = '<p class="v16-lead">☞ 경매부동산 현장실사를 직접 확인해보셔야 할 사항입니다.</p>';
+    var out = '<p class="v16-lead">※ 법원 등에서 제공하는 내용과 실제는 다를 수 있으니, 별도 경매부동산을 꼭 현장실사하여 직접 확인해보셔야 할 사항입니다.</p>';
     out += '<ol class="v16-q1">';
     q1.forEach(function (x, i) {
-      out += '<li><span class="no">' + (i + 1) + ')</span><span class="qt">' + ESC(x.q) +
-        (x.o && x.o.length ? ' <span class="v16-opt-t">(</span>' + optHtml(x.o) + '<span class="v16-opt-t">)</span>' : '') +
-        '</span></li>';
+      var chk = x.st === 'o' ? '(☑예  □아니오)' : (x.st === 'x' ? '(□예  ☑아니오)' : '(□예  □아니오)');
+      out += '<li class="st-' + x.st + '" data-n="' + (i + 1) + '"><span class="no">' + (i + 1) + ')</span>' +
+        '<span class="qt">' + ESC(x.q) + ' <span class="v16-q1chk">' + chk + '</span></span></li>';
     });
     out += '</ol>';
     return out;
@@ -23966,9 +24036,122 @@ function removeBatchCase(uid, ev) {
   }
 
    
+  var KF16_KEY = 'pkh_kakao_float_v1';
+  function kfState16() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KF16_KEY) || '{}');
+      return o && typeof o === 'object' ? o : {};
+    } catch (e) { return {}; }
+  }
+  function kfSave16(o) {
+    try { localStorage.setItem(KF16_KEY, JSON.stringify(o)); } catch (e) { }
+  }
+  function kfClamp16(el, x, y) {
+    var w = el.offsetWidth, h = el.offsetHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var loX = vw - w - 8 >= 8 ? 8 : 0;
+    var hiX = Math.max(loX, vw - w);
+    var loY = vh - h - 8 >= 8 ? 8 : 0;
+    var hiY = Math.max(loY, vh - h);
+    return { x: Math.round(Math.min(hiX, Math.max(loX, x))), y: Math.round(Math.min(hiY, Math.max(loY, y))) };
+  }
+  function kfLook16(el) {
+    var st = kfState16();
+    var mini = el.querySelector('.kf-min');
+    var on = !!st.coll;
+    el.classList.toggle('kf-collapsed', on);
+    if (mini) {
+      mini.textContent = on ? '+' : '−';
+      mini.setAttribute('aria-label', on ? '카카오톡 버튼 펼치기' : '카카오톡 버튼 접기');
+      mini.setAttribute('aria-expanded', on ? 'false' : 'true');
+      mini.setAttribute('title', on ? '펼치기' : '접기');
+    }
+    if (st.moved) {
+      var c = kfClamp16(el, Number(st.x) || 0, Number(st.y) || 0);
+      el.style.right = 'auto';
+      el.style.left = c.x + 'px';
+      el.style.top = c.y + 'px';
+    } else {
+      el.style.left = '';
+      el.style.right = '';
+    }
+  }
+  function kfBind16(el) {
+    var mini = el.querySelector('.kf-min');
+    if (mini) {
+      mini.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      mini.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var st = kfState16();
+        st.coll = st.coll ? 0 : 1;
+        kfSave16(st);
+        kfLook16(el);
+        if (!el.style.left) { try { placeKfloat16(); } catch (x) { } }
+      });
+    }
+    el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    var drag = null;
+    function moved(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.on && Math.sqrt(dx * dx + dy * dy) < 6) return;
+      if (!drag.on) {
+        drag.on = true;
+        el.classList.add('kf-drag');
+        el.style.transition = 'none';
+      }
+      var c = kfClamp16(el, drag.x + dx, drag.y + dy);
+      el.style.right = 'auto';
+      el.style.left = c.x + 'px';
+      el.style.top = c.y + 'px';
+      e.preventDefault();
+    }
+    function end(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag;
+      drag = null;
+      try { el.releasePointerCapture(e.pointerId); } catch (x) { }
+      if (!d.on) return;
+      el.classList.remove('kf-drag');
+      el.style.transition = '';
+      var r = el.getBoundingClientRect();
+      var st = kfState16();
+      st.moved = 1;
+      st.x = Math.round(r.left);
+      st.y = Math.round(r.top);
+      kfSave16(st);
+      el.__kfSkip = 1;
+      setTimeout(function () { el.__kfSkip = 0; }, 80);
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (mini && (e.target === mini || (e.target.closest && e.target.closest('.kf-min')))) return;
+      var r = el.getBoundingClientRect();
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: r.left, y: r.top, on: false };
+      try { el.setPointerCapture(e.pointerId); } catch (x) { }
+    });
+    el.addEventListener('pointermove', moved);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('click', function (e) {
+      if (el.__kfSkip) { e.preventDefault(); e.stopPropagation(); el.__kfSkip = 0; }
+    }, true);
+  }
   function placeKfloat16() {
     var el = document.getElementById('v16-kfloat');
     if (!el) return;
+    if (!el.__kfInit) {
+      el.__kfInit = 1;
+      kfBind16(el);
+      kfLook16(el);
+    }
+    if (el.style.left) {
+      var c = kfClamp16(el, parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0);
+      el.style.left = c.x + 'px';
+      el.style.top = c.y + 'px';
+      return;
+    }
     var h = el.offsetHeight;
     if (!h) return;
     var de = document.documentElement;
@@ -24039,9 +24222,10 @@ function removeBatchCase(uid, ev) {
       '조회 기준일시 ' + ESC(VC('stamp') || '') + ' · 공적 공부 및 매각물건명세서 기준(대법원 경매정보·국토교통부 건축물대장)</p>' +
       '</div>';
 
-    var kfloat = '<a class="v16-kfloat no-print" id="v16-kfloat" href="' + KAKAO_URL + '" target="_blank" rel="noopener" aria-label="카카오톡 상담하기">' +
+    var kfloat = '<a class="v16-kfloat no-print" id="v16-kfloat" href="' + KAKAO_URL + '" target="_blank" rel="noopener" aria-label="카카오톡 상담하기" draggable="false">' +
       '<span class="kf-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#FEE500" d="M12 3.2c-5.1 0-9.2 3.2-9.2 7.1 0 2.5 1.5 4.7 3.8 6.1l-.9 3.5c-.1.3.2.5.5.3l4.1-2.4c.6.1 1.1.2 1.7.2 5.1 0 9.2-3.2 9.2-7.1S17.1 3.2 12 3.2z"/></svg></span>' +
-      '<span class="kf-tx">카카오톡 <br>상담하기</span></a>';
+      '<span class="kf-tx">카카오톡 <br>상담하기</span>' +
+      '<button type="button" class="kf-min no-print" id="v16-kfloat-min" aria-label="카카오톡 버튼 접기" aria-expanded="true" title="접기">−</button></a>';
 
     var lockBadge = locked
       ? '<div class="v16-lockbadge">🔒 무료 고객은 <b>[주의사항] 신호등 개수까지만</b> 공개됩니다. Ⅱ~Ⅴ 상세는 유료 분석 후 열립니다.' +
