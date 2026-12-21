@@ -90,7 +90,7 @@ def _get_page(path):
     if abs_p not in _PAGES:
         pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
         pg.goto("file://" + abs_p, wait_until="load")
-        pg.wait_for_timeout(1200)
+        pg.wait_for_timeout(600)
         _PAGES[abs_p] = pg
     return _PAGES[abs_p]
 
@@ -510,7 +510,7 @@ def dm_routeCheck(ctx):
                 continue
             qs = u.split("?", 1)[1]
             pg.goto("file://" + owner_html + "?" + qs, wait_until="load")
-            pg.wait_for_timeout(500)
+            pg.wait_for_timeout(250)
             info = pg.evaluate("""() => {
                 const qcase = document.getElementById('q-case');
                 const loginVisible = qcase ? (qcase.offsetParent !== null) : false;
@@ -604,7 +604,7 @@ def dm_searchOpen(ctx):
     for label, vp in [("PC", {"width": 1280, "height": 800}), ("휴대폰", {"width": 390, "height": 844})]:
         pg = _BROWSER.new_page(viewport=vp)
         pg.goto("file://" + abs_p, wait_until="load")
-        pg.wait_for_timeout(800)
+        pg.wait_for_timeout(400)
         info = pg.evaluate("""() => {
           const q = document.getElementById('q');
           const b = document.getElementById('btnSearch');
@@ -631,7 +631,7 @@ def pre_singleBody(ctx):
     _get_page(ctx["path"])
     pg = _BROWSER.new_page(viewport={"width": 1200, "height": 1400})
     pg.goto("file://" + os.path.abspath(ctx["path"]), wait_until="load")
-    pg.wait_for_timeout(1000)
+    pg.wait_for_timeout(500)
     res = pg.evaluate("""() => {
       const it = ITEMS.find(x => !x.share && !x.shareOwn);
       if (!it) return {ok: false, reason: '단독 소유자 건 없음'};
@@ -2040,7 +2040,7 @@ def owner_bid1211(ctx):
     pg = _BROWSER.new_page()
     try:
         pg.goto("file://" + os.path.abspath(ctx["path"]) + "?" + qs, wait_until="load")
-        pg.wait_for_timeout(700)
+        pg.wait_for_timeout(320)
         info = pg.evaluate("""() => ({
             entryHidden: document.getElementById('screen-entry').hidden,
             caseHidden: document.getElementById('screen-case').hidden,
@@ -2067,7 +2067,7 @@ def owner_pre546(ctx):
     pg = _BROWSER.new_page()
     try:
         pg.goto("file://" + os.path.abspath(ctx["path"]) + "?" + qs, wait_until="load")
-        pg.wait_for_timeout(700)
+        pg.wait_for_timeout(320)
         info = pg.evaluate("""() => ({
             entryHidden: document.getElementById('screen-entry').hidden,
             caseHidden: document.getElementById('screen-case').hidden,
@@ -2159,7 +2159,7 @@ def owner_soldHoliday(ctx):
         pg = _BROWSER.new_page()
         try:
             pg.goto("file://" + os.path.abspath(ctx["path"]) + "?" + qs, wait_until="load")
-            pg.wait_for_timeout(700)
+            pg.wait_for_timeout(320)
             got = pg.evaluate("""() => [4, 5, 6].map(k => {
                 const w = document.querySelector('.stn[data-k="' + k + '"] .when');
                 return w ? w.textContent.trim() : '';
@@ -2262,10 +2262,10 @@ def owner_objectionBlink(ctx):
         pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
         try:
             pg.goto("file://" + abs_p + "?" + qs, wait_until="load")
-            pg.wait_for_timeout(700)
+            pg.wait_for_timeout(320)
             for w in (1400, 390):
                 pg.set_viewport_size({"width": w, "height": 1000})
-                pg.wait_for_timeout(250)
+                pg.wait_for_timeout(110)
                 got = pg.evaluate(probe_js)
                 if got.get("scrollW", 0) > got.get("clientW", 0):
                     out.append(("노선도", "%s %dpx에서 가로 넘침" % (name, w)))
@@ -2312,18 +2312,18 @@ def owner_zipLookup(ctx):
     pg = _BROWSER.new_page()
     try:
         pg.goto("file://" + os.path.abspath(ctx["path"]), wait_until="load")
-        pg.wait_for_timeout(700)
+        pg.wait_for_timeout(320)
         pg.click("#q-alt")
         pg.fill("#q-case", "2023타경542003")
         pg.fill("#q-code", "21510 홍길동")
         pg.click("#q-go")
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(140)
         wrong_ok = not pg.evaluate("() => document.getElementById('screen-case').hidden")
         if wrong_ok:
             return [("전체", "틀린 성명(홍길동)으로 조회가 열려버림")]
         pg.fill("#q-code", "21510 구영란")
         pg.click("#q-go")
-        pg.wait_for_timeout(500)
+        pg.wait_for_timeout(220)
         right_ok = not pg.evaluate("() => document.getElementById('screen-case').hidden")
         if not right_ok:
             return [("전체", "우편번호+실명(21510 구영란) 해시 조회 실패")]
@@ -2364,7 +2364,7 @@ def owner_preNoPlan2(ctx):
     abs_p = os.path.abspath(ctx["path"])
     pg = _BROWSER.new_page(viewport={"width": 1280, "height": 900})
     pg.goto("file://" + abs_p + "?case=2026-102239", wait_until="load")
-    pg.wait_for_timeout(800)
+    pg.wait_for_timeout(360)
     txt = pg.evaluate("""() => { const s2 = document.querySelector('.stn[data-k="2"]'); return s2 ? s2.innerText : ''; }""")
     pg.close()
     if "(예정)" in txt or "(예상)" in txt:
@@ -2438,7 +2438,7 @@ def owner_mapBotPad(ctx):
     abs_p = os.path.abspath(ctx["path"])
     pg = _BROWSER.new_page(viewport={"width": 1280, "height": 900})
     pg.goto("file://" + abs_p + "?case=2026-102239", wait_until="load")
-    pg.wait_for_timeout(800)
+    pg.wait_for_timeout(360)
     gap = pg.evaluate("""() => {
       const card = document.querySelector('.map-card');
       const dot13 = document.querySelector('.stn[data-k="13"] .dot');
@@ -2585,7 +2585,7 @@ def owner_preNoExtraRows(ctx):
     pg = _BROWSER.new_page(viewport={"width": 1280, "height": 1000})
     try:
         pg.goto("file://" + abs_p + "?case=2026-55780", wait_until="load")
-        pg.wait_for_timeout(1200)
+        pg.wait_for_timeout(540)
         info = pg.evaluate("""() => {
           const vis = el => { if (!el) return false; const s = getComputedStyle(el);
             return s.display !== 'none' && s.visibility !== 'hidden' && el.getClientRects().length > 0; };
@@ -2639,7 +2639,7 @@ def owner_preNoDebtorChk(ctx):
         for r in picks:
             bub = ctx["courts"][r[0]][2]
             pg.goto("file://" + abs_p + "?court=%s&case=%s" % (bub, r[1]), wait_until="load")
-            pg.wait_for_timeout(350)
+            pg.wait_for_timeout(160)
             t = pg.evaluate(js)
             if "채무자" in t:
                 bad.append("%s %s «…%s»" % (ctx["courts"][r[0]][1], r[1], t[-30:]))
@@ -2648,7 +2648,7 @@ def owner_preNoDebtorChk(ctx):
         if sold:
             r = sold[0]
             pg.goto("file://" + abs_p + "?court=%s&case=%s" % (ctx["courts"][r[0]][2], r[1]), wait_until="load")
-            pg.wait_for_timeout(350)
+            pg.wait_for_timeout(160)
             if "채무자" not in pg.evaluate(js):
                 bad.append("낙찰 건 %s 제목 줄에서 «채무자»가 사라짐(낙찰 건은 그대로 두어야 함)" % r[1])
     finally:
@@ -2934,12 +2934,12 @@ def owner_kakaoScroll(ctx):
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
             pg.goto(url, wait_until="load")
-            pg.wait_for_timeout(800)
+            pg.wait_for_timeout(400)
             op = pg.evaluate("""() => { var r = RECS.find(function (x) { return x.code && x.code.length > 2; }); if (!r) r = RECS[0]; if (!r) return 'none'; openCase(r); return r.case_no; }""")
             if op == "none":
                 out.append((tag, "소유자 화면에서 사건을 열지 못했습니다(사례 없음)"))
                 continue
-            pg.wait_for_timeout(500)
+            pg.wait_for_timeout(250)
             m = pg.evaluate(_KF_MEASURE_JS, "#kakao-float")
             out.extend(_kf_probs(tag, m, pill=pill))
             _kf_note(ctx, "소유자 화면", tag, m)
@@ -2979,12 +2979,12 @@ def search_kakaoScroll(ctx):
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
             pg.goto(url, wait_until="load")
-            pg.wait_for_timeout(900)
+            pg.wait_for_timeout(450)
             op = pg.evaluate(_LED_OPEN_JS)
             if op != "ok":
                 out.append((tag, "2025타경22180 화면을 열지 못했습니다(%s)" % op))
                 continue
-            pg.wait_for_timeout(500)
+            pg.wait_for_timeout(250)
             m = pg.evaluate(_KF_MEASURE_JS, "#v16-kfloat")
             out.extend(_kf_probs(tag, m, pill=pill))
             _kf_note(ctx, "권리분석 화면", tag, m)
@@ -3126,21 +3126,21 @@ def _kf_df_check(ctx, kind):
             def open_screen(reload=False):
                 if reload:
                     pg.reload(wait_until="load")
-                    pg.wait_for_timeout(800)
+                    pg.wait_for_timeout(360)
                 else:
                     pg.goto(url, wait_until="load")
-                    pg.wait_for_timeout(900)
+                    pg.wait_for_timeout(400)
                 if kind == "search":
                     op = pg.evaluate(_LED_OPEN_JS)
                 else:
                     op = pg.evaluate(_KF_DF_OWNER_OPEN_JS)
-                    pg.wait_for_timeout(300)
+                    pg.wait_for_timeout(140)
                     try:
                         if pg.evaluate("() => { var b = document.getElementById('pv-brief'); return !!b && !b.hidden; }"):
                             pg.click("#pv-brief-ok", timeout=2500)
                     except Exception:
                         pass
-                pg.wait_for_timeout(550)
+                pg.wait_for_timeout(250)
                 return op
 
             op = open_screen(False)
@@ -3174,13 +3174,13 @@ def _kf_df_check(ctx, kind):
                     pg.mouse.move(cx + 3, cy + 2, steps=2)
                     pg.mouse.up()
                 pop = pi.value
-                pg.wait_for_timeout(80)
+                pg.wait_for_timeout(50)
                 pop_url = pop.url
                 pop.close()
             except Exception:
                 pop_url = None
                 close_extra()
-            pg.wait_for_timeout(150)
+            pg.wait_for_timeout(70)
             r1 = rect(sel)
             if not pop_url or "open.kakao.com" not in pop_url:
                 bad("작은 흔들림(3px)은 클릭으로 봐야 하는데 카카오 상담 창이 열리지 않았습니다")
@@ -3194,7 +3194,7 @@ def _kf_df_check(ctx, kind):
             pg.mouse.down()
             pg.mouse.move(cx + dx, cy + dy, steps=8)
             pg.mouse.up()
-            pg.wait_for_timeout(250)
+            pg.wait_for_timeout(110)
             if close_extra():
                 bad("드래그로 놓았을 때 카카오 상담 창이 함께 열렸습니다(오작동)")
             rd = rect(sel)
@@ -3207,12 +3207,12 @@ def _kf_df_check(ctx, kind):
                 bad("저장소의 위치(%s,%s)가 실제 버튼 자리(%.1f,%.1f)와 다릅니다" % (st.get("x"), st.get("y"), rd["l"], rd["t"]))
 
             pg.evaluate("() => { window.scrollTo(0, document.documentElement.scrollHeight); window.dispatchEvent(new Event('scroll')); }")
-            pg.wait_for_timeout(300)
+            pg.wait_for_timeout(140)
             rsc = rect(sel)
             if abs(rsc["t"] - rd["t"]) > 1.5 or abs(rsc["l"] - rd["l"]) > 1.5:
                 bad("위치를 옮긴 뒤 스크롤하니 고객이 정한 자리를 벗어났습니다(%.1f,%.1f → %.1f,%.1f)" % (rd["l"], rd["t"], rsc["l"], rsc["t"]))
             pg.evaluate("() => { window.scrollTo(0, 0); window.dispatchEvent(new Event('scroll')); }")
-            pg.wait_for_timeout(250)
+            pg.wait_for_timeout(110)
 
             rc = rect(sel)
             ccx = rc["l"] + rc["w"] * 0.55
@@ -3221,7 +3221,7 @@ def _kf_df_check(ctx, kind):
             pg.mouse.down()
             pg.mouse.move(w + 400, h + 400, steps=8)
             pg.mouse.up()
-            pg.wait_for_timeout(250)
+            pg.wait_for_timeout(110)
             close_extra()
             rbr = rect(sel)
             if rbr["r"] > w + 0.6 or rbr["b"] > h + 0.6 or rbr["l"] < 0 or rbr["t"] < 0:
@@ -3235,7 +3235,7 @@ def _kf_df_check(ctx, kind):
             pg.mouse.down()
             pg.mouse.move(-300, -300, steps=8)
             pg.mouse.up()
-            pg.wait_for_timeout(250)
+            pg.wait_for_timeout(110)
             close_extra()
             rtl = rect(sel)
             mtl = rect(msel)
@@ -3256,7 +3256,7 @@ def _kf_df_check(ctx, kind):
 
             m1 = rect(msel)
             pg.mouse.click(m1["l"] + m1["w"] / 2, m1["t"] + m1["h"] / 2)
-            pg.wait_for_timeout(300)
+            pg.wait_for_timeout(140)
             if close_extra():
                 bad("접기 단추를 눌렀을 때 카카오 상담 창이 함께 열렸습니다(오작동)")
             rcol = rect(sel)
@@ -3284,7 +3284,7 @@ def _kf_df_check(ctx, kind):
                 bad("새로고침 뒤에 접힌 상태가 풀렸습니다(분류 %s · %.1fx%.1fpx)" % (rrc["cls"], rrc["w"], rrc["h"]))
             mrc = rect(msel)
             pg.mouse.click(mrc["l"] + mrc["w"] / 2, mrc["t"] + mrc["h"] / 2)
-            pg.wait_for_timeout(300)
+            pg.wait_for_timeout(140)
             if close_extra():
                 bad("다시 펼치기를 눌렀을 때 카카오 상담 창이 함께 열렸습니다(오작동)")
             rex = rect(sel)
@@ -3302,7 +3302,7 @@ def _kf_df_check(ctx, kind):
                 with pg.context.expect_page(timeout=2500) as pi2:
                     pg.mouse.click(rex["l"] + rex["w"] * 0.55, rex["t"] + rex["h"] * 0.62)
                 p2 = pi2.value
-                pg.wait_for_timeout(80)
+                pg.wait_for_timeout(50)
                 pop_url2 = p2.url
                 p2.close()
             except Exception:
@@ -3310,7 +3310,7 @@ def _kf_df_check(ctx, kind):
                 close_extra()
             if not pop_url2 or "open.kakao.com" not in pop_url2:
                 bad("드래그·접기 뒤에도 버튼을 누르면 카카오 상담 창이 열려야 하는데 열리지 않았습니다")
-            pg.wait_for_timeout(150)
+            pg.wait_for_timeout(70)
 
             pg.emulate_media(media="print")
             pd = pg.evaluate(_KF_DF_PRINT_JS, [sel, msel])
@@ -3588,16 +3588,16 @@ def search_result3p272(ctx):
             pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
             pg.goto(url, wait_until="load")
-            pg.wait_for_timeout(1000)
+            pg.wait_for_timeout(450)
             pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
-            pg.wait_for_timeout(200)
+            pg.wait_for_timeout(90)
             notes = []
             for cid in cases:
                 ok = pg.evaluate(_RESULT3P272_OPEN_JS, cid)
                 if ok != "ok":
                     out.append((tag, "%s 화면을 열지 못했습니다(%s)" % (cid, ok)))
                     continue
-                pg.wait_for_timeout(480)
+                pg.wait_for_timeout(220)
                 r = pg.evaluate(_RESULT3P272_READ_JS)
                 out.extend(_r3p272_probs(tag, cid, r, w <= 640))
                 notes.append("%s: 배지 간격 %s·%s·%s·%s · 배너 %s · 머리줄 %s" % (cid, r["items"][0]["gvGap"] if r.get("items") else "-", r["items"][1]["sameRow"] if len(r.get("items") or []) > 1 else "-", r["items"][2]["sameRow"] if len(r.get("items") or []) > 2 else "-", r["items"][3]["gvGap"] if len(r.get("items") or []) > 3 else "-", r.get("bandN"), (r.get("hdr") or {}).get("ow")))
@@ -3746,7 +3746,7 @@ def search_works(ctx):
     try:
         pg.fill("#s-query", q)
         pg.click("#v19-search-btn")
-        pg.wait_for_timeout(500)
+        pg.wait_for_timeout(250)
         txt = pg.evaluate("() => document.body.innerText || ''")
     except Exception as e:
         return [("전체", "검색 입력·클릭 실패: %s" % e)]
@@ -4598,11 +4598,11 @@ def search_incomeCalc(ctx):
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         pg.goto(url, wait_until="load")
-        pg.wait_for_timeout(1000)
+        pg.wait_for_timeout(450)
         ok = pg.evaluate(_LED_OPEN_JS)
         if ok != "ok":
             return out + [("계산기", "2025타경22180 화면을 열지 못했습니다(%s)" % ok)]
-        pg.wait_for_timeout(500)
+        pg.wait_for_timeout(220)
         r = pg.evaluate(_SIM_READ_JS)
         out.extend(_sim_default_probs(r))
         if not r.get("err"):
@@ -4621,10 +4621,10 @@ def search_incomeCalc(ctx):
         # 1024px — 왼쪽·오른쪽 박스 높이 확인
         hp = _BROWSER.new_page(viewport={"width": 1024, "height": 900})
         hp.goto(url, wait_until="load")
-        hp.wait_for_timeout(900)
+        hp.wait_for_timeout(400)
         okh = hp.evaluate(_LED_OPEN_JS)
         if okh == "ok":
-            hp.wait_for_timeout(400)
+            hp.wait_for_timeout(180)
             h = hp.evaluate(_SIM_H1024_JS)
             if h.get("err"):
                 out.append(("높이", "[1024] %s" % h["err"]))
@@ -4641,7 +4641,7 @@ def search_incomeCalc(ctx):
         sp.on("console", lambda m: serrs.append(m.text) if m.type == "error" else None)
         sp.on("pageerror", lambda e: serrs.append("pageerror: " + str(e)))
         sp.goto(url, wait_until="load")
-        sp.wait_for_timeout(900)
+        sp.wait_for_timeout(400)
         oks = sp.evaluate("""() => {
             try {
                 if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
@@ -4653,7 +4653,7 @@ def search_incomeCalc(ctx):
             } catch (e) { return 'err:' + String(e).slice(0, 120); }
         }""")
         if oks == "ok":
-            sp.wait_for_timeout(500)
+            sp.wait_for_timeout(220)
             nh = sp.evaluate(_SIM_NONHOUSE_JS)
             for k, want in {"sale": "280,000,000", "tax": "", "taxp": "", "take": "90,000,000", "badge": False,
                             "taxAfterBid": "22,000,000", "taxpAfterBid": "4.4", "badgeAfterBid": True, "pct5": 0, "int": "—",
@@ -4679,12 +4679,12 @@ def search_incomeCalc(ctx):
         mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
         mp.on("pageerror", lambda e: merrs.append("pageerror: " + str(e)))
         mp.goto(url, wait_until="load")
-        mp.wait_for_timeout(1000)
+        mp.wait_for_timeout(450)
         okm = mp.evaluate(_LED_OPEN_JS)
         if okm != "ok":
             out.append(("모바일", "2025타경22180 화면을 열지 못했습니다(%s)" % okm))
         else:
-            mp.wait_for_timeout(500)
+            mp.wait_for_timeout(220)
             mr = mp.evaluate(_SIM_READ_JS)
             if mr.get("err"):
                 out.append(("모바일", mr["err"]))
@@ -5207,11 +5207,11 @@ def search_result3p6(ctx):
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         pg.goto(url, wait_until="load")
-        pg.wait_for_timeout(1000)
+        pg.wait_for_timeout(450)
         ok = pg.evaluate(_LED_OPEN_JS)
         if ok != "ok":
             return out + [("3페이지 6건", "2025타경22180 화면을 열지 못했습니다(%s)" % ok)]
-        pg.wait_for_timeout(500)
+        pg.wait_for_timeout(220)
         r = pg.evaluate(_RESULT3P6_JS)
         out.extend(_result3p6_probs(r, ctx))
         kfr = r.get("kf") or {}
@@ -5234,12 +5234,12 @@ def search_result3p6(ctx):
         mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
         mp.on("pageerror", lambda e: merrs.append("pageerror: " + str(e)))
         mp.goto(url, wait_until="load")
-        mp.wait_for_timeout(1000)
+        mp.wait_for_timeout(450)
         okm = mp.evaluate(_LED_OPEN_JS)
         if okm != "ok":
             out.append(("모바일", "2025타경22180 화면을 열지 못했습니다(%s)" % okm))
         else:
-            mp.wait_for_timeout(500)
+            mp.wait_for_timeout(220)
             m = mp.evaluate(_RESULT3P6_MOB_JS)
             if m.get("err"):
                 out.append(("모바일", m["err"]))
@@ -5523,19 +5523,19 @@ def search_result3p7(ctx):
             pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
             pg.goto(url, wait_until="load")
-            pg.wait_for_timeout(1000)
+            pg.wait_for_timeout(450)
             notes = []
             for cid, kind in (("2024타경1234", "normal"), ("2025타경22180", "normal"), ("2025타경8528", "legal"), ("2025타경1422", "legal")):
                 ok = pg.evaluate(_R3P7_PROBE_JS, cid)
                 if ok != "ok":
                     out.append((tag, "%s 화면을 열지 못했습니다(%s)" % (cid, ok)))
                     continue
-                pg.wait_for_timeout(750)
+                pg.wait_for_timeout(340)
                 ex = pg.evaluate(_R3P7_EXPAND_JS)
                 if ex != "ok":
                     out.append((tag + " " + cid, "질문 항목을 펼치지 못했습니다(%s)" % ex))
                     continue
-                pg.wait_for_timeout(350)
+                pg.wait_for_timeout(160)
                 r = pg.evaluate(_R3P7_READ_JS)
                 if r.get("err"):
                     out.append((tag + " " + cid, "화면을 읽지 못했습니다(%s)" % r.get("err")))
@@ -6041,20 +6041,20 @@ def search_result3pQ3(ctx):
         pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
         pg.goto(url, wait_until="load")
-        pg.wait_for_timeout(1100)
+        pg.wait_for_timeout(440)
         pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(80)
         for cid, (stexp, grade, hotexp, pickexp) in _Q3_EXP.items():
             ok = pg.evaluate(_Q3_OPEN_JS, cid)
             if ok != "ok":
                 out.append(("③번 %s" % cid, "사건을 열지 못했습니다(%s)" % ok))
                 continue
-            pg.wait_for_timeout(620)
+            pg.wait_for_timeout(250)
             r = pg.evaluate(_Q3_READ_JS)
             out.extend(_q3_probs("③번 " + cid, r, stexp, grade, hotexp, pickexp, _Q3_SUBPICKS.get(cid)))
         ok = pg.evaluate(_Q3_OPEN_JS, "2025타경22180")
         if ok == "ok":
-            pg.wait_for_timeout(620)
+            pg.wait_for_timeout(250)
             pg.evaluate("() => { var it=document.getElementById('v16-item-q3'); if (it && !it.classList.contains('open')) it.querySelector('.v16-item-h').click(); }")
             cl = pg.evaluate(_Q3_CLICK_JS, {"idx": 3, "label": "공유지분"})
             if cl.get("err") or not cl.get("on") or cl.get("col") != "black":
@@ -6086,16 +6086,16 @@ def search_result3pQ3(ctx):
         mp.on("console", lambda m, e=merrs: e.append(m.text) if m.type == "error" else None)
         mp.on("pageerror", lambda ex, e=merrs: e.append("pageerror: " + str(ex)))
         mp.goto(url, wait_until="load")
-        mp.wait_for_timeout(1100)
+        mp.wait_for_timeout(440)
         mp.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
-        mp.wait_for_timeout(200)
+        mp.wait_for_timeout(80)
         for cid in ("2025타경22180", "2025타경514170", "2024타경41234"):
             stexp, grade, hotexp, pickexp = _Q3_EXP[cid]
             ok = mp.evaluate(_Q3_OPEN_JS, cid)
             if ok != "ok":
                 out.append(("모바일 " + cid, "사건을 열지 못했습니다(%s)" % ok))
                 continue
-            mp.wait_for_timeout(620)
+            mp.wait_for_timeout(250)
             r = mp.evaluate(_Q3_READ_JS)
             out.extend(_q3_probs("모바일 " + cid, r, stexp, grade, hotexp, pickexp, _Q3_SUBPICKS.get(cid)))
         if merrs:
@@ -6376,15 +6376,15 @@ def search_result3pQ1(ctx):
         pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
         pg.goto(url, wait_until="load")
-        pg.wait_for_timeout(1100)
+        pg.wait_for_timeout(440)
         pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(80)
         for cid, stexp in _Q1_EXP.items():
             ok = pg.evaluate(_Q1_OPEN_JS, cid)
             if ok != "ok":
                 out.append(("①번 %s" % cid, "사건을 열지 못했습니다(%s)" % ok))
                 continue
-            pg.wait_for_timeout(620)
+            pg.wait_for_timeout(250)
             r = pg.evaluate(_Q1_READ_JS)
             out.extend(_q1_probs("①번 " + cid, r, stexp))
         if errs:
@@ -6397,16 +6397,16 @@ def search_result3pQ1(ctx):
         mp.on("console", lambda m, e=merrs: e.append(m.text) if m.type == "error" else None)
         mp.on("pageerror", lambda ex, e=merrs: e.append("pageerror: " + str(ex)))
         mp.goto(url, wait_until="load")
-        mp.wait_for_timeout(1100)
+        mp.wait_for_timeout(440)
         mp.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
-        mp.wait_for_timeout(200)
+        mp.wait_for_timeout(80)
         for cid in _Q1_MOBILE:
             stexp = _Q1_EXP[cid]
             ok = mp.evaluate(_Q1_OPEN_JS, cid)
             if ok != "ok":
                 out.append(("모바일 " + cid, "사건을 열지 못했습니다(%s)" % ok))
                 continue
-            mp.wait_for_timeout(620)
+            mp.wait_for_timeout(250)
             r = mp.evaluate(_Q1_READ_JS)
             out.extend(_q1_probs("모바일 " + cid, r, stexp))
         if merrs:
@@ -6776,16 +6776,16 @@ def search_tenantNewForm(ctx):
             pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
             pg.goto(url, wait_until="load")
-            pg.wait_for_timeout(1000)
+            pg.wait_for_timeout(400)
             for cid, n, exp_reds in CASES:
                 pg.evaluate("() => { try { if (window.v17TenAllClose) window.v17TenAllClose(); } catch (e) { } }")
                 ok = pg.evaluate(_TEN_OPEN_JS, cid)
                 if ok != "ok":
                     out.append(("%s %s" % (tag, cid), "사건 화면을 열지 못했습니다(%s)" % ok))
                     continue
-                pg.wait_for_timeout(850)
+                pg.wait_for_timeout(340)
                 if n == 0:
-                    pg.wait_for_timeout(150)
+                    pg.wait_for_timeout(60)
                     z = pg.evaluate(_TEN_ZERO_JS)
                     if z.get("wrap") or z.get("crit"):
                         out.append(("%s %s" % (tag, cid), "0명 사건에 새 양식 표·최우선 블록이 그려졌습니다(기존 안내만 있어야 함)"))
@@ -6796,7 +6796,7 @@ def search_tenantNewForm(ctx):
                 if ex != "ok":
                     out.append(("%s %s" % (tag, cid), "점유자(임차인) 현황을 펼치지 못했습니다(%s)" % ex))
                     continue
-                pg.wait_for_timeout(300)
+                pg.wait_for_timeout(120)
                 r = pg.evaluate(_TEN_READ_JS)
                 out.extend(_ten_probs(tag, cid, n, exp_reds, r, is_mobile=is_mob))
                 if (tag == "PC 1400" and n in (1, 2, 7, 16)) or (tag == "모바일 390" and n in (1, 7, 16)):
@@ -6812,11 +6812,11 @@ def search_tenantNewForm(ctx):
                         out.append(("%s %s" % (tag, cid), "«전체 임차인 보기» 단추를 찾지 못했습니다"))
                     else:
                         btn.click()
-                        pg.wait_for_timeout(350)
+                        pg.wait_for_timeout(140)
                         mm = pg.evaluate(_TEN_MODAL_JS)
                         out.extend(_ten_modal_probs(tag, cid, n, mm))
                         pg.evaluate("() => { try { if (window.v17TenAllClose) window.v17TenAllClose(); } catch (e) { } }")
-                        pg.wait_for_timeout(150)
+                        pg.wait_for_timeout(60)
                         closed = pg.evaluate("() => { const m = document.getElementById('v17-tenmodal'); return !m || getComputedStyle(m).display === 'none'; }")
                         if not closed:
                             out.append(("%s %s 팝업" % (tag, cid), "«닫기» 뒤에도 팝업이 닫히지 않았습니다"))
@@ -6903,7 +6903,7 @@ def search_cartTenantExamples(ctx):
             pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
             pg.goto(url, wait_until="load")
-            pg.wait_for_timeout(1100)
+            pg.wait_for_timeout(420)
             # ① 기본 예시 목록 — 새 브라우저(localStorage 비어 있음)에서도 테스트 7건 포함
             base = pg.evaluate("() => ({ids: batchSavedIds.slice(), flag: (function () { try { return localStorage.getItem('ra_cart_seed_v2'); } catch (e) { return null; } })()})")
             if not is_mob:
@@ -6916,7 +6916,7 @@ def search_cartTenantExamples(ctx):
                       } catch (e) { }
                     }""")
                 pg.reload(wait_until="load")
-                pg.wait_for_timeout(1100)
+                pg.wait_for_timeout(420)
                 mg = pg.evaluate("() => ({ids: batchSavedIds.slice(), flag: (function () { try { return localStorage.getItem('ra_cart_seed_v2'); } catch (e) { return null; } })(), saved: (function () { try { return JSON.parse(localStorage.getItem('ra_cart_cases') || '[]'); } catch (e) { return []; } })()})")
                 ids = mg.get("ids") or []
                 for cid, court, n, _r in CASES7:
@@ -6936,9 +6936,9 @@ def search_cartTenantExamples(ctx):
                         out.append((tag + " 기본 예시", "«%s»가 기본 장바구니에 없습니다" % u))
             # ③ 마이페이지 장바구니 목록 — 각 행 사건번호 옆 «임차인 N명» 배지
             pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
-            pg.wait_for_timeout(250)
+            pg.wait_for_timeout(100)
             pg.evaluate("() => { if (typeof openMyPage === 'function') openMyPage(); }")
-            pg.wait_for_timeout(750)
+            pg.wait_for_timeout(280)
             rows = pg.evaluate("""
                 () => Array.from(document.querySelectorAll('#v4-list-b2b .v4-caserow')).map(r => {
                   const cb = r.querySelector('input.cbx');
@@ -6985,7 +6985,7 @@ def search_cartTenantExamples(ctx):
                 if ck != "ok":
                     out.append((tag + " " + cid, "마이페이지 행의 «권리분석» 단추를 누르지 못했습니다(%s)" % ck))
                     continue
-                pg.wait_for_timeout(750)
+                pg.wait_for_timeout(280)
                 cur = pg.evaluate("() => ((typeof state !== 'undefined' && state.curCase) ? state.curCase.id : '')")
                 if cur != cid:
                     out.append((tag + " " + cid, "«권리분석» 단추를 눌렀는데 열린 사건이 «%s»입니다" % cur))
@@ -7001,7 +7001,7 @@ def search_cartTenantExamples(ctx):
                     if ex != "ok":
                         out.append((tag + " " + cid, "점유자(임차인) 현황을 펼치지 못했습니다(%s)" % ex))
                         continue
-                    pg.wait_for_timeout(280)
+                    pg.wait_for_timeout(110)
                     r = pg.evaluate(_TEN_READ_JS)
                     if not r.get("hasWrap"):
                         out.append((tag + " " + cid, "새 양식 점유자(임차인) 현황(.v16-tenwrap)이 없습니다"))
@@ -7028,21 +7028,21 @@ def search_cartTenantExamples(ctx):
                         out.append((tag + " " + cid, "«전체 임차인 보기» 단추를 찾지 못했습니다"))
                     else:
                         pg.evaluate("() => document.querySelector('#v16-item-ten .v16-tenbtn button').click()")
-                        pg.wait_for_timeout(320)
+                        pg.wait_for_timeout(120)
                         mm = pg.evaluate(_TEN_MODAL_JS)
                         out.extend(_ten_modal_probs(tag, cid, n, mm))
                         pg.evaluate("() => { if (window.v17TenAllClose) window.v17TenAllClose(); }")
-                        pg.wait_for_timeout(120)
+                        pg.wait_for_timeout(50)
                         closed = pg.evaluate("() => { const m = document.getElementById('v17-tenmodal'); return !m || getComputedStyle(m).display === 'none'; }")
                         if not closed:
                             out.append((tag + " " + cid + " 팝업", "«닫기» 뒤에도 팝업이 닫히지 않았습니다"))
                 pg.evaluate("() => { if (typeof openMyPage === 'function' && state.user) openMyPage(); }")
-                pg.wait_for_timeout(420)
+                pg.wait_for_timeout(160)
             # ⑤ 1페이지 검색 목록 — 사건번호 옆 «임차인 N명» 배지
             if not is_mob:
                 for cid, court, n, _r in (CASES7[0], CASES7[2], CASES7[4], CASES7[6]):
                     pg.evaluate("(q) => { const el = document.getElementById('s-query'); if (el) el.value = q; if (typeof renderSearchList === 'function') renderSearchList(); }", cid)
-                    pg.wait_for_timeout(420)
+                    pg.wait_for_timeout(160)
                     sr = pg.evaluate("""() => { const r = document.querySelector('#sr-list .sr-row'); if (!r) return null; const b = r.querySelector('.tencnt-badge'); return {uid: r.getAttribute('data-uid') || '', badge: b ? String(b.textContent || '').replace(/\\s+/g, ' ').trim() : ''}; }""")
                     want_uid = court + "|" + cid
                     if not sr:
@@ -7052,7 +7052,7 @@ def search_cartTenantExamples(ctx):
                     elif sr.get("badge") != "임차인 %d명" % n:
                         out.append((tag + " 검색 목록 배지", "«%s» 사건번호 옆 배지가 «%s»입니다(«임차인 %d명» 기대)" % (cid, sr.get("badge") or "(없음)", n)))
                     pg.evaluate("() => { if (typeof closeModal === 'function') closeModal('modal-search-results'); }")
-                    pg.wait_for_timeout(120)
+                    pg.wait_for_timeout(50)
             if errs:
                 out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(errs), str(errs[0])[:80])))
             pg.close()
@@ -7216,7 +7216,7 @@ def search_unregExclForm(ctx):
         pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
         pg.goto(url, wait_until="load")
-        pg.wait_for_timeout(1100)
+        pg.wait_for_timeout(440)
         meta = pg.evaluate("""() => {
             const ids = %s;
             const found = ids.map(id => { const c = CASES.find(x => x.id === id); return c ? {id: c.id, court: c.court, u: (c.unregItems||[]).length, x: (c.exclItems||[]).length, areas: (c.exclItems||[]).map(r => r.area), uareas: (c.unregItems||[]).map(r => r.area)} : null; });
@@ -7256,7 +7256,7 @@ def search_unregExclForm(ctx):
                 mp.on("console", lambda m, e=merrs: e.append(m.text) if m.type == "error" else None)
                 mp.on("pageerror", lambda ex, e=merrs: e.append("pageerror: " + str(ex)))
                 mp.goto(url, wait_until="load")
-                mp.wait_for_timeout(1100)
+                mp.wait_for_timeout(440)
                 cur = mp
                 cur_errs = merrs
             else:
@@ -7420,14 +7420,14 @@ def search_unregExclForm(ctx):
                                 out.append((say + " 인쇄", "인쇄 화면 팝업 위치가 static이 아닙니다(%s)" % pr.get("pos")))
                         # 닫기
                         cur.evaluate("() => { try { document.querySelector('#uc52-modal .uc52-mclose').click(); } catch (e) { } }")
-                        cur.wait_for_timeout(80)
+                        cur.wait_for_timeout(50)
                         closed = cur.evaluate("() => { const m = document.getElementById('uc52-modal'); return !m || (!m.classList.contains('open') && getComputedStyle(m).display === 'none' && !document.body.classList.contains('uc52-print')); }")
                         if not closed:
                             out.append((say + " 팝업", "«✕»를 눌러도 팝업이 닫히지 않습니다"))
                 # 원본문서 확인하기 안내(PC 514170 한 번)
                 if tag == "PC 1400" and cid == "2025타경514170":
                     cur.evaluate("() => { const b = document.querySelector('#v16-item-unreg .uc52-docbtn'); if (b) b.click(); }")
-                    cur.wait_for_timeout(180)
+                    cur.wait_for_timeout(70)
                     nt = cur.evaluate("() => document.body.innerText || ''")
                     if "준비 중" not in nt:
                         out.append((say, "«원본문서 확인하기»를 눌렀을 때 «준비 중» 안내가 보이지 않습니다"))
@@ -7440,9 +7440,9 @@ def search_unregExclForm(ctx):
 
         # ③ 배지 — 마이페이지 장바구니 + 1페이지 검색 목록 (PC 1400)
         pg.evaluate("() => { if (typeof quickLogin === 'function' && !state.user) quickLogin('b2b'); }")
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(100)
         pg.evaluate("() => { if (typeof openMyPage === 'function') openMyPage(); }")
-        pg.wait_for_timeout(750)
+        pg.wait_for_timeout(300)
         my = pg.evaluate("""() => Array.from(document.querySelectorAll('#v4-list-b2b .v4-caserow')).map(r => {
             const cb = r.querySelector('input.cbx'); const b = r.querySelector('.uc52-badge');
             const tb = r.querySelector('.tencnt-badge');
@@ -7490,7 +7490,7 @@ def search_unregExclForm(ctx):
             localStorage.removeItem('ra_cart_seed_v2'); localStorage.removeItem('ra_cart_seed_v3');
         } catch (e) { } }""")
         pg.reload(wait_until="load")
-        pg.wait_for_timeout(1100)
+        pg.wait_for_timeout(440)
         mig = pg.evaluate("""() => ({ids: batchSavedIds.slice(), v2: (function(){try{return localStorage.getItem('ra_cart_seed_v2');}catch(e){return null;}})(), v3: (function(){try{return localStorage.getItem('ra_cart_seed_v3');}catch(e){return null;}})()})""")
         for cid, kind, items, subs, tot_txt in SAMP:
             u = meta2.get(cid, "") + "|" + cid
@@ -7505,7 +7505,7 @@ def search_unregExclForm(ctx):
             localStorage.removeItem('ra_cart_seed_v2');
         } catch (e) { } }""")
         pg.reload(wait_until="load")
-        pg.wait_for_timeout(1100)
+        pg.wait_for_timeout(440)
         mig2 = pg.evaluate("""() => ({ids: batchSavedIds.slice(), v2: (function(){try{return localStorage.getItem('ra_cart_seed_v2');}catch(e){return null;}})(), v3: (function(){try{return localStorage.getItem('ra_cart_seed_v3');}catch(e){return null;}})()})""")
         if len(mig2.get("ids") or []) != 10:
             out.append(("시드 v3 재가입 방지", "v3 플래그가 이미 있는데 v2만 지웠을 때 10건이어야 하는데 %d건입니다" % len(mig2.get("ids") or [])))
@@ -7938,7 +7938,7 @@ def pf_works(ctx):
     out = []
     try:
         pg.fill("#f-q", "테크")
-        pg.wait_for_timeout(400)
+        pg.wait_for_timeout(200)
         n = pg.evaluate("() => document.querySelectorAll('#rows-s .rec').length")
         if n < 1:
             out.append(("검색", "«테크»로 검색했는데 결과가 0줄"))
@@ -7946,19 +7946,19 @@ def pf_works(ctx):
         if hit < 1:
             out.append(("검색", "검색어가 빨간 글씨로 표시되지 않음"))
         pg.fill("#f-q", "")
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(150)
         pg.click('[data-tab="my"]')
-        pg.wait_for_timeout(400)
+        pg.wait_for_timeout(200)
         pg.fill("#m-q", "테크")
-        pg.wait_for_timeout(400)
+        pg.wait_for_timeout(200)
         m = pg.evaluate("() => document.querySelectorAll('#rows-m .rec').length")
         if m < 1:
             out.append(("마이페이지", "마이페이지 «테크» 검색이 결과를 못 냄"))
         pg.fill("#m-q", "")
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(100)
         pg.screenshot(path=_shot_path("gate_my.png"))
         pg.click('[data-act="envopen"]')
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(150)
         menus = pg.evaluate("() => Array.from(document.querySelectorAll('.envg button b')).map(b => b.textContent)")
         if len(menus) != 6:
             out.append(("마이페이지", "봉투·속지 팝업 항목이 6개가 아님 (%d개)" % len(menus)))
@@ -8046,12 +8046,12 @@ def env_menus(ctx):
     if not pg.evaluate("() => !!document.querySelector('[data-tab=\"mine\"]')"):
         return [("전체", "③ 내 봉투·속지 탭이 없음")]
     pg.click('[data-tab="mine"]')
-    pg.wait_for_timeout(250)
+    pg.wait_for_timeout(120)
     for key, title in (("mybag", "내 봉투 규격"), ("mysheet", "내 속지 규격"),
                        ("order", "표준봉투 주문하기"), ("orders", "주문 내역")):
         try:
             pg.click('[data-mine="%s"]' % key)
-            pg.wait_for_timeout(200)
+            pg.wait_for_timeout(100)
             h = pg.evaluate("() => (document.querySelector('#mineBody h3') || {}).textContent || ''")
             if title not in h:
                 out.append(("전체", "«%s» 화면이 열리지 않음 (지금 화면: %s)" % (title, h or "빈 화면")))
@@ -8079,11 +8079,11 @@ def env_visualInputs(ctx):
     try:
         pg.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
         pg.reload(wait_until="load")
-        pg.wait_for_timeout(700)
+        pg.wait_for_timeout(350)
         pg.click('[data-tab="mine"]')
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(150)
         pg.click('[data-mine="mybag"]')
-        pg.wait_for_timeout(450)
+        pg.wait_for_timeout(220)
         d = pg.evaluate("""() => {
             const draw = document.getElementById('mbDraw');
             if (!draw) return null;
@@ -8108,15 +8108,15 @@ def env_visualInputs(ctx):
             out.append(("내 봉투", "그림 밖으로 밀려난 숫자 칸: %s" % ", ".join(d["outside"])))
         w0 = pg.evaluate("() => document.getElementById('mbPap').style.width")
         pg.fill("#mbW", "18.5")
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(150)
         w1 = pg.evaluate("() => document.getElementById('mbPap').style.width")
         if w0 == w1:
             out.append(("내 봉투", "«봉투 가로» 숫자를 바꿔도 그림이 그대로임"))
         pg.click('#mbSeg button[data-win="1"]')
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(150)
         one = pg.evaluate("() => getComputedStyle(document.getElementById('mbWinS')).display")
         pg.click('#mbSeg button[data-win="2"]')
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(150)
         two = pg.evaluate("() => getComputedStyle(document.getElementById('mbWinS')).display")
         if one != "none":
             out.append(("내 봉투", "«창 1개»를 골라도 위창이 그대로 보임"))
@@ -8134,11 +8134,11 @@ def env_a4Margins(ctx):
     try:
         pg.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
         pg.reload(wait_until="load")
-        pg.wait_for_timeout(700)
+        pg.wait_for_timeout(350)
         pg.click('[data-tab="mine"]')
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(150)
         pg.click('[data-mine="mysheet"]')
-        pg.wait_for_timeout(450)
+        pg.wait_for_timeout(220)
         d = pg.evaluate("""() => {
             const draw = document.getElementById('msDraw');
             if (!draw) return null;
@@ -8166,7 +8166,7 @@ def env_a4Margins(ctx):
         if d["outside"]:
             out.append(("내 속지", "그림 밖으로 밀려난 여백 칸: %s" % ", ".join(d["outside"])))
         pg.fill("#msLeft", "4.5")
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(150)
         after = pg.evaluate("() => document.getElementById('msIn').style.width")
         if after == d["inner"]:
             out.append(("내 속지", "«왼쪽 여백» 숫자를 바꿔도 본문 영역이 그대로임"))
@@ -8185,9 +8185,9 @@ def env_logoWarn(ctx):
     try:
         pg.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
         pg.reload(wait_until="load")
-        pg.wait_for_timeout(700)
+        pg.wait_for_timeout(350)
         pg.click('[data-tab="sheet"]')
-        pg.wait_for_timeout(400)
+        pg.wait_for_timeout(200)
         txt = pg.evaluate("""() => { const d = document.querySelector('.logocond');
             return d ? d.textContent : ''; }""")
         for k in ("PNG", "SVG", "600", "200", "5MB"):
@@ -8258,7 +8258,7 @@ def pf_viewFilter(ctx):
     out = []
     try:
         pg.click('[data-tab="search"]')
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(120)
         keys = pg.evaluate("""() => Array.prototype.map.call(document.querySelectorAll('#vseg button'),
             function (b) { return b.getAttribute('data-view'); })""")
         if keys != ["all", "w", "g", "y", "p"]:
@@ -8266,7 +8266,7 @@ def pf_viewFilter(ctx):
         n_all = None
         for k in ("all", "w", "g", "y", "p"):
             pg.click('[data-view="%s"]' % k)
-            pg.wait_for_timeout(220)
+            pg.wait_for_timeout(110)
             n = pg.evaluate("() => document.querySelectorAll('#rows-s .rec').length")
             if k == "all":
                 n_all = n
@@ -8275,7 +8275,7 @@ def pf_viewFilter(ctx):
             if n < 1:
                 out.append(("검색", "«보기» %s 결과가 0줄" % k))
         pg.click('[data-view="all"]')
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(100)
     except Exception as e:
         out.append(("검색", "«보기» 조작 실패: %s" % e))
     return out
@@ -8323,9 +8323,9 @@ def pf_memoBox(ctx):
     out = []
     try:
         pg.click('[data-tab="search"]')
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(120)
         pg.click('#rows-s .rec:nth-child(2) .nm')
-        pg.wait_for_timeout(450)
+        pg.wait_for_timeout(220)
         b = pg.evaluate("""() => { const t = document.querySelector('.cardx textarea');
             if (!t) return null; const r = t.getBoundingClientRect();
             return { w: Math.round(r.width), h: Math.round(r.height) }; }""")
@@ -8337,7 +8337,7 @@ def pf_memoBox(ctx):
             if b["h"] < 240:
                 out.append(("검색", "상담 메모 칸 높이가 %dpx (240px 이상이어야 함)" % b["h"]))
         pg.click('#rows-s .rec:nth-child(2) .nm')
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(100)
     except Exception as e:
         out.append(("검색", "메모 칸 재기 실패: %s" % e))
     return out
@@ -8358,16 +8358,16 @@ def pf_uploadBtn(ctx):
     out = []
     try:
         pg.click('[data-tab="my"]')
-        pg.wait_for_timeout(300)
+        pg.wait_for_timeout(150)
         if not pg.evaluate("() => !!document.querySelector('[data-act=\"uploadopen\"]')"):
             return [("마이페이지", "제목 옆 «내 자료 올리기» 단추가 없음")]
         pg.click('[data-act="uploadopen"]')
-        pg.wait_for_timeout(350)
+        pg.wait_for_timeout(180)
         n = pg.evaluate("() => document.querySelectorAll('#modal .picklist button').length")
         if n != 4:
             out.append(("마이페이지", "«내 자료 올리기» 팝업에 방법이 4개가 아님 (%d개)" % n))
         pg.evaluate("() => { const c = document.querySelector('#modal [data-act=\"close\"]'); if (c) c.click(); }")
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(100)
     except Exception as e:
         out.append(("마이페이지", "«내 자료 올리기» 조작 실패: %s" % e))
     return out
@@ -8380,7 +8380,7 @@ def pf_rowActs(ctx):
     out = []
     try:
         pg.click('[data-tab="my"]')
-        pg.wait_for_timeout(350)
+        pg.wait_for_timeout(180)
         acts = pg.evaluate("""() => Array.prototype.map.call(
             document.querySelectorAll('#rows-m .rec .actrow [data-act]'),
             function (b) { return b.getAttribute('data-act'); })""")
@@ -8397,14 +8397,14 @@ def pf_rowActs(ctx):
         if len(names) != len(set(names)):
             out.append(("마이페이지", "줄 단추에 같은 글씨가 두 번 나옴 (%s)" % " / ".join(names)))
         pg.click('#rows-m .rec .actrow [data-act="m-exec"]')
-        pg.wait_for_timeout(350)
+        pg.wait_for_timeout(180)
         items = [_norm(t) for t in pg.evaluate("""() => Array.prototype.map.call(
             document.querySelectorAll('#modal .picklist button span'), function (b) { return b.textContent; })""")]
         for k in ("팩스", "이메일", "카카오톡"):
             if not any(k in i for i in items):
                 out.append(("마이페이지", "«실행» 팝업에 %s 이 없음 (%s)" % (k, " · ".join(items))))
         pg.evaluate("() => { const c = document.querySelector('#modal [data-act=\"close\"]'); if (c) c.click(); }")
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(100)
     except Exception as e:
         out.append(("마이페이지", "줄 단추 조작 실패: %s" % e))
     return out
@@ -8417,18 +8417,18 @@ def pf_addPopup(ctx):
     try:
         pg.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
         pg.reload(wait_until="load")
-        pg.wait_for_timeout(700)
+        pg.wait_for_timeout(350)
         pg.click('[data-tab="search"]')
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(120)
         pg.click('#rows-s .rec:nth-child(1) [data-act="add"]')
-        pg.wait_for_timeout(400)
+        pg.wait_for_timeout(200)
         shown = pg.evaluate("""() => { const m = document.querySelector('#modal');
             return m && !m.hidden ? ((m.querySelector('.mh .t') || {}).textContent || '') : ''; }""")
         if not shown:
             out.append(("검색", "«담기»를 눌러도 팝업이 뜨지 않음 (DM·팩스처럼 팝업이 떠야 함)"))
             return out
         pg.click('[data-act="movok"]')
-        pg.wait_for_timeout(400)
+        pg.wait_for_timeout(200)
         toast = pg.evaluate("""() => { const t = document.querySelector('.toast');
             return t && !t.hidden ? t.textContent : ''; }""")
         if "이동" not in toast:
@@ -8438,7 +8438,7 @@ def pf_addPopup(ctx):
             out.append(("검색", "담은 업체 줄이 노란 줄로 바뀌지 않음"))
         pg.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
         pg.reload(wait_until="load")
-        pg.wait_for_timeout(600)
+        pg.wait_for_timeout(300)
     except Exception as e:
         out.append(("검색", "«담기» 조작 실패: %s" % e))
     return out
@@ -8451,7 +8451,7 @@ def pf_lockRow(ctx):
     out = []
     try:
         pg.click('[data-tab="my"]')
-        pg.wait_for_timeout(350)
+        pg.wait_for_timeout(180)
         d = pg.evaluate("""() => {
             const recs = Array.from(document.querySelectorAll('#rows-m .rec'));
             const hit = recs.filter(function (r) { return r.classList.contains('lockrow'); })[0];
@@ -9136,7 +9136,7 @@ def _own_page(path):
     _get_page(path)
     pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
     pg.goto("file://" + os.path.abspath(path), wait_until="load")
-    pg.wait_for_timeout(1200)
+    pg.wait_for_timeout(600)
     return pg
 
 
@@ -9408,12 +9408,12 @@ def pf_fourSteps(ctx):
           s.value = a[1];
           s.dispatchEvent(new Event('change', {bubbles: true}));
         }""", [key, val])
-        pg.wait_for_timeout(350)
+        pg.wait_for_timeout(180)
 
     try:
         pg.evaluate("() => { const m = document.getElementById('modal'); if (m) { m.hidden = true; m.innerHTML = ''; } }")
         pg.click('[data-tab="search"]')
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(120)
     except Exception:
         pass
     opts = pg.evaluate("""() => {
@@ -9470,7 +9470,7 @@ def pf_fourSteps(ctx):
     # ③ 필요 서류 — 업체를 눌러 펼친 카드에 «제출 서류 현황» 세 줄이 있어야 한다
     try:
         pg.click("#rows-s .rec:nth-child(2) .nm")
-        pg.wait_for_timeout(450)
+        pg.wait_for_timeout(220)
         card = pg.evaluate("""() => {
           const c = document.querySelector('#rows-s .rec.open .cardx') || document.querySelector('.cardx');
           if (!c) return null;
@@ -9487,7 +9487,7 @@ def pf_fourSteps(ctx):
                 out.append(("③서류", "카드의 «제출 서류 현황»이 빠짐: %s"
                             % (", ".join(miss) or card["docs"])))
         pg.click("#rows-s .rec:nth-child(2) .nm")
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(100)
     except Exception as e:
         out.append(("③서류", "업체 카드를 여는 데 실패: %s" % e))
     # ④ 서류 작성 — 화면에 있으면 눌러서 실제로 이어져야 한다(아직 없으면 pf_planStage 가 경고로 알린다)
@@ -9534,7 +9534,7 @@ def pf_menuLive(ctx):
     pg = _BROWSER.new_page()
     try:
         pg.goto("file://" + site, wait_until="load")
-        pg.wait_for_timeout(900)
+        pg.wait_for_timeout(450)
         d = pg.evaluate("""() => {
           const b = document.getElementById('v25-policy-open');
           if (!b) return {btn: false};
@@ -10644,12 +10644,12 @@ def _admin_vectors(path, owner=False):
         pg = _BROWSER.new_page()
         try:
             pg.goto(url, wait_until="load")
-            pg.wait_for_timeout(700)
+            pg.wait_for_timeout(350)
             if how == "ls":
                 try:
                     pg.evaluate("() => { try { localStorage.setItem('pkh_admin','1'); } catch(e){} }")
                     pg.reload(wait_until="load")
-                    pg.wait_for_timeout(700)
+                    pg.wait_for_timeout(350)
                 except Exception as e:
                     out.append((tag, "로컬 저장소 시험 실패: %s" % e))
             d = pg.evaluate(_ADMIN_UI_JS)
@@ -10661,9 +10661,9 @@ def _admin_vectors(path, owner=False):
     pg = _BROWSER.new_page()
     try:
         pg.goto(base, wait_until="load")
-        pg.wait_for_timeout(600)
+        pg.wait_for_timeout(300)
         pg.evaluate("() => { location.hash = '#admin'; }")
-        pg.wait_for_timeout(900)
+        pg.wait_for_timeout(450)
         d = pg.evaluate(_ADMIN_UI_JS)
         probs = _admin_ui_probs("실행 중 #admin", d, owner)
         out.extend(probs)
@@ -10704,13 +10704,13 @@ def search_adminLoginBlocked(ctx):
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         pg.goto("file://" + abs_p, wait_until="load")
-        pg.wait_for_timeout(900)
+        pg.wait_for_timeout(400)
         pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); goScreen('login_screen'); }")
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(110)
         pg.fill("#li-id", "admin")
         pg.fill("#li-pw", "1234")
         pg.click("#auth-login button.btn.primary", timeout=8000)
-        pg.wait_for_timeout(400)
+        pg.wait_for_timeout(180)
         r = pg.evaluate("""() => {
           const err = document.getElementById('li-err');
           const ev = err ? (()=>{ const b=err.getBoundingClientRect(); return b.width>0 && b.height>0 && getComputedStyle(err).display!=='none' && (err.textContent||'').trim().length>0; })() : false;
@@ -10730,19 +10730,19 @@ def search_adminLoginBlocked(ctx):
         if quick:
             out.append(("quickLogin('admin')", "관리자 간편 로그인으로 %s 세션이 열림" % quick))
         pg.evaluate("""() => { try { quickLogin('b2c'); } catch(e) {} try { openMyPage('admin'); } catch(e) {} }""")
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(110)
         omp = pg.evaluate("""() => { const av = document.getElementById('mp-view-admin'); return { view: state.mpView || null, disp: av ? (getComputedStyle(av).display !== 'none' && av.offsetParent !== null) : false, title: (document.getElementById('mp-title')||{}).textContent || '' }; }""")
         if omp["view"] == "admin" or omp["disp"]:
             out.append(("openMyPage('admin')", "b2c 회원인데 관리자 화면으로 이동함"))
         if "총괄 관리자" in (omp.get("title") or ""):
             out.append(("openMyPage('admin')", "제목이 «총괄 관리자»로 바뀜"))
         pg.evaluate("() => { logout(); document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); goScreen('login_screen'); }")
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(90)
         pg.fill("#li-id", "b2c")
         pg.fill("#li-pw", "9999")
         pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); }")
         pg.click("#auth-login button.btn.primary", timeout=8000)
-        pg.wait_for_timeout(350)
+        pg.wait_for_timeout(160)
         hint = pg.evaluate("() => { const e=document.getElementById('li-err'); return e ? (e.textContent||'') : ''; }")
         if "1234" in hint:
             out.append(("비밀번호 안내", "오류 안내에 테스트 비밀번호(1234)가 적혀 있음: %s" % hint))
@@ -10765,26 +10765,26 @@ def search_customerFlowOK(ctx):
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         pg.goto("file://" + abs_p, wait_until="load")
-        pg.wait_for_timeout(900)
+        pg.wait_for_timeout(400)
         pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); goScreen('login_screen'); }")
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(110)
         pg.fill("#li-id", "b2c")
         pg.fill("#li-pw", "1234")
         pg.click("#auth-login button.btn.primary", timeout=8000)
-        pg.wait_for_timeout(450)
+        pg.wait_for_timeout(200)
         pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); }")
-        pg.wait_for_timeout(120)
+        pg.wait_for_timeout(55)
         r = pg.evaluate("() => ({ role: state.user ? state.user.role : null, credits: state.user ? state.user.credits : null })")
         if r["role"] != "b2c":
             out.append(("b2c 로그인", "로그인 후 역할이 b2c가 아님(%s)" % r["role"]))
         pg.fill("#s-query", "2025타경22180")
         pg.click("#v19-search-btn", timeout=8000)
-        pg.wait_for_timeout(500)
+        pg.wait_for_timeout(220)
         sr = pg.evaluate("() => document.body.innerText || ''")
         if "2025타경22180" not in sr or "검색 결과" not in sr or "최저매각가" not in sr:
             out.append(("사건 검색", "사건번호 검색 결과(2025타경22180·검색 결과·최저매각가)가 화면에 없음"))
         op = pg.evaluate("""() => { try { var c = (typeof CASES !== 'undefined') ? (CASES.find(function(x){ return x.id === '2025타경22180'; }) || CASES[0]) : null; if (!c) return 'case_nf'; state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false; document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); return 'ok'; } catch(e) { return 'err:' + String(e).slice(0,120); } }""")
-        pg.wait_for_timeout(700)
+        pg.wait_for_timeout(320)
         v = pg.evaluate("""() => {
           const vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.display !== 'none' && c.visibility !== 'hidden'; };
           const kf = document.getElementById('v16-kfloat');
@@ -10800,11 +10800,11 @@ def search_customerFlowOK(ctx):
         if v.get("sw", 0) > v.get("cw", 0) + 1:
             out.append(("가로 넘침", "3페이지 PC 1400에서 가로로 넘침(문서 %d > 창 %d)" % (v.get("sw", 0), v.get("cw", 0))))
         pg.evaluate("() => { logout(); document.querySelectorAll('.modal-bg').forEach(function(m){ m.style.display='none'; }); goScreen('login_screen'); }")
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(110)
         pg.fill("#li-id", "b2b")
         pg.fill("#li-pw", "1234")
         pg.click("#auth-login button.btn.primary", timeout=8000)
-        pg.wait_for_timeout(400)
+        pg.wait_for_timeout(180)
         r2 = pg.evaluate("() => ({ role: state.user ? state.user.role : null })")
         if r2["role"] != "b2b":
             out.append(("b2b 로그인", "로그인 후 역할이 b2b가 아님(%s)" % r2["role"]))
@@ -10840,7 +10840,7 @@ def owner_caseOpenOK(ctx):
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         pg.goto("file://" + abs_p + "?court=0601&case=2026-70439&item=1", wait_until="load")
-        pg.wait_for_timeout(900)
+        pg.wait_for_timeout(400)
         v = pg.evaluate("""() => {
           const vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.display !== 'none' && c.visibility !== 'hidden'; };
           const kf = document.querySelector('.kakao-float');
