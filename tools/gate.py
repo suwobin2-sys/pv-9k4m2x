@@ -23,6 +23,7 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -1958,6 +1959,824 @@ def owner_hasCases(ctx):
         return [("전체", "사건 수 부족: %d건 (최소 3,000건 이상 필요)" % cnt)]
     return []
 
+
+
+# ── 물건번호 (N) 전수 통일 (2026-12-21) — 원문에 [N]이 있을 때만 (N), 있으면 물건 1건이어도 (N) ──
+_ITEMNO_TRUTH = None
+_ITEMNO_IDX = {}
+
+
+def _itemno_truth():
+    """원문 대괄호 truth — dump JSON(top.caseInfo.caseNoString) + 11-20·11-23 원자료.
+
+    반환: (truth, tcase, tcs, t20, t23)
+      truth[(courtBubCd, year, int(사건번호), 물건번호)] = True/False  (원문에 [N] 있음)
+      tcase[(courtBubCd, year, int(사건번호))] = True/False  (사건 단위 — 같은 사건은 [N] 유무가 같다)
+      tcs[(courtString, year, int(사건번호), 물건번호)] — 영구 검색 색인(법원계 표기) 대조용
+      t20[(year, int(사건번호), 물건번호)] — auction_20261120/items_final.json label (예 2025-508801[2])
+      t23[(year, int(사건번호), 물건번호)] — auction_20261123/ggi_items.json key (예 2023-58401[1])
+    """
+    global _ITEMNO_TRUTH
+    if _ITEMNO_TRUTH is not None:
+        return _ITEMNO_TRUTH
+    here = os.path.dirname(os.path.abspath(__file__))
+    host = os.path.dirname(here)                           # tools/gate.py → 작업 뿌리, pv-deploy/tools → pv-deploy
+    roots, files = [], []
+    for cand in (os.getcwd(), host, os.path.dirname(host)):  # 명령을 돌린 자리 + 뿌리와 그 위(원문 dump 가 있는 곳)
+        if cand and os.path.isdir(cand) and cand not in roots:
+            roots.append(cand)
+    truth, tcase, tcs, t20, t23 = {}, {}, {}, {}, {}
+    _ITEMNO_IDX.clear()
+    seen_f = set()
+    for root in roots:
+        try:
+            out = subprocess.check_output(
+                ["find", root, "-type", "f", "-name", "*.json", "-iname", "*dump*"],
+                text=True, stderr=subprocess.DEVNULL)
+        except Exception:
+            continue
+        for f in out.splitlines():
+            if f in seen_f or "/handoffs/" in f or "/node_modules/" in f:
+                continue
+            seen_f.add(f)
+            files.append(f)
+    root = host if os.path.isdir(os.path.join(host, "auction_20261120")) else os.path.dirname(host)
+    for f in files:
+        try:
+            d = json.load(open(f, encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(d, list):
+            continue
+        for rec in d:
+            if not isinstance(rec, dict):
+                continue
+            ci = (rec.get("top") or {}).get("caseInfo") or {}
+            cns = str(ci.get("caseNoString") or "")
+            if not cns:
+                continue
+            cn = str(ci.get("caseNo") or "")
+            if len(cn) < 5:
+                continue
+            bub = str(ci.get("courtBubCd") or "")
+            mul = int(ci.get("mulNo") or 1)
+            br = "[" in cns
+            truth[(bub, cn[:4], int(cn[4:] or 0), mul)] = br
+            tcase[(bub, cn[:4], int(cn[4:] or 0))] = br
+            tcs[(str(ci.get("courtString") or ""), cn[:4], int(cn[4:] or 0), mul)] = br
+            try:
+                _ap = int(re.sub(r"[^0-9]", "", str(ci.get("appraisalAmtValue") or ci.get("appraisalAmt") or "")) or 0)
+            except Exception:
+                _ap = 0
+            _ITEMNO_IDX.setdefault((cn[:4], int(cn[4:] or 0)), []).append({
+                "mul": mul, "br": br, "bub": bub,
+                "courtName": str(ci.get("courtName") or ""),
+                "courtString": str(ci.get("courtString") or ""),
+                "addr": str(ci.get("address") or ""),
+                "appraisal": _ap,
+                "debtor": str(ci.get("debtor") or ""),
+            })
+    try:
+        p20 = os.path.join(root, "auction_20261120", "items_final.json")
+        if os.path.exists(p20):
+            for x in json.load(open(p20, encoding="utf-8")):
+                m = re.match(r"^(\d{4})-(\d+)(?:\[(\d+)\])?$", str(x.get("label", "")))
+                if m:
+                    y, num, it = m.groups()
+                    t20[(y, int(num), int(it) if it else int(x.get("mul") or 1))] = bool(it)
+        psel = os.path.join(root, "auction_20261123", "sel_final.json")
+        pggi = os.path.join(root, "auction_20261123", "ggi_items.json")
+        if os.path.exists(psel) and os.path.exists(pggi):
+            ggi = json.load(open(pggi, encoding="utf-8"))
+            for x in json.load(open(psel, encoding="utf-8")):
+                base = "%d-%d" % (x["year"], x["case"])
+                k = "%s[%d]" % (base, x["mul"])
+                t23[(str(x["year"]), int(x["case"]), int(x["mul"]))] = (base not in ggi and k in ggi)
+    except Exception:
+        pass
+    _ITEMNO_TRUTH = (truth, tcase, tcs, t20, t23)
+    return _ITEMNO_TRUTH
+
+
+_ITEMNO_KEY_RE = re.compile(r"^(\d{4})-(\d+)-(\d+)(?:@([^@|]+))?(?:\|[^|]+)?$")
+
+
+def owner_itemNoRule(ctx):
+    """[36] 물건번호 (N) 규칙 (2026-12-21) — 소유자·채무자 화면.
+
+    IF (원문 caseNoString 에 [N]이 있는데 (N)을 안 붙임 / 원문에 없는데 (N)을 붙임 / case_disp·제목에 빠짐 /
+        (N) 입력 검색이 안 됨 / 다른 법원 같은 사건번호가 섞임) → 차단.
+    원문에 [N]이 있으면 색인 안에 다른 물건이 있든 없든(ITEMCOUNT=1이어도) 반드시 (N)을 붙인다.
+    경매개시일 920건은 예정검색 원자료에 대괄호 표기가 없어 «미대조»로 둔다(괄호 없이 표시).
+    """
+    out = []
+    cases = ctx.get("cases") or []
+    courts = ctx.get("courts") or []
+    truth, tcase, _tcs, t20, t23 = _itemno_truth()
+    if not truth:
+        _note(ctx, "원문 덤프 파일이 없어 물건번호 원문 대조를 건너뜁니다")
+        return []
+    cnt = {}
+    for r in cases:
+        k = (r[0], r[1])
+        cnt[k] = cnt.get(k, 0) + 1
+    miss, fake, unknown = [], [], 0
+    for r in cases:
+        if r[0] >= len(courts):
+            continue
+        c = courts[r[0]]
+        bub = str(c[2])
+        yr, _, num = str(r[1]).partition("-")
+        try:
+            n, it = int(num), int(r[2])
+        except Exception:
+            continue
+        br = truth.get((bub, yr, n, it))
+        if br is None and r[13] == "2026-11-20":
+            br = t20.get((yr, n, it))
+        if br is None and r[13] == "2026-11-23":
+            br = t23.get((yr, n, it))
+        if br is None:
+            br = tcase.get((bub, yr, n))
+        if br is None:
+            unknown += 1
+            continue
+        brv = r[16] if len(r) > 16 else None
+        multi = it and cnt.get((r[0], r[1]), 0) > 1
+        shown = (brv is True or brv == 1) or (brv is None and multi)
+        if br and not shown:
+            miss.append("%s %s타경%s(%s)" % (c[1], yr, num, it))
+        if (not br) and shown:
+            fake.append("%s %s타경%s(%s)" % (c[1], yr, num, it))
+    if miss:
+        out.append(("전체", "물건번호 (N) 괄호 누락 %d건 — 원문에 [N]이 있는데 표시 안 됨: %s"
+                    % (len(miss), ", ".join(miss[:5]))))
+    if fake:
+        out.append(("전체", "거짓 괄호 %d건 — 원문에 [N]이 없는데 (N)을 붙임: %s"
+                    % (len(fake), ", ".join(fake[:5]))))
+    if out:
+        return out
+    _note(ctx, "물건번호 원문 대조 — 대조 %d건(원문 [N] 있음 %d건 전부 표시) · 미대조 %d건(경매개시일) · 누락 0 · 거짓 0"
+          % (len(cases) - unknown, sum(1 for r in cases if len(r) > 16 and r[16] == 1), unknown))
+
+    # ── 실제 화면(JS) 확인: 대표 사건 열기 · (N) 입력 검색 · case_disp · 법원 구분
+    try:
+        reps = []
+        for r in cases:
+            if r[0] >= len(courts):
+                continue
+            bub = str(courts[r[0]][2])
+            yr, _, num = str(r[1]).partition("-")
+            try:
+                n, it = int(num), int(r[2])
+            except Exception:
+                continue
+            if truth.get((bub, yr, n, it)) is True and cnt.get((r[0], r[1]), 0) == 1:
+                reps.append(("miss", r, courts[r[0]]))
+                if len([x for x in reps if x[0] == "miss"]) >= 3:
+                    break
+        for r in cases:
+            if r[0] >= len(courts):
+                continue
+            bub = str(courts[r[0]][2])
+            yr, _, num = str(r[1]).partition("-")
+            try:
+                n, it = int(num), int(r[2])
+            except Exception:
+                continue
+            if truth.get((bub, yr, n, it)) is False and r[15]:
+                reps.append(("single", r, courts[r[0]]))
+                break
+        seen_pair = {}
+        for r in cases:
+            if r[0] >= len(courts):
+                continue
+            bub = str(courts[r[0]][2])
+            yr, _, num = str(r[1]).partition("-")
+            try:
+                n, it = int(num), int(r[2])
+            except Exception:
+                continue
+            if cnt.get((r[0], r[1]), 0) > 1 and truth.get((bub, yr, n, it)) is True:
+                seen_pair.setdefault((r[0], r[1]), []).append(r)
+        pair_case = None
+        for k, arr in seen_pair.items():
+            iset = [int(x[2]) for x in arr]
+            if 1 in iset and 2 in iset and all(x[15] for x in arr if int(x[2]) in (1, 2)):
+                pair_case = (arr, courts[arr[0][0]])
+                break
+        by_no = {}
+        for r in cases:
+            by_no.setdefault(r[1], set()).add(r[0])
+        cross = next(((no, sorted(idx)) for no, idx in by_no.items() if len(idx) > 1), None)
+        path = os.path.abspath(ctx["path"])
+        _get_page(ctx["path"])
+        pg = _BROWSER.new_page()
+        try:
+            for tag, r, c in reps:
+                qs = "court=%s&case=%s&item=%s" % (str(c[2]), r[1], r[2])
+                if r[15]:
+                    qs += "&code=%s" % r[15]
+                pg.goto("file://" + path + "?" + qs, wait_until="load")
+                pg.wait_for_timeout(260)
+                info = pg.evaluate("""() => ({
+                    title: document.title,
+                    cno: (document.querySelector('#case-line .cno') || {}).textContent || '',
+                    hidden: document.getElementById('screen-case').hidden })""")
+                if tag == "miss":
+                    want = "(%s)" % r[2]
+                    if info["hidden"] or want not in info["cno"] or want not in info["title"]:
+                        out.append(("전체", "물건번호 (N) 화면 표시 누락 — %s %s 물건 %s (제목 %s / 사건번호줄 %s)"
+                                    % (c[1], r[1], r[2], info["title"], info["cno"])))
+                else:
+                    if info["hidden"] or "(" in info["cno"]:
+                        out.append(("전체", "괄호 없는 단독 사건에 (N)이 붙음 — %s %s 물건 %s (사건번호줄 %s)"
+                                    % (c[1], r[1], r[2], info["cno"])))
+            if pair_case:
+                arr, c = pair_case
+                got = {}
+                for r in arr:
+                    if int(r[2]) not in (1, 2):
+                        continue
+                    qs = "court=%s&case=%s&item=%s&code=%s" % (str(c[2]), r[1], r[2], r[15])
+                    pg.goto("file://" + path + "?" + qs, wait_until="load")
+                    pg.wait_for_timeout(260)
+                    got[int(r[2])] = pg.evaluate("() => (document.querySelector('#case-line .cno') || {}).textContent || ''")
+                if "(1)" not in got.get(1, "") or "(2)" not in got.get(2, "") or got.get(1) == got.get(2):
+                    out.append(("전체", "같은 사건 물건 1·2가 (1)/(2)로 구분되지 않음: %s" % (got,)))
+            r0 = reps[0][1] if reps else None
+            if r0 is not None:
+                yr, _, num = str(r0[1]).partition("-")
+                got = pg.evaluate("""(a) => {
+                    const p = parseCaseNo(a.y + '타경' + a.n + '(' + a.i + ')');
+                    const f = p ? findCases(p) : [];
+                    const rec = RECS.find(x => x.case_no === a.case && String(x.item_no) === a.i);
+                    return { p: p, n: f.length,
+                             ok: f.length === 1 && String(f[0].item_no) === String(a.i) && (f[0].case_disp || '').indexOf('(' + a.i + ')') >= 0,
+                             disp: rec ? rec.case_disp : '' };
+                }""", {"y": yr, "n": num, "i": str(r0[2]), "case": r0[1]})
+                if not got.get("ok"):
+                    out.append(("전체", "«%s타경%s(%s)» 입력 검색 실패 — parseCaseNo=%s / 결과 %s / case_disp «%s»"
+                                % (yr, num, r0[2], got.get("p"), got.get("n"), got.get("disp"))))
+            if cross:
+                no, idxs = cross
+                got = pg.evaluate("""(a) => {
+                    const p = parseCaseNo(a.no.replace('-', '타경'));
+                    const f = p ? findCases(p) : [];
+                    return { n: f.length, courts: Array.from(new Set(f.map(x => x.court_code))).length,
+                             all: f.every(x => x.case_no === a.no) };
+                }""", {"no": no})
+                if got.get("courts", 0) < 2 or not got.get("all"):
+                    out.append(("전체", "다른 법원 같은 사건번호가 섞이거나 빠짐 — %s: %s" % (no, got)))
+        finally:
+            pg.close()
+    except Exception as e:
+        out.append(("전체", "물건번호 (N) 화면 동작을 확인하지 못했습니다: %s" % e))
+    return out
+
+
+def dm_itemNoRule(ctx):
+    """[29] 물건번호 (N) 규칙 (2026-12-21) — 낙찰용 DM 962건.
+
+    IF (원문에 [N]이 있는데 caseLabel(목록·속지 인쇄)에 (N)이 없음 / 원문에 없는데 (N)을 붙임 /
+        (N) 입력 검색(matchQ)이 안 됨 / 열쇠(key)가 법원+연도타경+일련번호+물건번호를 구분하지 못함 /
+        영구 검색 색인(ARCHIVE_SEARCH)에 [N]이 남거나 (N)이 빠짐) → 차단.
+    """
+    out = []
+    truth, _tcase, tcs, _t20, _t23 = _itemno_truth()
+    groups = ctx.get("groups") or {}
+    items = [x for arr in groups.values() for x in (arr or [])]
+    if not truth or not items:
+        return []
+    miss, fake, nomatch, badkey = [], [], 0, []
+    seen_keys, heard = {}, {}
+    court_of_num = {}
+    for it in items:
+        k = str(it.get("key") or "")
+        m = _ITEMNO_KEY_RE.match(k)
+        if not m:
+            badkey.append(k)
+            continue
+        yr, num, n = m.group(1), int(m.group(2)), int(m.group(3))
+        bub = str(it.get("courtBubCd") or "")
+        t = truth.get((bub, yr, num, n))
+        if t is None:
+            nomatch += 1
+            continue
+        c = str(it.get("case") or "")
+        br = it.get("br")
+        shown = False
+        if re.search(r"\(\s*%d\s*\)\s*$" % n, c) or re.search(r"\[\s*%d\s*\]\s*$" % n, c):
+            shown = True
+        elif br == 1 or br is True:
+            shown = True
+        elif br is None and n > 1:
+            shown = True
+        if t and not shown:
+            miss.append(k)
+        if (not t) and shown:
+            fake.append(k)
+        if k in seen_keys:
+            badkey.append("중복열쇠 " + k)
+        seen_keys[k] = 1
+        ident = (str(it.get("court") or ""), yr, num, n)
+        if ident in heard:
+            badkey.append("같은 법원·사건·물건 중복 " + k)
+        heard[ident] = 1
+        court_of_num.setdefault((yr, num, n), set()).add(str(it.get("court") or ""))
+    if badkey:
+        out.append(("전체", "열쇠(key) 형식·중복 문제 %d건: %s" % (len(badkey), ", ".join(badkey[:5]))))
+    if miss:
+        out.append(("전체", "물건번호 (N) 괄호 누락 %d건 — 원문에 [N]이 있는데 목록·인쇄에 없음: %s"
+                    % (len(miss), ", ".join(miss[:5]))))
+    if fake:
+        out.append(("전체", "거짓 괄호 %d건 — 원문에 [N]이 없는데 (N)을 붙임: %s"
+                    % (len(fake), ", ".join(fake[:5]))))
+    if out:
+        return out
+    multi_court = sum(1 for v in court_of_num.values() if len(v) > 1)
+    _note(ctx, "물건번호 원문 대조 %d건(미대조 %d) — 누락 0 · 거짓 0 · 열쇠 %d개 모두 다름(다른 법원 같은 번호 %d묶음은 @법원·물건번호로 구분)"
+          % (len(items) - nomatch, nomatch, len(seen_keys), multi_court))
+
+    # ── 실제 JS(caseLabel·caseBoxText·matchQ) 확인 + 영구 검색 색인 확인
+    try:
+        pg = _get_page(ctx["path"])
+        js = """() => {
+            const all = [];
+            if (typeof RAW !== 'undefined') RAW.forEach(x => all.push(x));
+            if (typeof RAW_D1 !== 'undefined') RAW_D1.forEach(x => all.push(x));
+            if (typeof RAW_DAYS !== 'undefined') Object.keys(RAW_DAYS).forEach(d => (RAW_DAYS[d] || []).forEach(x => all.push(x)));
+            const out = {};
+            all.forEach(x => { out[x.key] = { l: caseLabel(x), b: caseBoxText(x), c: x.case, br: x.br }; });
+            const pick = (pred) => all.find(pred);
+            const a = pick(x => String(x.key).indexOf('-2902-1') >= 0);
+            const n = pick(x => x.br === 0 && !/\\(\\d+\\)/.test(x.case));
+            const arch = [];
+            Object.keys(ARCHIVE_SEARCH || {}).forEach(d => (ARCHIVE_SEARCH[d] || []).forEach(x =>
+                arch.push({k: x.k, cs: x.cs, crt: x.crt, d: d})));
+            return {
+              labels: out, arch: arch,
+              mq: a ? {
+                q1: matchQ(a, '2902(1)'),
+                q2: matchQ(a, '2025 타경 2902(1)'),
+                q3: matchQ(a, '2025타경2902(1)'),
+                q4: matchQ(a, '2902'),
+                l: caseLabel(a), b: caseBoxText(a) } : null,
+              single: n ? caseLabel(n) : null
+            };
+        }"""
+        r = pg.evaluate(js)
+        labs = r.get("labels") or {}
+        bad = []
+        for it in items:
+            k = str(it.get("key") or "")
+            m = _ITEMNO_KEY_RE.match(k)
+            if not m:
+                continue
+            yr, num, n = m.group(1), int(m.group(2)), int(m.group(3))
+            bub = str(it.get("courtBubCd") or "")
+            t = truth.get((bub, yr, num, n))
+            if t is None:
+                continue
+            want = str(it.get("case") or "") + (("(%d)" % n) if t else "")
+            got = (labs.get(k) or {}).get("l")
+            if got != want:
+                bad.append("%s: %s (기대 %s)" % (k, got, want))
+        if bad:
+            out.append(("전체", "caseLabel(목록·속지 인쇄) 원문 대조 불일치 %d건: %s" % (len(bad), "; ".join(bad[:4]))))
+        mq = r.get("mq") or {}
+        if not (mq.get("q1") and mq.get("q2") and mq.get("q3") and mq.get("q4")):
+            out.append(("전체", "«(N)» 입력 검색(matchQ) 실패: %s" % (mq,)))
+        if mq and "2902(1)" not in str(mq.get("l", "")):
+            out.append(("전체", "«2025 타경 2902(1)» caseLabel 누락: %s" % mq.get("l")))
+        if r.get("single") and "(" in str(r.get("single")):
+            out.append(("전체", "괄호 없는 단독 사건에 (N)이 붙음: %s" % r.get("single")))
+        # 영구 검색 색인(ARCHIVE_SEARCH) — [N] 금지, 원문 대조 (N) 일치
+        abad, amiss, aunk = [], [], 0
+        for x in (r.get("arch") or []):
+            cs = str(x.get("cs") or "")
+            if re.search(r"\[\d+\]", cs):
+                abad.append("%s %s" % (x.get("k"), cs))
+                continue
+            m = re.match(r"^(\d{4})-(\d+)-(\d+)", str(x.get("k") or ""))
+            if not m:
+                aunk += 1
+                continue
+            t = tcs.get((str(x.get("crt") or ""), m.group(1), int(m.group(2)), int(m.group(3))))
+            if t is None:
+                aunk += 1
+                continue
+            core = re.sub(r"\s*\([^()]*계\)\s*$", "", cs)
+            shown = bool(re.search(r"\(\s*%s\s*\)\s*$" % m.group(3), core))
+            if t and not shown:
+                amiss.append("%s %s (%s)" % (x.get("k"), cs, x.get("d")))
+        if abad:
+            out.append(("전체", "영구 검색 색인(ARCHIVE_SEARCH)에 대괄호 [N] 남음 %d건: %s" % (len(abad), ", ".join(abad[:4]))))
+        if amiss:
+            out.append(("전체", "영구 검색 색인(ARCHIVE_SEARCH)에 (N) 누락 %d건: %s" % (len(amiss), ", ".join(amiss[:4]))))
+        if not out:
+            _note(ctx, "영구 검색 색인 %d건 대조 — 대괄호 0 · (N) 누락 0 (미대조 %d)" % (len(r.get("arch") or []), aunk))
+    except Exception as e:
+        out.append(("전체", "물건번호 (N) 화면 동작을 확인하지 못했습니다: %s" % e))
+    return out
+
+
+# ── 물건번호 (N) 규칙 2단계 (2026-12-21) — 권리분석 사이트 · 4p · 등기부 샘플 ──
+def _itemno_court_match(icourt, dname):
+    """index.html 법원 이름과 덤프 courtName 이 같은 법원인지 (지원 줄임·통합 표기 허용)."""
+    a = re.sub(r"\s+", "", str(icourt or ""))
+    b = re.sub(r"\s+", "", str(dname or ""))
+    if not a or not b:
+        return False
+    if a == b or a.endswith(b) or b.endswith(a):
+        return True
+    if "지방법원" in a:
+        head, _, tail = a.partition("지방법원")
+        if tail and b.endswith(tail):
+            return True
+        if not tail and b.startswith(head) and b.endswith("지원"):
+            return True
+    return False
+
+
+def _itemno_idx_rows(yr, ser, court=None):
+    rows = _ITEMNO_IDX.get((str(yr), int(ser))) or []
+    if not rows:
+        return []
+    hit = [r for r in rows if _itemno_court_match(court, r.get("courtName"))]
+    return hit or rows
+
+
+def _itemno_guess_item(case, rows):
+    """사건번호에 (N)이 없을 때 원문 덤프 행과 주소·감정가로 그 표본의 물건번호를 찾는다."""
+    def norm(x):
+        return re.sub(r"\s+", "", re.sub(r"\([^)]*\)\s*$", "", str(x or "")))
+    addr = norm((case or {}).get("addr"))
+    got = []
+    if addr:
+        for r in rows:
+            ra = norm(r.get("addr"))
+            if ra and (ra == addr or ra in addr or addr in ra):
+                got.append(r["mul"])
+    if not got:
+        try:
+            ap = int((case or {}).get("appraisal") or 0)
+        except Exception:
+            ap = 0
+        if ap:
+            for r in rows:
+                if r.get("appraisal") and int(r["appraisal"]) == ap:
+                    got.append(r["mul"])
+    got = sorted(set(got))
+    return got[0] if len(got) == 1 else None
+
+
+def _itemno_judge(shown, court, case_info=None):
+    """«사건번호 표시 문자열»(법원+연도타경 일련번호+(N))이 원문 규칙에 맞는지.
+
+    반환: ("ok"|"missing"|"fake"|"bad", 설명)
+      ok      — 원문 [N] 있으면 (N) 붙음 / 없으면 괄호 없음
+      missing — 원문에 [N]이 있는데 괄호가 없음
+      fake    — 원문에 [N]이 없는데 괄호를 붙임 (합성 표본에 임의 괄호 포함)
+      bad     — 사건번호 꼴이 아님
+    """
+    t = re.sub(r"\s+", "", str(shown or ""))
+    m = re.match(r"^(\d{4})타경(\d+)(?:\((\d+)\))?$", t)
+    if not m:
+        return "bad", t
+    yr, ser, it = m.group(1), int(m.group(2)), (int(m.group(3)) if m.group(3) else None)
+    rows = _itemno_idx_rows(yr, ser, court)
+    if rows:
+        bymul = {}
+        for r in rows:
+            bymul.setdefault(r["mul"], r["br"])
+        if it is None:
+            if any(bymul.values()):
+                g = _itemno_guess_item(case_info, rows) if case_info else None
+                if g is not None and bymul.get(g):
+                    return "missing", "(%d)" % g
+                if g is None and all(bymul.values()):
+                    return "missing", "(N)"
+            return "ok", ""
+        br = bymul.get(it)
+        if br is None:
+            return ("fake", "(원문에 없는 물건번호)") if not any(bymul.values()) else ("ok", "")
+        if br:
+            return "ok", ""
+        return "fake", "(원문 [N] 없음)"
+    _truth, _tc, _tcs, t20, t23 = _itemno_truth()
+    tmul = set()
+    for src in (t20, t23):
+        for k, v in src.items():
+            if str(k[0]) == yr and int(k[1]) == ser and v:
+                tmul.add(int(k[2]))
+    if it is not None:
+        if it in tmul:
+            return "ok", ""
+        return "fake", "(원문 대조 자료 없는 (N))"
+    return "ok", ""
+
+
+def _itemno_raw_block(raw, name):
+    """«var NAME = { ... };» 블록 본문을 중괄호 짝으로 잘라 낸다."""
+    m = re.search(r"(?:var|const|let)\s+" + re.escape(name) + r"\s*=\s*\{", raw)
+    if not m:
+        return None
+    i = m.end() - 1
+    depth = 0
+    for j in range(i, len(raw)):
+        ch = raw[j]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return raw[i:j + 1]
+    return None
+
+
+def search_itemNoRule(ctx):
+    """[24] 물건번호 (N) 규칙 2단계 (2026-12-21) — 권리분석 사이트(pv-deploy/index.html).
+
+    IF (CASES 41건 중 원문 [N]이 있는데 사건번호에 (N)이 빠짐 / 원문에 없는데 (N)을 붙임 /
+        V6_META·META·M8·META15·OWNER 표의 itemNo·no 가 사건번호 (N) 규칙과 다름 /
+        사건번호 대괄호 [N] 표기 / (N) 입력 검색·뒷자리 검색이 안 됨 / 괄호 없는 사건에 «물건 (N)» 배지) → 차단.
+    원문 = 모든 dump JSON 의 top.caseInfo.caseNoString ([N] 유무) + 11-20·11-23 원자료.
+    합성 샘플(원문 없음)은 괄호 없음이 정본 — 임의 (N)을 붙이면 거짓 괄호로 차단.
+    """
+    out = []
+    path = os.path.abspath(ctx["path"])
+    raw = open(path, encoding="utf-8").read()
+    truth, _tcase, _tcs, t20, t23 = _itemno_truth()
+    cases = (ctx.get("info") or {}).get("cases") or []
+    if not truth or not cases:
+        _note(ctx, "원문 덤프 파일이 없어 물건번호 원문 대조를 건너뜁니다")
+        return []
+
+    brhits = [re.sub(r"\s+", "", x.group(0)) for x in re.finditer(r"\d{4}\s*타\s*경\s*\d+\s*\[[^\]]*\]", raw)]
+    if brhits:
+        out.append(("전체", "사건번호 대괄호 [N] 표기 %d곳 — (N)으로 정정 필요: %s"
+                    % (len(brhits), ", ".join(brhits[:4]))))
+
+    missing, fake, bad, unknown, matched, shown_ok, shown_none = [], [], [], 0, 0, 0, 0
+    for c in cases:
+        cid = str(c.get("id") or "")
+        court = str(c.get("court") or "")
+        m = re.match(r"^(\d{4})타경(\d+)(?:\((\d+)\))?$", cid)
+        if not m:
+            bad.append(cid)
+            continue
+        yr, ser = m.group(1), int(m.group(2))
+        rows = _itemno_idx_rows(yr, ser, court)
+        st, note = _itemno_judge(cid, court, c)
+        if st == "missing":
+            missing.append("%s %s %s" % (court, cid, note))
+        elif st == "fake":
+            fake.append("%s %s %s" % (court, cid, note))
+        elif st == "bad":
+            bad.append(cid)
+        elif rows:
+            matched += 1
+            if "(" in cid:
+                shown_ok += 1
+            else:
+                shown_none += 1
+        else:
+            unknown += 1
+    if bad:
+        out.append(("전체", "사건번호 꼴이 아님 %d건: %s" % (len(bad), ", ".join(bad[:5]))))
+    if missing:
+        out.append(("전체", "물건번호 (N) 괄호 누락 %d건 — 원문에 [N]이 있는데 사건번호에 없음: %s"
+                    % (len(missing), ", ".join(missing[:5]))))
+    if fake:
+        out.append(("전체", "거짓 괄호 %d건 — 원문에 [N]이 없는데 (N)을 붙임: %s"
+                    % (len(fake), ", ".join(fake[:5]))))
+
+    # ── 화면 표에 따로 적어 둔 itemNo·no (V6_META·META·M8·META15) + OWNER
+    by_uid, tbl_n, tbl_bad = {}, 0, []
+    for c in cases:
+        by_uid[str(c.get("court")) + "|" + str(c.get("id"))] = c
+    for tname, flds in (("V6_META", ("itemNo",)), ("META", ("itemNo",)), ("M8", ("itemNo",)), ("META15", ("no",))):
+        blk = _itemno_raw_block(raw, tname)
+        if blk is None:
+            tbl_bad.append("%s 표를 찾지 못함" % tname)
+            continue
+        for em in re.finditer(r"'([^'|]+)\|([^'|]+)'\s*:\s*\{([^{}]*)\}", blk):
+            court, cid, body = em.group(1), em.group(2), em.group(3)
+            val, fld_hit = None, None
+            for fld in flds:
+                fm = re.search(r"(?:^|[,\s{])[\"']?" + fld + r"[\"']?\s*:\s*['\"]([^'\"]*)['\"]", body)
+                if fm:
+                    val, fld_hit = fm.group(1), fld
+                    break
+            if fld_hit is None:
+                continue
+            tbl_n += 1
+            if "[" in val:
+                tbl_bad.append("%s %s|%s %s=«%s» 대괄호" % (tname, court, cid, fld_hit, val))
+                continue
+            c0 = by_uid.get(court + "|" + cid)
+            st, note = _itemno_judge(cid + (val or ""), court, c0)
+            if st in ("missing", "fake", "bad"):
+                tbl_bad.append("%s %s|%s %s=«%s» → %s%s"
+                               % (tname, court, cid, fld_hit, val,
+                                  {"missing": "누락", "fake": "거짓 괄호", "bad": "표기 이상"}[st], note))
+    ob = _itemno_raw_block(raw, "OWNER")
+    if ob is None:
+        tbl_bad.append("OWNER 객체를 찾지 못함")
+    else:
+        om = re.search(r"\bno\s*:\s*'([^']*)'", ob)
+        oi = re.search(r"\bitemNo\s*:\s*'([^']*)'", ob)
+        oc = re.search(r"\bcourt\s*:\s*'([^']*)'", ob)
+        if om:
+            tbl_n += 1
+            ov = oi.group(1) if oi else ""
+            if "[" in ov or "[" in om.group(1):
+                tbl_bad.append("OWNER %s 대괄호" % om.group(1))
+            st, note = _itemno_judge(om.group(1) + ov, oc.group(1) if oc else "", None)
+            if st in ("missing", "fake", "bad"):
+                tbl_bad.append("OWNER %s itemNo=«%s» → %s%s"
+                               % (om.group(1), ov,
+                                  {"missing": "누락", "fake": "거짓 괄호", "bad": "표기 이상"}[st], note))
+    if tbl_bad:
+        out.append(("전체", "화면 표 itemNo·no 불일치 %d곳: %s" % (len(tbl_bad), "; ".join(tbl_bad[:5]))))
+    if out:
+        return out
+    _note(ctx, "물건번호 원문 대조 — CASES %d건 중 대조 %d건(원문 [N] 있음 %d건 모두 (N) 표시 · [N] 없음 %d건 모두 괄호 없음) · 합성/미대조 %d건 · 표 5종 %d항목 대조 · 대괄호 [N] 0 · 누락 0 · 거짓 0"
+          % (len(cases), matched, shown_ok, shown_none, unknown, tbl_n))
+
+    # ── 실제 화면: (N) 입력 검색 · 뒷자리 검색 · 표시 · OWNER
+    try:
+        pg = _get_page(ctx["path"])
+        errs = []
+        on_c = lambda m: errs.append("console: " + str(m.text)[:120]) if m.type == "error" else None
+        on_e = lambda e: errs.append("pageerror: " + str(e)[:120])
+        pg.on("console", on_c)
+        pg.on("pageerror", on_e)
+        try:
+            pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(m => { m.style.display = 'none'; }); }")
+
+            def _search(q):
+                pg.fill("#s-query", q)
+                pg.click("#v19-search-btn")
+                pg.wait_for_timeout(320)
+                r = pg.evaluate("""() => ({
+                    n: document.querySelectorAll('#sr-list .sr-row').length,
+                    ids: Array.from(document.querySelectorAll('#sr-list .sr-row .sr-no')).map(e => (e.textContent || '').trim()) })""")
+                pg.evaluate("() => { document.querySelectorAll('.modal-bg').forEach(m => { m.style.display = 'none'; }); }")
+                return r
+
+            ex = pg.evaluate("""() => ['2025타경5912(1)','2025타경65030(1)','2025타경65030','2025 타경 65030[1]','2025타경22180'].map(q => extractCaseInfo(q).caseNo)""")
+            want_ex = ["2025타경5912(1)", "2025타경65030(1)", "2025타경65030", "2025타경65030(1)", "2025타경22180"]
+            if ex != want_ex:
+                out.append(("전체", "extractCaseInfo 가 사건번호의 (N)을 읽지 못함: %s (기대 %s)" % (ex, want_ex)))
+            paren_ids = [str(c.get("id")) for c in cases if re.search(r"\(\d+\)$", str(c.get("id") or ""))]
+            for pid in paren_ids:
+                r = _search(pid)
+                if r.get("ids") != [pid]:
+                    out.append(("전체", "«%s» 입력 검색 실패 — 결과 %s %s" % (pid, r.get("n"), r.get("ids"))))
+            for q in ("2025타경65030", "65030"):
+                r = _search(q)
+                if "2025타경65030(1)" not in (r.get("ids") or []):
+                    out.append(("전체", "«%s» 검색에 «2025타경65030(1)»가 나오지 않음: %s" % (q, r.get("ids"))))
+            for q in ("2025타경22180(2)", "2025타경1970(1)", "2024타경1234(1)"):
+                r = _search(q)
+                if r.get("n"):
+                    out.append(("전체", "거짓 괄호 «%s» 검색 결과가 %d건 나옴: %s" % (q, r.get("n"), r.get("ids"))))
+            # 사건 열기 — 괄호 없는 1970 · (1) 복원 65030(1)
+            pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+            pg.wait_for_timeout(80)
+            for cid, want_in, ban in (("2025타경1970", "2025타경1970", ("2025타경1970(", "물건 (1)")),
+                                      ("2025타경65030(1)", "2025타경65030(1)", ())):
+                op = pg.evaluate("""(cid) => { try {
+                    const c = CASES.find(x => x.id === cid); if (!c) return 'case_not_found';
+                    state.v13SkipStage = true; proceedOpenCase(c.uid); state.v13SkipStage = false;
+                    document.querySelectorAll('.modal-bg').forEach(m => { m.style.display = 'none'; });
+                    return 'ok'; } catch (e) { return 'err:' + String(e).slice(0, 100); } }""", cid)
+                if op != "ok":
+                    out.append(("전체", "«%s» 화면을 열지 못했습니다(%s)" % (cid, op)))
+                    continue
+                pg.wait_for_timeout(260)
+                r = pg.evaluate("""() => ({
+                    bfull: Array.from(document.querySelectorAll('#r-basic-body .b-full')).map(e => (e.textContent || '').trim()),
+                    itemno: Array.from(document.querySelectorAll('#r-basic-body .item-no')).map(e => (e.textContent || '').trim()),
+                    cur: (typeof state !== 'undefined' && state.curCase) ? state.curCase.id : '' })""")
+                txt = " | ".join(r.get("bfull") or []) + " " + " ".join(r.get("itemno") or [])
+                if want_in not in txt or r.get("cur") != cid:
+                    out.append(("전체", "«%s» 화면 사건번호 표시가 틀림: %s" % (cid, txt[:120])))
+                for b in ban:
+                    if b in txt:
+                        out.append(("전체", "«%s» 화면에 거짓 표기 «%s»가 남음: %s" % (cid, b, txt[:120])))
+            # OWNER
+            ow = pg.evaluate("""() => {
+                const o = (window.v12 && window.v12.owner) || null;
+                const r = { o: o ? { no: o.no || '', itemNo: o.itemNo || '', court: o.court || '' } : null, txt: '' };
+                try { if (window.v12OpenOwner) { window.v12OpenOwner(); const b = document.getElementById('ow-case'); r.txt = b ? b.innerText : ''; } }
+                catch (e) { r.err = String(e).slice(0, 100); }
+                try { if (typeof goScreen === 'function') goScreen('search_screen'); } catch (e) {}
+                return r; }""")
+            o = ow.get("o") or {}
+            if not o or o.get("no") != "2023타경113343" or o.get("itemNo") != "":
+                out.append(("전체", "OWNER 사건번호·물건번호가 원문과 다름: %s" % (o,)))
+            if "113343(" in ow.get("txt", "") or "113343 (" in ow.get("txt", "") or "2023타경113343" not in ow.get("txt", ""):
+                out.append(("전체", "OWNER 화면에 사건번호 표시가 틀림: %s" % (ow.get("txt", "")[:100],)))
+            if errs:
+                out.append(("전체", "(N) 검색·화면 확인 중 브라우저 오류 %d건: %s" % (len(errs), errs[:2])))
+            if not out:
+                _note(ctx, "(N) 입력 검색 — %s 모두 1줄 히트 · 65030(1) 은 «2025타경65030»·뒷자리 «65030» 으로도 히트 · 거짓 괄호 3종 0건 · 1970 괄호 없음 · OWNER 2023타경113343 괄호 없음"
+                      % ", ".join(paren_ids))
+        finally:
+            try:
+                pg.remove_listener("console", on_c)
+                pg.remove_listener("pageerror", on_e)
+            except Exception:
+                pass
+    except Exception as e:
+        out.append(("전체", "물건번호 (N) 화면 동작을 확인하지 못했습니다: %s" % e))
+    return out
+
+
+def r4p_itemNoRule(ctx):
+    """[5] 물건번호 (N) 규칙 2단계 (2026-12-21) — 4페이지 리포트 표본(4p-sample.html).
+
+    IF (사건번호에 대괄호 [N] 표기 / 원문에 없는 (N) 거짓 괄호 / title·본문 표기가 다름) → 차단.
+    4p-sample 은 2025타경22180(창원지방법원 통영지원) 합성 표본 — 원문 덤프에 없으므로 괄호 없는 «2025타경22180» 이 정본.
+    """
+    out = []
+    path = os.path.abspath(ctx["path"])
+    raw = open(path, encoding="utf-8").read()
+    court = "창원지방법원 통영지원"
+    hint = {"addr": "경상남도 거제시 양정동 79-5", "appraisal": 320510000}
+    toks = []
+    for m in re.finditer(r"\d{4}\s*타\s*경\s*\d+\s*(?:\([^)]*\)|\[[^\]]*\])?", raw):
+        toks.append(re.sub(r"\s+", "", m.group(0)))
+    badt = []
+    for t in sorted(set(toks)):
+        st, note = _itemno_judge(t, court, hint)
+        if st != "ok":
+            badt.append("%s→%s%s" % (t, {"missing": "누락", "fake": "거짓 괄호", "bad": "표기 이상"}.get(st, st), note))
+    if badt:
+        out.append(("전체", "4p-sample 사건번호 표기가 원문 규칙과 다름: %s" % ", ".join(badt[:5])))
+    if not toks:
+        out.append(("전체", "4p-sample 에서 사건번호를 찾지 못했습니다"))
+    # 화면(title · .case-line .no) 확인
+    try:
+        pg = _get_page(path)
+        r = pg.evaluate("""() => ({ title: document.title,
+            no: (document.querySelector('.case-line .no') || {}).textContent || '' })""")
+        for nm, v in (("title", r.get("title") or ""), (".case-line .no", r.get("no") or "")):
+            vv = re.sub(r"\s+", "", str(v))
+            if "타경" not in vv:
+                out.append(("전체", "4p-sample %s 에 사건번호가 없음: «%s»" % (nm, v)))
+                continue
+        if "2025타경22180" not in str(r.get("title") or ""):
+            out.append(("전체", "4p-sample title 사건번호가 다름: %s" % r.get("title")))
+        if re.sub(r"\s+", "", str(r.get("no") or "")) != "2025타경22180":
+            out.append(("전체", "4p-sample 본문 첫 사건번호 표시가 다름: «%s» (기대 «2025타경22180»)" % r.get("no")))
+    except Exception as e:
+        out.append(("전체", "4p-sample 화면 표시를 확인하지 못했습니다: %s" % e))
+    if not out:
+        _note(ctx, "물건번호 (N) 규칙 — 4p-sample 사건번호 %d곳 모두 «2025타경22180» (원문 대괄호 없는 합성 표본 → 괄호 없음) · 대괄호 [N] 0곳" % len(toks))
+    return out
+
+
+def reg_itemNoRule(ctx):
+    """[5] 물건번호 (N) 규칙 2단계 (2026-12-21) — 등기부 요약 표본(registry-sample.html).
+
+    IF (사건번호 대괄호 [N] 표기 / 표본 정본 «2025타경1008(1)» 과 다름 / title·meta·h1 표기가 서로 다름) → 차단.
+    이 표본은 원래 지지옥션 원문 표기 «2025타경1008[1]» 으로 적혀 있던 것을 대괄호만 (1) 로 바꾼 것 — 원문 덤프 파일은 없다.
+    """
+    out = []
+    path = os.path.abspath(ctx["path"])
+    raw = open(path, encoding="utf-8").read()
+    want = "2025타경1008(1)"
+    brhits = [re.sub(r"\s+", "", x.group(0)) for x in re.finditer(r"\d{4}\s*타\s*경\s*\d+\s*\[[^\]]*\]", raw)]
+    if brhits:
+        out.append(("전체", "registry-sample 사건번호 대괄호 [N] 표기 %d곳: %s" % (len(brhits), ", ".join(brhits[:4]))))
+    toks = []
+    for m in re.finditer(r"\d{4}\s*타\s*경\s*\d+\s*(?:\([^)]*\)|\[[^\]]*\])?", raw):
+        toks.append(re.sub(r"\s+", "", m.group(0)))
+    bad = [t for t in sorted(set(toks)) if t != want]
+    if bad:
+        out.append(("전체", "registry-sample 사건번호 표기가 정본 «%s» 과 다름: %s" % (want, ", ".join(bad[:5]))))
+    if not toks:
+        out.append(("전체", "registry-sample 에서 사건번호를 찾지 못했습니다"))
+    try:
+        pg = _get_page(path)
+        r = pg.evaluate("""() => ({ title: document.title,
+            h1: (document.querySelector('h1.title .case') || {}).textContent || '',
+            desc: (document.querySelector('meta[name=description]') || {}).content || '' })""")
+        for nm, v in (("title", r.get("title")), ("h1", r.get("h1")), ("meta description", r.get("desc"))):
+            vv = re.sub(r"\s+", "", str(v or ""))
+            if want not in vv:
+                out.append(("전체", "registry-sample %s 표시가 «%s» 가 아님: «%s»" % (nm, want, v)))
+            if "[" in vv or "]" in vv:
+                out.append(("전체", "registry-sample %s 에 대괄호가 남음: «%s»" % (nm, v)))
+    except Exception as e:
+        out.append(("전체", "registry-sample 화면 표시를 확인하지 못했습니다: %s" % e))
+    if not out:
+        _note(ctx, "물건번호 (N) 규칙 — registry-sample 사건번호 %d곳 모두 «%s» (원문 표기 [1] → (1)) · 대괄호 [N] 0곳 · title·meta·h1 일치" % (len(toks), want))
+    return out
 
 _OWNER_CORP_RE = re.compile(r'(주식회사|유한회사|합자회사|합명회사|㈜|\(주\)|\(유\)|조합|신협|새마을금고|은행|공사|재단|법인|학교|교회|사단|위원회|관리단|농협|수협|축협|산림조합|캐피탈|저축|대부|인베스트|자산|신탁|홀딩스|개발|건설|산업|엔지니어링|테크|코리아)')
 
@@ -5802,7 +6621,7 @@ _Q3_EXP = {
     '2025타경8528': ('ooxxxxxxx', 'r', {}, {}),
     '2025타경65139': ('xxoxxxxxx', 'r', {}, {}),
     '2025타경54777': ('xxxxxxxxx', 'g', {}, {}),
-    '2025타경65030': ('-xxxxxxxx', 'y', {}, {}),
+    '2025타경65030(1)': ('-xxxxxxxx', 'y', {}, {}),
     '2025타경38412': ('xxxoxxxxx', 'r', {}, {4: ['공유지분']}),
     '2025타경649': ('xxxoxxxxx', 'r', {}, {4: ['공유지분']}),
     '2025타경1724': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
@@ -7943,9 +8762,9 @@ def search_unregExclForm(ctx):
                 aa = [a for a in (f.get("areas") or []) if a is not None]
                 if aa != sorted(aa, reverse=True):
                     out.append(("면적 내림차순(자료)", "«%s» exclItems area가 내림차순이 아닙니다: %s" % (cid, aa)))
-        want_paren = ["2025타경5912(1)", "2025타경101970(1)"]
+        want_paren = ["2025타경5912(1)", "2025타경65030(1)", "2025타경101970(1)"]
         if sorted(meta["paren"]) != sorted(want_paren):
-            out.append(("괄호 2건뿐", "CASES에서 괄호가 붙은 사건번호가 %s 입니다(5912(1)·101970(1) 두 건만 기대)" % (meta["paren"],)))
+            out.append(("괄호 3건뿐", "CASES에서 괄호가 붙은 사건번호가 %s 입니다(원문 [N] 있는 5912(1)·65030(1)·101970(1) 세 건만 기대)" % (meta["paren"],)))
         if meta["flag"] != "1":
             out.append(("장바구니 시드 v3", "새 브라우저에서 ra_cart_seed_v3가 «%s»입니다(«1» 기대)" % meta["flag"]))
         for cid, kind, items, subs, tot_txt in SAMP:
@@ -8224,7 +9043,7 @@ def search_unregExclForm(ctx):
         if mig2.get("v2") != "1" or mig2.get("v3") != "1":
             out.append(("시드 v3 재가입 방지", "플래그가 v2=«%s» v3=«%s» 입니다" % (mig2.get("v2"), mig2.get("v3"))))
 
-        _note(ctx, "⑤·⑥ 새 양식: 12 샘플(괄호 2건뿐) · PC 1400·모바일 390 — 표 머리글·«계) 등기안됨 N건»/«계) 소유권취득 불가 N건» 한 칸 빨간 굵은 글씨·표 아래 중복 요약 줄 0·버튼 줄 «계» 줄 바로 밑(원본문서 왼쪽·전체 보기 오른쪽 한 줄·간격 0~16px)·«기타»·면적 내림차순·«가능/불가» 빨간 굵은 글씨·«합계» 0·넘침/겹침/오류 0 · 팝업 4·6·7·9·11건(«계» 빨간 굵은 글씨·인쇄 PDF 왼쪽 아래·팝업만 인쇄·닫기) · 마이페이지/검색 «미등기 N건»·«매각 제외 N건» 배지 · 시드 v3 자동 합류(22건)·v2만 지웠을 때 재가입 없음(10건) 통과")
+        _note(ctx, "⑤·⑥ 새 양식: 12 샘플(괄호 3건뿐 — 원문 [1] 복원 65030(1) 포함) · PC 1400·모바일 390 — 표 머리글·«계) 등기안됨 N건»/«계) 소유권취득 불가 N건» 한 칸 빨간 굵은 글씨·표 아래 중복 요약 줄 0·버튼 줄 «계» 줄 바로 밑(원본문서 왼쪽·전체 보기 오른쪽 한 줄·간격 0~16px)·«기타»·면적 내림차순·«가능/불가» 빨간 굵은 글씨·«합계» 0·넘침/겹침/오류 0 · 팝업 4·6·7·9·11건(«계» 빨간 굵은 글씨·인쇄 PDF 왼쪽 아래·팝업만 인쇄·닫기) · 마이페이지/검색 «미등기 N건»·«매각 제외 N건» 배지 · 시드 v3 자동 합류(22건)·v2만 지웠을 때 재가입 없음(10건) 통과")
     except Exception as e:
         out.append(("⑤·⑥", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
     finally:
@@ -8444,6 +9263,120 @@ def word_zipValid(ctx):
     return []
 
 
+_WORD_CASE_LABEL = re.compile(
+    r"^경매사건번호:\s*(?:(.*?)\s+)?(\d{4})\s*타경\s*(\d+)\s*(?:\((\d+)\)|\[([^\]]*)\])?\s*(?:\(\s*([^\s()]+계)\s*\))?\s*$")
+_WORD_CASE_PLAIN = re.compile(
+    r"^(?:(.*?)\s+)?(\d{4})\s*타경\s*(\d+)\s*(?:\((\d+)\)|\[([^\]]*)\])?\s*(?:\(\s*([^\s()]+계)\s*\))?\s*$")
+
+
+def word_itemNoRule(ctx):
+    """[5] 물건번호 (N) 규칙 (2026-12-21) — 낙찰목록 워드(.docx).
+
+    IF (사건번호에 대괄호 [N]이 남아 있음 / 원문 caseNoString 에 [N]이 있는데 (N)을 안 붙임 /
+        원문에 [N]이 없는데 (N)을 붙임 / 같은 사건의 두 줄 표기가 서로 다름) → 차단.
+    원문에 [N]이 있으면 물건 1건이어도 (N)을 붙이고, 없으면 괄호를 붙이지 않는다.
+    원문 대조 기준: dump JSON 의 top.caseInfo.caseNoString ([N] 유무).
+      · 「경매사건번호: 법원계 연도 타경 번호」(법원계가 붙은 문서) → 법원계까지 맞춰 대조
+      · 2026-11-20·11-23 문서(그날 원자료 t20/t23) → 연도·번호·물건번호로 대조
+      · 그 밖의 옛 문서(법원계 표기 없음) → 연도·번호가 원문에서 한 법원뿐인 것만 대조
+      · 대조할 원문이 없는 사건은 «미대조»로 센다.
+    """
+    out = []
+    lines = ctx.get("lines") or []
+    # 1) 사건번호 대괄호 [N] 금지 — [물건 1] 같은 다른 대괄호는 잡지 않는다
+    br_hits = []
+    for ln in lines:
+        for m in re.finditer(r"타경\s*\d+\s*\[[^\]]*\]", ln):
+            br_hits.append(m.group(0).strip())
+    _truth, _tcase, tcs, t20, t23 = _itemno_truth()
+    tcs_idx, yn_idx = {}, {}
+    for (cs, yr, n, mul), br in tcs.items():
+        tcs_idx.setdefault((cs, yr, n), {})[mul] = br
+    for (cs, yr, n), d in tcs_idx.items():
+        yn_idx.setdefault((yr, n), {})[cs] = d
+    t20_idx, t23_idx = {}, {}
+    for (yr, n, mul), br in t20.items():
+        t20_idx.setdefault((yr, n), {})[mul] = br
+    for (yr, n, mul), br in t23.items():
+        t23_idx.setdefault((yr, n), {})[mul] = br
+    mdate = re.search(r"_(\d{8})_", os.path.basename(ctx.get("path") or ""))
+    doc_date = mdate.group(1) if mdate else ""
+    date_truth = t23_idx if doc_date == "20261123" else (t20_idx if doc_date == "20261120" else None)
+
+    missing, fake, mism = [], [], []
+    checked, unknown = set(), set()
+    shown_cases = set()
+    shown_occ = occ = 0
+    for blk in (ctx.get("blocks") or []):
+        occs = []
+        for ln in blk:
+            s = ln.strip()
+            is_label = s.startswith("경매사건번호:")
+            m = (_WORD_CASE_LABEL if is_label else _WORD_CASE_PLAIN).match(s)
+            if not m:
+                continue
+            court = (m.group(1) or m.group(6) or "").strip()
+            occs.append((court, m.group(2), int(m.group(3)), m.group(4), m.group(5)))
+        if not occs:
+            continue
+        blk_court = next((o[0] for o in occs if o[0]), "")
+        # 같은 사건의 두 줄(경매사건번호 줄·단독 줄) 표기가 서로 같은지 — «경매사건번호:» 줄이 있는 블록만
+        if any(ln.strip().startswith("경매사건번호:") for ln in blk):
+            by_case = {}
+            for court, yr, num, pnum, bnum in occs:
+                if bnum is None:
+                    by_case.setdefault((yr, num), set()).add(int(pnum) if pnum else None)
+            for k, vals in by_case.items():
+                if len(vals) > 1:
+                    mism.append("%s타경%s" % k)
+        for court, yr, num, pnum, bnum in occs:
+            occ += 1
+            shown = int(pnum) if pnum else None
+            if shown is not None:
+                shown_occ += 1
+                shown_cases.add((yr, num, shown))
+            court = court or blk_court
+            d = None
+            if court and (court, yr, num) in tcs_idx:
+                d = tcs_idx[(court, yr, num)]
+            elif not court and date_truth is not None and (yr, num) in date_truth:
+                d = date_truth[(yr, num)]
+            elif not court and doc_date >= "20261124":
+                # 덤프가 있는 11-24 이후 문서만 — 그 전(11-18·11-19)은 원문 덤프가 없어 미대조로 둔다
+                yn = yn_idx.get((yr, num))
+                if yn and len(yn) == 1:
+                    d = next(iter(yn.values()))
+            if d is None:
+                unknown.add((yr, num))
+                continue
+            checked.add((yr, num))
+            if shown is None:
+                if any(d.values()) and (yr, num, None) not in missing:
+                    missing.append((yr, num, None))
+            elif shown in d:
+                if not d[shown] and (yr, num, shown) not in fake:
+                    fake.append((yr, num, shown))
+            # shown 이 원문 대조표에 없는 물건이면 거짓이라 단정하지 않고 넘긴다(부분 덤프)
+    if br_hits:
+        out.append(("전체", "사건번호 대괄호 [N] 표기 %d곳 — 원문 [N]은 (N)으로 적어야 함: %s"
+                    % (len(br_hits), ", ".join(br_hits[:5]))))
+    if missing:
+        out.append(("전체", "물건번호 (N) 괄호 누락 %d건 — 원문에 [N]이 있는데 (N)을 안 붙임: %s"
+                    % (len(missing), ", ".join("%s타경%s" % (y, n) for y, n, _ in missing[:5]))))
+    if fake:
+        out.append(("전체", "거짓 괄호 %d건 — 원문에 [N]이 없는데 (N)을 붙임: %s"
+                    % (len(fake), ", ".join("%s타경%s(%s)" % (y, n, i) for y, n, i in fake[:5]))))
+    if mism:
+        out.append(("전체", "같은 사건의 두 줄 사건번호 표기가 서로 다름 %d건: %s"
+                    % (len(mism), ", ".join(mism[:5]))))
+    if out:
+        return out
+    _note(ctx, "물건번호 규칙 — 사건번호 줄 %d곳(고유 사건 %d건) · 대괄호 [N] 0곳 · (N) 표기 %d줄(고유 %d건) · 원문 대조 %d건(누락 0·거짓 0) · 미대조 %d건"
+          % (occ, len({(y, n) for y, n, _ in shown_cases} | checked | unknown), shown_occ,
+             len(shown_cases), len(checked), len(unknown - checked)))
+    return []
+
+
 def load_objection(path):
     """이의신청서·공탁서(.hwp/.hwpx) 읽기 (rhwp export-text)"""
     import subprocess
@@ -8522,6 +9455,43 @@ def obj_noPlaceholders(ctx):
             bad.append(label)
     if bad:
         return [("전체", "미치환·깨진 값 발견: %s" % ", ".join(bad))]
+    return []
+
+
+def obj_itemNoRule(ctx):
+    """[5] 물건번호 (N) 규칙 (2026-12-21) — 1차 이의신청서·2차 즉시항고장·금전공탁서(.hwp/.hwpx).
+
+    IF (사건번호 뒤에 대괄호 [N]이 붙어 있음 / 같은 사건번호의 물건번호 표기가 문서 안에서 서로 다름) → 차단.
+    「YYYY타경번호」 뒤에 괄호가 없으면 물건번호가 없는 단독 사건이므로 정상.
+    """
+    if not ctx.get("ok"):
+        return []
+    flat = re.sub(r"\s+", "", ctx.get("text") or "")
+    out = []
+    br = re.findall(r"\d{4}타경\d+\[\d+\]", flat)
+    if br:
+        out.append(("전체", "사건번호 대괄호 [N] 표기 %d곳 — 원문 [N]은 (N)으로 적어야 함: %s"
+                    % (len(br), ", ".join(br[:5]))))
+    occ = {}
+    flat_occ = {}
+    for m in re.finditer(r"((?:19|20)\d{2})타경(\d+)(?:\((\d+)\)|\[(\d+)\])?", flat):
+        key = m.group(1) + "타경" + m.group(2)
+        item = m.group(3) or m.group(4)
+        occ.setdefault(key, []).append(int(item) if item else None)
+        flat_occ[key] = flat_occ.get(key, 0) + 1
+    bad = []
+    for key, vals in occ.items():
+        uniq = set(vals)
+        if len(uniq) > 1:
+            bad.append("%s → %s" % (key, "/".join(("(%s)" % v) if v else "괄호없음" for v in sorted(uniq, key=lambda x: -1 if x is None else x))))
+    if bad:
+        out.append(("전체", "같은 사건번호의 물건번호 표기가 문서 안에서 서로 다름 %d건: %s" % (len(bad), ", ".join(bad[:5]))))
+    if out:
+        return out
+    withp = sum(1 for v in occ.values() if any(x is not None for x in v))
+    shown_places = sum(1 for v in occ.values() for x in v if x is not None)
+    _note(ctx, "물건번호 규칙 — 사건번호 %d개(물건번호 (N) 표시 %d개 · 괄호 없는 단독 사건 %d개) · (N) 표기 %d곳 · 대괄호 [N] 0곳 · 표기 불일치 0건"
+          % (len(occ), withp, len(occ) - withp, shown_places))
     return []
 
 
@@ -11634,6 +12604,7 @@ FUNCS = {
     "dm_url": (dm_url, True),
     "dm_dupCode": (dm_dupCode, True),
     "dm_keyUnique": (dm_keyUnique, True),
+    "dm_itemNoRule": (dm_itemNoRule, True),
     "dm_road": (dm_road, False),
     "dm_qrScan": (dm_qrScan, True),
     "dm_routeCheck": (dm_routeCheck, False),
@@ -11686,6 +12657,7 @@ FUNCS = {
     "pre_addrOverBadge": (pre_addrOverBadge, True),
     "pre_tempRestore": (pre_tempRestore, True),
     "owner_hasCases": (owner_hasCases, True),
+    "owner_itemNoRule": (owner_itemNoRule, True),
     "owner_noRealName": (owner_noRealName, True),
     "owner_noDetailAddr": (owner_noDetailAddr, True),
     "owner_bid1211": (owner_bid1211, True),
@@ -11733,22 +12705,27 @@ FUNCS = {
     "search_tenantNewForm": (search_tenantNewForm, True),
     "search_cartTenantExamples": (search_cartTenantExamples, True),
     "search_unregExclForm": (search_unregExclForm, True),
+    "search_itemNoRule": (search_itemNoRule, True),
     "reg_hasCards": (reg_hasCards, True),
     "reg_hasRows": (reg_hasRows, True),
     "reg_verdictMatch": (reg_verdictMatch, True),
     "reg_hideAdmin": (reg_hideAdmin, True),
+    "reg_itemNoRule": (reg_itemNoRule, True),
     "r4p_sections": (r4p_sections, True),
     "r4p_keyValues": (r4p_keyValues, True),
     "r4p_noBrokenText": (r4p_noBrokenText, True),
     "r4p_hideAdmin": (r4p_hideAdmin, True),
+    "r4p_itemNoRule": (r4p_itemNoRule, True),
     "word_hasRecords": (word_hasRecords, True),
     "word_blockFormat": (word_blockFormat, True),
     "word_amountsAndBroken": (word_amountsAndBroken, True),
     "word_zipValid": (word_zipValid, True),
+    "word_itemNoRule": (word_itemNoRule, True),
     "obj_readable": (obj_readable, True),
     "obj_docFormat": (obj_docFormat, True),
     "obj_caseAndParty": (obj_caseAndParty, True),
     "obj_noPlaceholders": (obj_noPlaceholders, True),
+    "obj_itemNoRule": (obj_itemNoRule, True),
     "pf_hasData": (pf_hasData, True),
     "pf_fields": (pf_fields, True),
     "pf_rowButtons": (pf_rowButtons, True),
