@@ -7956,7 +7956,7 @@ const CASES = [
     sumAll:'임차인 1명 (뉴스앤거제 무상 이용 추정 · 임차보증금 미상)', sumAssume:'예상 인수 임차보증금 0원 (단, 매각 제외 물건·경계측량 주의)',
     opinion:'<비고>\n뉴스앤거제: 현황조사에 의하면 소유자와 통화한 결과 임대차 없이 무상으로 사무실을 이용중이고 소유자는 뉴스앤거제 직원이라고 함.\n\n[비고란]\n-일괄매각.\n-목록[3] 지상 제시외 건물(감정서상 ㄱ, ㄴ) 매각 포함.\n-목록[2] 토지는 공부상 지목은 \'대\'이나 현황은 \'도로\'임.\n-목록[4] 주택의 공부상 면적(79.20㎡)과 실측사정 면적(113㎡)이 상이하여 실측 사정 면적으로 평가함.\n-목록[5] 지상에 이설 및 해체가 용이한 견사 매각 제외.\n-목록[5,6] 토지는 공부상 지목은 \'전\'이나 현황은 \'주거나지 등\'으로 이용중인바 이를 감안하여 평가함.\n-목록[5,6] 토지에 대하여 농지취득자격증명 제출 필요(매각결정기일까지 미제출시 보증금은 반환되지 않음), 원상회복명령 발하여질 가능성 있음[별지 거제시장의 사실조회 회신서 (2024. 8. 6.자)참조]\n-목록[6] 토지는 인접지 \'양정동 81-4 지상의 건물\'이 일부 점유하고 있는 것으로 보여지는 바, 반드시 지적 경계 및 경계측량이 필요함.',
     tenants:[
-      {name:'뉴스앤거제', dep:'미상', rent:'-', move:'미상', fix:'-', div:'미신청', judge:'무상거주 확인 (소유자 직원) · 확인 필요'}
+      {name:'뉴스앤거제', dep:'미상', rent:'-', move:'미전입', fix:'-', div:'미신청', sub:'점포임차인', src:'-현황', judge:'대항력 없음 · 무상 이용 (소유자 직원)'}
     ],
     extraItems:[
       {item:'제시외 건물 ㄱ (창고 및 화장실 8㎡)', sale:'매각 포함', own:'취득 가능', note:'조적조 · 목록[3] 지상'},
@@ -23028,6 +23028,19 @@ function removeBatchCase(uid, ev) {
   function depUnknown(t) { return wonOf(t && t.dep) === null; }
   function moveUnknown(t) { return !pd(t && t.move); }
   function judgeOpen(t) { return /확인\s*필요|거부|불명|진술|미확인/.test(String((t && t.judge) || '')); }
+  function tenNoMove(t) {
+    if (isDae(t)) return false;
+    var s = String((t && t.move) || '') + ' ' + String((t && t.work) || '');
+    return /미전입/.test(s);
+  }
+  function tenFreeUse(t) {
+    if (isDae(t)) return false;
+    var j = String((t && (t.judge || t.resist)) || '');
+    if (/대항력\s*있음|대항력있음/.test(j)) return false;
+    var s = j + ' ' + String((t && (t.note || t.memo || t.remark)) || '');
+    return /무상|임대차\s*없/.test(s);
+  }
+  function tenSafeExempt(t) { return tenNoMove(t) || tenFreeUse(t); }
   function fullDiv(t) { return !!pd(t && t.fix) && !!pd(t && t.div); }
 
   function tenSort(list) {
@@ -23056,7 +23069,7 @@ function removeBatchCase(uid, ev) {
     var all = (c.tenants || []).filter(function (t) { return !!t; });
     var dae = all.filter(isDae);
     var no = all.filter(function (t) { return !isDae(t); });
-    var unk = all.filter(function (t) { return depUnknown(t) || moveUnknown(t) || judgeOpen(t); });
+    var unk = all.filter(function (t) { return (depUnknown(t) || moveUnknown(t) || judgeOpen(t)) && !tenSafeExempt(t); });
     var k, g;
     if (!all.length) { k = 1; g = 'g'; }
     else if (!dae.length && !unk.length) { k = 2; g = 'g'; }
@@ -23101,18 +23114,30 @@ function removeBatchCase(uid, ev) {
     ['2014.01.01', {'서울':[65000000,22000000], '과밀':[55000000,19000000], '광역시등':[38000000,13000000], '그 밖':[30000000,10000000]}, {mid:['안산','용인','김포','광주']}]
   ];
   var TEN_RL_SHOP_APPLY = [
+    ['2002.11.01', {'서울':240000000, '과밀':190000000, '광역시등':150000000, '그 밖':140000000}],
+    ['2008.08.21', {'서울':260000000, '과밀':210000000, '광역시등':160000000, '그 밖':150000000}],
+    ['2010.07.26', {'서울':300000000, '과밀':250000000, '광역시등':180000000, '그 밖':150000000}],
     ['2014.01.01', {'서울':400000000, '과밀':300000000, '광역시등':240000000, '그 밖':180000000}],
     ['2018.01.26', {'서울':610000000, '과밀':500000000, '광역시등':390000000, '그 밖':270000000}],
     ['2019.04.02', {'서울':900000000, '과밀':690000000, '광역시등':540000000, '그 밖':370000000}]
   ];
-  var TEN_RL_APPLY_CITY = ['파주','화성','안산','용인','김포','광주'];
+  var TEN_RL_APPLY_CITY = {
+    '2002.11.01': [],
+    '2008.08.21': [],
+    '2010.07.26': ['안산','용인','김포','광주'],
+    '2014.01.01': ['안산','용인','김포','광주'],
+    '2018.01.26': ['세종','파주','화성','안산','용인','김포','광주'],
+    '2019.04.02': ['세종','파주','화성','안산','용인','김포','광주']
+  };
 
   function tenRlNum(s) {
     var m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
     return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : 0;
   }
   function tenRlBase(addr) {
-    var t = String(addr || '').replace(/특별시|광역시|특별자치시|특별자치도/g, ' ').replace(/\s+/g, ' ').trim().split(' ');
+    var s = String(addr || '').trim();
+    if (s.indexOf('세종') === 0) return '세종';
+    var t = s.replace(/특별시|광역시|특별자치시|특별자치도/g, ' ').replace(/\s+/g, ' ').trim().split(' ');
     return t[1] || '';
   }
   function tenRlGun(addr) { return /군$/.test(tenRlBase(addr)); }
@@ -23128,16 +23153,23 @@ function removeBatchCase(uid, ev) {
     var b = tenRlBase(s).replace(/시/g, '');
     return TEN_RL_OVER.indexOf(b) >= 0;
   }
-  function tenRlBand(addr, since, extra) {
+  function tenRlBand(addr, since, extra, kind) {
     var s = String(addr || '');
     if (since < '2010.07.26') {
-      if (since >= '1995.10.19') {
+      if (kind === '상가') {
+        if (s.indexOf('서울') === 0) return '서울';
+        if (tenRlIsOver(s)) return '과밀';
+        if (s.indexOf('인천') === 0) return '그 밖';
+        if (tenRlGwang(s) && !tenRlGun(s)) return '광역시등';
+        return '그 밖';
+      }
+      if (since >= '2001.09.15') {
         if (tenRlIsOver(s)) return '과밀';
         if (tenRlGwang(s) && !tenRlGun(s)) return '광역시';
         return '그 밖';
       }
-      if (/^(서울|부산|대구|인천|광주|대전)/.test(s)) return '특별시·직할시';
-      return '그 밖';
+      if (since >= '1995.10.19') return ((s.indexOf('서울') === 0 || tenRlGwang(s) || s.indexOf('인천') === 0) && !tenRlGun(s)) ? '특별시·광역시' : '그 밖';
+      return /^(서울|부산|대구|인천|광주|대전)/.test(s) ? '특별시·직할시' : '그 밖';
     }
     if (s.indexOf('서울') === 0) return '서울';
     if (s.indexOf('인천') === 0) return tenRlIncheonOver(s) ? '과밀' : '광역시등';
@@ -23145,32 +23177,35 @@ function removeBatchCase(uid, ev) {
     if (TEN_RL_OVER.indexOf(b) >= 0) return '과밀';
     if ((extra.high || []).indexOf(b) >= 0) return '과밀';
     if ((extra.mid || []).indexOf(b) >= 0) return '광역시등';
-    if (b === '세종') return '광역시등';
     if (tenRlGwang(s) && !tenRlGun(s)) return '광역시등';
     return '그 밖';
   }
   function tenRlLookup(addr, choi, kind) {
     var d = pd(choi);
     if (!d) return null;
-    var tb = kind === '상가' ? TEN_RL_SHOP : TEN_RL_HOUSE, ver = tb[0];
+    var tb = kind === '상가' ? TEN_RL_SHOP : TEN_RL_HOUSE;
+    if (d.n < tenRlNum(tb[0][0])) return null;
+    var ver = tb[0];
     for (var i = 0; i < tb.length; i++) { if (tenRlNum(tb[i][0]) <= d.n) ver = tb[i]; }
-    var bands = ver[1], band = tenRlBand(addr, ver[0], ver[2]);
+    var bands = ver[1], band = tenRlBand(addr, ver[0], ver[2], kind);
     if (!bands[band]) band = '그 밖';
     return { cap: bands[band][0], amt: bands[band][1], since: ver[0], band: band };
   }
   function tenRlApplyBand(addr, since) {
     var s = String(addr || '');
     if (s.indexOf('서울') === 0) return '서울';
+    if (since >= '2018.01.26' && s.indexOf('부산') === 0) return '과밀';
     if (tenRlIsOver(s)) return '과밀';
-    if (since >= '2019.04.02' && s.indexOf('부산') === 0) return '과밀';
     var b = tenRlBase(s).replace(/시/g, '');
-    if (TEN_RL_APPLY_CITY.indexOf(b) >= 0 || b === '세종') return '광역시등';
-    if (tenRlGwang(s) && !tenRlGun(s) && s.indexOf('부산') !== 0) return '광역시등';
+    var city = TEN_RL_APPLY_CITY[since] || TEN_RL_APPLY_CITY['2019.04.02'];
+    if (city.indexOf(b) >= 0) return '광역시등';
+    if (tenRlGwang(s) && !tenRlGun(s)) return '광역시등';
     return '그 밖';
   }
   function tenRlShopApply(addr, choi) {
     var d = pd(choi);
     if (!d) return null;
+    if (d.n < tenRlNum(TEN_RL_SHOP_APPLY[0][0])) return null;
     var ver = TEN_RL_SHOP_APPLY[0];
     for (var i = 0; i < TEN_RL_SHOP_APPLY.length; i++) { if (tenRlNum(TEN_RL_SHOP_APPLY[i][0]) <= d.n) ver = TEN_RL_SHOP_APPLY[i]; }
     var band = tenRlApplyBand(addr, ver[0]);
@@ -23178,14 +23213,28 @@ function removeBatchCase(uid, ev) {
   }
 
   function tenCritHtml(c) {
+    var addr = (c && c.addr) || '';
+    var first = (c && (c.firstRight || (c.v15doc && c.v15doc.firstRight))) || '';
+    var hasAddr = !!String(addr).trim();
+    var hasDate = !!pd(first);
+    var house = (hasAddr && hasDate) ? tenRlLookup(addr, first, '주택') : null;
+    var shop = (hasAddr && hasDate) ? tenRlLookup(addr, first, '상가') : null;
+    var apply = (hasAddr && hasDate) ? tenRlShopApply(addr, first) : null;
+    var hLabel = !hasDate ? '주택 (기준일 확인 필요)' : (!hasAddr ? '주택 (지역 확인 필요)' : (house ? '주택 (' + house.since.slice(2) + '.~)' : '주택 (84.06.14. 이전)'));
+    var sLabel = !hasDate ? '상가 (기준일 확인 필요)' : (!hasAddr ? '상가 (지역 확인 필요)' : (shop ? '상가 (' + shop.since.slice(2) + '.~)' : '상가 (02.11.01. 이전)'));
+    var hCap = house ? tenMw(house.cap) + '만원 이하' : '-';
+    var hAmt = house ? (house.cap === house.amt ? '보증금 전액' : tenMw(house.amt) + '만원까지') : '-';
+    var sApply = apply ? tenMw(apply.amt) + '만원' : '-';
+    var sCap = shop ? tenMw(shop.cap) + '만원 이하' : '-';
+    var sAmt = shop ? (shop.cap === shop.amt ? '보증금 전액' : tenMw(shop.amt) + '만원까지') : '-';
     return '<div class="v16-tencrit" role="group" aria-label="소액임차인 최우선변제 기준">' +
       '<div class="v16-cgt">[소액임차인 최우선변제 기준]</div>' +
       '<table class="v16-crit"><colgroup><col class="cc1"><col class="cc2"><col class="cc3"><col class="cc4"><col class="cc5"></colgroup>' +
       '<thead><tr><th>구분</th><th>적용범위</th><th>보증금</th><th>보증금 중 일정액</th><th>비고</th></tr></thead>' +
       '<tbody>' +
-      '<tr><td class="cc-g">주택 (21.02.21.~)</td><td>-</td><td>7,500만원 이하</td><td>2,500만원까지</td>' +
+      '<tr><td class="cc-g">' + hLabel + '</td><td>-</td><td>' + hCap + '</td><td>' + hAmt + '</td>' +
         '<td class="cc-note" rowspan="2">상가 적용범위 =<br> 보증금 + (월세 × 100)</td></tr>' +
-      '<tr><td class="cc-g">상가 (21.02.21.~)</td><td>24,500만원</td><td>7,500만원 이하</td><td>2,500만원까지</td></tr>' +
+      '<tr><td class="cc-g">' + sLabel + '</td><td>' + sApply + '</td><td>' + sCap + '</td><td>' + sAmt + '</td></tr>' +
       '</tbody></table></div>';
   }
   function tenHrHtml() { return '<div class="v16-tenhr" role="separator"></div>'; }
@@ -23213,10 +23262,12 @@ function removeBatchCase(uid, ev) {
       var us = String((t && t.usage) || '').trim();
       if (us) gwon = ({ '주거': '주거임차인', '점포': '점포임차인' })[us] || (us + '임차인');
     }
-    var sub = '';
-    if (room && gwon) sub = room + '/' + gwon;
-    else if (room) sub = room;
-    else if (gwon) sub = gwon;
+    var sub = String((t && t.sub) || '').trim();
+    if (!sub) {
+      if (room && gwon) sub = room + '/' + gwon;
+      else if (room) sub = room;
+      else if (gwon) sub = gwon;
+    }
     var src = '';
     var sv = t && (t.src || t.tags);
     if (sv) src = (Object.prototype.toString.call(sv) === '[object Array]') ? sv.join('/') : String(sv);
@@ -23250,6 +23301,9 @@ function removeBatchCase(uid, ev) {
       moveLine.t = tenDot(t.work);
       moveLine.src = '사업자등록일';
       moveLine.red = !!(fr && wk.n < fr.n);
+    } else {
+      var rawMv = String((t && t.move) || '').trim();
+      if (/미전입|미등록|사업자등록\s*없/.test(rawMv)) moveLine.t = rawMv;
     }
 
     var f1 = pd(t && t.fix), f2 = pd(t && t.fix2);
@@ -24470,22 +24524,45 @@ function removeBatchCase(uid, ev) {
     if (body2) body2.scrollTop = body2.scrollHeight;
   }
 
-  function ledDash16() {
-    return '<div id="v16led" class="v16led no-print">' +
+  var RISK16_SCORE = { g: 10, y: 35, r: 70, v: 95 };
+  var RISK16_ZONE = { g: 0, y: 1, r: 2, v: 3 };
+  var RISK16_GRADES = ['g', 'y', 'r', 'v'];
+  var RISK16_NAME = { g: '안전', y: '주의', r: '위험', v: '매우위험' };
+  var RISK16_RANGE = ['0 ~ 25%', '25 ~ 50%', '50 ~ 75%', '75 ~ 100%'];
+  function riskScore16(c) {
+    var items = items16(c || {});
+    var top = 0;
+    (items || []).forEach(function (it) {
+      var k = RISK16_ZONE[it.g];
+      if (k != null && k > top) top = k;
+    });
+    var grade = RISK16_GRADES[top];
+    return { grade: grade, pct: RISK16_SCORE[grade], zone: top, name: RISK16_NAME[grade], range: RISK16_RANGE[top], items: items };
+  }
+  function ledDash16(c) {
+    var rs = riskScore16(c);
+    var z = rs.zone;
+    var segs = '', lgl = '';
+    for (var i = 0; i < 4; i++) {
+      var on = (i === z) ? ' on' : '';
+      segs += '<span class="v16led-seg' + on + '" data-z="' + i + '"></span>';
+      lgl += '<span data-z="' + i + '"' + on + '>' + RISK16_NAME[RISK16_GRADES[i]] + '</span>';
+    }
+    return '<div id="v16led" class="v16led no-print" data-grade="' + rs.grade + '" data-pct="' + rs.pct + '">' +
       '<div class="v16led-card" id="v16led-card">' +
         '<canvas class="v16led-canvas" id="v16led-canvas" aria-hidden="true"></canvas>' +
         '<div class="v16led-hud" id="v16led-hud">' +
           '<div class="v16led-cluster" id="v16led-cluster">' +
-            '<div class="v16led-stage"><span class="v16led-dot"></span><span class="v16led-zname" id="v16led-zname">위험</span></div>' +
-            '<div class="v16led-meta"><span class="v16led-sub" id="v16led-zsub">권리분석 위험도</span><span class="v16led-val"><b id="v16led-zval">0</b><i>%</i></span></div>' +
+            '<div class="v16led-stage"><span class="v16led-dot"></span><span class="v16led-zname" id="v16led-zname">' + rs.name + '</span></div>' +
+            '<div class="v16led-meta"><span class="v16led-sub" id="v16led-zsub">권리분석 위험도</span><span class="v16led-val"><b id="v16led-zval">' + rs.pct + '</b><i>%</i></span></div>' +
           '</div>' +
           '<div class="v16led-legend" id="v16led-legend" aria-hidden="true">' +
-            '<div class="v16led-lg-cap"><span class="v16led-lg-t">위험 단계</span><span class="v16led-lg-r" id="v16led-lgr">50 ~ 75%</span></div>' +
+            '<div class="v16led-lg-cap"><span class="v16led-lg-t">위험 단계</span><span class="v16led-lg-r" id="v16led-lgr">' + rs.range + '</span></div>' +
             '<div class="v16led-bar" id="v16led-bar">' +
-              '<span class="v16led-seg" data-z="0"></span><span class="v16led-seg" data-z="1"></span><span class="v16led-seg on" data-z="2"></span><span class="v16led-seg" data-z="3"></span>' +
+              segs +
               '<span class="v16led-mark" id="v16led-mark"></span>' +
             '</div>' +
-            '<div class="v16led-lgl"><span data-z="0">안전</span><span data-z="1">주의</span><span data-z="2" class="on">위험</span><span data-z="3">매우위험</span></div>' +
+            '<div class="v16led-lgl">' + lgl + '</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -24501,7 +24578,7 @@ function removeBatchCase(uid, ev) {
       '<div class="v16-pin" id="v16-pin"><div class="v16-tbl" id="v16-tbl-pin">' + pinRows(c) + '</div></div>' +
       '<div class="v16-tbl v16-rest" id="v16-tbl-rest">' + restRows(c) + '</div>';
 
-    var mid = ledDash16() + warnBlock(c, n, locked) + stratBlock(c);
+    var mid = ledDash16(c) + warnBlock(c, n, locked) + stratBlock(c);
 
     var s2 = '<div class="v16-sec" id="v16-s2">' +
       '<div class="v16-sumbar"><span class="v16-sh" style="margin:0;font-size:21.5px;"><span class="rn">Ⅱ.</span>' +
@@ -24893,7 +24970,7 @@ function removeBatchCase(uid, ev) {
   };
 
   W.v16 = {
-    items: items16, counts: count16, after: after16, strat: stratHit,
+    items: items16, counts: count16, after: after16, strat: stratHit, risk: riskScore16,
     bubbleText: BUB, page: page16, acQna: QNA16, acSearch: acSearch16, acOpen: acOpen16, acClose: acClose16
   };
 })();
@@ -27685,8 +27762,16 @@ function removeBatchCase(uid, ev) {
     var bctx = baseCv.getContext("2d");
 
     var W = 0, H = 0, DPR = 1, CX = 0, CY = 0, R = 0, T = 0, outer = 0, compact = false;
-    var theta = A0 + 1.5, vel = 0, target = zoneCenter(2), mode = "swing";
-    var tSwing = 0, settleT = 0, idleT = 0, lastTS = 0, curZone = 2;
+    var SCORES = [10, 35, 70, 95], GKEYS = ["g", "y", "r", "v"];
+    var grade = String(host.getAttribute("data-grade") || "r").toLowerCase();
+    var gidx = GKEYS.indexOf(grade);
+    if (gidx < 0) gidx = 2;
+    grade = GKEYS[gidx];
+    var scorePct = parseFloat(host.getAttribute("data-pct"));
+    if (!isFinite(scorePct) || scorePct < 0 || scorePct > 100) scorePct = SCORES[gidx];
+    var targetDeg = A0 + (scorePct / 100) * (A1 - A0);
+    var theta = A0 + 1.5, vel = 0, target = targetDeg, mode = "swing";
+    var tSwing = 0, settleT = 0, idleT = 0, lastTS = 0, curZone = -1;
     var gen = ++GEN;
 
     function pt(f, a) { return [CX + R * f * Math.cos(d2r(a)), CY + R * f * Math.sin(d2r(a))]; }
@@ -28037,7 +28122,9 @@ function removeBatchCase(uid, ev) {
       drawHalo(zi, ts);
       drawNeedle();
 
-      var pct = Math.max(0, Math.min(100, (theta - A0) / (A1 - A0) * 100));
+      var pct;
+      if (mode === "idle") pct = scorePct;
+      else pct = Math.max(0, Math.min(100, (theta - A0) / (A1 - A0) * 100));
       zval.textContent = String(Math.round(pct));
       if (mark) mark.style.left = pct.toFixed(2) + "%";
 
@@ -28060,7 +28147,10 @@ function removeBatchCase(uid, ev) {
       mode: function () { return mode; },
       zone: function () { return curZone; },
       zoneName: function () { return zname.textContent; },
-      replay: function () { ignite(zoneCenter(2)); },
+      pct: function () { return scorePct; },
+      grade: function () { return grade; },
+      targetDeg: function () { return targetDeg; },
+      replay: function () { ignite(targetDeg); },
       layout: function () { try { layout(); } catch (e) { } },
       geom: function () {
         return { w: W, h: H, cx: CX, cy: CY, r: R, rx: R, ry: R, t: T, outer: outer, compact: compact };
@@ -28074,7 +28164,8 @@ function removeBatchCase(uid, ev) {
     }
     LAYOUT = layout;
     layout();
-    ignite(zoneCenter(2));
+    applyZone(gidx);
+    ignite(targetDeg);
     requestAnimationFrame(frame);
     return window.__v16led;
   }

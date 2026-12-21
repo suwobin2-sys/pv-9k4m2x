@@ -4701,6 +4701,14 @@ def search_ledDash(ctx):
         ok = pg.evaluate(_LED_OPEN_JS)
         if ok != "ok":
             return [("배치", "2025타경22180 화면을 열지 못했습니다(%s)" % ok)]
+        exp = pg.evaluate("() => { try { var c = CASES.find(function (x) { return x.id === '2025타경22180'; }) || CASES[0]; var r = window.v16.risk ? window.v16.risk(c) : null; var led = document.getElementById('v16led'); return { grade: r ? r.grade : null, pct: r ? r.pct : null, name: r ? r.name : null, zone: r ? r.zone : null, dg: led ? led.getAttribute('data-grade') : null, dp: led ? led.getAttribute('data-pct') : null }; } catch (e) { return { err: String(e).slice(0, 100) }; } }")
+        if exp.get("err") or exp.get("pct") is None:
+            return [("안착", "계기판 목표 점수를 읽지 못했습니다(%s)" % (exp.get("err") or "v16.risk 없음"))]
+        exp_deg = 150 + exp["pct"] * 2.4
+        zfrom = {0: 150, 1: 210, 2: 270, 3: 330}.get(exp["zone"], 150)
+        zto = zfrom + 60
+        if exp.get("dg") != exp["grade"] or str(exp.get("dp")) != str(exp["pct"]):
+            out.append(("연동", "계기판 data-grade/data-pct(«%s»·«%s»)가 ①~⑦ 판정(«%s»·%s%%)과 다릅니다" % (exp.get("dg"), exp.get("dp"), exp["grade"], exp["pct"])))
         vals = []
         t_end = _t.time() + 3.8
         while _t.time() < t_end:
@@ -4726,10 +4734,17 @@ def search_ledDash(ctx):
                 out.append(("바늘", "좌우 왕복이 %d회뿐입니다(왕복 3회 이상이어야 함)" % turns))
             if span < 100:
                 out.append(("바늘", "출렁인 폭이 %s도뿐입니다(100도 이상이어야 함)" % span))
-            if zone_name != "위험":
-                out.append(("안착", "상태창 글씨가 «%s»인데 «위험»이어야 합니다" % zone_name))
-            if abs(final - 300) > 20:
-                out.append(("안착", "«위험» 구간 가운데(300도)가 아니라 %.1f도에 멈췄습니다" % final))
+            if zone_name != exp["name"]:
+                out.append(("안착", "상태창 글씨가 «%s»인데 «%s»이어야 합니다" % (zone_name, exp["name"])))
+            if abs(final - exp_deg) > 20:
+                out.append(("안착", "«%s» 목표(%.1f도·%s%%)가 아니라 %.1f도에 멈췄습니다" % (exp["name"], exp_deg, exp["pct"], final)))
+            ztxt = pg.evaluate("() => [document.getElementById('v16led-zval') ? document.getElementById('v16led-zval').textContent : '', (window.__v16led && window.__v16led.pct) ? String(window.__v16led.pct()) : '', (document.getElementById('v16led-mark') || {style:{}}).style.left || '']")
+            if ztxt[0] != str(exp["pct"]):
+                out.append(("안착", "퍼센트 글씨가 «%s»인데 «%s»여야 합니다" % (ztxt[0], exp["pct"])))
+            if ztxt[1] != str(exp["pct"]):
+                out.append(("안착", "계기판 계산 점수가 «%s»인데 «%s»여야 합니다" % (ztxt[1], exp["pct"])))
+            if ztxt[2] != (str(exp["pct"]) + "%"):
+                out.append(("안착", "눈금 표시가 «%s»인데 «%s%%»여야 합니다" % (ztxt[2], exp["pct"])))
             if mode != "idle":
                 out.append(("안착", "3.8초가 지나도 자리를 잡지 못했습니다(상태 %s)" % mode))
             idle = []
@@ -4739,12 +4754,12 @@ def search_ledDash(ctx):
             amp = round(max(idle) - min(idle), 2)
             if amp < 0.2:
                 out.append(("미세 흔들림", "안착 뒤 바늘이 움직이지 않습니다(폭 %s도)" % amp))
-            if not all(277 <= v <= 323 for v in idle):
-                out.append(("미세 흔들림", "안착 뒤 바늘이 «위험» 구간 밖으로 나갑니다"))
+            if not all((zfrom + 7) <= v <= (zto - 7) for v in idle):
+                out.append(("미세 흔들림", "안착 뒤 바늘이 «%s» 구간 밖으로 나갑니다" % exp["name"]))
         if errs:
             out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
         if not geo.get("err"):
-            _note(ctx, "LED 계기판(PC 1400): 표 아래~주의사항 위 높이 %.0fpx · 좌우 왕복 %d회 · 출렁 %s도 · 안착 %.1f도 · 미세 흔들림 %s도 · 콘솔 오류 %d건" % (geo["led"]["h"], turns, span, final, amp, len(errs)))
+            _note(ctx, "LED 계기판(PC 1400): 표 아래~주의사항 위 높이 %.0fpx · 좌우 왕복 %d회 · 출렁 %s도 · 안착 %.1f도(목표 %s%%·%s) · 미세 흔들림 %s도 · 콘솔 오류 %d건" % (geo["led"]["h"], turns, span, final, exp["pct"], exp["name"], amp, len(errs)))
         pg.close()
         pg = None
 
@@ -6438,8 +6453,7 @@ def search_result3p7(ctx):
                     if r.get("critH") != ["구분", "적용범위", "보증금", "보증금중일정액", "비고"]:
                         bad("기준표 열 머리글이 %s입니다" % (r.get("critH"),))
                     cr = r.get("critRows") or []
-                    w1 = ["주택 (21.02.21.~)", "-", "7,500만원 이하", "2,500만원까지", "상가 적용범위 = 보증금 + (월세 × 100)"]
-                    w2 = ["상가 (21.02.21.~)", "24,500만원", "7,500만원 이하", "2,500만원까지"]
+                    w1, w2 = _TEN_CRIT_EXPECT.get(cid, ([], []))
                     if len(cr) != 2 or (cr[0] or []) != w1 or (cr[1] or []) != w2:
                         bad("기준표 5칸 내용이 다릅니다: %s / %s" % (cr[0] if len(cr) > 0 else None, cr[1] if len(cr) > 1 else None))
                     if r.get("cnoteRowSpan") != 2:
@@ -8133,6 +8147,368 @@ def _ten_light_blue(col):
     return b >= 225 and b > r + 8 and b >= g
 
 
+_TENCRIT_NOTE = "상가 적용범위 = 보증금 + (월세 × 100)"
+
+_TEN_CRIT_EXPECT = {
+    "2024타경1234": (["주택 (21.05.11.~)", "-", "15,000만원 이하", "5,000만원까지", _TENCRIT_NOTE],
+                     ["상가 (14.01.01.~)", "90,000만원", "6,500만원 이하", "2,200만원까지"]),
+    "2025타경22180": (["주택 (10.07.26.~)", "-", "4,000만원 이하", "1,400만원까지", _TENCRIT_NOTE],
+                      ["상가 (10.07.26.~)", "15,000만원", "2,500만원 이하", "750만원까지"]),
+    "2025타경8582": (["주택 (23.02.21.~)", "-", "8,500만원 이하", "2,800만원까지", _TENCRIT_NOTE],
+                     ["상가 (14.01.01.~)", "54,000만원", "3,800만원 이하", "1,300만원까지"]),
+    "2024타경7054": (["주택 (18.09.18.~)", "-", "10,000만원 이하", "3,400만원까지", _TENCRIT_NOTE],
+                     ["상가 (14.01.01.~)", "69,000만원", "5,500만원 이하", "1,900만원까지"]),
+    "2025타경8528": (["주택 (23.02.21.~)", "-", "7,500만원 이하", "2,500만원까지", _TENCRIT_NOTE],
+                     ["상가 (14.01.01.~)", "37,000만원", "3,000만원 이하", "1,000만원까지"]),
+    "2025타경1422": (["주택 (21.05.11.~)", "-", "13,000만원 이하", "4,300만원까지", _TENCRIT_NOTE],
+                     ["상가 (14.01.01.~)", "69,000만원", "5,500만원 이하", "1,900만원까지"]),
+    "2025타경54777": (["주택 (18.09.18.~)", "-", "5,000만원 이하", "1,700만원까지", _TENCRIT_NOTE],
+                      ["상가 (14.01.01.~)", "37,000만원", "3,000만원 이하", "1,000만원까지"]),
+    "2026타경100298": (["주택 (14.01.01.~)", "-", "4,500만원 이하", "1,500만원까지", _TENCRIT_NOTE],
+                       ["상가 (14.01.01.~)", "18,000만원", "3,000만원 이하", "1,000만원까지"]),
+    "2025타경5339": (["주택 (21.05.11.~)", "-", "15,000만원 이하", "5,000만원까지", _TENCRIT_NOTE],
+                     ["상가 (14.01.01.~)", "90,000만원", "6,500만원 이하", "2,200만원까지"]),
+    "2025타경13083": (["주택 (23.02.21.~)", "-", "16,500만원 이하", "5,500만원까지", _TENCRIT_NOTE],
+                      ["상가 (14.01.01.~)", "90,000만원", "6,500만원 이하", "2,200만원까지"]),
+    "2025타경12296": (["주택 (21.05.11.~)", "-", "15,000만원 이하", "5,000만원까지", _TENCRIT_NOTE],
+                      ["상가 (14.01.01.~)", "90,000만원", "6,500만원 이하", "2,200만원까지"]),
+}
+
+_TENC_H_REF = [
+    ("1984.06.14", {"특별시·직할시": (300, 300), "그 밖": (200, 200)}, {}),
+    ("1987.12.01", {"특별시·직할시": (500, 500), "그 밖": (400, 400)}, {}),
+    ("1990.02.19", {"특별시·직할시": (2000, 700), "그 밖": (1500, 500)}, {}),
+    ("1995.10.19", {"특별시·광역시": (3000, 1200), "그 밖": (2000, 800)}, {}),
+    ("2001.09.15", {"과밀": (4000, 1600), "광역시": (3500, 1400), "그 밖": (3000, 1200)}, {}),
+    ("2008.08.21", {"과밀": (6000, 2000), "광역시": (5000, 1700), "그 밖": (4000, 1400)}, {}),
+    ("2010.07.26", {"서울": (7500, 2500), "과밀": (6500, 2200), "광역시등": (5500, 1900), "그 밖": (4000, 1400)}, {"mid": ["안산", "용인", "김포", "광주"]}),
+    ("2014.01.01", {"서울": (9500, 3200), "과밀": (8000, 2700), "광역시등": (6000, 2000), "그 밖": (4500, 1500)}, {"mid": ["안산", "용인", "김포", "광주"]}),
+    ("2016.03.31", {"서울": (10000, 3400), "과밀": (8000, 2700), "광역시등": (6000, 2000), "그 밖": (5000, 1700)}, {"mid": ["세종", "안산", "용인", "김포", "광주"]}),
+    ("2018.09.18", {"서울": (11000, 3700), "과밀": (10000, 3400), "광역시등": (6000, 2000), "그 밖": (5000, 1700)}, {"high": ["세종", "용인", "화성"], "mid": ["안산", "김포", "광주", "파주"]}),
+    ("2021.05.11", {"서울": (15000, 5000), "과밀": (13000, 4300), "광역시등": (7000, 2300), "그 밖": (6000, 2000)}, {"high": ["세종", "용인", "화성", "김포"], "mid": ["안산", "광주", "파주", "이천", "평택"]}),
+    ("2023.02.21", {"서울": (16500, 5500), "과밀": (14500, 4800), "광역시등": (8500, 2800), "그 밖": (7500, 2500)}, {"high": ["세종", "용인", "화성", "김포"], "mid": ["안산", "광주", "파주", "이천", "평택"]}),
+]
+_TENC_S_REF = [
+    ("2002.11.01", {"서울": (4500, 1350), "과밀": (3900, 1170), "광역시등": (3000, 900), "그 밖": (2500, 750)}, {}),
+    ("2010.07.26", {"서울": (5000, 1500), "과밀": (4500, 1350), "광역시등": (3000, 900), "그 밖": (2500, 750)}, {"mid": ["안산", "용인", "김포", "광주"]}),
+    ("2014.01.01", {"서울": (6500, 2200), "과밀": (5500, 1900), "광역시등": (3800, 1300), "그 밖": (3000, 1000)}, {"mid": ["안산", "용인", "김포", "광주"]}),
+]
+_TENC_A_REF = [
+    ("2002.11.01", {"서울": 24000, "과밀": 19000, "광역시등": 15000, "그 밖": 14000}),
+    ("2008.08.21", {"서울": 26000, "과밀": 21000, "광역시등": 16000, "그 밖": 15000}),
+    ("2010.07.26", {"서울": 30000, "과밀": 25000, "광역시등": 18000, "그 밖": 15000}),
+    ("2014.01.01", {"서울": 40000, "과밀": 30000, "광역시등": 24000, "그 밖": 18000}),
+    ("2018.01.26", {"서울": 61000, "과밀": 50000, "광역시등": 39000, "그 밖": 27000}),
+    ("2019.04.02", {"서울": 90000, "과밀": 69000, "광역시등": 54000, "그 밖": 37000}),
+]
+
+
+def _tencrit_num(s):
+    m = re.match(r"(\d{4})\D+(\d{1,2})\D+(\d{1,2})", str(s or ""))
+    return int(m.group(1)) * 10000 + int(m.group(2)) * 100 + int(m.group(3)) if m else 0
+
+
+def _tencrit_base(addr):
+    s = str(addr or "").strip()
+    if s.startswith("세종"):
+        return "세종"
+    t = re.sub(r"특별시|광역시|특별자치시|특별자치도", " ", s).split()
+    return t[1] if len(t) > 1 else ""
+
+
+def _tencrit_gun(addr):
+    return _tencrit_base(addr).endswith("군")
+
+
+def _tencrit_gwang(addr):
+    return any(addr.startswith(g) for g in ("부산", "대구", "광주", "대전", "울산"))
+
+
+def _tencrit_incheon_over(addr):
+    out = ("강화군", "옹진군", "청라동", "송도동", "영종동", "영종구", "운서동", "중산동", "운북동", "을왕동", "남북동", "덕교동", "마유동", "마전동", "대곡동", "불로동", "금곡동", "오류동", "왕길동", "당하동", "원당동")
+    return addr.startswith("인천") and not any(x in addr for x in out)
+
+
+def _tencrit_over(addr):
+    if addr.startswith("서울"):
+        return True
+    if addr.startswith("인천"):
+        return _tencrit_incheon_over(addr)
+    return _tencrit_base(addr).replace("시", "") in ("고양", "구리", "하남", "수원", "성남", "안양", "부천", "광명", "과천", "의왕", "군포", "시흥", "의정부", "남양주")
+
+
+def _tencrit_pick(tb, n):
+    v = None
+    for it in tb:
+        if _tencrit_num(it[0]) <= n:
+            v = it
+    return v
+
+
+def _tencrit_band(addr, since, extra, kind):
+    if since < "2010.07.26":
+        if kind == "상가":
+            if addr.startswith("서울"):
+                return "서울"
+            if _tencrit_over(addr):
+                return "과밀"
+            if addr.startswith("인천"):
+                return "그 밖"
+            if _tencrit_gwang(addr) and not _tencrit_gun(addr):
+                return "광역시등"
+            return "그 밖"
+        if since >= "2001.09.15":
+            if _tencrit_over(addr):
+                return "과밀"
+            if _tencrit_gwang(addr) and not _tencrit_gun(addr):
+                return "광역시"
+            return "그 밖"
+        if since >= "1995.10.19":
+            return "특별시·광역시" if ((addr.startswith("서울") or _tencrit_gwang(addr) or addr.startswith("인천")) and not _tencrit_gun(addr)) else "그 밖"
+        return "특별시·직할시" if re.match(r"^(서울|부산|대구|인천|광주|대전)", addr) else "그 밖"
+    if addr.startswith("서울"):
+        return "서울"
+    if addr.startswith("인천"):
+        return "과밀" if _tencrit_incheon_over(addr) else "광역시등"
+    b = _tencrit_base(addr).replace("시", "")
+    if b in ("고양", "구리", "하남", "수원", "성남", "안양", "부천", "광명", "과천", "의왕", "군포", "시흥", "의정부", "남양주"):
+        return "과밀"
+    if b in (extra.get("high") or []):
+        return "과밀"
+    if b in (extra.get("mid") or []):
+        return "광역시등"
+    if _tencrit_gwang(addr) and not _tencrit_gun(addr):
+        return "광역시등"
+    return "그 밖"
+
+
+def _tencrit_apply_band(addr, since):
+    if addr.startswith("서울"):
+        return "서울"
+    if since >= "2018.01.26" and addr.startswith("부산"):
+        return "과밀"
+    if _tencrit_over(addr):
+        return "과밀"
+    b = _tencrit_base(addr).replace("시", "")
+    cities = {
+        "2010.07.26": ["안산", "용인", "김포", "광주"],
+        "2014.01.01": ["안산", "용인", "김포", "광주"],
+        "2018.01.26": ["세종", "파주", "화성", "안산", "용인", "김포", "광주"],
+        "2019.04.02": ["세종", "파주", "화성", "안산", "용인", "김포", "광주"],
+    }.get(since, [])
+    if b in cities:
+        return "광역시등"
+    if _tencrit_gwang(addr) and not _tencrit_gun(addr):
+        return "광역시등"
+    return "그 밖"
+
+
+def _tencrit_ref(addr, first):
+    """법령 원문 표(주택임대차보호법 시행령 제10·11조 · 상가건물 임대차보호법 시행령 제2·6·7조)로 기대 기준표를 만든다."""
+    n = _tencrit_num(first)
+    if not n:
+        return (["주택 (기준일 확인 필요)", "-", "-", "-", _TENCRIT_NOTE], ["상가 (기준일 확인 필요)", "-", "-", "-"])
+    addr = str(addr or "")
+    if not addr.strip():
+        return (["주택 (지역 확인 필요)", "-", "-", "-", _TENCRIT_NOTE], ["상가 (지역 확인 필요)", "-", "-", "-"])
+    hv = _tencrit_pick(_TENC_H_REF, n)
+    sh = _tencrit_pick(_TENC_S_REF, n)
+    ap = _tencrit_pick(_TENC_A_REF, n)
+    if hv:
+        hc, ha = hv[1][_tencrit_band(addr, hv[0], hv[2], "주택")]
+        h1 = ["주택 (%s.~)" % hv[0][2:], "-", "{:,}만원 이하".format(hc), ("보증금 전액" if hc == ha else "{:,}만원까지".format(ha)), _TENCRIT_NOTE]
+    else:
+        h1 = ["주택 (84.06.14. 이전)", "-", "-", "-", _TENCRIT_NOTE]
+    if sh:
+        sc, sa = sh[1][_tencrit_band(addr, sh[0], sh[2], "상가")]
+        s2 = ["상가 (%s.~)" % sh[0][2:], ("{:,}만원".format(ap[1][_tencrit_apply_band(addr, ap[0])]) if ap else "-"), "{:,}만원 이하".format(sc), ("보증금 전액" if sc == sa else "{:,}만원까지".format(sa))]
+    else:
+        s2 = ["상가 (02.11.01. 이전)", "-", "-", "-"]
+    return (h1, s2)
+
+
+_TENCRIT_READ_JS = r"""() => {
+  const it = document.getElementById('v16-item-ten');
+  if (!it) return {err: 'no_item'};
+  if (!it.classList.contains('open')) it.querySelector('.v16-item-h').click();
+  const cur = state.curCase || {};
+  const w = it.querySelector('.v16-tenwrap');
+  if (!w) return {noWrap: true, cur: cur.id || '', fr: cur.firstRight || '', ad: cur.addr || ''};
+  const t = w.querySelector('.v16-crit');
+  if (!t) return {err: 'no_crit'};
+  const rows = [...t.querySelectorAll('tbody tr')].map(tr => [...tr.children].map(td => String(td.textContent || '').replace(/\s+/g, ' ').trim()));
+  const wr = w.getBoundingClientRect();
+  const clips = [];
+  [...w.querySelectorAll('*')].forEach(e => {
+    if (e.children.length === 0 && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) clips.push((e.className || e.tagName) + ':' + String(e.textContent || '').trim().slice(0, 20));
+    const r = e.getBoundingClientRect();
+    if (r.width > 0 && (r.right > wr.right + 1.5 || r.left < wr.left - 1.5)) clips.push('out:' + (e.className || e.tagName));
+  });
+  return {rows: rows, clips: clips.slice(0, 4), cur: cur.id || '', fr: cur.firstRight || '', ad: cur.addr || '',
+          sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth};
+}"""
+
+_TENCRIT_SYNTH_JS = """(a) => {
+  try {
+    var base = CASES.find(function (x) { return x.id === '2025타경22180'; });
+    if (!base) return {err: 'base_nf'};
+    var c = JSON.parse(JSON.stringify(base));
+    c.id = 'SYNTH-TENCRIT'; c.uid = 'SYNTH-TENCRIT'; c.firstRight = a.fr; c.addr = a.addr;
+    CASES.push(c);
+    state.v13SkipStage = true; proceedOpenCase(c.uid); state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    var it = document.getElementById('v16-item-ten');
+    var rows = [];
+    if (it) {
+      if (!it.classList.contains('open')) it.querySelector('.v16-item-h').click();
+      var w = it.querySelector('.v16-tenwrap');
+      var t = w ? w.querySelector('.v16-crit') : null;
+      if (t) rows = [...t.querySelectorAll('tbody tr')].map(function (tr) { return [...tr.children].map(function (td) { return String(td.textContent || '').replace(/\\s+/g, ' ').trim(); }); });
+    }
+    CASES.pop();
+    return {rows: rows};
+  } catch (e) { try { CASES.pop(); } catch (x) { } return {err: String(e).slice(0, 140)}; }
+}"""
+
+_TENCRIT_SYNTH_CASES = [
+    ("확인 필요", "경남 거제시 양정동 79-5", [["주택 (기준일 확인 필요)", "-", "-", "-", _TENCRIT_NOTE], ["상가 (기준일 확인 필요)", "-", "-", "-"]]),
+    ("", "경남 거제시 양정동 79-5", [["주택 (기준일 확인 필요)", "-", "-", "-", _TENCRIT_NOTE], ["상가 (기준일 확인 필요)", "-", "-", "-"]]),
+    ("1980-01-01", "서울특별시 서초구 서초동 1", [["주택 (84.06.14. 이전)", "-", "-", "-", _TENCRIT_NOTE], ["상가 (02.11.01. 이전)", "-", "-", "-"]]),
+    ("1998-05-05", "서울특별시 서초구 서초동 1", [["주택 (95.10.19.~)", "-", "3,000만원 이하", "1,200만원까지", _TENCRIT_NOTE], ["상가 (02.11.01. 이전)", "-", "-", "-"]]),
+    ("2005-03-01", "서울특별시 서초구 서초동 1", [["주택 (01.09.15.~)", "-", "4,000만원 이하", "1,600만원까지", _TENCRIT_NOTE], ["상가 (02.11.01.~)", "24,000만원", "4,500만원 이하", "1,350만원까지"]]),
+    ("2010-07-25", "서울특별시 서초구 서초동 1", [["주택 (08.08.21.~)", "-", "6,000만원 이하", "2,000만원까지", _TENCRIT_NOTE], ["상가 (02.11.01.~)", "26,000만원", "4,500만원 이하", "1,350만원까지"]]),
+    ("2010-07-26", "서울특별시 서초구 서초동 1", [["주택 (10.07.26.~)", "-", "7,500만원 이하", "2,500만원까지", _TENCRIT_NOTE], ["상가 (10.07.26.~)", "30,000만원", "5,000만원 이하", "1,500만원까지"]]),
+    ("2018-06-01", "부산광역시 해운대구 우동 1", [["주택 (16.03.31.~)", "-", "6,000만원 이하", "2,000만원까지", _TENCRIT_NOTE], ["상가 (14.01.01.~)", "50,000만원", "3,800만원 이하", "1,300만원까지"]]),
+    ("2022-01-01", "세종특별자치시 한솔동 1", [["주택 (21.05.11.~)", "-", "13,000만원 이하", "4,300만원까지", _TENCRIT_NOTE], ["상가 (14.01.01.~)", "54,000만원", "3,000만원 이하", "1,000만원까지"]]),
+    ("2024-01-01", "", [["주택 (지역 확인 필요)", "-", "-", "-", _TENCRIT_NOTE], ["상가 (지역 확인 필요)", "-", "-", "-"]]),
+]
+
+
+def search_tenCritDynamic(ctx):
+    """②번 [소액임차인 최우선변제 기준] 표 최선순위설정일·소재지 자동 연동 — ① 고정 글씨 «주택/상가 (21.02.21.~)» 0 · tenCritHtml(c)가 c.firstRight·c.addr·tenRlLookup·tenRlShopApply를 씀 ② 41건 전수에서 기준표 날짜·금액이 법령 표(주택임대차보호법 시행령 제10·11조 · 상가건물 임대차보호법 시행령 제2·6·7조)와 100% 일치하고 사건마다 갈림(5가지 이상) ③ 대표 3사건(2025타경22180·2025타경8582·2024타경7054) PC 1400·모바일 390 실측 — 표가 서로 다르고 콘솔 오류 0·가로 넘침 0·칸 잘림 0 ④ 경계 시험(기준일 «확인 필요»·빈 날짜·1980년 이전·1998년 서울·2005년 서울·2010.07.25/26 경계·부산 2018년·세종 2022년·지역 빈칸) 안전 표시."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    if "21.02.21" in raw:
+        out.append(("고정값", "파일에 고정 글씨 «21.02.21»이 남아 있습니다"))
+    mt = re.search(r"function tenCritHtml\(c\)\s*\{(.*?)\n  \}", raw, re.S)
+    tbody = mt.group(1) if mt else ""
+    if not tbody:
+        out.append(("연동", "tenCritHtml(c) 함수를 찾지 못했습니다"))
+    else:
+        for tok, nm in (("c.firstRight", "최선순위설정일(c.firstRight)"), ("c.addr", "소재지(c.addr)"),
+                        ("tenRlLookup", "주택·상가 기준(tenRlLookup)"), ("tenRlShopApply", "상가 적용범위(tenRlShopApply)")):
+            if tok not in tbody:
+                out.append(("연동", "tenCritHtml(c)가 %s를 쓰지 않습니다" % nm))
+    if raw.count("function tenCritHtml(") != 1:
+        out.append(("연동", "tenCritHtml 함수가 %d곳입니다(1곳 기대)" % raw.count("function tenCritHtml(")))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("기준표", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        for tag, w, h, is_mob in (("PC 1400", 1400, 1000, False), ("모바일 390", 390, 844, True)):
+            kw = {"viewport": {"width": w, "height": h}}
+            if is_mob:
+                kw.update(device_scale_factor=2, is_mobile=True, has_touch=True)
+            pg = _BROWSER.new_page(**kw)
+            errs = []
+            pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(900)
+            pg.evaluate("() => { try { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); } catch (e) { } }")
+            pg.wait_for_timeout(120)
+            reps = {}
+            for cid in ("2025타경22180", "2025타경8582", "2024타경7054"):
+                ok = pg.evaluate(_TEN_OPEN_JS, cid)
+                if ok != "ok":
+                    out.append(("%s %s" % (tag, cid), "사건 화면을 열지 못했습니다(%s)" % ok))
+                    continue
+                pg.wait_for_timeout(300)
+                r = pg.evaluate(_TENCRIT_READ_JS)
+                if r.get("err") or not r.get("rows"):
+                    out.append(("%s %s" % (tag, cid), "기준표를 읽지 못했습니다(%s)" % (r.get("err") or "기준표 없음")))
+                    continue
+                reps[cid] = (tuple(tuple(x) for x in r["rows"]), r)
+                w1, w2 = _TEN_CRIT_EXPECT.get(cid, ([], []))
+                if r["rows"] != [w1, w2]:
+                    out.append(("%s %s" % (tag, cid), "기준표가 법령 기준과 다릅니다: %s / %s" % (r["rows"][0] if r.get("rows") else None, r["rows"][1] if len(r.get("rows") or []) > 1 else None)))
+                if r.get("clips"):
+                    out.append(("%s %s" % (tag, cid), "기준표 칸 넘침·잘림: %s" % r["clips"][:2]))
+                if (r.get("sw") or 0) > (r.get("cw") or 0) + 1:
+                    out.append(("%s %s" % (tag, cid), "가로 넘침 %spx" % ((r.get("sw") or 0) - (r.get("cw") or 0))))
+            if len(reps) == 3:
+                if len({v[0] for v in reps.values()}) != 3:
+                    out.append((tag, "대표 3사건의 기준표가 서로 달라야 하는데 %d가지만 나옵니다" % len({v[0] for v in reps.values()})))
+                if not is_mob:
+                    r80, r85, r70 = reps["2025타경22180"][1], reps["2025타경8582"][1], reps["2024타경7054"][1]
+                    _note(ctx, "최우선변제 기준표(PC 1400): 2025타경22180 → %s · %s | 2025타경8582 → %s · %s | 2024타경7054 → %s · %s"
+                          % (" ".join(r80["rows"][0][:4]), " ".join(r80["rows"][1][:4]), " ".join(r85["rows"][0][:4]), " ".join(r85["rows"][1][:4]), " ".join(r70["rows"][0][:4]), " ".join(r70["rows"][1][:4])))
+            if not is_mob:
+                ids = pg.evaluate("() => CASES.map(function (c) { return c.id; })") or []
+                seen = {}
+                ncrit = 0
+                nwrap = 0
+                for cid in ids:
+                    ok = pg.evaluate(_TEN_OPEN_JS, cid)
+                    if ok != "ok":
+                        out.append(("41건 전수", "%s 화면을 열지 못했습니다(%s)" % (cid, ok)))
+                        continue
+                    pg.wait_for_timeout(190)
+                    r = pg.evaluate(_TENCRIT_READ_JS)
+                    if r.get("err"):
+                        out.append(("41건 전수", "%s: %s" % (cid, r["err"])))
+                        continue
+                    if r.get("noWrap"):
+                        nwrap += 1
+                        continue
+                    ncrit += 1
+                    rowsm = r.get("rows") or []
+                    w1, w2 = _tencrit_ref(r.get("ad") or "", r.get("fr") or "")
+                    if rowsm != [w1, w2]:
+                        out.append(("41건 전수", "%s(설정일 %s · %s) 기준표가 법령 표와 다릅니다: 표시 %s / %s · 법령 %s / %s"
+                                    % (cid, r.get("fr"), (r.get("ad") or "")[:14], rowsm[0] if rowsm else None, rowsm[1] if len(rowsm) > 1 else None, w1, w2)))
+                    if clips_m := r.get("clips"):
+                        out.append(("41건 전수", "%s 기준표 칸 넘침·잘림: %s" % (cid, clips_m[:2])))
+                    if len(rowsm) >= 2:
+                        k = rowsm[0][0] + " / " + rowsm[1][0]
+                        seen[k] = seen.get(k, 0) + 1
+                if ncrit < 15:
+                    out.append(("41건 전수", "기준표가 그려진 사건이 %d건뿐입니다(임차인 있는 사건은 기준표가 나와야 합니다)" % ncrit))
+                if len(seen) < 5:
+                    out.append(("41건 전수", "41건의 기준표 날짜가 %d가지(%s)뿐입니다 — 사건별로 갈려야 합니다" % (len(seen), list(seen)[:5])))
+                if not out:
+                    _note(ctx, "41건 전수: 기준표 %d건 · 기준표 없는 0명 사건 %d건 · 날짜 조합 %d가지(%s) — 법령 표와 100%% 일치"
+                          % (ncrit, nwrap, len(seen), " · ".join("%s×%d" % (k, v) for k, v in sorted(seen.items(), key=lambda x: -x[1])[:6])))
+                for fr, ad, want in _TENCRIT_SYNTH_CASES:
+                    r = pg.evaluate(_TENCRIT_SYNTH_JS, {"fr": fr, "addr": ad})
+                    if r.get("err"):
+                        out.append(("경계 시험", "«%s»·«%s» 오류: %s" % (fr, ad, r["err"])))
+                        continue
+                    if r.get("rows") != want:
+                        out.append(("경계 시험", "«%s»·«%s» → %s (기대 %s)" % (fr, ad, r.get("rows"), want)))
+                    pg.wait_for_timeout(110)
+            if errs:
+                out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(errs), str(errs[0])[:80])))
+            pg.close()
+            pg = None
+    except Exception as e:
+        out.append(("기준표", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        if pg is not None:
+            try:
+                pg.close()
+            except Exception:
+                pass
+    return out
+
+
 def _ten_probs(tag, cid, n, exp_reds, r, is_mobile=False):
     out = []
     def bad(msg):
@@ -8149,10 +8525,9 @@ def _ten_probs(tag, cid, n, exp_reds, r, is_mobile=False):
     if not _ten_light_blue(r.get("critHeadBg")):
         bad("기준표 열 머리글 바탕이 옅은 파랑이 아닙니다(%s)" % (r.get("critHeadBg") or ""))
     cr = r.get("critRows") or []
-    w1 = ["주택 (21.02.21.~)", "-", "7,500만원 이하", "2,500만원까지", "상가 적용범위 = 보증금 + (월세 × 100)"]
-    w2 = ["상가 (21.02.21.~)", "24,500만원", "7,500만원 이하", "2,500만원까지"]
+    w1, w2 = _TEN_CRIT_EXPECT.get(cid, ([], []))
     if len(cr) != 2 or (cr[0] or []) != w1 or (cr[1] or []) != w2:
-        bad("기준표 5칸 표 내용이 사진과 다릅니다: %s / %s" % (cr[0] if len(cr) > 0 else None, cr[1] if len(cr) > 1 else None))
+        bad("기준표 5칸 표 내용이 사건 기준(최선순위설정일·소재지)과 다릅니다: %s / %s" % (cr[0] if len(cr) > 0 else None, cr[1] if len(cr) > 1 else None))
     if (r.get("cnote") or "") != "상가 적용범위 = 보증금 + (월세 × 100)":
         bad("비고 «상가 적용범위 = 보증금 + (월세 × 100)»가 «%s»입니다" % (r.get("cnote") or ""))
     if "월새" in (r.get("wrapText") or ""):
@@ -8235,8 +8610,9 @@ def _ten_modal_probs(tag, cid, n, m):
     if m.get("critHeaders") != ["구분", "적용범위", "보증금", "보증금중일정액", "비고"]:
         bad("팝업의 기준표 열 머리글이 %s입니다" % (m.get("critHeaders"),))
     mcr = m.get("critRows") or []
-    if len(mcr) != 2 or (mcr[0] or []) != ["주택 (21.02.21.~)", "-", "7,500만원 이하", "2,500만원까지", "상가 적용범위 = 보증금 + (월세 × 100)"] or (mcr[1] or []) != ["상가 (21.02.21.~)", "24,500만원", "7,500만원 이하", "2,500만원까지"]:
-        bad("팝업의 기준표 5칸 내용이 다릅니다: %s" % (mcr,))
+    mw1, mw2 = _TEN_CRIT_EXPECT.get(cid, ([], []))
+    if len(mcr) != 2 or (mcr[0] or []) != mw1 or (mcr[1] or []) != mw2:
+        bad("팝업의 기준표 5칸 내용이 사건 기준(최선순위설정일·소재지)과 다릅니다: %s" % (mcr,))
     if (m.get("cnote") or "") != "상가 적용범위 = 보증금 + (월세 × 100)":
         bad("팝업의 비고가 «%s»입니다" % (m.get("cnote") or ""))
     if not _ten_red_ok(m.get("cnoteColor")):
@@ -12802,7 +13178,361 @@ def dm_fitAddrOrder(ctx):
               % (len(rows), n12, n_recover))
     return out
 
+_TEN_SAFE_JS = r"""() => {
+  const res = {syn: [], c22180: null, sweep: [], err: null};
+  try {
+    const base = CASES.find(function (x) { return x.id === '2025타경22180'; }) || CASES[0];
+    const run = function (name, list, wantG, wantCase) {
+      const c = Object.assign({}, base, {tenants: list});
+      let T = null, it = null;
+      try { T = window.v17.ten(c); it = window.v16.items(c); } catch (e) { res.syn.push({name: name, err: String(e).slice(0, 80)}); return; }
+      const g2 = it && it[1] ? it[1].g : null;
+      res.syn.push({name: name, caseNo: T.caseNo, g: T.g, g2: g2, unk: (T.unk || []).map(function (x) { return x.name; }), wantG: wantG, wantCase: wantCase});
+    };
+    run('미전입·대항력 없음', [{name: 'T1', dep: '미상', rent: '-', move: '미전입', fix: '-', div: '미신청', judge: '대항력 없음'}], 'g', 2);
+    run('무상 이용·대항력 없음', [{name: 'T2', dep: '미상', rent: '-', move: '미상', fix: '-', div: '미신청', judge: '대항력 없음 · 무상 이용 (소유자 직원)'}], 'g', 2);
+    run('무상거주 확인', [{name: 'T3', dep: '미상', rent: '-', move: '미상', fix: '-', div: '미신청', judge: '무상거주 확인'}], 'g', 2);
+    run('무상임대(보증금·전입일 공란)', [{name: 'T4', dep: '', rent: '-', move: '', fix: '-', div: '미신청', judge: '무상임대'}], 'g', 2);
+    run('임대차 없이 무상 사용', [{name: 'T5', dep: '미상', rent: '-', move: '미상', fix: '-', div: '미신청', judge: '임대차 없이 무상 사용'}], 'g', 2);
+    run('대항력 있음 + 무상거주', [{name: 'T6', dep: '미상', rent: '-', move: '2020-01-01', fix: '2020-01-02', div: '미신청', judge: '대항력 있음 · 무상거주'}], 'v', 5);
+    run('유상·보증금 미상·대항력 없음', [{name: 'T7', dep: '미상', rent: '-', move: '2020-01-01', fix: '2020-01-02', div: '미신청', judge: '대항력 없음'}], 'v', 5);
+    run('대항력 있음·보증금 미상', [{name: 'T8', dep: '미상', rent: '-', move: '2020-01-01', fix: '2020-01-02', div: '미신청', judge: '대항력 있음'}], 'v', 5);
+    run('미전입 + 대항력 있음', [{name: 'T9', dep: '1000만', rent: '-', move: '미전입', fix: '-', div: '미신청', judge: '대항력 있음'}], 'v', 5);
+    run('임차인 없음', [], 'g', 1);
+    run('무상 면제 + 대항력 있음(유상)', [{name: 'A', dep: '미상', move: '미상', judge: '대항력 없음 · 무상 이용'}, {name: 'B', dep: '3000만', move: '2021-01-01', fix: '2021-01-02', div: '2025-01-01', judge: '대항력 있음'}], 'v', 4);
+    const T0 = window.v17.ten(base);
+    const it0 = window.v16.items(base);
+    const t0 = (base.tenants || [])[0] || {};
+    res.c22180 = {id: base.id, court: base.court, caseNo: T0.caseNo, g: T0.g, g2: it0[1].g, unk: T0.unk.map(function (x) { return x.name; }),
+      sub: t0.sub || '', src: t0.src || '', move: t0.move || '', judge: t0.judge || ''};
+    const rule = function (t) {
+      const j = String((t && (t.judge || t.resist)) || '');
+      if (/대항력\s*있음/.test(j)) return false;
+      const mv = String((t && t.move) || '') + ' ' + String((t && t.work) || '');
+      if (/미전입/.test(mv)) return true;
+      const s = j + ' ' + String((t && (t.note || t.memo || t.remark)) || '');
+      return /무상|임대차\s*없/.test(s);
+    };
+    CASES.forEach(function (c) {
+      let T = null;
+      try { T = window.v17.ten(c); } catch (e) { return; }
+      (c.tenants || []).forEach(function (t) {
+        if (rule(t)) res.sweep.push({id: c.id, name: t.name || '', inUnk: (T.unk || []).indexOf(t) >= 0, g: T.g, caseNo: T.caseNo});
+      });
+    });
+  } catch (e) { res.err = String(e).slice(0, 160); }
+  return res;
+}"""
+
+_TEN_SAFE_OPEN_JS = """(cid) => {
+  try {
+    if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
+    var c = CASES.find(function (x) { return x.id === cid; }) || CASES[0];
+    state.v13SkipStage = true;
+    proceedOpenCase(c.uid || c.id);
+    state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    var h = document.querySelector('#v16-item-ten .v16-item-h');
+    if (h) h.click();
+    return 'ok';
+  } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+_TEN_SAFE_DOM_JS = r"""() => {
+  const it = document.getElementById('v16-item-ten');
+  if (!it) return {err: 'v16-item-ten 없음'};
+  const body = it.querySelector('.v16-body');
+  const rows = Array.from(it.querySelectorAll('table.v16-ten tbody tr.data')).map(function (tr) {
+    return Array.from(tr.children).map(function (td) { return td.textContent.replace(/\s+/g, ' ').trim(); });
+  });
+  return {
+    g: it.getAttribute('data-g'),
+    gv: (it.querySelector('.v16-gv') || {}).textContent || '',
+    head: (it.querySelector('.v16-item-h') || {}).textContent || '',
+    bodyText: body ? body.textContent : '',
+    whoSub: Array.from(it.querySelectorAll('td.who .sub')).map(function (e) { return e.textContent; }),
+    whoSrc: Array.from(it.querySelectorAll('td.who .src')).map(function (e) { return e.textContent; }),
+    moves: Array.from(it.querySelectorAll('tbody tr.data td.dt')).map(function (e) { return e.textContent.replace(/\s+/g, ' ').trim(); }),
+    rows: rows
+  };
+}"""
+
+
+def search_tenNoDepSafe(ctx):
+    """②번 미전입·무상 → 안전(녹색) — ① 판정 함수 실측(미전입·무상 5종 → 안전, 대항력 있음·유상 미상 5종 → 위험 유지) ② 2025타경22180 ②번 안전(g)·점포임차인·-현황·미전입 표시 ③ 41건 전수에서 미전입·무상 임차인이 unk(매우위험)로 잡히지 않음."""
+    out = []
+    path = ctx["path"]
+    try:
+        _get_page(path)
+    except Exception as e:
+        return [("②", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    r = None
+    pg = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        pg.goto("file://" + os.path.abspath(path), wait_until="load")
+        pg.wait_for_timeout(900)
+        pg.evaluate("() => { try { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); } catch (e) { } }")
+        pg.wait_for_timeout(120)
+        r = pg.evaluate(_TEN_SAFE_JS)
+        if r.get("err"):
+            out.append(("②", "판정 함수를 재지 못했습니다: %s" % r["err"]))
+        for s in r.get("syn") or []:
+            nm = s.get("name") or "?"
+            if s.get("err"):
+                out.append(("미전입·무상 판정", "«%s» 시험 중 오류: %s" % (nm, s["err"])))
+                continue
+            if s.get("wantG") == "g":
+                if s.get("g") != "g" or s.get("g2") != "g":
+                    out.append(("미전입·무상 판정", "«%s» 임차인은 안전(g)이어야 하는데 ②=%s(사례 %s)입니다(unk %s)" % (nm, s.get("g2"), s.get("caseNo"), s.get("unk"))))
+                elif s.get("wantCase") is not None and s.get("caseNo") != s.get("wantCase"):
+                    out.append(("미전입·무상 판정", "«%s» 판정 사례번호가 %s인데 %s여야 합니다" % (nm, s.get("caseNo"), s.get("wantCase"))))
+            else:
+                if s.get("g") != "v" or s.get("g2") != "v":
+                    out.append(("위험 유지", "«%s» 임차인은 위험(v)이어야 하는데 ②=%s(사례 %s)입니다" % (nm, s.get("g2"), s.get("caseNo"))))
+                elif s.get("wantCase") is not None and s.get("caseNo") != s.get("wantCase"):
+                    out.append(("위험 유지", "«%s» 판정 사례번호가 %s인데 %s여야 합니다" % (nm, s.get("caseNo"), s.get("wantCase"))))
+        c0 = r.get("c22180") or {}
+        if c0.get("g") != "g" or c0.get("g2") != "g":
+            out.append(("2025타경22180", "②번 등급이 «%s»(사례 %s)인데 «안전(g)»이어야 합니다" % (c0.get("g2"), c0.get("caseNo"))))
+        if c0.get("caseNo") != 2:
+            out.append(("2025타경22180", "②번 판정 사례번호가 %s인데 2(대항력 있는 임차인 없음)여야 합니다" % c0.get("caseNo")))
+        if c0.get("unk"):
+            out.append(("2025타경22180", "②번 미상(unk)에 «%s»가 남아 있습니다" % ", ".join(c0.get("unk") or [])))
+        if c0.get("sub") != "점포임차인":
+            out.append(("2025타경22180 원문", "tenants[0].sub가 «%s»인데 «점포임차인»이어야 합니다" % c0.get("sub")))
+        if c0.get("src") != "-현황":
+            out.append(("2025타경22180 원문", "tenants[0].src가 «%s»인데 «-현황»이어야 합니다" % c0.get("src")))
+        if c0.get("move") != "미전입":
+            out.append(("2025타경22180 원문", "tenants[0].move가 «%s»인데 «미전입»이어야 합니다" % c0.get("move")))
+        if "대항력 없음" not in (c0.get("judge") or "") or "무상" not in (c0.get("judge") or ""):
+            out.append(("2025타경22180 원문", "tenants[0].judge가 «%s»인데 «대항력 없음 · 무상 이용»이어야 합니다" % c0.get("judge")))
+        sweep = r.get("sweep") or []
+        bad_sweep = [x for x in sweep if x.get("inUnk")]
+        if not sweep:
+            out.append(("41건 전수", "41건에서 미전입·무상 임차인 사례를 찾지 못했습니다"))
+        if bad_sweep:
+            out.append(("41건 전수", "미전입·무상 임차인이 unk(매우위험)로 잡힌 사건 %d건: %s" % (len(bad_sweep), ", ".join("%s(%s)" % (x.get("id"), x.get("name")) for x in bad_sweep[:5]))))
+        ok = pg.evaluate(_TEN_SAFE_OPEN_JS, "2025타경22180")
+        if ok != "ok":
+            out.append(("2025타경22180 화면", "화면을 열지 못했습니다(%s)" % ok))
+        else:
+            pg.wait_for_timeout(420)
+            dom = pg.evaluate(_TEN_SAFE_DOM_JS)
+            if dom.get("err"):
+                out.append(("2025타경22180 화면", dom["err"]))
+            else:
+                if dom.get("g") != "g" or (dom.get("gv") or "").strip() != "안전":
+                    out.append(("2025타경22180 화면", "②번 머리줄이 «%s»(«%s»)인데 «안전»(g)이어야 합니다" % (dom.get("gv"), dom.get("g"))))
+                if "②" not in (dom.get("head") or ""):
+                    out.append(("2025타경22180 화면", "②번 항목 머리줄을 찾지 못했습니다"))
+                if "점포임차인" not in (dom.get("whoSub") or []):
+                    out.append(("2025타경22180 화면", "점유자 칸에 «점포임차인»이 표시되지 않았습니다(%s)" % (dom.get("whoSub"),)))
+                if "-현황" not in (dom.get("whoSrc") or []):
+                    out.append(("2025타경22180 화면", "점유자 칸에 «-현황» 출처 표시가 없습니다(%s)" % (dom.get("whoSrc"),)))
+                if "미전입" not in (dom.get("moves") or []):
+                    out.append(("2025타경22180 화면", "전입일/사업자등록일 칸에 «미전입»이 표시되지 않았습니다(%s)" % (dom.get("moves"),)))
+        if errs:
+            out.append(("콘솔", "브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        if not out:
+            _note(ctx, "②번 미전입·무상 → 안전(녹색): 판정 시험 11종(안전 5·위험 유지 5·임차인 없음 1)·41건 미전입·무상 %d건 unk 0 · 2025타경22180 ② 안전(g)·점포임차인·-현황·미전입 표시 통과" % len(sweep))
+    except Exception as e:
+        out.append(("②", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        if pg is not None:
+            try:
+                pg.close()
+            except Exception:
+                pass
+    return out
+
+
+_RISK_LIVE_EXP_JS = """() => {
+  const P = {g: 10, y: 35, r: 70, v: 95};
+  const K = ['g', 'y', 'r', 'v'];
+  return CASES.map(function (c) {
+    let it = null, rs = null, err = null;
+    try { it = window.v16.items(c); rs = window.v16.risk ? window.v16.risk(c) : null; } catch (e) { err = String(e).slice(0, 100); }
+    let top = 0;
+    (it || []).forEach(function (x) { const k = K.indexOf(x.g); if (k > top) top = k; });
+    const grade = K[top];
+    return {id: c.id, uid: c.uid || c.id, court: c.court, gs: (it || []).map(function (x) { return x.g; }).join(''), g2: it && it[1] ? it[1].g : null,
+      grade: grade, pct: P[grade], zone: top, name: {g: '안전', y: '주의', r: '위험', v: '매우위험'}[grade],
+      risk: rs ? {grade: rs.grade, pct: rs.pct, zone: rs.zone, name: rs.name} : null,
+      counts: it ? window.v16.counts(it) : null, err: err};
+  });
+}"""
+
+_RISK_LIVE_OPEN_JS = """(uid) => {
+  try {
+    var c = CASES.find(function (x) { return (x.uid || x.id) === uid; }) || CASES.find(function (x) { return x.id === uid; });
+    if (!c) return 'case_nf';
+    state.v13SkipStage = true;
+    proceedOpenCase(c.uid || c.id);
+    state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    return 'ok';
+  } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+_RISK_LIVE_READ_JS = r"""() => {
+  const led = document.getElementById('v16led');
+  if (!led) return {err: 'v16led 없음'};
+  const api = window.__v16led || {};
+  const items = Array.from(document.querySelectorAll('#v16-zone .v16-item')).map(function (x) { return x.getAttribute('data-g'); }).join('');
+  const lamps = Array.from(document.querySelectorAll('#v16-root .v16-lamps')).map(function (x) { return x.innerText.replace(/\s+/g, ' ').trim(); });
+  const zoneOf = function (sel) { return Array.from(document.querySelectorAll(sel)).map(function (x) { return x.getAttribute('data-z'); }).join(','); };
+  return {id: (state.curCase || {}).id || '', grade: led.getAttribute('data-grade'), pct: led.getAttribute('data-pct'),
+    items: items, lamps: lamps, tenG: (document.getElementById('v16-item-ten') || {getAttribute: function () { return null; }}).getAttribute('data-g'),
+    target: api.target ? api.target() : null, pctApi: api.pct ? api.pct() : null, gradeApi: api.grade ? api.grade() : null, mode: api.mode ? api.mode() : null,
+    zval: (document.getElementById('v16led-zval') || {}).textContent || '', zname: (document.getElementById('v16led-zname') || {}).textContent || '',
+    lgr: (document.getElementById('v16led-lgr') || {}).textContent || '', mark: (document.getElementById('v16led-mark') || {style: {}}).style.left || '',
+    segOn: zoneOf('#v16led-bar .v16led-seg.on'), lglOn: zoneOf('#v16led .v16led-lgl span.on')};
+}"""
+
+_RISK_LIVE_G10_JS = """() => {
+  try {
+    const led = document.getElementById('v16led');
+    if (!led) return {err: 'v16led 없음'};
+    const og = led.getAttribute('data-grade'), op = led.getAttribute('data-pct');
+    led.setAttribute('data-grade', 'g'); led.setAttribute('data-pct', '10');
+    const inst = window.__v16ledMount ? window.__v16ledMount() : null;
+    const out = inst ? {target: inst.target(), pct: inst.pct ? inst.pct() : null, grade: inst.grade ? inst.grade() : null, zoneName: inst.zoneName()} : {err: 'mount 실패'};
+    out.zname = (document.getElementById('v16led-zname') || {}).textContent || '';
+    out.lgr = (document.getElementById('v16led-lgr') || {}).textContent || '';
+    out.segOn = Array.from(document.querySelectorAll('#v16led-bar .v16led-seg.on')).map(function (x) { return x.getAttribute('data-z'); }).join(',');
+    led.setAttribute('data-grade', og); led.setAttribute('data-pct', op);
+    return out;
+  } catch (e) { return {err: String(e).slice(0, 120)}; }
+}"""
+
+
+def search_riskGaugeLive(ctx):
+    """위험 계기판·신호등 실연동 — ① ①~⑦ 판정(items16)의 가장 높은 등급 1개로 고정 점수(g 10·y 35·r 70·v 95%)를 계산해 계기판 data-grade/data-pct·바늘 목표각·상태 문구·눈금에 반영 ② 41건 전수에서 사건마다 다른 %가 나오고(수동 고정값 0건) ②번 등급·4색 신호등 개수 2곳이 ①~⑦ 판정과 100% 일치 ③ 2025타경22180 안착 실측 + 안전(g) 10% 경로 실측."""
+    out = []
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for bad, nm in (("target = zoneCenter(2)", "계기판 목표각이 «위험» 구간 가운데(62.5%)로 고정된 옛 코드"),
+                    ("ignite(zoneCenter(2))", "계기판 시작 목표가 «위험» 구간 가운데로 고정된 옛 코드")):
+        if bad in raw:
+            out.append(("고정값 제거", "파일에 %s가 남아 있습니다" % nm))
+    if not re.search(r"RISK16_SCORE\s*=\s*\{\s*g:\s*10\s*,\s*y:\s*35\s*,\s*r:\s*70\s*,\s*v:\s*95\s*\}", raw):
+        out.append(("점수표", "계기판 점수표(안전 g 10 · 주의 y 35 · 위험 r 70 · 매우위험 v 95)가 파일에 없습니다"))
+    if "ledDash16(c)" not in raw:
+        out.append(("연동", "ledDash16(c) 호출이 없습니다(사건을 넘기지 않음)"))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("계기판", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        pg.goto("file://" + os.path.abspath(path), wait_until="load")
+        pg.wait_for_timeout(900)
+        pg.evaluate("() => { try { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); } catch (e) { } }")
+        pg.wait_for_timeout(120)
+        exp = pg.evaluate(_RISK_LIVE_EXP_JS) or []
+        if len(exp) != 41:
+            out.append(("41건 전수", "사건이 %d건인데 41건이어야 합니다" % len(exp)))
+        for e in exp:
+            if e.get("err"):
+                out.append((e.get("id") or "?", "①~⑦ 판정 실패: %s" % e["err"]))
+            if not e.get("risk"):
+                out.append((e.get("id") or "?", "계기판 점수 함수(v16.risk)가 없습니다"))
+            elif e["risk"].get("grade") != e["grade"] or e["risk"].get("pct") != e["pct"] or e["risk"].get("zone") != e["zone"]:
+                out.append((e.get("id") or "?", "점수 함수 결과(«%s»·%s%%)가 ①~⑦ 최고 등급(«%s»·%s%%)과 다릅니다" % (e["risk"].get("grade"), e["risk"].get("pct"), e["grade"], e["pct"])))
+        seen = {}
+        for e in exp:
+            if e.get("err") or not e.get("risk"):
+                continue
+            uid = e.get("uid") or e.get("id")
+            ok = pg.evaluate(_RISK_LIVE_OPEN_JS, uid)
+            if ok != "ok":
+                out.append((e.get("id") or "?", "사건 화면을 열지 못했습니다(%s)" % ok))
+                continue
+            pg.wait_for_timeout(170)
+            d = pg.evaluate(_RISK_LIVE_READ_JS)
+            if d.get("err"):
+                out.append((e.get("id") or "?", d["err"]))
+                continue
+            tag = e.get("id") or "?"
+            seen[str(d.get("pct"))] = seen.get(str(d.get("pct")), 0) + 1
+            if d.get("grade") != e["grade"] or str(d.get("pct")) != str(e["pct"]):
+                out.append((tag, "계기판 표시(«%s»·%s%%)가 ①~⑦ 판정(«%s»·%s%%)과 다릅니다" % (d.get("grade"), d.get("pct"), e["grade"], e["pct"])))
+            if d.get("gradeApi") != e["grade"] or str(d.get("pctApi")) != str(e["pct"]) or abs((d.get("target") or 0) - (150 + e["pct"] * 2.4)) > 0.01:
+                out.append((tag, "계기판 바늘 목표(각 %s·점수 %s·등급 %s)가 ①~⑦ 판정(%s%%·%s)과 다릅니다" % (d.get("target"), d.get("pctApi"), d.get("gradeApi"), e["pct"], e["grade"])))
+            if d.get("items") != e["gs"]:
+                out.append((tag, "화면 ①~⑦ 등급(«%s»)이 판정 함수(«%s»)와 다릅니다" % (d.get("items"), e["gs"])))
+            if d.get("tenG") != e.get("g2"):
+                out.append((tag, "화면 ②번 등급(«%s»)이 판정 함수(«%s»)와 다릅니다" % (d.get("tenG"), e.get("g2"))))
+            cn = e.get("counts") or {}
+            want = "●안전(%s) / ●주의(%s) / ●위험(%s) / ●매우위험(%s)" % (cn.get("g"), cn.get("y"), cn.get("r"), cn.get("v"))
+            lamps = d.get("lamps") or []
+            if len(lamps) != 2:
+                out.append((tag, "4색 신호등 요약 줄이 2곳이어야 하는데 %d곳입니다" % len(lamps)))
+            for l in lamps:
+                if l != want:
+                    out.append((tag, "4색 신호등 개수(«%s»)가 ①~⑦ 판정(«%s»)과 다릅니다" % (l, want)))
+        if len(seen) < 3:
+            out.append(("전수 분포", "41건의 계기판 %%가 %d가지(%s)뿐입니다 — 사건별로 갈려야 합니다" % (len(seen), seen)))
+        allowed = {"10", "35", "70", "95"}
+        if any(k not in allowed for k in seen):
+            out.append(("전수 분포", "계기판 %%에 고정값(62~63%% 등)이 섞여 있습니다: %s" % sorted(seen)))
+        if "62" in seen or "63" in seen:
+            out.append(("전수 분포", "옛 고정값 62~63%%가 남아 있습니다"))
+        ok = pg.evaluate(_RISK_LIVE_OPEN_JS, "2025타경22180")
+        e80 = next((x for x in exp if x.get("id") == "2025타경22180"), None)
+        if ok != "ok" or e80 is None:
+            out.append(("2025타경22180 안착", "화면을 열지 못했습니다(%s)" % ok))
+        else:
+            pg.wait_for_timeout(4300)
+            d = pg.evaluate(_RISK_LIVE_READ_JS)
+            if d.get("mode") != "idle":
+                out.append(("2025타경22180 안착", "4.3초 뒤에도 바늘이 자리를 잡지 못했습니다(상태 %s)" % d.get("mode")))
+            if str(d.get("zval")) != str(e80["pct"]) or str(d.get("pctApi")) != str(e80["pct"]):
+                out.append(("2025타경22180 안착", "퍼센트 글씨(«%s»·«%s»)가 계산값 %s%%가 아닙니다" % (d.get("zval"), d.get("pctApi"), e80["pct"])))
+            if (d.get("zname") or "").strip() != e80["name"]:
+                out.append(("2025타경22180 안착", "상태 문구가 «%s»인데 «%s»여야 합니다" % (d.get("zname"), e80["name"])))
+            if d.get("mark") != (str(e80["pct"]) + "%"):
+                out.append(("2025타경22180 안착", "눈금 표시가 «%s»인데 «%s%%»여야 합니다" % (d.get("mark"), e80["pct"])))
+            if str(d.get("segOn")) != str(e80["zone"]) or str(d.get("lglOn")) != str(e80["zone"]):
+                out.append(("2025타경22180 안착", "위험 단계 막대·글씨 표시가 %s구간이어야 하는데 막대 %s·글씨 %s입니다" % (e80["zone"], d.get("segOn"), d.get("lglOn"))))
+            _note(ctx, "위험 계기판 실연동(2025타경22180): ①~⑦ %s → 최고 «%s» → 목표 %s%% · 안착 %s%%(«%s») · 바늘 %.0f도 · 막대·눈금 %s구간"
+                  % (e80["gs"], e80["grade"], e80["pct"], d.get("zval"), d.get("zname"), d.get("target") or 0, d.get("segOn")))
+        g10 = pg.evaluate(_RISK_LIVE_G10_JS)
+        if g10.get("err"):
+            out.append(("안전(g) 10% 경로", g10["err"]))
+        else:
+            if abs((g10.get("target") or 0) - 174) > 0.01 or str(g10.get("pct")) != "10" or g10.get("grade") != "g":
+                out.append(("안전(g) 10% 경로", "안전 데이터를 넣었을 때 바늘 목표(%.1f도)와 점수(%s%%)가 174도·10%%가 아닙니다" % (g10.get("target") or 0, g10.get("pct"))))
+            if (g10.get("zname") or "").strip() != "안전" or (g10.get("lgr") or "").strip() != "0 ~ 25%":
+                out.append(("안전(g) 10% 경로", "상태 문구·범위가 «%s»·«%s»인데 «안전»·«0 ~ 25%%»여야 합니다" % (g10.get("zname"), g10.get("lgr"))))
+        if errs:
+            out.append(("콘솔", "브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        if not out:
+            dist = ", ".join("%s%%×%d건" % (k, seen[k]) for k in sorted(seen, key=lambda x: -int(x)))
+            _note(ctx, "위험 계기판·신호등 실연동: 41건 전수 — 계기판 %% 분포 %s(고정값 0건) · ①~⑦ 등급·②번 등급·4색 신호등 요약 2곳 100%% 일치 · 안전(g) 10%% 경로 174도 통과" % dist)
+    except Exception as e:
+        out.append(("계기판", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        if pg is not None:
+            try:
+                pg.close()
+            except Exception:
+                pass
+    return out
+
 FUNCS = {
+    "search_tenCritDynamic": (search_tenCritDynamic, True),
     "o56_preview_required": (o56_preview_required, True),
     "search_adminBlocked": (search_adminBlocked, True),
     "search_adminLoginBlocked": (search_adminLoginBlocked, True),
@@ -12966,6 +13696,8 @@ FUNCS = {
     "search_cartTenantExamples": (search_cartTenantExamples, True),
     "search_unregExclForm": (search_unregExclForm, True),
     "search_itemNoRule": (search_itemNoRule, True),
+    "search_tenNoDepSafe": (search_tenNoDepSafe, True),
+    "search_riskGaugeLive": (search_riskGaugeLive, True),
     "reg_hasCards": (reg_hasCards, True),
     "reg_hasRows": (reg_hasRows, True),
     "reg_verdictMatch": (reg_verdictMatch, True),
