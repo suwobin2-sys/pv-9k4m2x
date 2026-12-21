@@ -3084,7 +3084,7 @@ def _kf_df_static_probs(txt, kind):
 
 
 def _kf_df_check(ctx, kind):
-    """카카오톡 상담하기 버튼 — 드래그 이동·접기(펼치기)·상태 유지·클릭 상담 열기를 PC·모바일에서 실측."""
+    """카카오톡 버튼 — 드래그 이동·접기(펼치기)·상태 유지·클릭(권리분석 3페이지는 1차 AI 상담창, 소유자 화면은 카카오 상담 창)을 PC·모바일에서 실측."""
     txt = open(ctx["path"], encoding="utf-8", errors="ignore").read()
     out = _kf_df_static_probs(txt, kind)
     label = "권리분석 화면" if kind == "search" else "소유자 화면"
@@ -3122,6 +3122,12 @@ def _kf_df_check(ctx, kind):
                     except Exception:
                         pass
                 return len(extra)
+
+            def modal_open():
+                return pg.evaluate("() => { var v = document.getElementById('v16-ac'); return !!(v && v.classList.contains('on')); }")
+
+            def close_modal():
+                pg.evaluate("() => { try { if (window.v16 && window.v16.acClose) window.v16.acClose(); } catch (e) { } }")
 
             def open_screen(reload=False):
                 if reload:
@@ -3167,23 +3173,36 @@ def _kf_df_check(ctx, kind):
             cx = r0["l"] + r0["w"] * 0.55
             cy = r0["t"] + r0["h"] * 0.62
             pop_url = None
-            try:
-                with pg.context.expect_page(timeout=2500) as pi:
-                    pg.mouse.move(cx, cy)
-                    pg.mouse.down()
-                    pg.mouse.move(cx + 3, cy + 2, steps=2)
-                    pg.mouse.up()
-                pop = pi.value
-                pg.wait_for_timeout(50)
-                pop_url = pop.url
-                pop.close()
-            except Exception:
-                pop_url = None
-                close_extra()
-            pg.wait_for_timeout(70)
+            if kind == "search":
+                pg.mouse.move(cx, cy)
+                pg.mouse.down()
+                pg.mouse.move(cx + 3, cy + 2, steps=2)
+                pg.mouse.up()
+                pg.wait_for_timeout(120)
+                if not modal_open():
+                    bad("작은 흔들림(3px)은 클릭으로 봐야 하는데 «AI · 카톡 상담» 상담창(1차 AI 상담창)이 열리지 않았습니다")
+                if close_extra():
+                    bad("«AI · 카톡 상담» 버튼을 누르자 카카오톡 새 창이 바로 열렸습니다(1차 AI 상담창이 열려야 함)")
+                close_modal()
+                pg.wait_for_timeout(60)
+            else:
+                try:
+                    with pg.context.expect_page(timeout=2500) as pi:
+                        pg.mouse.move(cx, cy)
+                        pg.mouse.down()
+                        pg.mouse.move(cx + 3, cy + 2, steps=2)
+                        pg.mouse.up()
+                    pop = pi.value
+                    pg.wait_for_timeout(50)
+                    pop_url = pop.url
+                    pop.close()
+                except Exception:
+                    pop_url = None
+                    close_extra()
+                pg.wait_for_timeout(70)
+                if not pop_url or "open.kakao.com" not in pop_url:
+                    bad("작은 흔들림(3px)은 클릭으로 봐야 하는데 카카오 상담 창이 열리지 않았습니다")
             r1 = rect(sel)
-            if not pop_url or "open.kakao.com" not in pop_url:
-                bad("작은 흔들림(3px)은 클릭으로 봐야 하는데 카카오 상담 창이 열리지 않았습니다")
             if state() is not None:
                 bad("작은 흔들림(3px)에 위치가 저장되었습니다(임계값 6px 밖)")
             if r1 and (abs(r1["l"] - r0["l"]) > 1 or abs(r1["t"] - r0["t"]) > 1):
@@ -3197,6 +3216,9 @@ def _kf_df_check(ctx, kind):
             pg.wait_for_timeout(110)
             if close_extra():
                 bad("드래그로 놓았을 때 카카오 상담 창이 함께 열렸습니다(오작동)")
+            if kind == "search" and modal_open():
+                bad("드래그로 놓았을 때 «AI · 카톡 상담» 상담창이 함께 열렸습니다(오작동)")
+                close_modal()
             rd = rect(sel)
             st = state()
             if abs((rd["l"] - r0["l"]) - dx) > 4 or abs((rd["t"] - r0["t"]) - dy) > 4:
@@ -3223,6 +3245,9 @@ def _kf_df_check(ctx, kind):
             pg.mouse.up()
             pg.wait_for_timeout(110)
             close_extra()
+            if kind == "search" and modal_open():
+                bad("오른쪽 아래로 끌 때 «AI · 카톡 상담» 상담창이 함께 열렸습니다(오작동)")
+                close_modal()
             rbr = rect(sel)
             if rbr["r"] > w + 0.6 or rbr["b"] > h + 0.6 or rbr["l"] < 0 or rbr["t"] < 0:
                 bad("오른쪽 아래로 아무리 끌어도 화면 밖으로 나갔습니다(오른쪽 %.1f>%d · 아래 %.1f>%d)" % (rbr["r"], w, rbr["b"], h))
@@ -3237,6 +3262,9 @@ def _kf_df_check(ctx, kind):
             pg.mouse.up()
             pg.wait_for_timeout(110)
             close_extra()
+            if kind == "search" and modal_open():
+                bad("왼쪽 위로 끌 때 «AI · 카톡 상담» 상담창이 함께 열렸습니다(오작동)")
+                close_modal()
             rtl = rect(sel)
             mtl = rect(msel)
             if rtl["l"] < 0 or rtl["t"] < 0:
@@ -3297,20 +3325,33 @@ def _kf_df_check(ctx, kind):
             if isinstance(ste, dict) and ste.get("coll"):
                 bad("다시 펼친 상태가 저장소에 반영되지 않았습니다(%s)" % (ste,))
 
-            pop_url2 = None
-            try:
-                with pg.context.expect_page(timeout=2500) as pi2:
-                    pg.mouse.click(rex["l"] + rex["w"] * 0.55, rex["t"] + rex["h"] * 0.62)
-                p2 = pi2.value
-                pg.wait_for_timeout(50)
-                pop_url2 = p2.url
-                p2.close()
-            except Exception:
+            if kind == "search":
+                pg.mouse.click(rex["l"] + rex["w"] * 0.55, rex["t"] + rex["h"] * 0.62)
+                pg.wait_for_timeout(120)
+                if not modal_open():
+                    bad("드래그·접기 뒤에도 버튼을 누르면 «AI · 카톡 상담» 상담창이 열려야 하는데 열리지 않았습니다")
+                if close_extra():
+                    bad("드래그·접기 뒤 버튼을 누르자 카카오톡 새 창이 바로 열렸습니다(1차 AI 상담창이 열려야 함)")
+                kh = pg.evaluate("() => { var a = document.getElementById('v16-ac-kakao'); return a ? {href: a.getAttribute('href') || '', target: a.getAttribute('target') || ''} : null; }")
+                if not kh or "open.kakao.com" not in kh.get("href") or kh.get("target") != "_blank":
+                    bad("상담창의 카카오톡 버튼이 카카오 오픈채팅 새 창으로 연결되지 않았습니다(%s)" % (kh,))
+                close_modal()
+                pg.wait_for_timeout(60)
+            else:
                 pop_url2 = None
-                close_extra()
-            if not pop_url2 or "open.kakao.com" not in pop_url2:
-                bad("드래그·접기 뒤에도 버튼을 누르면 카카오 상담 창이 열려야 하는데 열리지 않았습니다")
-            pg.wait_for_timeout(70)
+                try:
+                    with pg.context.expect_page(timeout=2500) as pi2:
+                        pg.mouse.click(rex["l"] + rex["w"] * 0.55, rex["t"] + rex["h"] * 0.62)
+                    p2 = pi2.value
+                    pg.wait_for_timeout(50)
+                    pop_url2 = p2.url
+                    p2.close()
+                except Exception:
+                    pop_url2 = None
+                    close_extra()
+                if not pop_url2 or "open.kakao.com" not in pop_url2:
+                    bad("드래그·접기 뒤에도 버튼을 누르면 카카오 상담 창이 열려야 하는데 열리지 않았습니다")
+                pg.wait_for_timeout(70)
 
             pg.emulate_media(media="print")
             pd = pg.evaluate(_KF_DF_PRINT_JS, [sel, msel])
@@ -3347,7 +3388,7 @@ def owner_kakaoDragFold(ctx):
 
 
 def search_kakaoDragFold(ctx):
-    """권리분석 3페이지 카카오톡 버튼 — 드래그 이동·접기(펼치기)·저장 유지·클릭 상담 열기를 PC·모바일에서 실측."""
+    """권리분석 3페이지 «AI · 카톡 상담» 버튼 — 드래그 이동·접기(펼치기)·저장 유지·클릭 시 1차 AI 상담창 열기(새 창 아님)를 PC·모바일에서 실측."""
     return _kf_df_check(ctx, "search")
 
 
@@ -4802,7 +4843,8 @@ _RESULT3P6_JS = r"""() => {
     const foot = s4 ? s4.querySelector('.v15-barfoot') : null;
     out.footText = foot ? norm(foot.innerText) : null;
     const kf = document.getElementById('v16-kfloat');
-    out.kf = kf ? {inRoot: !!kf.closest('#v16-root'), txt: norm(kf.innerText), pos: getComputedStyle(kf).position, href: kf.getAttribute('href') || '', target: kf.getAttribute('target') || '', top0: Math.round(kf.getBoundingClientRect().top * 10) / 10, right0: Math.round(kf.getBoundingClientRect().right * 10) / 10, left0: Math.round(kf.getBoundingClientRect().left * 10) / 10, w0: Math.round(kf.getBoundingClientRect().width * 10) / 10, h0: Math.round(kf.getBoundingClientRect().height * 10) / 10, fs: getComputedStyle(kf).fontSize} : null;
+    out.kf = kf ? {inRoot: !!kf.closest('#v16-root'), txt: norm(kf.innerText), aria: kf.getAttribute('aria-label') || '', pos: getComputedStyle(kf).position, href: kf.getAttribute('href') || '', target: kf.getAttribute('target') || '', top0: Math.round(kf.getBoundingClientRect().top * 10) / 10, right0: Math.round(kf.getBoundingClientRect().right * 10) / 10, left0: Math.round(kf.getBoundingClientRect().left * 10) / 10, w0: Math.round(kf.getBoundingClientRect().width * 10) / 10, h0: Math.round(kf.getBoundingClientRect().height * 10) / 10, fs: getComputedStyle(kf).fontSize} : null;
+    out.acN = document.querySelectorAll('#v16-root #v16-ac').length;
     window.scrollTo(0, 700);
     window.dispatchEvent(new Event('scroll'));
     if (kf) {
@@ -5177,16 +5219,20 @@ def _result3p6_probs(r, ctx=None):
 
     kf = r.get("kf")
     if not kf:
-        bad("따라오는 «카카오톡 상담하기» 버튼(#v16-kfloat)이 없습니다")
+        bad("따라오는 «AI · 카톡 상담» 버튼(#v16-kfloat)이 없습니다")
     else:
         if not kf.get("inRoot"):
-            bad("«카카오톡 상담하기» 버튼이 3페이지(#v16-root) 안에 있지 않습니다")
-        if "카카오톡" not in (kf.get("txt") or "") or "상담하기" not in (kf.get("txt") or ""):
-            bad("따라오는 버튼 글씨가 «카카오톡 상담하기»가 아닙니다: %s" % kf.get("txt"))
+            bad("«AI · 카톡 상담» 버튼이 3페이지(#v16-root) 안에 있지 않습니다")
+        if "AI · 카톡" not in (kf.get("txt") or "") or "상담" not in (kf.get("txt") or ""):
+            bad("따라오는 버튼 글씨가 «AI · 카톡 상담»이 아닙니다: %s" % kf.get("txt"))
+        if kf.get("aria") != "AI · 카톡 상담":
+            bad("«AI · 카톡 상담» 버튼의 aria-label 이 «AI · 카톡 상담»이 아닙니다(%s)" % kf.get("aria"))
         if kf.get("pos") != "fixed":
-            bad("따라오는 «카카오톡 상담하기» 버튼이 fixed 가 아닙니다(%s)" % kf.get("pos"))
-        if "open.kakao.com" not in (kf.get("href") or "") or kf.get("target") != "_blank":
-            bad("«카카오톡 상담하기» 링크가 카카오 오픈채팅 새 창이 아닙니다(%s · %s)" % (kf.get("href"), kf.get("target")))
+            bad("따라오는 «AI · 카톡 상담» 버튼이 fixed 가 아닙니다(%s)" % kf.get("pos"))
+        if kf.get("href"):
+            bad("«AI · 카톡 상담» 버튼이 카카오톡 링크로 바로 연결되어 있습니다(누르면 1차 AI 상담창이 열려야 함: %s)" % kf.get("href"))
+    if r.get("acN") != 1:
+        bad("1차 AI 상담창(#v16-ac)이 3페이지 안에 1개가 아닙니다(%s개)" % r.get("acN"))
     return out
 
 
@@ -5808,6 +5854,7 @@ _Q3_READ_JS = r"""() => {
         qt: qtext.replace(/\s+/g, ' ').trim(), qtCol: rgb(getComputedStyle(q).color),
         opts: Array.prototype.slice.call(li.querySelectorAll('.qt .v18-opt')).map(opt),
         subopts: Array.prototype.slice.call(li.querySelectorAll('.v18-q3sub .v18-opt')).map(opt),
+        dots: Array.prototype.slice.call(li.querySelectorAll('.v18-ot')).map(function (e) { return {t: txt(e), col: rgb(getComputedStyle(e).color)}; }),
         preCol: pre ? rgb(getComputedStyle(pre).color) : null
       };
     });
@@ -5949,6 +5996,9 @@ def _q3_probs(say, r, stexp, grade, hotexp, pickexp, subpicks=None):
                     out.append((say, "%d) %s인데 «%s»가 선택되어 있습니다" % (n, st, o["t"])))
                 if not _q3_dark(o["col"]):
                     out.append((say, "%d) %s인데 «%s»가 검정이 아닙니다(%s)" % (n, st, o["t"], o["col"])))
+        for d in x.get("dots") or []:
+            if not _q3_dark(d.get("col")):
+                out.append((say, "%d) 예·아니요 괄호가 검정이 아닙니다(«%s» %s)" % (n, d.get("t"), d.get("col"))))
         if x.get("preCol") and not _q3_dark(x["preCol"]):
             out.append((say, "%d) «선순위(» 글씨가 검정이 아닙니다(%s)" % (n, x["preCol"])))
         for o in x.get("subopts") or []:
@@ -6183,11 +6233,16 @@ _Q1_READ_JS = r"""() => {
       var qtext = '';
       Array.prototype.forEach.call(q.childNodes, function (nd) { if (nd.nodeType === 3) qtext += nd.textContent; });
       var cs = chk ? getComputedStyle(chk) : null;
+      var yesEl = chk ? chk.querySelector('.v16-q1yes') : null;
+      var desc = chk ? Array.prototype.slice.call(chk.querySelectorAll('*')).map(function (e) {
+        return {cls: String(e.className || ''), txt: rawtx(e), col: rgb(getComputedStyle(e).color)};
+      }) : [];
       return {
         n: li.getAttribute('data-n'), st: (String(li.className).match(/st-(o|x|na)/) || [])[1] || '',
         no: txt(li.querySelector('.no')), noCol: rgb(getComputedStyle(li.querySelector('.no')).color),
         qt: qtext.replace(/\s+/g, ' ').trim(), qtCol: rgb(getComputedStyle(q).color),
         chk: chk ? rawtx(chk) : null, chkCol: cs ? rgb(cs.color) : null,
+        chkDesc: desc, yesTxt: yesEl ? rawtx(yesEl) : null, yesCol: yesEl ? rgb(getComputedStyle(yesEl).color) : null,
         chkDeco: cs ? String(cs.textDecorationLine || cs.textDecoration || '') : '',
         chkN: li.querySelectorAll('.v16-q1chk').length,
         oldRes: li.querySelector('.v16-q1r') ? txt(li.querySelector('.v16-q1r')) : null
@@ -6261,11 +6316,20 @@ def _q1_probs(say, r, stexp):
         if x["st"] != "na" and deco:
             out.append((say, "%d) %s인데 체크 표기에 취소선이 그어져 있습니다" % (n, "예" if x["st"] == "o" else "아니오")))
         if x["st"] == "o":
-            if not _q3_red(x.get("chkCol")) or not _q3_red(x.get("noCol")) or not _q3_red(x.get("qtCol")):
-                out.append((say, "%d) 예인데 빨간 글씨가 아닙니다(번호 %s · 질문 %s · 체크 %s)" % (n, x.get("noCol"), x.get("qtCol"), x.get("chkCol"))))
+            if not _q3_red(x.get("noCol")) or not _q3_red(x.get("qtCol")):
+                out.append((say, "%d) 예인데 번호·문장이 빨간 글씨가 아닙니다(번호 %s · 질문 %s)" % (n, x.get("noCol"), x.get("qtCol"))))
+            if not _q3_dark(x.get("chkCol")):
+                out.append((say, "%d) 예 줄의 체크 표기 바탕(괄호·□아니오)이 검정이 아닙니다(%s)" % (n, x.get("chkCol"))))
+            desc = x.get("chkDesc") or []
+            if len(desc) != 1 or "v16-q1yes" not in (desc[0].get("cls") or "") or desc[0].get("txt") != "☑예" or not _q3_red(desc[0].get("col")):
+                out.append((say, "%d) 예 줄에서 «☑예» 한 부분만 빨간 요소로 감싸지지 않았습니다(자식 %s)" % (n, desc)))
+            if x.get("yesTxt") != "☑예" or not _q3_red(x.get("yesCol")):
+                out.append((say, "%d) 예 줄의 «☑예»가 빨간 글씨가 아닙니다(«%s» · %s)" % (n, x.get("yesTxt"), x.get("yesCol"))))
         else:
             if not _q3_dark(x.get("chkCol")) or not _q3_dark(x.get("noCol")) or not _q3_dark(x.get("qtCol")):
                 out.append((say, "%d) %s인데 검정 글씨가 아닙니다(번호 %s · 질문 %s · 체크 %s)" % (n, "아니오" if x["st"] == "x" else "가로선", x.get("noCol"), x.get("qtCol"), x.get("chkCol"))))
+            if x.get("chkDesc") or x.get("yesTxt") is not None:
+                out.append((say, "%d) %s인데 체크 표기 안에 빨간 «☑예» 요소가 남아 있습니다(%s)" % (n, "아니오" if x["st"] == "x" else "가로선", x.get("chkDesc"))))
     for idx in _Q1_FIXED_NA:
         rr = rows[idx]
         if rr["st"] != "na" or not ("line-through" in (rr.get("chkDeco") or "")) or rr.get("chk") != _Q1_CHK["na"]:
@@ -6360,6 +6424,10 @@ def search_result3pQ1(ctx):
             out.append(("파일", "①번 두 칸 체크 표기 «%s»가 파일에 없습니다" % _Q1_CHK[st_key]))
     if ".v16-q1 > li.st-na .v16-q1chk" not in raw or "text-decoration: line-through" not in raw:
         out.append(("파일", "①번 판단 불가 줄(li.st-na)에만 가로선을 긋는 규칙이 파일에 없습니다"))
+    if ".v16-q1 > li.st-o .v16-q1yes" not in raw or "chkHtml" not in raw:
+        out.append(("파일", "①번 «☑예»만 빨간 규칙(.v16-q1yes)이 파일에 없습니다"))
+    if ".v16-q1 > li.st-o .v16-q1chk" in raw:
+        out.append(("파일", "①번 예 줄의 체크 표기 전체를 빨간색으로 칠하는 옛 규칙이 남아 있습니다"))
     if '\'<li class="st-\' + x.st' not in raw:
         out.append(("파일", "①번 판정 상태 클래스(st-o/x/na) 출력이 파일에 없습니다"))
     if "불법증축 등 위반건축물이 있나요?" not in raw:
@@ -6421,6 +6489,646 @@ def search_result3pQ1(ctx):
                     p.close()
             except Exception:
                 pass
+    return out
+
+
+_PYRED_CASES_PC = ("2024타경41234", "2025타경514170", "2025타경54777")
+_PYRED_CASES_MOB = ("2024타경41234", "2025타경54777")
+_PYRED_READ_JS = r"""() => {
+  try {
+    var rgb = function (c) { var m = String(c || '').match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/); return m ? [+m[1], +m[2], +m[3]] : null; };
+    var txt = function (e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+    var rawtx = function (e) { return e ? String(e.textContent || '') : ''; };
+    ['q1', 'ten', 'q3', 'occ', 'unreg', 'noown', 'viol'].forEach(function (k) {
+      var it = document.getElementById('v16-item-' + k);
+      if (it && !it.classList.contains('open')) it.querySelector('.v16-item-h').click();
+    });
+    var q1it = document.getElementById('v16-item-q1');
+    if (!q1it) return {err: 'no_q1'};
+    var q1 = Array.prototype.slice.call(q1it.querySelectorAll('.v16-q1 > li')).map(function (li) {
+      var sp = li.querySelector('.v16-q1chk'), q = li.querySelector('.qt');
+      var kids = sp ? Array.prototype.slice.call(sp.querySelectorAll('*')).map(function (e) {
+        return {cls: String(e.className || ''), txt: rawtx(e), col: rgb(getComputedStyle(e).color)};
+      }) : [];
+      var cs = sp ? getComputedStyle(sp) : null;
+      return {
+        n: li.getAttribute('data-n'), st: (String(li.className).match(/st-(o|x|na)/) || [])[1] || '',
+        chk: sp ? rawtx(sp) : '', spCol: cs ? rgb(cs.color) : null,
+        deco: cs ? String(cs.textDecorationLine || cs.textDecoration || '') : '',
+        kids: kids, qtCol: q ? rgb(getComputedStyle(q).color) : null
+      };
+    });
+    var q3it = document.getElementById('v16-item-q3');
+    if (!q3it) return {err: 'no_q3'};
+    var q3 = Array.prototype.slice.call(q3it.querySelectorAll('.v18-q3 > li')).map(function (li) {
+      var q = li.querySelector('.qt');
+      var opts = Array.prototype.slice.call(li.querySelectorAll('.qt .v18-opt')).map(function (o) {
+        var inp = o.querySelector('input');
+        return {t: txt(o), cls: String(o.className || ''), ck: !!(inp && inp.checked), col: rgb(getComputedStyle(o).color)};
+      });
+      var dots = Array.prototype.slice.call(li.querySelectorAll('.v18-ot')).map(function (e) {
+        return {t: txt(e), col: rgb(getComputedStyle(e).color)};
+      });
+      return {
+        n: li.getAttribute('data-n'), st: (String(li.className).match(/st-(o|x|na)/) || [])[1] || '',
+        opts: opts, dots: dots, qtCol: q ? rgb(getComputedStyle(q).color) : null
+      };
+    });
+    var other = [];
+    ['ten', 'occ', 'unreg', 'noown', 'viol'].forEach(function (k) {
+      var it = document.getElementById('v16-item-' + k);
+      if (!it) { other.push({k: k, err: 'missing'}); return; }
+      var checkables = it.querySelectorAll('.v16-q1chk, .v18-opt.yn-yes, .v18-opt.yn-no, input[type=checkbox]').length;
+      var badEls = Array.prototype.slice.call(it.querySelectorAll('*')).filter(function (e) {
+        if (e.children.length) return false;
+        var t = String(e.textContent || '').trim();
+        return /아니[오요]|☑|□/.test(t);
+      }).map(function (e) { return {cls: String(e.className || e.tagName), txt: txt(e).slice(0, 40), col: rgb(getComputedStyle(e).color)}; });
+      other.push({k: k, checkables: checkables, badEls: badEls, hasTokens: /아니[오요]|☑|□/.test(String(it.innerText || ''))});
+    });
+    return {err: '', q1: q1, q3: q3, other: other,
+      sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth};
+  } catch (e) { return {err: 'err:' + String(e).slice(0, 140)}; }
+}"""
+
+
+def _pyred_probs(say, r, q1exp, q3exp):
+    out = []
+    if r.get("err"):
+        return [(say, "화면을 읽지 못했습니다(%s)" % r.get("err"))]
+    q1 = r.get("q1") or []
+    if len(q1) != 12:
+        out.append((say, "①번 질문 줄이 12개가 아닙니다(%d개)" % len(q1)))
+    else:
+        got = "".join("-" if x["st"] == "na" else x["st"] for x in q1)
+        if got != q1exp:
+            out.append((say, "①번 판정이 «%s»입니다(«%s» 기대)" % (got, q1exp)))
+        for i, x in enumerate(q1):
+            n = i + 1
+            st = x["st"]
+            want = _Q1_CHK.get(st, "")
+            if x.get("chk") != want:
+                out.append((say, "①번 %d) 체크 표기가 «%s»입니다(«%s» 기대)" % (n, x.get("chk"), want)))
+            kids = x.get("kids") or []
+            if st == "o":
+                if not _q3_dark(x.get("spCol")):
+                    out.append((say, "①번 %d) 예 줄의 괄호·«□아니오»가 검정이 아닙니다(%s)" % (n, x.get("spCol"))))
+                if len(kids) != 1 or "v16-q1yes" not in (kids[0].get("cls") or "") or kids[0].get("txt") != "☑예" or not _q3_red(kids[0].get("col")):
+                    out.append((say, "①번 %d) 예 줄에서 «☑예» 한 부분만 빨간 요소가 아닙니다(%s)" % (n, kids)))
+                if not _q3_red(x.get("qtCol")):
+                    out.append((say, "①번 %d) 예 줄의 문장이 빨간 글씨가 아닙니다(%s)" % (n, x.get("qtCol"))))
+            else:
+                if not _q3_dark(x.get("spCol")):
+                    out.append((say, "①번 %d) %s 줄의 체크 표기가 검정이 아닙니다(%s)" % (n, "아니오" if st == "x" else "가로선", x.get("spCol"))))
+                if kids:
+                    out.append((say, "①번 %d) %s 줄 체크 표기 안에 다른 색 요소가 있습니다(%s)" % (n, "아니오" if st == "x" else "가로선", kids)))
+                if not _q3_dark(x.get("qtCol")):
+                    out.append((say, "①번 %d) %s 줄의 문장이 검정이 아닙니다(%s)" % (n, "아니오" if st == "x" else "가로선", x.get("qtCol"))))
+                if st == "na" and "line-through" not in (x.get("deco") or ""):
+                    out.append((say, "①번 %d) 가로선 줄에 취소선이 없습니다" % n))
+    q3 = r.get("q3") or []
+    if len(q3) != 9:
+        out.append((say, "③번 질문 줄이 9개가 아닙니다(%d개)" % len(q3)))
+    else:
+        got3 = "".join("-" if x["st"] == "na" else x["st"] for x in q3)
+        if got3 != q3exp:
+            out.append((say, "③번 판정이 «%s»입니다(«%s» 기대)" % (got3, q3exp)))
+        for i, x in enumerate(q3):
+            n = i + 1
+            st = x["st"]
+            optmap = {o.get("t"): o for o in (x.get("opts") or [])}
+            yes = optmap.get("예")
+            no = optmap.get("아니요")
+            if not yes or not no:
+                out.append((say, "③번 %d) «예»·«아니요» 선택지가 없습니다" % n))
+                continue
+            if st == "o":
+                if not yes.get("ck") or not _q3_red(yes.get("col")):
+                    out.append((say, "③번 %d) 예 줄에서 «예»가 체크된 빨강이 아닙니다(%s · %s)" % (n, yes.get("ck"), yes.get("col"))))
+                if no.get("ck") or not _q3_dark(no.get("col")):
+                    out.append((say, "③번 %d) 예 줄에서 «아니요»가 검정 미체크가 아닙니다(%s · %s)" % (n, no.get("ck"), no.get("col"))))
+                if not _q3_red(x.get("qtCol")):
+                    out.append((say, "③번 %d) 예 줄의 문장이 빨간 글씨가 아닙니다(%s)" % (n, x.get("qtCol"))))
+            else:
+                if yes.get("ck") or not _q3_dark(yes.get("col")):
+                    out.append((say, "③번 %d) %s 줄에서 «예»가 검정 미체크가 아닙니다(%s · %s)" % (n, st, yes.get("ck"), yes.get("col"))))
+                if no.get("ck") != (st == "x") or not _q3_dark(no.get("col")):
+                    out.append((say, "③번 %d) %s 줄에서 «아니요»가 검정 표시가 아닙니다(%s · %s)" % (n, st, no.get("ck"), no.get("col"))))
+                if not _q3_dark(x.get("qtCol")):
+                    out.append((say, "③번 %d) %s 줄의 문장이 검정이 아닙니다(%s)" % (n, st, x.get("qtCol"))))
+            for d in x.get("dots") or []:
+                if not _q3_dark(d.get("col")):
+                    out.append((say, "③번 %d) 예·아니요 괄호 «%s»가 검정이 아닙니다(%s)" % (n, d.get("t"), d.get("col"))))
+    for o in r.get("other") or []:
+        if o.get("err"):
+            out.append((say, "%s번 항목을 찾지 못했습니다" % o.get("k")))
+            continue
+        if o.get("checkables"):
+            out.append((say, "%s번 안에 예/아니오 선택 칸이 %d개 있습니다" % (o.get("k"), o.get("checkables"))))
+        if o.get("hasTokens") or o.get("badEls"):
+            out.append((say, "%s번 안에 «아니오/☑/□» 표시가 남아 있습니다: %s" % (o.get("k"), (o.get("badEls") or [])[:2])))
+    if (r.get("sw") or 0) > (r.get("cw") or 0) + 1:
+        out.append((say, "가로로 넘칩니다(문서 %s > 창 %s)" % (r.get("sw"), r.get("cw"))))
+    return out
+
+
+def search_result3pYesRed(ctx):
+    """3페이지 ①~⑦ 체크된 «예»만 빨간색 — ①·③ 체크 표기는 ☑예만 빨강 #dc2626, 괄호·□아니오·☑아니오·가로선은 검정 #1e293b, ②·④~⑦에는 예/아니오 표시 0을 PC 1400·모바일 390 실측."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    if ".v16-q1 > li.st-o .v16-q1yes" not in raw or "v16-q1yes" not in raw:
+        out.append(("파일", "①번 «☑예»만 빨간 규칙(.v16-q1yes)이 파일에 없습니다"))
+    if ".v16-q1 > li.st-o .v16-q1chk" in raw:
+        out.append(("파일", "①번 예 줄의 체크 표기 전체를 빨간색으로 칠하는 옛 규칙이 남아 있습니다"))
+    if ".v18-q3 > li.st-o .v18-ot" in raw:
+        out.append(("파일", "③번 예 줄의 괄호까지 빨간색으로 칠하는 옛 규칙이 남아 있습니다"))
+    if ".v18-ot { font-weight: 700; color: #1e293b; }" not in raw:
+        out.append(("파일", "③번 괄호(.v18-ot)를 검정 #1e293b로 고정하는 규칙이 파일에 없습니다"))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("예빨강", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    mp = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(440)
+        pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+        pg.wait_for_timeout(80)
+        for cid in _PYRED_CASES_PC:
+            ok = pg.evaluate(_Q1_OPEN_JS, cid)
+            if ok != "ok":
+                out.append(("PC " + cid, "사건을 열지 못했습니다(%s)" % ok))
+                continue
+            pg.wait_for_timeout(250)
+            r = pg.evaluate(_PYRED_READ_JS)
+            out.extend(_pyred_probs("PC " + cid, r, _Q1_EXP[cid], _Q3_EXP[cid][0]))
+        if errs:
+            out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        pg.close()
+        pg = None
+
+        mp = _BROWSER.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        merrs = []
+        mp.on("console", lambda m, e=merrs: e.append(m.text) if m.type == "error" else None)
+        mp.on("pageerror", lambda ex, e=merrs: e.append("pageerror: " + str(ex)))
+        mp.goto(url, wait_until="load")
+        mp.wait_for_timeout(440)
+        mp.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+        mp.wait_for_timeout(80)
+        for cid in _PYRED_CASES_MOB:
+            ok = mp.evaluate(_Q1_OPEN_JS, cid)
+            if ok != "ok":
+                out.append(("모바일 " + cid, "사건을 열지 못했습니다(%s)" % ok))
+                continue
+            mp.wait_for_timeout(250)
+            r = mp.evaluate(_PYRED_READ_JS)
+            out.extend(_pyred_probs("모바일 " + cid, r, _Q1_EXP[cid], _Q3_EXP[cid][0]))
+        if merrs:
+            out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
+        _note(ctx, "①~⑦ 예빨강 실측: PC 1400 %d사건 + 모바일 390 %d사건 — ①·③ ☑예만 빨강 · 괄호·□아니오·☑아니오·가로선 검정 · ②·④~⑦ 예/아니오 표시 0" % (len(_PYRED_CASES_PC), len(_PYRED_CASES_MOB)))
+    except Exception as e:
+        out.append(("예빨강", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        for p in (pg, mp):
+            try:
+                if p is not None:
+                    p.close()
+            except Exception:
+                pass
+    return out
+
+
+_AICHAT_READ_JS = r"""() => {
+  try {
+    var q = function (s) { return document.querySelector(s); };
+    var txt = function (e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+    var rgb = function (c) { var m = String(c || '').match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/); return m ? [+m[1], +m[2], +m[3]] : null; };
+    var R = function (e) { if (!e) return null; var r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}; };
+    var LN = function (e) {
+      if (!e) return null;
+      var rg = document.createRange(); rg.selectNodeContents(e);
+      var rs = Array.prototype.slice.call(rg.getClientRects()).filter(function (x) { return x.width > 0 && x.height > 0; });
+      var tops = []; rs.forEach(function (x) { var t = Math.round(x.top * 10) / 10; if (!tops.some(function (v) { return Math.abs(v - t) < 3; })) tops.push(t); });
+      var s = getComputedStyle(e), mw = 0;
+      rs.forEach(function (x) { if (x.width > mw) mw = x.width; });
+      var iw = e.clientWidth - parseFloat(s.paddingLeft || '0') - parseFloat(s.paddingRight || '0');
+      return {n: tops.length, tw: Math.round(mw * 100) / 100, iw: Math.round(iw * 100) / 100, sw: e.scrollWidth, cw: e.clientWidth};
+    };
+    var GR = function (e) {
+      if (!e) return null;
+      var s = getComputedStyle(e);
+      return {cls: String(e.className || ''), disp: s.display, gtc: s.gridTemplateColumns, gap: s.columnGap};
+    };
+    var kf = document.getElementById('v16-kfloat');
+    var veil = document.getElementById('v16-ac');
+    var win = q('#v16-ac .ac-win');
+    var cta = document.getElementById('v16-ac-cta');
+    var kak = document.getElementById('v16-ac-kakao'), tel = document.getElementById('v16-ac-tel');
+    var qna = (window.v16 && window.v16.acQna) ? window.v16.acQna : null;
+    return {
+      iw: window.innerWidth, ih: window.innerHeight,
+      sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+      kfN: document.querySelectorAll('#v16-root #v16-kfloat').length,
+      kf: kf ? {txt: txt(kf), aria: kf.getAttribute('aria-label') || '', href: kf.getAttribute('href') || '', pos: getComputedStyle(kf).position, r: R(kf), inRoot: !!kf.closest('#v16-root')} : null,
+      veil: veil ? {disp: getComputedStyle(veil).display, on: veil.classList.contains('on'), aria: veil.getAttribute('aria-hidden'), inRoot: !!veil.closest('#v16-root')} : null,
+      win: R(win), winOv: win ? [win.scrollWidth, win.clientWidth] : null,
+      title: txt(q('#v16-ac .ac-title')), note: txt(q('#v16-ac .ac-note')),
+      hint: txt(q('#v16-ac-hint')),
+      chips: Array.prototype.map.call(document.querySelectorAll('#v16-ac-chips .ac-chip'), function (c) { return {t: txt(c), on: c.classList.contains('on')}; }),
+      inpPh: q('#v16-ac-q') ? q('#v16-ac-q').getAttribute('placeholder') : null,
+      inpVal: q('#v16-ac-q') ? q('#v16-ac-q').value : null,
+      send: txt(q('#v16-ac-send')),
+      ctaHidden: cta ? cta.hidden : null,
+      ctaDisp: cta ? getComputedStyle(cta).display : null,
+      ctaT: txt(q('#v16-ac .ac-cta-t')), ctaS: txt(q('#v16-ac .ac-cta-s')),
+      kak: kak ? {txt: txt(kak), href: kak.getAttribute('href') || '', target: kak.getAttribute('target') || '', bg: rgb(getComputedStyle(kak).backgroundColor), col: rgb(getComputedStyle(kak).color), r: R(kak), ln: LN(kak), par: GR(kak.parentElement)} : null,
+      tel: tel ? {txt: txt(tel), href: tel.getAttribute('href') || '', bg: rgb(getComputedStyle(tel).backgroundColor), col: rgb(getComputedStyle(tel).color), r: R(tel), ln: LN(tel), par: GR(tel.parentElement)} : null,
+      msgs: Array.prototype.map.call(document.querySelectorAll('#v16-ac-msgs .ac-msg'), function (m) {
+        var b = m.querySelector('.ac-bub');
+        var hits = Array.prototype.map.call(m.querySelectorAll('.ac-hit'), function (h) {
+          return {q: txt(h.querySelector('.ac-hit-q')), a: txt(h.querySelector('.ac-hit-a'))};
+        });
+        return {cls: String(m.className || ''), txt: txt(b), hits: hits, nohit: txt(m.querySelector('.ac-nohit')), src: txt(m.querySelector('.ac-src'))};
+      }),
+      qnaN: qna ? qna.length : -1,
+      qnaBad: qna ? qna.filter(function (x) { return !x || !x[0] || !x[1] || !x[2]; }).length : -1
+    };
+  } catch (e) { return {err: String(e).slice(0, 200)}; }
+}"""
+
+_AICHAT_CHIP_EXP = (
+    ("공탁금 얼마인가요?", "공탁금은 얼마인가요?", "낙찰대금의 10%"),
+    ("선순위 임차인 보증금", None, None),
+    ("1차 이의신청 절차", None, None),
+    ("상담·수임 비용", None, None),
+)
+
+
+def _aichat_in_qna(h, qna):
+    q = re.sub(r"\s+", "", h.get("q", ""))
+    a = re.sub(r"\s+", "", h.get("a", ""))
+    for x in qna or []:
+        if q.startswith("Q." + re.sub(r"\s+", "", str(x[0]))) and a == re.sub(r"\s+", "", str(x[1])):
+            return True
+    return False
+
+
+def search_result3pAiChat(ctx):
+    """3페이지 «AI · 카톡 1차 상담창 (1안)» — 버튼 1개(라벨 AI · 카톡 상담) 클릭 시 상담창 열림 · 내장 Q&A 154건 검색(최대 3건·출처 표시·없으면 안내) · 빠른 질문 칩 4개 · 답변 아래 카톡·전화 버튼 · 닫기(✕·ESC·바깥) · 인쇄 숨김을 PC 1400·모바일 390에서 실측."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for need, why in (
+        (">AI · 카톡 <br>상담</span>", "떠 있는 버튼 라벨 «AI · 카톡 상담»이 파일에 없습니다"),
+        ('id="v16-kfloat" role="button" tabindex="0" aria-label="AI · 카톡 상담"', "«AI · 카톡 상담» 버튼이 role=button·aria-label 로 바뀌지 않았습니다"),
+        ("법률사무소 문곡 · AI 빠른 상담", "상담창 제목 «법률사무소 문곡 · AI 빠른 상담»이 없습니다"),
+        ("참고용 1차 안내입니다 · 최종 판단은 변호사 상담을 권합니다", "상담창 고지 1줄이 없습니다"),
+        ("자주 묻는 질문 ' + QNA16.length + '건에서 답을 찾아 드려요", "상담창 안내 문구가 내장 Q&A 건수(QNA16.length)로 표시되지 않습니다"),
+        ("'자주 묻는 질문 ' + QNA16.length + '건 중 ' + hits.length + '건에서 찾은 답'", "답의 출처 «자주 묻는 질문 N건 중 M건에서 찾은 답» 표시가 없습니다"),
+        ("일치하는 자주 묻는 질문이 없습니다. 아래 카카오톡이나 전화로 직접 문의해 주세요.", "일치하는 질문이 없을 때의 안내 문구가 없습니다"),
+        ("id=\"v16-ac-kakao\" href=\"' + KAKAO_URL + '\" target=\"_blank\"", "상담창 카카오톡 버튼이 기존 오픈채팅 URL 새 창으로 연결되지 않습니다"),
+        ('id="v16-ac-tel" href="tel:010-9414-9265"', "상담창 전화 버튼이 사무실 전화(tel:010-9414-9265)로 연결되지 않았습니다"),
+        ("#v16-root .ac-veil { display: none !important; }", "@media print 상담창 숨김 규칙이 없습니다"),
+        ("acSearch16", "Q&A 검색 엔진(acSearch16)이 없습니다"),
+        ("더 자세한 상담이 필요하신가요?", "답변 아래 2차 상담 안내 «더 자세한 상담이 필요하신가요?»가 없습니다"),
+        ("💬 카톡 오픈채팅 상담", "카카오톡 오픈채팅 버튼 글씨 «💬 카톡 오픈채팅 상담»이 없습니다"),
+        ("📞 사무실 바로 전화", "사무실 전화 버튼 글씨 «📞 사무실 바로 전화»가 없습니다"),
+        ("#v16-root .ac-cta-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }", "⑦·⑧ 버튼을 2열 한 줄로 놓는 격자 규칙(.ac-cta-btns)이 없습니다"),
+        ("궁금한 내용을 입력해 주세요", "입력창 안내 문구가 없습니다"),
+    ):
+        if need not in raw:
+            out.append(("파일", why))
+    if 'id="v16-kfloat" href=' in raw:
+        out.append(("파일", "떠 있는 버튼에 외부로 바로 가는 href 가 남아 있습니다"))
+    for c in ("공탁금 얼마인가요?", "선순위 임차인 보증금", "1차 이의신청 절차", "상담·수임 비용"):
+        if ("'" + c + "'") not in raw:
+            out.append(("파일", "빠른 질문 칩 «%s»가 파일에 없습니다" % c))
+    qna_ref = 0
+    for cand in (
+        os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(path)))), "tools", "qna_final.json"),
+        "/workspace/tools/qna_final.json",
+    ):
+        if os.path.isfile(cand):
+            try:
+                qna_ref = len(json.load(open(cand, encoding="utf-8")))
+            except Exception:
+                qna_ref = -1
+            break
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("AI 상담창", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    for tag, w, h, mob in (("PC 1400", 1400, 1000, False), ("모바일 390", 390, 844, True)):
+        pg = None
+        try:
+            pg = _BROWSER.new_page(viewport={"width": w, "height": h}, is_mobile=mob, has_touch=mob)
+            errs = []
+            pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e, errs=errs: errs.append("pageerror: " + str(e)))
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(450)
+            pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+            pg.wait_for_timeout(80)
+            for cid in (("2024타경41234", "2025타경54777") if not mob else ("2024타경41234",)):
+                def bad(msg):
+                    out.append((tag + " " + cid, msg))
+
+                ok = pg.evaluate(_Q1_OPEN_JS, cid)
+                if ok != "ok":
+                    out.append((tag, "%s 사건을 열지 못했습니다(%s)" % (cid, ok)))
+                    continue
+                pg.wait_for_timeout(280)
+                a0 = pg.evaluate(_AICHAT_READ_JS)
+                if a0.get("err"):
+                    bad("화면을 읽지 못했습니다(%s)" % a0.get("err")); continue
+                if a0.get("sw", 0) > a0.get("cw", 0) + 1:
+                    bad("화면이 가로로 넘칩니다(문서 %s > 창 %s)" % (a0.get("sw"), a0.get("cw")))
+                kf = a0.get("kf") or {}
+                if not kf or a0.get("kfN") != 1:
+                    bad("떠 있는 «AI · 카톡 상담» 버튼(#v16-kfloat)이 1개가 아닙니다(%s)" % a0.get("kfN")); continue
+                if kf.get("aria") != "AI · 카톡 상담" or "AI · 카톡 상담" not in (kf.get("txt") or ""):
+                    bad("떠 있는 버튼 라벨이 «AI · 카톡 상담»이 아닙니다(글씨 «%s» · aria «%s»)" % (kf.get("txt"), kf.get("aria")))
+                if kf.get("href"):
+                    bad("떠 있는 버튼에 외부 링크(href)가 남아 있습니다(%s)" % kf.get("href"))
+                if kf.get("pos") != "fixed" or not kf.get("inRoot"):
+                    bad("떠 있는 버튼이 3페이지 안 position:fixed 가 아닙니다(%s · %s)" % (kf.get("pos"), kf.get("inRoot")))
+                if a0.get("veil") and a0["veil"].get("on"):
+                    bad("사건을 열자마자 상담창이 열려 있습니다")
+                r = kf["r"]
+                cx = r["l"] + r["w"] * 0.55
+                cy = r["t"] + r["h"] * 0.62
+                if mob:
+                    pg.touchscreen.tap(cx, cy)
+                else:
+                    pg.mouse.click(cx, cy)
+                pg.wait_for_timeout(280)
+                a1 = pg.evaluate(_AICHAT_READ_JS)
+                if len(pg.context.pages) > 1:
+                    bad("«AI · 카톡 상담» 버튼을 누르자 카카오톡 새 창이 바로 열렸습니다(1차 AI 상담창이 먼저 열려야 함)")
+                    for p in pg.context.pages[1:]:
+                        try:
+                            p.close()
+                        except Exception:
+                            pass
+                v = a1.get("veil") or {}
+                if not v.get("on") or v.get("disp") != "block":
+                    bad("«AI · 카톡 상담» 버튼을 눌러도 1차 AI 상담창이 열리지 않습니다(%s)" % (v,)); continue
+                if not v.get("inRoot"):
+                    bad("상담창(#v16-ac)이 3페이지(#v16-root) 안에 없습니다")
+                if v.get("aria") != "false":
+                    bad("상담창이 열렸는데 aria-hidden 이 false 가 아닙니다(%s)" % v.get("aria"))
+                win = a1.get("win") or {}
+                if mob:
+                    exp = {"l": 8, "r": w - 8, "t": 26, "b": h - 8}
+                else:
+                    exp = {"r": w - 14, "t": 14, "b": h - 14}
+                    if abs(float(win.get("w", 0)) - 520) > 1.5:
+                        bad("PC 상담창 너비가 520px 가 아닙니다(%.1fpx)" % float(win.get("w", 0)))
+                for k, ev in exp.items():
+                    if abs(float(win.get(k, -999)) - ev) > 1.5:
+                        bad("상담창 %s 위치가 %.0fpx 가 아닙니다(%.1fpx)" % (k, ev, float(win.get(k, -999))))
+                if win.get("l", 0) < -0.5 or win.get("t", 0) < -0.5 or win.get("r", 0) > w + 0.5 or win.get("b", 0) > h + 0.5:
+                    bad("상담창이 화면 밖으로 벗어납니다(%s)" % win)
+                if a1.get("winOv") and a1["winOv"][0] > a1["winOv"][1] + 1:
+                    bad("상담창 안에서 가로로 넘칩니다(%s > %s)" % tuple(a1["winOv"]))
+                if a1.get("sw", 0) > a1.get("cw", 0) + 1:
+                    bad("상담창을 연 뒤 화면이 가로로 넘칩니다(문서 %s > 창 %s)" % (a1.get("sw"), a1.get("cw")))
+                if a1.get("title") != "법률사무소 문곡 · AI 빠른 상담":
+                    bad("상담창 제목이 «법률사무소 문곡 · AI 빠른 상담»이 아닙니다(«%s»)" % a1.get("title"))
+                if a1.get("note") != "참고용 1차 안내입니다 · 최종 판단은 변호사 상담을 권합니다":
+                    bad("상담창 고지 1줄이 다릅니다(«%s»)" % a1.get("note"))
+                nq = int(a1.get("qnaN") or -1)
+                if nq < 100 or a1.get("qnaBad") != 0:
+                    bad("내장 Q&A 데이터가 부족하거나 빈칸이 있습니다(건수 %s · 빈칸 %s)" % (nq, a1.get("qnaBad")))
+                if qna_ref > 0 and nq != qna_ref:
+                    bad("내장 Q&A 건수(%d)가 정본 qna_final.json(%d)과 다릅니다" % (nq, qna_ref))
+                if a1.get("hint") != "자주 묻는 질문 %d건에서 답을 찾아 드려요" % nq:
+                    bad("안내 문구가 내장 건수와 다릅니다(«%s» · 내장 %d건)" % (a1.get("hint"), nq))
+                ch = a1.get("chips") or []
+                if [c.get("t") for c in ch] != ["공탁금 얼마인가요?", "선순위 임차인 보증금", "1차 이의신청 절차", "상담·수임 비용"]:
+                    bad("빠른 질문 칩 4개가 정해진 질문과 다릅니다(%s)" % [c.get("t") for c in ch])
+                if any(c.get("on") for c in ch):
+                    bad("질문하기 전에 눌림(선택) 표시된 칩이 있습니다")
+                if a1.get("ctaHidden") is not True or a1.get("ctaDisp") != "none":
+                    bad("질문하기 전에 2차 상담 버튼 영역이 보입니다")
+                if a1.get("inpPh") != "궁금한 내용을 입력해 주세요" or a1.get("send") != "↑":
+                    bad("입력창 안내 문구·전송 단추가 다릅니다(«%s» · «%s»)" % (a1.get("inpPh"), a1.get("send")))
+                kak, tel = a1.get("kak") or {}, a1.get("tel") or {}
+                if kak.get("href") != "https://open.kakao.com/o/sQNhLb4h" or kak.get("target") != "_blank" or (kak.get("txt") or "") != "💬 카톡 오픈채팅 상담":
+                    bad("카카오톡 버튼 링크·글씨가 다릅니다(%s · %s · %s)" % (kak.get("href"), kak.get("target"), kak.get("txt")))
+                if kak.get("bg") != [254, 229, 0] or kak.get("col") != [25, 22, 0]:
+                    bad("카카오톡 버튼 색이 노랑(#fee500)·검정 글씨가 아닙니다(%s · %s)" % (kak.get("bg"), kak.get("col")))
+                if tel.get("href") != "tel:010-9414-9265" or (tel.get("txt") or "") != "📞 사무실 바로 전화":
+                    bad("전화 버튼 링크·글씨가 다릅니다(%s · %s)" % (tel.get("href"), tel.get("txt")))
+                if tel.get("bg") != [30, 41, 59] or tel.get("col") != [255, 255, 255]:
+                    bad("전화 버튼 색이 남색(#1e293b)·흰 글씨가 아닙니다(%s · %s)" % (tel.get("bg"), tel.get("col")))
+
+                qna = pg.evaluate("() => (window.v16 && window.v16.acQna) ? window.v16.acQna : []")
+                for ci, (ctext, want_q, want_a) in enumerate(_AICHAT_CHIP_EXP):
+                    if mob:
+                        pg.click("#v16-ac-chips .ac-chip:nth-child(%d)" % (ci + 1))
+                    else:
+                        pg.click("#v16-ac-chips .ac-chip:nth-child(%d)" % (ci + 1))
+                    pg.wait_for_timeout(170)
+                    a = pg.evaluate(_AICHAT_READ_JS)
+                    ms = a.get("msgs") or []
+                    if len(ms) < 2:
+                        bad("빠른 질문 칩 «%s»을 누르면 질문·답변 말풍선이 보여야 하는데 %d개만 있습니다" % (ctext, len(ms))); continue
+                    me, ai = ms[-2], ms[-1]
+                    if "ac-me" not in me.get("cls", "") or me.get("txt") != ctext:
+                        bad("빠른 질문 칩 «%s»을 누르면 고객 질문 말풍선이 그 질문으로 뜨지 않습니다(«%s»)" % (ctext, me.get("txt")))
+                    if "ac-ai" not in ai.get("cls", ""):
+                        bad("빠른 질문 칩 «%s»에 AI 답변 말풍선이 없습니다" % ctext); continue
+                    chs = a.get("chips") or []
+                    if ci < len(chs) and not chs[ci].get("on"):
+                        bad("빠른 질문 칩 «%s»이 눌림 표시되지 않습니다" % ctext)
+                    if any(chs[k].get("on") for k in range(len(chs)) if k != ci):
+                        bad("빠른 질문 칩 «%s»을 눌렀을 때 다른 칩도 함께 눌림 표시됩니다" % ctext)
+                    hits = ai.get("hits") or []
+                    if hits:
+                        if not (1 <= len(hits) <= 3):
+                            bad("빠른 질문 칩 «%s»의 답이 최대 3건을 넘습니다(%d건)" % (ctext, len(hits)))
+                        for hh in hits:
+                            if not _aichat_in_qna(hh, qna):
+                                bad("빠른 질문 칩 «%s»의 답이 내장 Q&A 원문과 다릅니다(지어낸 답 의심: «%s»)" % (ctext, (hh.get("q") or "")[:40]))
+                        if ai.get("src") != "자주 묻는 질문 %d건 중 %d건에서 찾은 답" % (nq, len(hits)):
+                            bad("빠른 질문 칩 «%s»의 출처 표시가 «자주 묻는 질문 %d건 중 %d건에서 찾은 답»이 아닙니다(«%s»)" % (ctext, nq, len(hits), ai.get("src")))
+                        if want_q and want_q not in (hits[0].get("q") or ""):
+                            bad("빠른 질문 칩 «%s»의 첫 답이 «%s»가 아닙니다(«%s»)" % (ctext, want_q, (hits[0].get("q") or "")[:46]))
+                        if want_a and want_a not in (hits[0].get("a") or ""):
+                            bad("빠른 질문 칩 «%s»의 첫 답 내용에 «%s»가 없습니다" % (ctext, want_a))
+                    else:
+                        if ai.get("nohit") != "일치하는 자주 묻는 질문이 없습니다. 아래 카카오톡이나 전화로 직접 문의해 주세요.":
+                            bad("빠른 질문 칩 «%s»에 «일치하는 자주 묻는 질문이 없습니다…» 안내가 없습니다(«%s»)" % (ctext, (ai.get("nohit") or ai.get("txt") or "")[:60]))
+                        if ctext in ("공탁금 얼마인가요?", "1차 이의신청 절차"):
+                            bad("빠른 질문 칩 «%s»는 맞는 Q&A가 있는데 답을 찾지 못했습니다" % ctext)
+                    if a.get("ctaHidden") or a.get("ctaDisp") == "none":
+                        bad("빠른 질문 칩 «%s» 답변 아래 2차 상담 버튼 영역이 보이지 않습니다" % ctext)
+
+                a2 = pg.evaluate(_AICHAT_READ_JS)
+                kak2, tel2 = a2.get("kak") or {}, a2.get("tel") or {}
+                kr, tr = kak2.get("r") or {}, tel2.get("r") or {}
+                if not kr or kr.get("w", 0) < 100 or kr.get("h", 0) < 30:
+                    bad("카카오톡 오픈채팅 버튼이 보이지 않습니다(%s)" % (kr,))
+                if not tr or tr.get("w", 0) < 100 or tr.get("h", 0) < 30:
+                    bad("사무실 전화 버튼이 보이지 않습니다(%s)" % (tr,))
+                if kr and tr:
+                    kt, tt = float(kr.get("t", 0)), float(tr.get("t", 0))
+                    kh, th = float(kr.get("h", 0)), float(tr.get("h", 0))
+                    kl, tl_ = float(kr.get("l", 0)), float(tr.get("l", 0))
+                    kright = float(kr.get("r", 0))
+                    kw, tw_ = float(kr.get("w", 0)), float(tr.get("w", 0))
+                    same_row = abs(kt - tt) <= 2 and abs(kh - th) <= 2
+                    if not same_row:
+                        bad("⑦ 카톡 버튼과 ⑧ 전화 버튼이 PC·모바일 한 줄 나란히가 아닙니다(위 %.1f vs %.1f · 높이 %.1f vs %.1f)" % (kt, tt, kh, th))
+                    if kl > tl_:
+                        bad("⑦ 카톡 버튼이 ⑧ 전화 버튼의 왼쪽이 아닙니다(카톡 왼쪽 %.1f · 전화 왼쪽 %.1f)" % (kl, tl_))
+                    elif same_row and tl_ < kright - 0.5:
+                        bad("⑦ 카톡 버튼과 ⑧ 전화 버튼이 가로로 겹칩니다(카톡 오른쪽 %.1f · 전화 왼쪽 %.1f)" % (kright, tl_))
+                    if same_row:
+                        gapx = tl_ - kright
+                        if not (-0.5 <= gapx <= 16):
+                            bad("⑦ 카톡 버튼·⑧ 전화 버튼 사이 간격이 8px 근처가 아닙니다(%.1fpx)" % gapx)
+                    if min(kw, tw_) <= 0 or max(kw, tw_) <= 0 or min(kw, tw_) / max(kw, tw_) < 0.95:
+                        bad("⑦ 카톡 버튼·⑧ 전화 버튼 폭이 약 1:1(반반)이 아닙니다(%.1fpx vs %.1fpx)" % (kw, tw_))
+                    for nm, bt in (("⑦ 카톡", kak2), ("⑧ 전화", tel2)):
+                        ln = bt.get("ln") or {}
+                        if ln.get("n") != 1:
+                            bad("%s 버튼 글씨가 한 줄로 들어가지 않고 %s줄로 깨졌습니다(«%s»)" % (nm, ln.get("n"), bt.get("txt")))
+                        elif float(ln.get("tw", 0)) > float(ln.get("iw", 0)) + 0.5 or float(ln.get("sw", 0)) > float(ln.get("cw", 0)) + 1:
+                            bad("%s 버튼 글씨가 버튼 안쪽 폭을 넘칩니다(글씨 %.1fpx > 안쪽 %.1fpx)" % (nm, float(ln.get("tw", 0)), float(ln.get("iw", 0))))
+                        pgr = bt.get("par") or {}
+                        if pgr.get("disp") != "grid" or len(str(pgr.get("gtc") or "").split()) != 2:
+                            bad("%s 버튼을 감싼 칸이 2열 한 줄(grid)이 아닙니다(%s · %s)" % (nm, pgr.get("disp"), pgr.get("gtc")))
+                if kr.get("l", 0) < 0 or kr.get("r", 0) > w + 0.5 or tr.get("l", 0) < 0 or tr.get("r", 0) > w + 0.5:
+                    bad("2차 상담 버튼이 화면 좌우 밖으로 벗어납니다(카톡 %s · 전화 %s)" % (kr, tr))
+                if a2.get("ctaT") != "더 자세한 상담이 필요하신가요?":
+                    bad("2차 상담 안내 문구가 «더 자세한 상담이 필요하신가요?»가 아닙니다(«%s»)" % a2.get("ctaT"))
+
+                n_before = len(a2.get("msgs") or [])
+                pg.click("#v16-ac-send")
+                pg.wait_for_timeout(140)
+                a3 = pg.evaluate(_AICHAT_READ_JS)
+                if len(a3.get("msgs") or []) != n_before:
+                    bad("빈 입력에서 전송(↑)을 눌렀는데 말풍선이 늘어났습니다")
+
+                typed = "경매정지 기간은 얼마나 되나요?"
+                pg.fill("#v16-ac-q", typed)
+                if mob:
+                    pg.press("#v16-ac-q", "Enter")
+                else:
+                    pg.press("#v16-ac-q", "Enter")
+                pg.wait_for_timeout(220)
+                a4 = pg.evaluate(_AICHAT_READ_JS)
+                ms4 = a4.get("msgs") or []
+                if len(ms4) < n_before + 2 or ms4[-2].get("txt") != typed:
+                    bad("입력창에 적고 Enter 를 눌러도 질문 말풍선이 뜨지 않습니다")
+                else:
+                    ai4 = ms4[-1]
+                    h4 = ai4.get("hits") or []
+                    if not (1 <= len(h4) <= 3):
+                        bad("직접 입력한 질문 «%s»의 답이 1~3건이 아닙니다(%d건)" % (typed, len(h4)))
+                    else:
+                        if "경매정지" not in (h4[0].get("q") or ""):
+                            bad("직접 입력한 질문 «%s»의 첫 답이 경매정지 질문이 아닙니다(«%s»)" % (typed, (h4[0].get("q") or "")[:46]))
+                        for hh in h4:
+                            if not _aichat_in_qna(hh, qna):
+                                bad("직접 입력한 질문의 답이 내장 Q&A 원문과 다릅니다(«%s»)" % (hh.get("q") or "")[:40])
+                        if ai4.get("src") != "자주 묻는 질문 %d건 중 %d건에서 찾은 답" % (nq, len(h4)):
+                            bad("직접 입력한 질문의 출처 표시가 다릅니다(«%s»)" % ai4.get("src"))
+                if a4.get("inpVal"):
+                    bad("전송 뒤 입력창 글씨가 지워지지 않았습니다(«%s»)" % a4.get("inpVal"))
+
+                pg.fill("#v16-ac-q", "공탁금 돌려받을 수 있나요")
+                pg.click("#v16-ac-send")
+                pg.wait_for_timeout(220)
+                a5 = pg.evaluate(_AICHAT_READ_JS)
+                ms5 = a5.get("msgs") or []
+                if len(ms5) < n_before + 4 or "돌려받" not in (ms5[-2].get("txt") or ""):
+                    bad("입력창에 적고 전송(↑)을 눌러도 질문 말풍선이 뜨지 않습니다")
+                else:
+                    h5 = ms5[-1].get("hits") or []
+                    if not (1 <= len(h5) <= 3) or "돌려받" not in (h5[0].get("q") or ""):
+                        bad("«공탁금 돌려받을 수 있나요»의 첫 답이 돌려받기 질문이 아닙니다(%d건 · «%s»)" % (len(h5), (h5[0].get("q") or "")[:46] if h5 else ""))
+                body_ov = pg.evaluate("() => { var b = document.getElementById('v16-ac-body'); return b ? [b.scrollHeight, b.clientHeight, b.scrollTop] : null; }")
+                if body_ov and body_ov[0] > body_ov[1] + 2 and body_ov[2] < 1:
+                    bad("답변이 길어졌는데 상담창 내용이 맨 아래로 따라 내려가지 않았습니다(scrollTop %s)" % body_ov[2])
+
+                pg.keyboard.press("Escape")
+                pg.wait_for_timeout(140)
+                if pg.evaluate("() => { var v = document.getElementById('v16-ac'); return !!(v && v.classList.contains('on')); }"):
+                    bad("ESC 를 눌러도 상담창이 닫히지 않습니다")
+                pg.wait_for_timeout(60)
+                r2 = pg.evaluate(_AICHAT_READ_JS)["kf"]["r"]
+                if mob:
+                    pg.touchscreen.tap(r2["l"] + r2["w"] * 0.55, r2["t"] + r2["h"] * 0.62)
+                else:
+                    pg.mouse.click(r2["l"] + r2["w"] * 0.55, r2["t"] + r2["h"] * 0.62)
+                pg.wait_for_timeout(220)
+                if not pg.evaluate("() => { var v = document.getElementById('v16-ac'); return !!(v && v.classList.contains('on')); }"):
+                    bad("닫은 뒤 «AI · 카톡 상담» 버튼을 다시 눌러도 상담창이 열리지 않습니다"); continue
+                pg.click("#v16-ac-x")
+                pg.wait_for_timeout(140)
+                if pg.evaluate("() => { var v = document.getElementById('v16-ac'); return !!(v && v.classList.contains('on')); }"):
+                    bad("상담창 닫기(✕)를 눌러도 닫히지 않습니다")
+                pg.wait_for_timeout(60)
+                if mob:
+                    pg.touchscreen.tap(r2["l"] + r2["w"] * 0.55, r2["t"] + r2["h"] * 0.62)
+                else:
+                    pg.mouse.click(r2["l"] + r2["w"] * 0.55, r2["t"] + r2["h"] * 0.62)
+                pg.wait_for_timeout(220)
+                pg.mouse.click(2, int(h / 2))
+                pg.wait_for_timeout(140)
+                if pg.evaluate("() => { var v = document.getElementById('v16-ac'); return !!(v && v.classList.contains('on')); }"):
+                    bad("상담창 바깥(어두운 배경)을 눌러도 닫히지 않습니다")
+                pg.wait_for_timeout(60)
+                if mob:
+                    pg.touchscreen.tap(r2["l"] + r2["w"] * 0.55, r2["t"] + r2["h"] * 0.62)
+                else:
+                    pg.mouse.click(r2["l"] + r2["w"] * 0.55, r2["t"] + r2["h"] * 0.62)
+                pg.wait_for_timeout(220)
+                tp = pg.evaluate("() => { var t = document.querySelector('#v16-ac .ac-title'); if (!t) return null; var r = t.getBoundingClientRect(); return {x: r.left + 12, y: r.top + 8}; }")
+                if tp:
+                    pg.mouse.click(tp["x"], tp["y"])
+                    pg.wait_for_timeout(120)
+                if not pg.evaluate("() => { var v = document.getElementById('v16-ac'); return !!(v && v.classList.contains('on')); }"):
+                    bad("상담창 안쪽을 눌렀는데 상담창이 닫혔습니다")
+                pg.emulate_media(media="print")
+                pd = pg.evaluate("() => [getComputedStyle(document.getElementById('v16-ac')).display, getComputedStyle(document.getElementById('v16-kfloat')).display]")
+                pg.emulate_media(media="screen")
+                if pd[0] != "none":
+                    bad("인쇄(@media print)에서 AI 상담창이 숨겨지지 않습니다(display %s)" % pd[0])
+                if pd[1] != "none":
+                    bad("인쇄(@media print)에서 «AI · 카톡 상담» 버튼이 숨겨지지 않습니다(display %s)" % pd[1])
+                pg.evaluate("() => { try { window.v16.acClose(); } catch (e) { } }")
+                pg.wait_for_timeout(80)
+                if len(pg.context.pages) > 1:
+                    bad("상담창을 여닫는 동안 새 창(카카오톡 등)이 열렸습니다(%d개)" % len(pg.context.pages))
+            if errs:
+                out.append((tag + " 콘솔", "브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:100])))
+            _note(ctx, "AI · 카톡 상담창 실측(%s): 버튼 라벨 «AI · 카톡 상담» · 클릭 시 상담창 · 내장 Q&A %s건 · 칩 4개 · 직접 질문 2건 · ⑦ 카톡(왼쪽)·⑧ 전화(오른쪽) 버튼 한 줄 나란히(위·높이 같음·폭 반반·글씨 한 줄) · 닫기(✕·ESC·바깥) · 인쇄 숨김 · 콘솔 오류 %d건" % (tag, qna_ref if qna_ref > 0 else "?", len(errs)))
+        except Exception as e:
+            out.append((tag, "AI 상담창을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+        finally:
+            if pg is not None:
+                try:
+                    pg.close()
+                except Exception:
+                    pass
     return out
 
 
@@ -11020,6 +11728,8 @@ FUNCS = {
     "search_result3p7": (search_result3p7, True),
     "search_result3pQ3": (search_result3pQ3, True),
     "search_result3pQ1": (search_result3pQ1, True),
+    "search_result3pYesRed": (search_result3pYesRed, True),
+    "search_result3pAiChat": (search_result3pAiChat, True),
     "search_tenantNewForm": (search_tenantNewForm, True),
     "search_cartTenantExamples": (search_cartTenantExamples, True),
     "search_unregExclForm": (search_unregExclForm, True),
