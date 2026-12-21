@@ -1821,7 +1821,7 @@ def pre_addrOverBadge(ctx):
         await wait(700);
         const it = ITEMS[0], k = it.key;
         openEdit(k);
-        document.getElementById('f_road').value = '서울특별시 강북구 도봉로123길 45-67 삼성아트빌 제2단지 에이동 101동 지하2층 상가 301호 앞 관리사무소 옆 근린생활시설';
+        document.getElementById('f_road').value = '서울특별시 강북구 도봉로123길 45-67 삼성아트빌 제2단지 에이동 101동 지하2층 상가 301호 앞 관리사무소 옆 근린생활시설 뒤편 주차장 입구 옆 별관 2층 사무실';
         document.getElementById('f_bldg').value = '';
         saveEdit();
         await wait(900);
@@ -1875,7 +1875,7 @@ def pre_tempRestore(ctx):
           const its = ITEMS;
           its[0].sel = true; its[5].sel = true; its[10].sel = true;
           openEdit(its[1].key);
-          document.getElementById('f_road').value = '서울특별시 강북구 도봉로123길 45-67 삼성아트빌 제2단지 에이동 101동 지하2층 상가 301호 앞 관리사무소 옆 근린생활시설';
+          document.getElementById('f_road').value = '서울특별시 강북구 도봉로123길 45-67 삼성아트빌 제2단지 에이동 101동 지하2층 상가 301호 앞 관리사무소 옆 근린생활시설 뒤편 주차장 입구 옆 별관 2층 사무실';
           document.getElementById('f_bldg').value = '';
           saveEdit();
         }""")
@@ -12544,6 +12544,264 @@ def owner_caseOpenOK(ctx):
     return out
 
 
+_PARTY_TRUTH = None
+_PARTY_ENT_RE = re.compile(r'법인|단체|주식회사|\(주\)|㈜|유한회사|합자회사|합명회사|조합|재단|사단|의료|병원|학교|종교|교회|성당|사찰|금고|은행|공사|공단|협회|협의회|건설|개발|부동산|신탁|산업|투자|상사|종합|물산|공업|기업|자산|운영|관리|센터|카페|마트')
+
+
+def _party_clean(n):
+    n = (n or "").strip()
+    n = re.sub(r"^(?:파산자\s*)?(.+?)의\s*파산관재인\s*.+$", r"\1", n)
+    n = n.replace("파산관재인", "").strip()
+    n = re.sub(r"\s*외\s*\d+\s*명?$", "", n).strip()
+    n = re.sub(r"[.,;:/\s]+$", "", n).strip()
+    return n
+
+
+def _party_names_ci(ci):
+    src = list(ci.get("debtors") or []) + list(ci.get("owners") or [])
+    if not src:
+        for k in ("debtor", "owner"):
+            v = ci.get(k) or ""
+            for n in re.split(r"\s*(?:,|，|·)\s*", v):
+                if n:
+                    src.append(n)
+    names = []
+    for n in src:
+        n = _party_clean(n)
+        if n and n not in names:
+            names.append(n)
+    return names
+
+
+def _party_truth():
+    """원문 dump(top.caseInfo.debtors·owners)의 당사자 전체 이름 목록."""
+    global _PARTY_TRUTH
+    if _PARTY_TRUTH is not None:
+        return _PARTY_TRUTH
+    here = os.path.dirname(os.path.abspath(__file__))
+    host = os.path.dirname(here)
+    roots = []
+    for cand in (os.getcwd(), host, os.path.dirname(host)):
+        if cand and os.path.isdir(cand) and cand not in roots:
+            roots.append(cand)
+    truth = {}
+    seen_f = set()
+    for root in roots:
+        try:
+            outp = subprocess.check_output(
+                ["find", root, "-type", "f", "-name", "*.json", "-iname", "*dump*"],
+                text=True, stderr=subprocess.DEVNULL)
+        except Exception:
+            continue
+        for f in outp.splitlines():
+            if f in seen_f or "/handoffs/" in f or "/node_modules/" in f:
+                continue
+            seen_f.add(f)
+            try:
+                d = json.load(open(f, encoding="utf-8"))
+            except Exception:
+                continue
+            if not isinstance(d, list):
+                continue
+            for rec in d:
+                if not isinstance(rec, dict):
+                    continue
+                ci = (rec.get("top") or {}).get("caseInfo") or {}
+                cns = str(ci.get("caseNoString") or "")
+                cn = str(ci.get("caseNo") or "")
+                if not cns or len(cn) < 5:
+                    continue
+                try:
+                    truth[(str(ci.get("courtString") or ""), cn[:4], int(cn[4:] or 0),
+                           int(ci.get("mulNo") or 1))] = _party_names_ci(ci)
+                except Exception:
+                    continue
+    _PARTY_TRUTH = truth
+    return truth
+
+
+def dm_partyRule(ctx):
+    """[30] 당사자 4명 이상 — 법인(ENT_RE) 제외, 사람 이름만 최대 3명 (2026-12-21).
+
+    IF (받는 사람 이름표가 4명 이상일 때 법인 이름을 그대로 표시 / 3명 이하 규칙을 바꿈 /
+        가상 시험 개인3+법인2=5명에서 법인이 남음 / 실데이터 4명 이상의 표시가 규칙과 다름) → 차단.
+    """
+    out = []
+    src = ""
+    try:
+        src = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    except Exception:
+        pass
+    i = src.find("function nameLine(parties){")
+    blk = src[i:src.find("\n}", i) + 2] if i >= 0 else ""
+    if "ENT_RE.test" not in blk or "names.length >= 4" not in blk:
+        return [("전체", "받는 사람 이름표(nameLine)에 당사자 4명 이상 법인 제외·사람 이름 3명 규칙이 없음")]
+    js = """() => {
+      const tests = [
+        ['개인3+법인2(5명)', '김철수, 이영희, 박민수, (주)대한건설, 주식회사 한빛', '김철수, 이영희, 박민수 귀하'],
+        ['3명이하 그대로', '김철수, (주)대한건설, 이영희', '김철수, (주)대한건설, 이영희 귀하'],
+        ['개인5+법인2(7명)', '박일, 박이, 박삼, 박사, 박오, (주)육, 주식회사 칠', '박일, 박이, 박삼 외 2명 귀하'],
+        ['법인만 4명', '(주)가나, (주)다라, 주식회사 마바, 유한회사 사아', '(주)가나, (주)다라, 주식회사 마바 외 1명 귀하']
+      ];
+      const res = tests.map(t => ({name: t[0], got: nameLine(t[1]), want: t[2]}));
+      const list = [];
+      if (typeof RAW !== 'undefined') RAW.forEach(x => list.push(x));
+      if (typeof RAW_D1 !== 'undefined') RAW_D1.forEach(x => list.push(x));
+      if (typeof RAW_DAYS !== 'undefined') Object.keys(RAW_DAYS).forEach(d => (RAW_DAYS[d] || []).forEach(x => list.push(x)));
+      if (typeof PRE_RAW !== 'undefined') PRE_RAW.forEach(x => list.push({key: 'PRE-' + x.case, court: x.court, case: x.caseDisp, parties: x.owner}));
+      return {res: res, real: list.map(x => ({key: String(x.key || ''), court: String(x.court || ''),
+              case: String(x.case || x.caseDisp || ''), parties: String(x.parties || x.owner || ''),
+              line: nameLine(x.parties || x.owner || '')}))};
+    }"""
+    try:
+        r = _dom_check(ctx["path"], js)
+    except Exception as e:
+        return [("전체", "당사자 이름표 검사를 실행하지 못함: %s" % e)]
+    for t in r.get("res") or []:
+        if t.get("got") != t.get("want"):
+            out.append(("전체", "가상 시험 %s 실패 — «%s» (기대 «%s»)" % (t.get("name"), t.get("got"), t.get("want"))))
+    mode = ctx.get("mode", "bid")
+    real = r.get("real") or []
+    bad = []
+    n4 = 0
+    if mode == "bid":
+        truth = _party_truth()
+        for x in real:
+            m = _ITEMNO_KEY_RE.match(x.get("key") or "")
+            if not m:
+                continue
+            yr, num, mul = m.group(1), int(m.group(2)), int(m.group(3))
+            names = truth.get((x.get("court") or "", yr, num, mul))
+            if not names or len(names) < 4:
+                continue
+            n4 += 1
+            persons = [n for n in names if not _PARTY_ENT_RE.search(n)]
+            keep = persons if persons else names
+            exp = ", ".join(keep[:3]) + " 귀하"
+            got = x.get("line") or ""
+            if got != exp:
+                bad.append("%s %s «%s» (기대 «%s»)" % (x.get("court"), x.get("case"), got[:30], exp[:30]))
+            elif persons and any(_PARTY_ENT_RE.search(z.strip()) for z in got.replace("귀하", "").split(",")):
+                bad.append("%s %s 법인 이름 남음 «%s»" % (x.get("court"), x.get("case"), got[:30]))
+        if bad:
+            out.append(("전체", "당사자 4명 이상 표시 이상 %d건: %s" % (len(bad), ", ".join(bad[:4]))))
+        elif not out:
+            _note(ctx, "당사자 4명 이상 법인 제외·사람 이름 3명 — 실데이터 %d건 대조 일치 · 가상 시험 4건 통과" % n4)
+    else:
+        for x in real:
+            p = x.get("parties") or ""
+            mt = re.search(r"외\s*(\d+)\s*$", p)
+            total = 1 + int(mt.group(1)) if mt else len([y for y in p.split(",") if y.strip()])
+            if total < 4:
+                continue
+            n4 += 1
+            got = x.get("line") or ""
+            base = re.sub(r"\s*외\s*\d+\s*$", "", p).strip()
+            if "," not in p and not _PARTY_ENT_RE.search(base):
+                want = (" ".join(list(base)) if re.fullmatch(r"[가-힣]{2,4}", base) else base) + " 귀하"
+                if got != want:
+                    bad.append("%s «%s»" % (x.get("case"), got[:30]))
+            elif any(_PARTY_ENT_RE.search(z.strip()) for z in got.replace("귀하", "").split(",")):
+                bad.append("%s 법인 이름 남음 «%s»" % (x.get("case"), got[:30]))
+        if bad:
+            out.append(("전체", "당사자 4명 이상 표시 이상 %d건: %s" % (len(bad), ", ".join(bad[:4]))))
+        elif not out:
+            _note(ctx, "당사자 4명 이상 법인 제외·사람 이름 3명 — 실데이터 %d건 대조 일치 · 가상 시험 4건 통과" % n4)
+    return out
+
+
+def dm_fitAddrOrder(ctx):
+    """[31] 인쇄 주소 축약 순서 — 원본(full) 12→8pt 글씨 크기 먼저, 8pt에도 2줄 초과일 때만 층(nf)·다중번지(cl) 생략 (2026-12-21).
+
+    IF (12pt에서 2줄을 넘으면 글씨를 줄이기 전에 층·번지를 먼저 지움 / 8pt에도 들어가는데 원본을 지움 /
+        축약 단계가 8pt 가 아니거나 규칙 문구가 어긋남) → 차단.
+    """
+    out = []
+    src = ""
+    try:
+        src = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    except Exception:
+        pass
+    i = src.find("function fitAddr(it){")
+    blk = src[i:src.find("\n}", i) + 2] if i >= 0 else ""
+    if not blk:
+        return [("전체", "fitAddr 함수를 찾지 못함")]
+    ls = blk.find("for (var i=0;i<levels.length;i++){")
+    nf_i = blk.find("if (nf !== full) steps.push")
+    if ls < 0 or nf_i < 0:
+        out.append(("전체", "fitAddr 축약 순서를 확인할 수 없음(levels 반복·층 생략 자리 없음)"))
+    else:
+        depth, j = 0, ls
+        while j < len(blk):
+            if blk[j] == "{":
+                depth += 1
+            elif blk[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        if nf_i < j:
+            out.append(("전체", "fitAddr 순서 이상 — 글씨 크기를 줄이기 전(12pt)에 층 표기 생략을 먼저 시도함"))
+        elif "steps.push({t:nf, pt:8" not in blk or "steps.push({t:cl, pt:8" not in blk:
+            out.append(("전체", "fitAddr 축약 단계가 8pt 가 아님 — 층·다중번지 생략은 8pt 에서만"))
+    js = """(mode) => {
+      let arr = [];
+      if (mode === 'bid') {
+        const mk = (d, x) => { const c = JSON.parse(JSON.stringify(x)); const n = norm(c); arr.push([d, n]); };
+        if (typeof RAW !== 'undefined') RAW.forEach(x => mk('RAW', x));
+        if (typeof RAW_D1 !== 'undefined') RAW_D1.forEach(x => mk('RAW_D1', x));
+        if (typeof RAW_DAYS !== 'undefined') Object.keys(RAW_DAYS).forEach(d => (RAW_DAYS[d] || []).forEach(x => mk(d, x)));
+      } else {
+        const list = (typeof PRE_ITEMS !== 'undefined' && PRE_ITEMS && PRE_ITEMS.length) ? PRE_ITEMS : buildPreItems();
+        list.forEach(x => arr.push(['PRE', x]));
+      }
+      return arr.map(([d, it]) => {
+        const f = fitAddr(it);
+        return {d: d, key: String(it.key || ''), court: String(it.court || ''), case: String(it.case || it.caseDisp || ''),
+                full: f.full, t: f.t, pt: f.pt, out: !!f.out, rule: f.rule, lines: f.lines,
+                L12: linesAt(f.full, 12), L8: linesAt(f.full, 8)};
+      });
+    }"""
+    try:
+        rows = _dom_check(ctx["path"], js, ctx.get("mode", "bid")) or []
+    except Exception as e:
+        out.append(("전체", "fitAddr 검사를 실행하지 못함: %s" % e))
+        return out
+    bad_big, bad_keep, bad_recover, bad_rule = [], [], [], []
+    n12 = n_recover = 0
+    for r in rows:
+        L12, L8 = r.get("L12"), r.get("L8")
+        tag = "%s %s %s" % (r.get("d"), r.get("court"), r.get("case"))
+        if L12 is not None and L12 <= 2:
+            n12 += 1
+            if r.get("out") or r.get("pt") != 12 or r.get("t") != r.get("full"):
+                bad_keep.append(tag)
+            continue
+        if r.get("out") and r.get("pt") != 8:
+            bad_big.append("%s(층·번지 생략 %spt)" % (tag, r.get("pt")))
+        if L8 is not None and L8 <= 2:
+            n_recover += 1
+            if r.get("out") or not (r.get("pt") and r.get("pt") < 12):
+                bad_recover.append("%s(pt %s)" % (tag, r.get("pt")))
+        if r.get("out"):
+            if r.get("pt") != 8 or "8pt" not in str(r.get("rule") or ""):
+                bad_rule.append("%s(«%s»)" % (tag, r.get("rule")))
+        elif r.get("pt") and r.get("pt") < 12:
+            if str(r.get("rule") or "") != "%spt 축소" % r.get("pt"):
+                bad_rule.append("%s(«%s»)" % (tag, r.get("rule")))
+    if bad_big:
+        out.append(("전체", "글씨를 줄이기 전에 층·번지를 지운 주소 %d건: %s" % (len(bad_big), ", ".join(bad_big[:4]))))
+    if bad_keep:
+        out.append(("전체", "12pt에 2줄로 들어가는데 주소를 바꾼 건 %d건: %s" % (len(bad_keep), ", ".join(bad_keep[:4]))))
+    if bad_recover:
+        out.append(("전체", "8pt 면 2줄에 들어가 원본 주소를 살릴 수 있는데 지운 건 %d건: %s" % (len(bad_recover), ", ".join(bad_recover[:4]))))
+    if bad_rule:
+        out.append(("전체", "축약 단계·규칙 문구가 어긋난 주소 %d건: %s" % (len(bad_rule), ", ".join(bad_rule[:4]))))
+    if not out:
+        _note(ctx, "주소 축약 순서 — %d건 중 12pt 원본 2줄 이내 %d건 · 12pt 초과→글씨 축소로 원본 보존 %d건 · 8pt 생략 0건 · 규칙 문구 일치"
+              % (len(rows), n12, n_recover))
+    return out
+
 FUNCS = {
     "o56_preview_required": (o56_preview_required, True),
     "search_adminBlocked": (search_adminBlocked, True),
@@ -12605,6 +12863,8 @@ FUNCS = {
     "dm_dupCode": (dm_dupCode, True),
     "dm_keyUnique": (dm_keyUnique, True),
     "dm_itemNoRule": (dm_itemNoRule, True),
+    "dm_partyRule": (dm_partyRule, True),
+    "dm_fitAddrOrder": (dm_fitAddrOrder, True),
     "dm_road": (dm_road, False),
     "dm_qrScan": (dm_qrScan, True),
     "dm_routeCheck": (dm_routeCheck, False),
