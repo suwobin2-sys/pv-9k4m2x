@@ -4242,6 +4242,11 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v16-v b { font-weight: 800; }
 #v16-root .v16-v .road { color: #6F6858; font-weight: 600; }
 #v16-root .v16-v .sm { font-size: 12.4px; font-weight: 700; color: #6F6858; margin-left: 2px; }
+#v16-root .v16-tbl > .v16-k.v16-bidred { color: #C0392B; }
+#v16-root .v16-tbl > .v16-v.v16-bidred { color: #C0392B; }
+#v16-root .v16-v.v16-bidred .sm { color: #C0392B; }
+#v16-root .v16-bidtime { display: inline-flex; flex-direction: column; justify-content: center; vertical-align: middle; margin-left: 7px; font-size: 10.8px; font-weight: 800; line-height: 1.16; letter-spacing: -0.01em; color: #C0392B; text-align: left; white-space: nowrap; }
+#v16-root .v16-bidtime > span { display: block; }
 #v16-root .v16-v .fa { color: #16150F; font-weight: 600; }
 #v16-root .v16-v .fm { color: #16150F; font-weight: 700; }
 #v16-root .v16-v .warn-t { color: #B3271C; font-weight: 900; }
@@ -4825,11 +4830,19 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root {
   --v16-danger: #7c3aed;
   --v16-vdanger: #dc2626;
+  --v16-gsafe: #0FA35C;
+  --v16-gwarn: #C99200;
+  --v16-grisk: #EF2B4B;
+  --v16-gvdanger: #BF2BD6;
 }
-#v16-root .v16-lamps .lp.r { color: #7c3aed; }
-#v16-root .v16-lamps .lp.v { color: #dc2626; }
-#v16-root .v16-lamps .lp.r i { background: #7c3aed; }
-#v16-root .v16-lamps .lp.v i { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
+#v16-root .v16-lamps .lp.g { color: var(--v16-gsafe); }
+#v16-root .v16-lamps .lp.y { color: var(--v16-gwarn); }
+#v16-root .v16-lamps .lp.r { color: var(--v16-grisk); }
+#v16-root .v16-lamps .lp.v { color: var(--v16-gvdanger); }
+#v16-root .v16-lamps .lp.g i { background: var(--v16-gsafe); }
+#v16-root .v16-lamps .lp.y i { background: var(--v16-gwarn); }
+#v16-root .v16-lamps .lp.r i { background: var(--v16-grisk); }
+#v16-root .v16-lamps .lp.v i { background: var(--v16-gvdanger); box-shadow: 0 0 0 3px rgba(191, 43, 214, 0.16); }
 #v16-root .v16-warnsum b.d { color: #7c3aed; }
 #v16-root .v16-warnsum b.vd { color: #dc2626; }
 
@@ -4893,6 +4906,7 @@ body.hide-qa .v10-mark { outline: none !important; }
 :is(#v16-root, #v17-tenmodal) .v16-crit th { background: #DCE6F7; font-size: 13.4px; font-weight: 800; color: #141414; padding: 7px 3px; border-top: 1.6px solid #2A3A55; border-bottom: 1.2px solid #7E93B8; text-align: center; line-height: 1.3; word-break: keep-all; white-space: normal; }
 :is(#v16-root, #v17-tenmodal) .v16-crit td { padding: 6px 3px; text-align: center; font-size: 14px; font-weight: 700; color: #16150F; line-height: 1.35; border-bottom: 1px solid #C9D6EC; word-break: keep-all; vertical-align: middle; }
 :is(#v16-root, #v17-tenmodal) .v16-crit tr:last-child td { border-bottom: 1.6px solid #2A3A55; }
+:is(#v16-root, #v17-tenmodal) .v16-crit td.cc-note { border-bottom: 1.6px solid #2A3A55; }
 :is(#v16-root, #v17-tenmodal) .v16-crit td.cc-note { color: #C0392B; font-weight: 800; font-size: 13px; line-height: 1.4; border-left: 1px solid #C9D6EC; }
 :is(#v16-root, #v17-tenmodal) .v16-tenhr { height: 0; border: 0; border-top: 1px solid #A9A292; margin: 34px 0 14px; }
 :is(#v16-root, #v17-tenmodal) .v16-tendates { display: grid; grid-template-columns: 24.25% 14.00% 8.00% 18.00% 16.50% 19.25%; align-items: end; margin: 0; }
@@ -4903,6 +4917,10 @@ body.hide-qa .v10-mark { outline: none !important; }
 :is(#v16-root, #v17-tenmodal) .v16-dc.d6 { grid-column: 6; }
 :is(#v16-root, #v17-tenmodal) .v16-dk { font-size: 12.4px; font-weight: 700; line-height: 1.3; color: #1d1d1d; white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-dv { font-size: 14.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 { font-size: 11.8px; letter-spacing: -0.04em; line-height: 1.5; }
+:is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 .v16-fr16 { display: inline-block; font-style: normal; }
+:is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 .v16-frsep { display: inline-block; }
+:is(#v16-root, #v17-tenmodal) .v16-dsub { font-size: 10.2px; font-weight: 700; color: #6F6858; line-height: 1.2; margin-top: 1px; white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-tenscroll { overflow-x: auto; }
 :is(#v16-root, #v17-tenmodal) .v16-ten { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 6px; }
 :is(#v16-root, #v17-tenmodal) .v16-ten col.c1 { width: 24.25%; }
@@ -4917,8 +4935,10 @@ body.hide-qa .v10-mark { outline: none !important; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who { text-align: center; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.num, :is(#v16-root, #v17-tenmodal) .v16-ten td.dt { white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who .nm { display: block; font-size: 14px; font-weight: 700; line-height: 1.32; }
-:is(#v16-root, #v17-tenmodal) .v16-ten td.who .sub { display: block; font-size: 11.2px; font-weight: 500; color: #2f2f2f; line-height: 1.34; margin-top: 1px; word-break: keep-all; }
-:is(#v16-root, #v17-tenmodal) .v16-ten td.who .src { display: inline-block; margin-top: 2px; font-size: 10.4px; font-weight: 700; color: #2b4a8a; background: #EEF3FD; border: 1px solid #C9D6EF; border-radius: 5px; padding: 0 5px; line-height: 1.55; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .sub { display: block; font-size: 11.2px; font-weight: 600; color: #2f2f2f; line-height: 1.34; margin-top: 0; word-break: keep-all; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .sub::before { content: "점유의 권원 "; font-weight: 800; font-size: 9.8px; color: #5b6474; letter-spacing: -0.01em; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .src { display: inline-block; margin-top: 0; font-size: 10.4px; font-weight: 800; color: #2b4a8a; background: #EEF3FD; border: 1px solid #C9D6EF; border-radius: 5px; padding: 0 5px; line-height: 1.5; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .src::before { content: "정보출처 구분 "; font-weight: 800; font-size: 9.6px; color: #2b4a8a; letter-spacing: -0.01em; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .vl { display: inline-block; text-align: center; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .ml { display: block; line-height: 1.32; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .ml + .ml { margin-top: 1px; }
@@ -4976,6 +4996,8 @@ body.hide-qa .v10-mark { outline: none !important; }
   :is(#v16-root, #v17-tenmodal) .v16-dc.d4, :is(#v16-root, #v17-tenmodal) .v16-dc.d5, :is(#v16-root, #v17-tenmodal) .v16-dc.d6 { grid-column: auto; }
   :is(#v16-root, #v17-tenmodal) .v16-dk { font-size: 11px; white-space: normal; }
   :is(#v16-root, #v17-tenmodal) .v16-dv { font-size: 13.2px; }
+  :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 { font-size: 10.8px; white-space: normal; line-height: 1.3; }
+  :is(#v16-root, #v17-tenmodal) .v16-dsub { font-size: 9.4px; white-space: normal; }
   :is(#v16-root, #v17-tenmodal) .v16-ten { display: block; width: 100%; min-width: 0; font-size: 12.8px; }
   :is(#v16-root, #v17-tenmodal) .v16-ten colgroup, :is(#v16-root, #v17-tenmodal) .v16-ten thead { display: none; }
   :is(#v16-root, #v17-tenmodal) .v16-ten tbody { display: block; }
@@ -5017,7 +5039,14 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v18-q3cnt b.o { color: #dc2626; }
 #v16-root .v18-q3cnt b.x { color: #1e293b; }
 #v16-root .v18-q3cnt b.n { color: #1e293b; }
-#v16-root .v18-q3leg { margin-left: auto; font-size: 11.4px; font-weight: 700; color: #1e293b; }
+#v16-root .v18-q3leg { margin-left: 0; display: inline-flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; font-size: 12.2px; font-weight: 700; color: #1e293b; }
+#v16-root .v18-lgi { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#v16-root .v18-lgi b { font-weight: 800; }
+#v16-root .v18-lgi.yn { color: #dc2626; }
+#v16-root .v18-lgi.no, #v16-root .v18-lgi.na { color: #1e293b; }
+#v16-root .v18-cbx { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1.4px solid currentColor; border-radius: 2px; font-style: normal; font-size: 10.5px; font-weight: 900; line-height: 1; }
+#v16-root .v18-cbx.dash::after { content: ""; display: block; width: 8px; height: 1.8px; background: currentColor; }
+#v16-root .v18-q3 > li.st-na .qt .v18-ot, #v16-root .v18-q3 > li.st-na .qt .v18-opt { text-decoration: line-through; }
 
 
 #v16-root .v18-q3 { list-style: none; margin: 0; padding: 0; }
@@ -5087,10 +5116,17 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root #v16-item-q1.y .v16-tt, #v16-root #v16-item-q1.y .v16-cn { color: #1e293b; }
 #v16-root #v16-item-q1.g .v16-gv,
 #v16-root #v16-item-q1.y .v16-gv { color: #1e293b; border-color: #9A948A; }
+#v16-root #v16-item-q1 .v16-item-h { padding-bottom: 3px; }
+#v16-root #v16-item-q1 .v16-body { padding-top: 0; }
+#v16-root #v16-item-q1 .v16-lead { margin: 0 0 3px; color: #dc2626; }
+#v16-root #v16-item-q1 .v16-q1 { margin-top: 3px; }
+#v16-root .v16-note.v16-violtail { color: #C0392B; font-weight: 800; font-size: 12.2px; margin-top: 4px; }
+#v16-root .v16-violbtn { margin: 6px 0 0; }
 
 @media (max-width: 430px) {
   #v16-root .v18-q3 > li { grid-template-columns: 20px minmax(0, 1fr); column-gap: 4px; font-size: 13.4px; }
-  #v16-root .v18-q3leg { display: none; }
+  #v16-root .v18-q3leg { font-size: 10.8px; gap: 4px 10px; }
+  #v16-root .v18-cbx { width: 12px; height: 12px; font-size: 9px; }
   #v16-root .v18-opt { font-size: 12.6px; white-space: normal; }
 }
 
@@ -5388,12 +5424,12 @@ html { background: var(--bg); }
 </style>
 <style id="v16led-style">
 #v16-root #v16led {
-  --ld-safe: #00FF88;
-  --ld-warn: #FFD600;
-  --ld-risk: #FF2A4B;
-  --ld-danger: #D946EF;
+  --ld-safe: #0FA35C;
+  --ld-warn: #C99200;
+  --ld-risk: #EF2B4B;
+  --ld-danger: #BF2BD6;
   --ld-ink: #EAF3FF;
-  --ld-zc: #FF2A4B;
+  --ld-zc: #EF2B4B;
   display: block;
   width: 100%;
   margin: 16px 0 0;
@@ -5578,7 +5614,7 @@ html { background: var(--bg); }
   height: 100%;
   border-radius: 3px;
   background: var(--c);
-  opacity: .24;
+  opacity: .5;
   transition: opacity .25s ease, box-shadow .25s ease;
 }
 #v16-root #v16led .v16led-seg.on {
@@ -22411,7 +22447,7 @@ function removeBatchCase(uid, ev) {
     fee: { kw: /관리비/, abs: /없음|없다|아님|해당\s*없/, pres: /미납|연체|\d[\d,]*\s*원|낙찰자\s*부담(?!\s*여부)/ },
     lien: { kw: /유치권/, abs: /없음|없다|아님|신고\s*없|미신고|해당\s*없/, pres: /있음|있고|있다|주장|행사|성립|등재|신고\s*있/ },
     grave: { kw: /분묘|산소|묘지/, abs: /없음|없다|아님/, pres: /있음|있고|있다|\d+\s*기|조성|설치|성립/ },
-    road: { kw: /맹지|경계|측량|(?:^|[^별])도로|침범|통행|접근/, abs: /없음|없다|아님|문제\s*없|제한\s*없|불편\s*없/, self: true },
+    road: { kw: /맹지|사도|통행\s*(?:제한|분쟁|불가|곤란|지장|로)|통행권|도로\s*지분|도로[^.]{0,25}지분|진입\s*(?:불가|곤란|제한|로)|접근\s*(?:불가|곤란|제한)|도로[^.]{0,12}(?:미개설|개설\s*되지|없|막혀|막힘|단절|끊어|끊김|협소|비포장|침수)/, abs: /없음|없다|아님|문제\s*없|제한\s*없|불편\s*없/, self: true },
     waste: { kw: /폐기물|쓰레기/, abs: /없음|없다|아님/, pres: /있음|있고|있다|방치|적치|매립|산재|투기/ },
     viol: { kw: /위반\s*건축물|위반건축|무단\s*증축|불법\s*증축|불법\s*건축/, abs: /없음|없다|아님|등재\s*없|해당\s*없|미등재/, self: true },
     leak: { kw: /누전|누수|동파|수리\s*할/, abs: /없음|없다|아님|해당\s*없/, self: true },
@@ -22592,12 +22628,10 @@ function removeBatchCase(uid, ev) {
     } else s8 = f.typeKnown ? 'x' : 'na';
 
     
-    var noOwn = f.excl.some(function (x) {
-      x = x || {};
-      return /취득\s*불가/.test(String(x.own || '') + String(x.sale || ''));
-    });
-    var s9 = (noOwn || /행정재산|사립학교|복지·의료법인|법인\s*기본재산|불법전용/.test(f.all))
-      ? 'o' : (f.typeKnown ? 'x' : 'na');
+    var nine = [/행정재산/, /사립학교/, /복지·의료법인|법인\s*기본재산/, /집합건물\s*공용부분|공용부분\s*\(?\s*(?:복도|계단|옥상|관리실|경비실)|공용부분[^.]{0,8}(?:매각\s*제외|소유권|취득\s*불가)/, /불법전용/];
+    var p9 = [];
+    Q3_OPTS.r9.forEach(function (t, k) { if (nine[k].test(f.all)) p9.push(t); });
+    var s9 = p9.length ? 'o' : 'x';
 
     var rights = f.reg + ' · ' + f.cond;
     var rightPick = function (t) {
@@ -22608,11 +22642,6 @@ function removeBatchCase(uid, ev) {
     };
     var p1 = Q3_OPTS.r1a.concat(Q3_OPTS.r1b).filter(rightPick);
     var p4 = s4 === 'o' ? ['공유지분'] : [];
-    var p9 = [];
-    if (s9 === 'o') {
-      var nine = [/행정재산/, /사립학교/, /복지·의료법인|법인\s*기본재산/, /공용부분/, /불법전용/];
-      Q3_OPTS.r9.forEach(function (t, k) { if (nine[k].test(f.all)) p9.push(t); });
-    }
     var hot2 = (exclN || f.daeUnreg) ? ['기타'] : [];
     var hot3 = (exclN || tokOnly) ? ['기타'] : [];
 
@@ -22623,8 +22652,8 @@ function removeBatchCase(uid, ev) {
         opts: [Q3_OPTS.yn], picks: [],
         sub: [{ pre: '선순위(', opts: Q3_OPTS.r1a, post: true, picks: p1 }, { opts: Q3_OPTS.r1b, picks: p1 }]
       },
-      { q: '건물과 토지를 모두 낙찰받지 못하나요?', st: s2, opts: [Q3_OPTS.yn, Q3_OPTS.r2], hot: hot2, info: '매각 대상' },
-      { q: '낙찰받은 건물이 철거될 위험 등이 있나요?', st: s3, opts: [Q3_OPTS.yn, Q3_OPTS.r3], hot: hot3, info: '매각물건명세서 비고' },
+      { q: '건물과 토지를 모두 낙찰받지 못하나요?', st: s2, opts: [Q3_OPTS.yn, Q3_OPTS.r2], hot: hot2, picks: hot2, info: '매각 대상' },
+      { q: '낙찰받은 건물이 철거될 위험 등이 있나요?', st: s3, opts: [Q3_OPTS.yn, Q3_OPTS.r3], hot: hot3, picks: hot3, info: '매각물건명세서 비고' },
       { q: '부동산의 전체가 아닌 일부 지분만 낙찰받나요?', st: s4, opts: [Q3_OPTS.yn, Q3_OPTS.r4], picks: p4, info: '등기부등본' },
       { q: '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 안 되나요?', st: s5, opts: [Q3_OPTS.yn], info: '입찰자 본인 자격' },
       { q: '농지취득자격증명원이 필요한가요?', st: s6, opts: [Q3_OPTS.yn], info: '매각조건' },
@@ -22704,8 +22733,11 @@ function removeBatchCase(uid, ev) {
 
   function bodyQ3(c) {
     var list = q3Items(c || {});
-    var out = '<div class="v18-q3top"><span class="v18-q3cnt">' + q3CountHtml(q3Tally(list)) + '</span>' +
-      '<span class="v18-q3leg">O 해당 있음(위험) · X 해당 없음(안전) · – 서류로 판단 불가</span></div>';
+    var out = '<div class="v18-q3top"><span class="v18-q3leg">' +
+      '<span class="v18-lgi yn"><i class="v18-cbx">✓</i><b>예</b> = 해당 있음(위험)</span>' +
+      '<span class="v18-lgi no"><i class="v18-cbx">✓</i><b>아니요</b> = 해당 없음(안전)</span>' +
+      '<span class="v18-lgi na"><i class="v18-cbx dash"></i><b>가로줄</b> = 서류로 판단 불가</span>' +
+      '</span></div>';
     out += '<ol class="v18-q3">';
     list.forEach(function (x, i) {
       out += '<li class="st-' + x.st + '" data-n="' + (i + 1) + '">' +
@@ -22738,6 +22770,55 @@ function removeBatchCase(uid, ev) {
   }
 
 
+  function hasNeg16(s, idx, len) {
+    var tail = String(s || '').slice(idx + len, idx + len + 18);
+    return /^\s*(?:물건\s*)?[:：]?\s*(?:0\s*건\s*)?(?:없음|없다|없습니다|해당\s*없)/.test(tail);
+  }
+  function scanHits16(t, re, max) {
+    var out = [], m;
+    while ((m = re.exec(t))) {
+      if (hasNeg16(t, m.index, m[0].length)) continue;
+      var pre = String(t.slice(Math.max(0, m.index - 28), m.index));
+      var cut = Math.max(pre.lastIndexOf('·'), pre.lastIndexOf('|'), pre.lastIndexOf('. '), pre.lastIndexOf('] '));
+      if (cut >= 0) pre = pre.slice(cut + 1);
+      out.push(String(pre + m[0] + t.slice(m.index + m[0].length, m.index + m[0].length + 14)).replace(/\s+/g, ' ').trim());
+      if (out.length >= (max || 3)) break;
+    }
+    return out;
+  }
+  function docText16(c) {
+    var k = c.checks || {};
+    return [String(k.reg || ''), String(k.offReg || ''), String(k.cond || ''), String(k.excl || ''), String(c.shareNote || ''), String(c.opinion || ''), String(c.survey || ''), String(c.rawSurvey || ''), String(c.rawNote || '')].join(' | ');
+  }
+  function exclAll16(c) {
+    var out = [];
+    (c.exclItems || []).forEach(function (x) {
+      x = x || {};
+      out.push({ item: String(x.item || '매각 제외 물건'), status: String(x.status || x.sale || '제외'), own: String(x.own || '불가'), note: String(x.note || '') });
+    });
+    (c.extraItems || []).forEach(function (x) {
+      x = x || {};
+      var s = String(x.sale || '') + ' ' + String(x.own || '');
+      if (/매각\s*제외|매각에서\s*제외|입찰\s*외|입찰외|취득\s*불가/.test(s)) {
+        out.push({ item: String(x.item || '제시외 물건'), status: String(x.sale || '매각 제외'), own: String(x.own || '취득 불가'), note: String(x.note || '') });
+      }
+    });
+    return out;
+  }
+  function unregExtra16(c) {
+    var out = [];
+    (c.extraItems || []).forEach(function (x) {
+      x = x || {};
+      if (/매각\s*포함/.test(String(x.sale || ''))) {
+        out.push({ item: String(x.item || '제시외 건물'), sub: '제시외 건물 · 매각 포함 (등기 안 됨)', reg: '안 됨', own: '가능', action: String(x.note || '보존등기 후 소유권 취득 확인') });
+      }
+    });
+    return out;
+  }
+  function unregAll16(c) { return (c.unregItems || []).concat(unregExtra16(c)); }
+  function noownTextHits16(c) { return scanHits16(docText16(c), /(?:매각\s*제외|매각에서\s*제외|입찰\s*외|입찰외|취득\s*불가)/g, 3); }
+  function unregTextHits16(c) { return scanHits16(docText16(c), /(?:대지권\s*미등기|대지권미등기|토지\s*별도등기|별도등기|미등기)/g, 3); }
+
   function items16(c) {
     var chk = c.checks || {};
     var off = String(chk.offReg || ''), reg = String(chk.reg || ''), cond = String(chk.cond || '');
@@ -22752,8 +22833,8 @@ function removeBatchCase(uid, ev) {
     var g3 = q3Grade(q3Items(c));
     var g4 = dae.length ? 'r'
       : ((has(c.occ, /불명|미상/) || ten.some(function (t) { return has(t.judge, /확인 필요/); })) ? 'y' : 'g');
-    var g5 = ((c.unregItems && c.unregItems.length) || has(cond + off, /미등기|대지권 미등기/)) ? 'y' : 'g';
-    var g6 = excl.length ? 'v' : 'g';
+    var g5 = (unregAll16(c).length || unregTextHits16(c).length) ? 'y' : 'g';
+    var g6 = (exclAll16(c).length || noownTextHits16(c).length) ? 'v' : 'g';
     var g7 = q1[9].st === 'o' ? 'r' : 'g';
 
     return [
@@ -22827,6 +22908,17 @@ function removeBatchCase(uid, ev) {
     return { hit: true };
   }
 
+  var BID_TIME16 = '10:00 시작 ~ 11:10 마감';
+  function bidTime16(c) {
+    var st = String((c && (c.bidStart || c.bidTimeStart)) || '').trim();
+    var en = String((c && (c.bidEnd || c.bidTimeEnd)) || '').trim();
+    if (!st || !en) {
+      var m = String((c && c.bidTime) || BID_TIME16).match(/(\d{1,2}:\d{2})[^~]*~\s*(\d{1,2}:\d{2})/);
+      if (m) { st = st || m[1]; en = en || m[2]; }
+    }
+    return (st && en) ? { start: st, end: en } : null;
+  }
+
   function pinRows(c) {
     var s = sit(c), m = met(c), b = bas(c), d = dep(c);
     var h = hdrRow(c);
@@ -22840,11 +22932,14 @@ function removeBatchCase(uid, ev) {
       cellK('최저매각가') + cellV('<span class="fm">' + WON(c.minPrice) + '</span>' +
         '<span class="sm">(' + (s.fail || 0) + '회 유찰 / ' + pctOf(c) + '%)</span>');
     var rb = rebidInfo16(c).hit;
-    h += cellK('입찰일', rb ? 'v16-rebidrow' : '') + cellV(wd(c.bidDate), rb ? 'v16-rebidrow' : '') +
-      cellK('입찰보증금', rb ? 'v16-rebidrow' : '') +
+    var bt = bidTime16(c);
+    var bcls = 'v16-bidred' + (rb ? ' v16-rebidrow' : '');
+    h += cellK('입찰일', bcls) +
+      cellV(wd(c.bidDate) + (bt ? '<span class="v16-bidtime"><span>' + ESC(bt.start) + ' 시작</span><span>' + ESC(bt.end) + ' 마감</span></span>' : ''), bcls) +
+      cellK('입찰보증금', bcls) +
       cellV(WON(d.amt) + '<span class="sm">(최저매각가의 ' + ESC(d.pct || '10%') + ')</span>' +
         (rb ? '<span class="v16-rebidline">재매각 사건으로 입찰보증금이 최저매각가의 20%(또는 30%)일 수 있습니다</span>' : ''),
-        rb ? 'v16-rebidcell' : '');
+        'v16-bidred' + (rb ? ' v16-rebidcell' : ''));
     return h;
   }
 
@@ -23212,9 +23307,31 @@ function removeBatchCase(uid, ev) {
     return { amt: ver[1][band] || ver[1]['그 밖'], since: ver[0] };
   }
 
+  function frDot16(s) { var d = pd(s); return d ? (d.y + '.' + ('0' + d.m).slice(-2) + '.' + ('0' + d.d).slice(-2)) : ''; }
+  function firstRightList16(c) {
+    var out = [];
+    var push = function (s) { var t = frDot16(s); if (t && out.indexOf(t) < 0) out.push(t); };
+    if (!c) return out;
+    [c.firstRight, c.firstRight2, c.firstRight3, c.firstRightLand, c.firstRightBuild, c.landFirstRight, c.buildFirstRight,
+      (c.v15doc && c.v15doc.firstRight), (c.v15doc && c.v15doc.firstRight2)].forEach(push);
+    var base = frDot16(c.firstRight || (c.v15doc && c.v15doc.firstRight));
+    if (base) {
+      var reg = String((c.checks && c.checks.reg) || '');
+      var m = reg.match(/말소기준\s*([^)]*)/);
+      var regL = [];
+      if (m) (m[1].match(/\d{4}\s*[.\-]\s*\d{1,2}\s*[.\-]\s*\d{1,2}/g) || []).forEach(function (x) { var t = frDot16(x); if (t) regL.push(t); });
+      if (regL.indexOf(base) >= 0) regL.forEach(push);
+    }
+    out.sort();
+    return out;
+  }
+  function firstRight16(c) {
+    var l = firstRightList16(c);
+    return l.length ? l[0] : '';
+  }
   function tenCritHtml(c) {
     var addr = (c && c.addr) || '';
-    var first = (c && (c.firstRight || (c.v15doc && c.v15doc.firstRight))) || '';
+    var first = firstRight16(c) || (c && (c.firstRight || (c.v15doc && c.v15doc.firstRight))) || '';
     var hasAddr = !!String(addr).trim();
     var hasDate = !!pd(first);
     var house = (hasAddr && hasDate) ? tenRlLookup(addr, first, '주택') : null;
@@ -23239,17 +23356,28 @@ function removeBatchCase(uid, ev) {
   }
   function tenHrHtml() { return '<div class="v16-tenhr" role="separator"></div>'; }
   function tenDatesHtml(c) {
-    var first = c.firstRight || (c.v15doc && c.v15doc.firstRight) || '';
+    var first = firstRight16(c) || c.firstRight || (c.v15doc && c.v15doc.firstRight) || '';
+    var flist = firstRightList16(c);
+    if (!flist.length) flist = [first];
     var start = c.startDate || c.openDate || (c.v15doc && c.v15doc.startDate) || '';
     var end = c.endDate || (c.v15doc && c.v15doc.divEnd) || '';
+    var fTxt = flist.length > 1 ? flist.map(function (x) { return '<i class="v16-fr16">' + ESC(x) + '</i>'; }).join('<span class="v16-frsep"> · </span>') : ESC(tenDot(first));
     return '<div class="v16-tendates"><div class="unit">(단위:만원)</div>' +
-      '<div class="v16-dc d4"><div class="v16-dk">*최선순위설정일</div><div class="v16-dv">' + tenDot(first) + '</div></div>' +
+      '<div class="v16-dc d4"><div class="v16-dk">*최선순위설정일</div><div class="v16-dv' + (flist.length > 1 ? ' v16-dv2' : '') + '" title="' + (flist.length > 1 ? '건물·토지 최선순위설정일이 두 개라 나란히 표시하고, 법령·최우선변제 판단은 앞선 날짜(' + flist[0] + ') 기준으로 합니다' : '') + '">' + fTxt + '</div>' + (flist.length > 1 ? '<div class="v16-dsub">앞선 날짜 기준</div>' : '') + '</div>' +
       '<div class="v16-dc d5"><div class="v16-dk">*경매개시일</div><div class="v16-dv">' + tenDot(start) + '</div></div>' +
       '<div class="v16-dc d6"><div class="v16-dk">*배당요구종기일</div><div class="v16-dv">' + tenDot(end) + '</div></div></div>';
   }
 
   function tenWbr(s) { return ESC(String(s || '')).replace(/\)/g, ')<wbr>'); }
 
+  function tenSrc16(sv) {
+    var s = (Object.prototype.toString.call(sv) === '[object Array]') ? sv.join('/') : String(sv == null ? '' : sv);
+    s = s.trim();
+    if (s.indexOf('/') >= 0) return s;
+    var t = s.replace(/^[-–—\s]+/, '').replace(/\s+/g, '');
+    if (t === '현황' || t === '현황조사' || t === '-현황') return '현황조사';
+    return s;
+  }
   function tenPerson(t, fr, end) {
     var nm = String((t && t.name) || '').trim();
     var room = String((t && (t.room || t.area)) || '').trim();
@@ -23270,7 +23398,7 @@ function removeBatchCase(uid, ev) {
     }
     var src = '';
     var sv = t && (t.src || t.tags);
-    if (sv) src = (Object.prototype.toString.call(sv) === '[object Array]') ? sv.join('/') : String(sv);
+    if (sv) src = tenSrc16(sv);
 
     var d1 = wonOf(t && t.dep), d2 = wonOf(t && t.dep2);
     var depLines = [], depMax = null;
@@ -23374,7 +23502,7 @@ function removeBatchCase(uid, ev) {
       '<td class="dt' + c + '" data-l="배당요구신청일">-</td>';
   }
   function tenTableHtml(c, info, all) {
-    var fr = pd(c.firstRight || (c.v15doc && c.v15doc.firstRight));
+    var fr = pd(firstRight16(c) || c.firstRight || (c.v15doc && c.v15doc.firstRight));
     var end = pd(c.endDate || (c.v15doc && c.v15doc.divEnd));
     var ppl = (info.sorted || []).map(function (t) { return tenPerson(t, fr, end); });
     var rows = all ? ppl : ppl.slice(0, 3);
@@ -23466,8 +23594,7 @@ function removeBatchCase(uid, ev) {
         '<p class="v16-lead take">- 낙찰자가 떠안지않는, 총 임차보증금은 <b>' + money(info.sumNo.dep) +
         '</b> (임차인 ' + info.no.length + '명)입니다.</p>';
     } else if (info.caseNo === 5) {
-      out += '<p class="v16-lead strong">충분히 있을 수 있습니다. 경매부동산에는 임차인 등이 있는 것으로 보이나 ' +
-        '법원에서도 정확히 파악이 안 된 상태이니 현장방문, 전입세대열람 등을 통하여 꼭 확인을 해보셔야 합니다.</p>';
+      out += '';
     } else if (info.caseNo === 6) {
       out += '<p class="v16-lead">대항력 있는 임차인이지만 확정일자와 배당요구가 있어, 경매 배당에서 임차보증금 전액을 ' +
         '배당받을 것으로 예상됩니다. 실제 배당 결과에 따라 낙찰자가 떠안는 금액이 달라질 수 있습니다.</p>';
@@ -23476,14 +23603,36 @@ function removeBatchCase(uid, ev) {
     return out;
   }
   
+  function occSurveyPart16(txt) {
+    var t = String(txt || '').replace(/\s+/g, ' ').replace(/^\[[^\]]*\]\s*/, '').trim();
+    var m = t.match(/(?:^|\s)(?:1\.\s*)?점유\s*관계[^:：]*[:：]\s*(.+?)(?=\s*(?:2\.|3\.|\s기타\s현황|$))/);
+    if (m && m[1]) return m[1].replace(/^[\s\-–:]+|[\s.]+$/g, '').trim();
+    return '';
+  }
+  function occLines16(c) {
+    c = c || {};
+    var txt = String(c.rawSurvey || c.survey || '').replace(/\s+/g, ' ').trim();
+    var ten = (c.tenants || []).filter(function (x) { return !!x; }).length;
+    var occ = String(c.occ || c.v15occ || '').trim();
+    var part = occSurveyPart16(txt);
+    var self = /임대차\s*없이|임대차\s*없|소유자[^.]{0,30}(?:거주|점유|이용|사용)|소유자\s*점유|소유자\(가족\)|소유자가\s*거주|소유자\s*본인/.test(txt) || occ === '소유자거주';
+    var unclear = /폐문|공실|비어\s*있|비어있|불명|확인\s*필요/.test(txt) || /공실|불명|점유불명/.test(occ);
+    var third = /제\s*3\s*자|공유자[^.]{0,10}(?:점유|거주)|타인[^.]{0,10}(?:점유|거주|사용)/.test(txt);
+    if (ten > 0 && self && !unclear && !third) return { l1: '점유: 소유자 또는 채무자 본인이 점유하고 있음', l2: '임차인 ' + ten + '명 (②번 참조)' };
+    if (ten > 0 && !self && !unclear && !third) return { l1: '점유: 임차인이 점유', l2: '임차인 ' + ten + '명 (②번 참조)' };
+    if (ten === 0 && self && !unclear) return { l1: '점유: 소유자 또는 채무자 본인이 점유하고 있음 — 임대차 없음', l2: '' };
+    var raw = part;
+    if (!raw) raw = /공실/.test(occ) ? '공실로 추정 (현장 확인 필요)' : (/점유불명|폐문/.test(occ) ? '점유자 확인 불명 (폐문 등)' : '현황조사서에 점유 형태가 명확히 적혀 있지 않아 확인이 필요합니다');
+    return { l1: '점유: ' + raw, l2: '' };
+  }
+
   function bodyOcc(c) {
-    var s = window.v22SurveyLines ? window.v22SurveyLines(c) : ['점유: 현황조사서 확인 필요', ''];
+    var o = occLines16(c || {});
     var out = '<div class="v22-occ">' +
-      '<p class="v16-lead"><b>' + ESC(s[0]) + '</b></p>' +
-      (s[1] ? '<p class="v16-lead">' + ESC(s[1]) + '</p>' : '') +
+      '<p class="v16-lead v16-occ1"><b>' + ESC(o.l1) + '</b></p>' +
+      (o.l2 ? '<p class="v16-lead v16-occ2"><b>' + ESC(o.l2) + '</b></p>' : '') +
       '</div>' +
-      '<div class="v22-act-row"><button type="button" class="btn sm v22-survey-btn" onclick="v22SurveyOpen()">📄 현황조사서 원문 보기</button></div>' +
-      '<p class="v16-note">※ 현장 조사는 조사 시점의 상황입니다. 명도 비용·기간은 점유 형태에 따라 달라지므로 입찰 전 현장 확인과 인도명령 가능성 검토가 필요합니다.</p>';
+      '<div class="v22-act-row"><button type="button" class="btn sm v22-survey-btn" onclick="v22SurveyOpen()">📄 현황조사서 원문 보기</button></div>';
     return out;
   }
   function uc52AreaNum(x) {
@@ -23494,7 +23643,7 @@ function removeBatchCase(uid, ev) {
     return m ? Number(m[0]) : null;
   }
   function uc52Rows(c, kind) {
-    var L = kind === 'unreg' ? (c.unregItems || []) : (c.exclItems || []);
+    var L = kind === 'unreg' ? unregAll16(c) : exclAll16(c);
     return L.map(function (x, i) { return { x: x || {}, i: i }; }).sort(function (a, b) {
       var aa = uc52AreaNum(a.x), ba = uc52AreaNum(b.x);
       if (aa === null && ba === null) return a.i - b.i;
@@ -23600,7 +23749,7 @@ function removeBatchCase(uid, ev) {
     if (cl) { try { cl.focus(); } catch (e) { } }
   };
   function bodyUnreg(c) {
-    var U = c.unregItems || [];
+    var U = unregAll16(c);
     if (U.length) {
       var rows = uc52Rows(c, 'unreg'), n = rows.length;
       var hasD = false, hasB = false;
@@ -23609,16 +23758,19 @@ function removeBatchCase(uid, ev) {
       return '<p class="uc52-st">' + ESC(st) + '</p>' + uc52Table(c, 'unreg', false) + uc52Btns(c, 'unreg');
     }
     var cond = String((c.checks && c.checks.cond) || ''), off = String((c.checks && c.checks.offReg) || '');
-    var hit = has(cond + off, /미등기|별도등기|대지권 미등기/);
-    var out = hit
-      ? '<p class="v16-lead">매각물건명세서·등기부에서 <b>미등기 또는 별도등기</b> 사항이 확인됩니다. 낙찰 후 소유권 범위가 달라질 수 있습니다.</p>'
-      : '<p class="v16-lead">등기부·매각물건명세서상 <b>아직 등기가 안 된 물건은 확인되지 않았습니다.</b></p>';
-    out += '<p class="v16-note">※ 건물만 매각·대지권 미등기·토지 별도등기는 등기부등본으로 최종 확인이 필요합니다.</p>';
-    return out;
+    var hits = unregTextHits16(c);
+    if (hits.length) {
+      return '<p class="v16-lead">매각물건명세서·등기부·의견서에 <b>미등기 또는 별도등기</b> 문구가 있습니다. ' + ESC(hits[0]) + '</p>';
+    }
+    return '<p class="v16-lead">등기부·매각물건명세서상 <b>아직 등기가 안 된 물건은 없습니다.</b></p>';
   }
   function bodyNoown(c) {
-    var X = c.exclItems || [];
-    if (!X.length) return '<p class="v16-lead">낙찰을 받아도 소유권이 넘어가지 않는 물건(<b>매각 제외</b> 물건)은 확인되지 않았습니다.</p>';
+    var X = exclAll16(c);
+    if (!X.length) {
+      var hits = noownTextHits16(c);
+      if (hits.length) return '<p class="v16-lead">매각물건명세서·현황조사서 등에 <b>매각 제외(취득 불가)</b> 문구가 있습니다. ' + ESC(hits[0]) + '</p>';
+      return '<p class="v16-lead">낙찰을 받아도 소유권이 넘어가지 않는 물건(<b>매각 제외</b> 물건)은 없습니다.</p>';
+    }
     var rows = uc52Rows(c, 'excl'), n = rows.length;
     return uc52Table(c, 'excl', false) + uc52Btns(c, 'excl');
   }
@@ -23628,20 +23780,17 @@ function removeBatchCase(uid, ev) {
     var src = String(chk.cond || '') + ' ' + String(chk.offReg || '');
     var BTN = '<button type="button" class="v22-inline-btn v22-bldg-btn" onclick="openBuildingLedger()">📄 건축물대장 보기</button>';
     var tail = '단, 건축물대장 등재 전 불법증축이 있을 수 있으므로 현장 확인이 필요합니다.';
-    var one, note;
     if (c.violation) {
-      one = '<span>건축물대장상 위반건축물로 등재되어 있습니다. (' + ESC(c.violation) + ')</span> ' + BTN;
-      note = '※ 이행강제금·원상복구 명령이 나올 수 있고, 대출·보험·매각에 제한이 생길 수 있으므로 관할 구청 건축과에 확인해 보셔야 합니다.';
-    } else if (has(src, /위반건축물|무단\s*증축|불법\s*증축/)) {
-      one = '<span>건축물대장상 위반건축물로 등재되어 있습니다.</span> ' + BTN;
-      note = '※ 매각물건명세서·건축물대장에 위반건축물 기재가 확인됩니다. 관할 구청 건축과에서 원상복구·이행강제금 여부를 확인해 보셔야 합니다.';
-    } else {
-      
-      one = '<span>건축물대장상 위반건축물 표기는 없습니다.</span> ' + BTN + ' <span>' + tail + '</span>';
-      note = '※ 건축물대장 열람으로 최종 확인해 보시고, 현장에서 대장에 없는 증축 부분이 보이면 알려 주세요.';
+      return '<p class="v16-lead v22-inline-lead"><span>건축물대장상 위반건축물로 등재되어 있습니다. (' + ESC(c.violation) + ')</span> ' + BTN + '</p>' +
+        '<p class="v16-note">※ 이행강제금·원상복구 명령이 나올 수 있고, 대출·보험·매각에 제한이 생길 수 있으므로 관할 구청 건축과에 확인해 보셔야 합니다.</p>';
     }
-    return '<p class="v16-lead v22-inline-lead">' + one + '</p>' +
-      '<p class="v16-note">' + note + '</p>';
+    if (has(src, /위반건축물|무단\s*증축|불법\s*증축/)) {
+      return '<p class="v16-lead v22-inline-lead"><span>건축물대장상 위반건축물로 등재되어 있습니다.</span> ' + BTN + '</p>' +
+        '<p class="v16-note">※ 매각물건명세서·건축물대장에 위반건축물 기재가 확인됩니다. 관할 구청 건축과에서 원상복구·이행강제금 여부를 확인해 보셔야 합니다.</p>';
+    }
+    return '<p class="v16-lead v22-inline-lead"><span>건축물대장상 위반건축물 표기는 없습니다.</span></p>' +
+      '<p class="v16-note v16-violtail">※ ' + tail + '</p>' +
+      '<div class="v22-act-row v16-violbtn">' + BTN + '</div>';
   }
 
   function body16(it, c) {
@@ -23918,6 +24067,7 @@ function removeBatchCase(uid, ev) {
     v16SimSetText('sim-profit2', hasBid ? v16SimFmt(r.profit) : D);
     v16SimSetText('sim-roi', v16SimRoiTxt(r.roi));
     v16SimSetText('sim-profcap', '② 예상수익 (' + v16SimPLabel(s.period) + ' 이자 반영)');
+    v16SimSetText('sim-int-label', '대출이자 (' + v16SimPLabel(s.period) + ' 기준)');
     [3, 6, 12].forEach(function (per) {
       var pr = per === 3 ? r.p3 : per === 6 ? r.p6 : r.p12;
       v16SimSetText('sim-roi-' + per, pr.roi == null ? D : v16SimP1(pr.roi) + '%');
@@ -24060,7 +24210,7 @@ function removeBatchCase(uid, ev) {
     }
     var badge = opt.def ? '<span class="v16sim-badge" id="sim-badge-' + f + '"' + (has ? '' : ' style="display:none"') + '>' + simBadge16(opt.red ? 'tax' : 'def', opt.bub, label + ' 기본값 안내') + '</span>' : '';
     var pct = opt.nopct ? '' :
-      '<span class="v16sim-pct"><input type="text" inputmode="decimal" class="v16sim-in" id="sim-' + f + '-p" value="' + pctv + '" placeholder="%" aria-label="' + label + (f === 'tax' ? ' 세율' : ' 비율') + '" data-k="pct" oninput="v16SimPct(\'' + f + '\', this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span></span>';
+      '<span class="v16sim-pct"><input type="text" inputmode="decimal" class="v16sim-in" id="sim-' + f + '-p" value="' + pctv + '" aria-label="' + label + (f === 'tax' ? ' 세율' : ' 비율') + '" data-k="pct" oninput="v16SimPct(\'' + f + '\', this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span></span>';
     return '<div class="v16sim-row" data-f="' + f + '">' +
       '<span class="v16sim-k"><span class="v16sim-bul">⊖</span> <span class="v16sim-kl">' + label + '</span>' + badge + '</span>' +
       '<span class="v16sim-amt"><input type="text" inputmode="numeric" class="v16sim-in' + (opt.def && has ? ' is-def' : '') + '" id="sim-' + f + '" value="' + (has ? v16SimFmt(v) : '') + '" placeholder="금액" aria-label="' + label + '" oninput="v16SimAmt(\'' + f + '\', this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">원</span></span>' +
@@ -24096,7 +24246,7 @@ function removeBatchCase(uid, ev) {
           simRow16('deliv', '인도비용', d, c, { nopct: true }) +
           simRow16('repair', '수리비(인테리어)', d, c, { nopct: true }) +
           '<div class="v16sim-row" data-f="int">' +
-            '<span class="v16sim-k"><span class="v16sim-bul">⊖</span> <span class="v16sim-kl">대출이자 (1년 기준)</span></span>' +
+            '<span class="v16sim-k"><span class="v16sim-bul">⊖</span> <span class="v16sim-kl" id="sim-int-label">대출이자 (1년 기준)</span></span>' +
             '<span class="v16sim-amt v16sim-out"><b id="sim-int">' + D + '</b><span class="v16sim-u">원</span></span>' +
           '</div>' +
           simRow16('comm', '부동산중개수수료', d, c, {}) +
@@ -24124,12 +24274,12 @@ function removeBatchCase(uid, ev) {
             '<div class="v16sim-lrow">' +
               '<span class="v16sim-lk">① 대출금액</span>' +
               '<span class="v16sim-amt"><input type="text" inputmode="numeric" class="v16sim-in" id="sim-loan" value="" placeholder="금액" aria-label="대출금액" oninput="v16SimLoan(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">원</span></span>' +
-              '<span class="v16sim-pct"><span class="v16sim-par">(</span><input type="text" inputmode="decimal" class="v16sim-in" id="sim-loan-p" value="" placeholder="%" aria-label="대출금액 비율(입찰가 대비)" title="입찰가(낙찰가) 대비 비율" data-k="pct" oninput="v16SimLoanPct(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span><span class="v16sim-par">)</span></span>' +
+              '<span class="v16sim-pct"><span class="v16sim-par">(</span><input type="text" inputmode="decimal" class="v16sim-in" id="sim-loan-p" value="" aria-label="대출금액 비율(입찰가 대비)" title="입찰가(낙찰가) 대비 비율" data-k="pct" oninput="v16SimLoanPct(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span><span class="v16sim-par">)</span></span>' +
             '</div>' +
             '<div class="v16sim-lrow">' +
               '<span class="v16sim-lk">② 연이율</span>' +
               '<span class="v16sim-amt"></span>' +
-              '<span class="v16sim-pct"><input type="text" inputmode="decimal" class="v16sim-in" id="sim-rate" value="" placeholder="%" aria-label="연이율" data-k="pct" oninput="v16SimRate(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span></span>' +
+              '<span class="v16sim-pct"><input type="text" inputmode="decimal" class="v16sim-in" id="sim-rate" value="" aria-label="연이율" data-k="pct" oninput="v16SimRate(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span></span>' +
             '</div>' +
             '<div class="v16sim-lsep"></div>' +
             '<div class="v16sim-lrow v16sim-lout">' +
@@ -24401,7 +24551,7 @@ function removeBatchCase(uid, ev) {
             '<div class="ac-cta-s">답이 충분하지 않으셨다면 사무실로 바로 연결해 드립니다.</div>' +
             '<div class="ac-cta-btns">' +
               '<a class="ac-btn ac-btn-k" id="v16-ac-kakao" href="' + KAKAO_URL + '" target="_blank" rel="noopener">💬 카톡 오픈채팅 상담</a>' +
-              '<a class="ac-btn ac-btn-t" id="v16-ac-tel" href="tel:010-9414-9265">📞 사무실 바로 전화</a>' +
+              '<a class="ac-btn ac-btn-t" id="v16-ac-tel" href="tel:010-9414-9265">📞 전화 상담</a>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -27724,10 +27874,10 @@ function removeBatchCase(uid, ev) {
   "use strict";
   var A0 = 150, A1 = 390;
   var ZONES = [
-    { key: "safe", name: "안전", c1: "#00FF88", c2: "#9DFFD6", from: 150, to: 210 },
-    { key: "warn", name: "주의", c1: "#FFD600", c2: "#FFF08A", from: 210, to: 270 },
-    { key: "risk", name: "위험", c1: "#FF2A4B", c2: "#FF98AC", from: 270, to: 330 },
-    { key: "danger", name: "매우위험", c1: "#D946EF", c2: "#E879F9", from: 330, to: 390 }
+    { key: "safe", name: "안전", c1: "#0FA35C", c2: "#8FE8BF", from: 150, to: 210 },
+    { key: "warn", name: "주의", c1: "#C99200", c2: "#FFE28A", from: 210, to: 270 },
+    { key: "risk", name: "위험", c1: "#EF2B4B", c2: "#FFA8B5", from: 270, to: 330 },
+    { key: "danger", name: "매우위험", c1: "#BF2BD6", c2: "#E4A6F0", from: 330, to: 390 }
   ];
   var ZONE_LABEL_OFF = [12, 12, 4, 10];
   var GEN = 0, RO = null, LAYOUT = null;
@@ -27907,23 +28057,10 @@ function removeBatchCase(uid, ev) {
         c.restore();
       }
 
-      var fs = zoneSize();
-      c.font = "800 " + fs.toFixed(1) + "px 'Malgun Gothic','Noto Sans KR',sans-serif";
+      var fs = 0;
       c.lineJoin = "round";
-      for (var m = 0; m < ZONES.length; m++) {
-        var zm = ZONES[m];
-        var pl = pt(0.50, zm.from + ZONE_LABEL_OFF[m]);
-        c.save();
-        c.lineWidth = fs * 0.30;
-        c.strokeStyle = "rgba(3,6,10,0.62)";
-        c.strokeText(zm.name, pl[0], pl[1]);
-        c.fillStyle = zm.c1;
-        c.globalAlpha = 0.92;
-        c.shadowColor = zm.c1;
-        c.shadowBlur = Math.max(6, R * 0.09);
-        c.fillText(zm.name, pl[0], pl[1]);
-        c.restore();
-      }
+      var m = -1;
+      for (m = 0; m < 0; m++) { }
     }
 
     function drawHalo(i, tms) {
@@ -27980,6 +28117,29 @@ function removeBatchCase(uid, ev) {
       c.restore();
     }
 
+    function drawPct(pct) {
+      var zi = (curZone >= 0) ? curZone : gidx;
+      if (mode === "idle") zi = zoneAt(target);
+      var z = ZONES[zi];
+      var c = ctx;
+      var s = String(Math.round(pct)) + "%";
+      var fs = Math.max(22, Math.min(46, R * 0.48));
+      var py = CY - R * 0.30;
+      c.save();
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.font = "900 " + fs.toFixed(1) + "px 'Malgun Gothic','Noto Sans KR',system-ui,sans-serif";
+      c.lineJoin = "round";
+      c.lineWidth = fs * 0.2;
+      c.strokeStyle = "rgba(2,4,8,0.95)";
+      c.strokeText(s, CX, py);
+      c.fillStyle = "#ffffff";
+      c.shadowColor = z.c1;
+      c.shadowBlur = Math.max(10, R * 0.17);
+      c.fillText(s, CX, py);
+      c.restore();
+    }
+
     function drawNeedle() {
       var z = ZONES[curZone];
       var c = ctx;
@@ -27987,8 +28147,8 @@ function removeBatchCase(uid, ev) {
       var ux = Math.cos(rad), uy = Math.sin(rad);
       var px = -uy, py = ux;
       var L = R;
-      var rTip = L * 0.66, rTail = Math.min(L * 0.175, H * 0.2);
-      var hw = Math.min(L * 0.058, H * 0.055), tw = Math.min(L * 0.021, H * 0.02), sx = L * 0.14;
+      var rTip = L * 0.80, rTail = Math.min(L * 0.155, H * 0.17);
+      var hw = Math.min(L * 0.060, H * 0.058), tw = Math.min(L * 0.022, H * 0.022), sx = L * 0.115;
       var tx = CX + ux * rTip, ty = CY + uy * rTip;
       var ax = CX + ux * sx, ay = CY + uy * sx;
 
@@ -28000,30 +28160,34 @@ function removeBatchCase(uid, ev) {
       c.lineTo(CX - ux * rTail - px * tw, CY - uy * rTail - py * tw);
       c.lineTo(ax - px * hw, ay - py * hw);
       c.closePath();
-      c.fillStyle = z.c1;
+      c.lineJoin = "round";
+      c.lineWidth = Math.max(2.4, L * 0.05);
+      c.strokeStyle = "#ffffff";
       c.shadowColor = z.c1;
-      c.shadowBlur = Math.max(14, R * 0.2);
-      c.globalAlpha = 0.95;
-      c.fill();
-      c.globalAlpha = 1;
+      c.shadowBlur = Math.max(16, R * 0.22);
+      c.globalAlpha = 0.97;
+      c.stroke();
       c.shadowBlur = 0;
-      c.lineWidth = Math.max(1, L * 0.007);
+      c.globalAlpha = 1;
+      c.fillStyle = z.c1;
+      c.fill();
+      c.lineWidth = Math.max(1, L * 0.012);
       c.strokeStyle = z.c2;
-      c.globalAlpha = 0.85;
+      c.globalAlpha = 0.9;
       c.stroke();
 
       c.beginPath();
       c.moveTo(CX + ux * rTip * 0.99, CY + uy * rTip * 0.99);
-      c.lineTo(CX + ux * L * 0.21, CY + uy * L * 0.21);
-      c.lineWidth = Math.max(1.2, L * 0.011);
+      c.lineTo(CX + ux * L * 0.22, CY + uy * L * 0.22);
+      c.lineWidth = Math.max(1.6, L * 0.018);
       c.strokeStyle = "#ffffff";
-      c.globalAlpha = 0.55;
+      c.globalAlpha = 0.8;
       c.shadowColor = z.c2;
       c.shadowBlur = Math.max(8, R * 0.1);
       c.stroke();
       c.restore();
 
-      var HR = Math.max(7, Math.min(13, R * 0.115));
+      var HR = Math.max(8, Math.min(15, R * 0.13));
       c.save();
       var g = c.createRadialGradient(CX - HR * 0.2, CY - HR * 0.3, HR * 0.05, CX, CY, HR);
       g.addColorStop(0, "#2c3a4c");
@@ -28070,35 +28234,40 @@ function removeBatchCase(uid, ev) {
 
     function step(dt) {
       if (mode === "swing") {
-        var k = 64, zeta = 0.16;
-        var cdamp = 2 * zeta * Math.sqrt(k);
-        var acc = -k * (theta - target) - cdamp * vel;
-        vel += acc * dt;
-        theta += vel * dt;
-        if (theta > A1) { theta = A1; vel = -vel * 0.45; }
-        if (theta < A0) { theta = A0; vel = -vel * 0.45; }
         tSwing += dt;
-        var near = Math.abs(theta - target) < 14 && Math.abs(vel) < 55;
-        if ((tSwing > 2.35 && near) || tSwing > 3.15) {
+        var TS = 2.6, fq = 1.45;
+        var k = Math.min(1, tSwing / TS);
+        var amp = 120 * Math.pow(1 - k, 1.15);
+        var mid = 270 + (target - 270) * Math.min(1, k * 1.1);
+        theta = mid - amp * Math.cos(2 * Math.PI * fq * tSwing);
+        if (theta > A1) theta = A1;
+        if (theta < A0) theta = A0;
+        if (tSwing >= TS) {
+          theta = target;
           mode = "settle";
           settleT = 0;
         }
       } else if (mode === "settle") {
         settleT += dt;
-        theta += (target - theta) * Math.min(1, dt * 15);
-        vel = 0;
-        if (Math.abs(target - theta) < 0.35 || settleT > 0.5) {
-          theta = target;
+        var zi = zoneAt(target);
+        var zz = ZONES[zi];
+        var ampx = 12;
+        var ccx = Math.max(zz.from + 7 + ampx, Math.min(zz.to - 7 - ampx, target));
+        theta += (ccx - theta) * Math.min(1, dt * 14);
+        if (settleT > 0.34) {
           mode = "idle";
           idleT = 0;
         }
       } else {
         idleT += dt;
-        var zi = zoneAt(target);
-        var zz = ZONES[zi];
-        var w = 0.95 * Math.sin(idleT * 1.9) + 0.45 * Math.sin(idleT * 3.1 + 1.1);
-        var ang = target + w;
-        theta = Math.max(zz.from + 7, Math.min(zz.to - 7, ang));
+        var zi2 = zoneAt(target);
+        var zz2 = ZONES[zi2];
+        var amp2 = 12;
+        var cc2 = Math.max(zz2.from + 7 + amp2, Math.min(zz2.to - 7 - amp2, target));
+        var wv = 0.78 * Math.sin(idleT * 2.2) + 0.22 * Math.sin(idleT * 5.1 + 1.1);
+        theta = cc2 + amp2 * wv;
+        if (theta < zz2.from + 7) theta = zz2.from + 7;
+        if (theta > zz2.to - 7) theta = zz2.to - 7;
       }
     }
 
@@ -28120,11 +28289,9 @@ function removeBatchCase(uid, ev) {
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(baseCv, 0, 0, W, H);
       drawHalo(zi, ts);
+      var pct = Math.max(0, Math.min(100, (theta - A0) / (A1 - A0) * 100));
+      drawPct(pct);
       drawNeedle();
-
-      var pct;
-      if (mode === "idle") pct = scorePct;
-      else pct = Math.max(0, Math.min(100, (theta - A0) / (A1 - A0) * 100));
       zval.textContent = String(Math.round(pct));
       if (mark) mark.style.left = pct.toFixed(2) + "%";
 

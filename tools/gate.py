@@ -123,7 +123,7 @@ def load_dm(path):
     () => {
       const g = (n) => (typeof window[n] !== 'undefined') ? window[n] : null;
       const out = {};
-      ['RAW','RAW_D1','RAW_DAYS','QR_BY_CODE','V36_NOTICE','V36_TEL'].forEach(n => {
+      ['RAW','RAW_D1','RAW_DAYS','QR_BY_CODE','V36_NOTICE','V36_TEL','ARCHIVE_SEARCH'].forEach(n => {
         try { out[n] = g(n); } catch(e) { out[n] = null; }
       });
       out._body = document.body.innerText.slice(0, 20000);
@@ -140,6 +140,7 @@ def load_dm(path):
         groups.setdefault(k, []).extend(arr or [])
     return {"groups": groups, "qr": d.get("QR_BY_CODE") or {}, "body": d.get("_body") or "",
             "tel": d.get("V36_TEL"), "notice": d.get("V36_NOTICE"), "path": path,
+            "arch": d.get("ARCHIVE_SEARCH") or {},
             "items": (d.get("RAW") or []) + (d.get("RAW_D1") or []), "mode": "bid"}
 
 
@@ -1031,6 +1032,9 @@ def dm_rawCount(ctx):
         raw = json.load(open(path, encoding="utf-8"))
         raw_cnt = len(raw) if isinstance(raw, list) else len(raw.get("items") or [])
         dm_cnt = len(ctx["groups"].get(dt) or [])
+        if dm_cnt == 0:
+            # 6일 창 밖으로 밀려 영구 검색 색인(ARCHIVE_SEARCH)에만 남은 날짜도 대조한다.
+            dm_cnt = len((ctx.get("arch") or {}).get(dt) or [])
         if dm_cnt != raw_cnt:
             out.append((dt, "원본 덤프 %d건 vs DM %d건 불일치" % (raw_cnt, dm_cnt)))
     return out
@@ -1697,7 +1701,8 @@ def pre_printDone(ctx):
         const rows0 = document.querySelectorAll('#tbody tr[data-key]').length;
         const pm0 = document.querySelectorAll('#tbody .pmark').length;
         const todo0 = document.querySelectorAll('#tbody .pmark.todo').length;
-        need(rows0 === 920, '처음 목록 줄 수(' + rows0 + ')가 920이 아닙니다');
+        const metaCount0 = (typeof PRE_META !== 'undefined' && PRE_META.count) ? PRE_META.count : rows0;
+        need(rows0 === metaCount0, '처음 목록 줄 수(' + rows0 + ')가 전체 건수(' + metaCount0 + ')와 다릅니다');
         need(pm0 === rows0 && todo0 === rows0, '처음 목록의 인쇄 배지(🖨 인쇄/미인쇄)가 모든 줄(' + rows0 + ')에 붙지 않았습니다: 배지 ' + pm0 + ' · 미인쇄 ' + todo0);
         need(!!lsKey && lsKey !== 'DM_20261204_PRINTED', '인쇄 기록 저장 칸이 낙찰용과 분리되지 않았습니다: ' + lsKey);
         const d8 = (typeof preD8 === 'function') ? preD8 : (s => String(s || '').replace(/\./g, '-'));
@@ -1728,10 +1733,10 @@ def pre_printDone(ctx):
         await wait(2600);
         const nNot = document.querySelectorAll('#tbody tr[data-key]').length;
         need(nPr === 2, '「인쇄 완료한 건만」 필터 줄 수가 2가 아닙니다: ' + nPr);
-        need(nNot === 918, '「미인쇄건만 보기」 필터 줄 수가 918이 아닙니다: ' + nNot);
+        need(nNot === rows0 - 2, '「미인쇄건만 보기」 필터 줄 수가 ' + (rows0 - 2) + '이 아닙니다: ' + nNot);
         sel.value = ''; sel.dispatchEvent(new Event('change', {bubbles: true}));
         await wait(2200);
-        out.notes.push('인쇄 기록 — 저장 칸 ' + lsKey + ' · 12-15·11-18 칸에 따로 기록 · 배지 2줄 🖨 인쇄 · 미인쇄 920→'
+        out.notes.push('인쇄 기록 — 저장 칸 ' + lsKey + ' · 12-15·11-18 칸에 따로 기록 · 배지 2줄 🖨 인쇄 · 미인쇄 ' + rows0 + '→'
                        + after + ' · 「인쇄 완료한 건만」 ' + nPr + '줄 / 「미인쇄건만 보기」 ' + nNot + '줄 · 낙찰용 기록 칸 그대로');
       } catch(e){ out.fails.push('검사 중 오류: ' + (e && e.message ? e.message : e)); }
       return out;
@@ -1762,7 +1767,8 @@ def pre_sentBadge(ctx):
         const d8 = (typeof preD8 === 'function') ? preD8 : (s => String(s || '').replace(/\./g, '-'));
         const rows = [...document.querySelectorAll('#tbody tr[data-key]')];
         const sm = document.querySelectorAll('#tbody .sentmark');
-        need(sm.length === rows.length - 5, '지난 날짜 줄의 발송/미발송 글씨 수(' + sm.length + ')가 최신 날짜(12-16) 5줄을 뺀 ' + (rows.length - 5) + '와 다릅니다');
+        const latestN = ITEMS.filter(it => String(d8(it.openDate || it.gaesi || PRE_BASE)) === String(PRE_BASE)).length;
+        need(sm.length === rows.length - latestN, '지난 날짜 줄의 발송/미발송 글씨 수(' + sm.length + ')가 최신 날짜(' + PRE_BASE + ') ' + latestN + '줄을 뺀 ' + (rows.length - latestN) + '와 다릅니다');
         const bad = [];
         rows.forEach(tr => {
           const it = byKey(tr.getAttribute('data-key'));
@@ -1772,7 +1778,7 @@ def pre_sentBadge(ctx):
           if (String(d) === String(PRE_BASE) && has) bad.push(d + ' 있음');
           if (String(d) !== String(PRE_BASE) && !has) bad.push(d + ' 없음');
         });
-        need(!bad.length, '최신 날짜(12-16)·지난 날짜의 발송/미발송 글씨가 잘못 붙었습니다: ' + bad.slice(0, 4).join(', '));
+        need(!bad.length, '최신 날짜(' + PRE_BASE + ')·지난 날짜의 발송/미발송 글씨가 잘못 붙었습니다: ' + bad.slice(0, 4).join(', '));
         const texts = [...document.querySelectorAll('#tbody .sentmark')].map(e => e.textContent.trim());
         need(texts.length > 0 && texts.every(t => t === '발송' || t === '미발송'), '발송/미발송 글씨가 아닌 다른 글이 있습니다');
         const a = ITEMS.filter(it => d8(it.openDate) === '2026-12-15')[0];
@@ -1789,11 +1795,11 @@ def pre_sentBadge(ctx):
         const r15 = document.querySelectorAll('#tbody tr[data-key]').length;
         const s15 = document.querySelectorAll('#tbody .sentmark').length;
         need(r15 === 69 && s15 === 69, '2026-12-15 한 날짜 목록(' + r15 + '줄)에 발송/미발송 글씨가 ' + s15 + '개입니다');
-        v9ApplyDate('2026-12-16');
+        v9ApplyDate(String(PRE_BASE));
         await wait(1300);
         const s16 = document.querySelectorAll('#tbody .sentmark').length;
-        need(s16 === 0, '최신 날짜(2026-12-16) 목록에 발송/미발송 글씨가 ' + s16 + '개 붙었습니다');
-        out.notes.push('발송/미발송 글씨 — 전체 920줄 중 지난 날짜 915줄 표시 · 최신 12-16 5줄 없음 · 인쇄한 12-15 1줄 「발송」 · 12-15 목록 69줄 표시 · 12-16 목록 0개');
+        need(s16 === 0, '최신 날짜(' + PRE_BASE + ') 목록에 발송/미발송 글씨가 ' + s16 + '개 붙었습니다');
+        out.notes.push('발송/미발송 글씨 — 전체 ' + rows.length + '줄 중 지난 날짜 ' + (rows.length - latestN) + '줄 표시 · 최신 ' + PRE_BASE + ' ' + latestN + '줄 없음 · 인쇄한 12-15 1줄 「발송」 · 12-15 목록 69줄 표시 · ' + PRE_BASE + ' 목록 0개');
       } catch(e){ out.fails.push('검사 중 오류: ' + (e && e.message ? e.message : e)); }
       return out;
     }
@@ -1884,12 +1890,22 @@ def pre_tempRestore(ctx):
           saveTemp();
           const o = JSON.parse(localStorage.getItem('DM_20261213_V49_TEMP') || '{}');
           return {mode: o.mode, n: o.items ? o.items.length : 0, sel: o.items ? o.items.filter(x => x.sel).length : 0,
+                  total: (typeof PRE_META !== 'undefined' && PRE_META.count) ? PRE_META.count : ITEMS.length,
                   shadeLS: localStorage.getItem('DM_20261204_SHADE')};
         }""")
         if not (r.get("mode") == "pre" and r.get("sel") == 3):
             return [("전체", "임시 저장본이 제대로 만들어지지 않았습니다: %s" % r)]
-        pg.reload(wait_until="load")
-        pg.wait_for_timeout(3800)
+        pg.reload(wait_until="domcontentloaded", timeout=60000)
+        r2rows = 0
+        for _ in range(40):
+            pg.wait_for_timeout(500)
+            r2rows = pg.evaluate("() => document.querySelectorAll('#tbody tr[data-key]').length")
+            if r2rows == r.get("total"):
+                break
+        if r2rows != r.get("total"):
+            pg.wait_for_timeout(2000)
+        else:
+            pg.wait_for_timeout(1200)
         r2 = pg.evaluate("""() => ({
           items: ITEMS.length, sel: ITEMS.filter(x => x.sel).length,
           checked: document.querySelectorAll('#tbody input.cb:checked').length,
@@ -1898,9 +1914,10 @@ def pre_tempRestore(ctx):
           shadeRows: document.querySelectorAll('#tbody tr.shade').length,
           shade: ITEMS.filter(x => x.shade).length,
           all: (typeof V49_PRE !== 'undefined') ? !!V49_PRE.on : null,
+          metaCount: (typeof PRE_META !== 'undefined' && PRE_META.count) ? PRE_META.count : null,
           dateTxt: document.getElementById('bidDateTxt').textContent
         })""")
-        if not (r2.get("rows") == 920 and r2.get("sel") == 3 and r2.get("checked") >= 3):
+        if not (r2.get("rows") == (r2.get("metaCount") or 920) and r2.get("sel") == 3 and r2.get("checked") >= 3):
             out.append(("전체", "새로 열었을 때 체크한 3건이 되살아나지 않았습니다: 선택 %s · 체크칸 %s · 줄 %s"
                         % (r2.get("sel"), r2.get("checked"), r2.get("rows"))))
         if r2.get("over") != 1 or r2.get("shadeRows", 0) < 1:
@@ -1910,12 +1927,13 @@ def pre_tempRestore(ctx):
             out.append(("전체", "새로 여는 동안 오류가 났습니다: %s" % " / ".join(errs[:2])))
         pg.evaluate("""() => { const o = JSON.parse(localStorage.getItem('DM_20261213_V49_TEMP') || '{}'); o.mode = 'post'; localStorage.setItem('DM_20261213_V49_TEMP', JSON.stringify(o)); }""")
         errs.clear()
-        pg.reload(wait_until="load")
+        pg.reload(wait_until="domcontentloaded", timeout=60000)
         pg.wait_for_timeout(3500)
         r3 = pg.evaluate("""() => ({items: ITEMS.length, sel: ITEMS.filter(x => x.sel).length,
           over: document.querySelectorAll('#tbody td.acell .addrover').length,
+          metaCount: (typeof PRE_META !== 'undefined' && PRE_META.count) ? PRE_META.count : null,
           road0: String((ITEMS[0] || {}).road || '').length})""")
-        if not (r3.get("items") == 920 and r3.get("sel") == 0 and r3.get("over") == 0):
+        if not (r3.get("items") == (r3.get("metaCount") or 920) and r3.get("sel") == 0 and r3.get("over") == 0):
             out.append(("전체", "다른 조회 기준(낙찰용)이 저장한 내역을 되살렸습니다: 선택 %s · 빨간 표시 %s · 줄 %s"
                         % (r3.get("sel"), r3.get("over"), r3.get("items"))))
         if errs:
@@ -4739,19 +4757,36 @@ def search_ledDash(ctx):
             if abs(final - exp_deg) > 20:
                 out.append(("안착", "«%s» 목표(%.1f도·%s%%)가 아니라 %.1f도에 멈췄습니다" % (exp["name"], exp_deg, exp["pct"], final)))
             ztxt = pg.evaluate("() => [document.getElementById('v16led-zval') ? document.getElementById('v16led-zval').textContent : '', (window.__v16led && window.__v16led.pct) ? String(window.__v16led.pct()) : '', (document.getElementById('v16led-mark') || {style:{}}).style.left || '']")
-            if ztxt[0] != str(exp["pct"]):
-                out.append(("안착", "퍼센트 글씨가 «%s»인데 «%s»여야 합니다" % (ztxt[0], exp["pct"])))
+            lo_p = int(round((zfrom - 150) / 2.4))
+            hi_p = lo_p + 25
+            try:
+                zv_now = int(float(str(ztxt[0]).strip()))
+            except Exception:
+                zv_now = None
+            if zv_now is None or not (lo_p + 1 <= zv_now <= hi_p - 1):
+                out.append(("안착", "퍼센트 글씨가 «%s»인데 %d~%d%% 구간 안(등급 유지)이어야 합니다" % (ztxt[0], lo_p, hi_p)))
             if ztxt[1] != str(exp["pct"]):
                 out.append(("안착", "계기판 계산 점수가 «%s»인데 «%s»여야 합니다" % (ztxt[1], exp["pct"])))
-            if ztxt[2] != (str(exp["pct"]) + "%"):
-                out.append(("안착", "눈금 표시가 «%s»인데 «%s%%»여야 합니다" % (ztxt[2], exp["pct"])))
+            try:
+                mk_now = float(str(ztxt[2]).replace("%", "").strip())
+            except Exception:
+                mk_now = None
+            if mk_now is None or not (lo_p + 1 <= mk_now <= hi_p - 1):
+                out.append(("안착", "눈금 표시가 «%s»인데 %d~%d%% 구간 안이어야 합니다" % (ztxt[2], lo_p, hi_p)))
             if mode != "idle":
                 out.append(("안착", "3.8초가 지나도 자리를 잡지 못했습니다(상태 %s)" % mode))
             idle = []
+            idle_z = []
             for _i in range(50):
                 idle.append(pg.evaluate("window.__v16led.theta()"))
+                try:
+                    idle_z.append(int(pg.evaluate("document.getElementById('v16led-zval').textContent")))
+                except Exception:
+                    pass
                 pg.wait_for_timeout(16)
             amp = round(max(idle) - min(idle), 2)
+            if not idle_z or (max(idle_z) - min(idle_z)) < 3:
+                out.append(("미세 흔들림", "안착 뒤 퍼센트 숫자가 오르락내리락하지 않습니다(%s)" % (sorted(set(idle_z))[:8],)))
             if amp < 0.2:
                 out.append(("미세 흔들림", "안착 뒤 바늘이 움직이지 않습니다(폭 %s도)" % amp))
             if not all((zfrom + 7) <= v <= (zto - 7) for v in idle):
@@ -5146,7 +5181,7 @@ def _sim_default_probs(r):
         out.append(("입찰가 공란", "입찰가 칸에 placeholder(«금액»)가 없습니다: %s" % r.get("bidPh")))
     if "is-def" in (r.get("taxDefCls") or ""):
         out.append(("입찰가 공란", "입찰가가 공란일 때 취득세 등 칸이 «기본값(회색 is-def)»으로 표시됐습니다: %s" % r.get("taxDefCls")))
-    for k, want in {"taxPh": "금액", "taxpPh": "%"}.items():
+    for k, want in {"taxPh": "금액", "taxpPh": ""}.items():
         if r.get(k) != want:
             out.append(("입찰가 공란", "입찰가가 공란일 때 %s placeholder 가 «%s»이어야 하는데 «%s»입니다" % (k, want, r.get(k))))
     if "is-def" not in (r.get("saleDefCls") or ""):
@@ -6622,14 +6657,14 @@ _Q3_OPTS_EXP = [
 _Q3_SUB_EXP = {1: _Q3_R1, 9: _Q3_R9}
 _Q3_GRADE_LABEL = {'g': '안전', 'y': '주의', 'r': '위험', 'v': '매우위험'}
 _Q3_EXP = {
-    '2025타경22180': ('xoox-oxxo', 'r', {2: ['기타'], 3: ['기타']}, {}),
-    '2025타경514170': ('-oxxxxxxx', 'r', {2: ['기타']}, {}),
-    '2025타경5912(1)': ('-oxxxxxxx', 'r', {2: ['기타']}, {}),
-    '2025타경4212': ('-oxxxxxxx', 'r', {2: ['기타']}, {}),
-    '2024타경41234': ('oooo-oxxx', 'r', {2: ['기타']}, {4: ['공유지분']}),
+    '2025타경22180': ('xoox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경514170': ('-oxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
+    '2025타경5912(1)': ('-oxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
+    '2025타경4212': ('-oxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
+    '2024타경41234': ('oooo-oxxx', 'r', {2: ['기타']}, {4: ['공유지분'], 2: ['기타']}),
     '2025타경41795': ('-xxxxxxxx', 'y', {}, {}),
     '2025타경1970': ('xxxxxxxxx', 'g', {}, {}),
-    '2025타경102711': ('xooxxxxxx', 'r', {3: ['기타']}, {}),
+    '2025타경102711': ('xooxxxxxx', 'r', {3: ['기타']}, {3: ['기타']}),
     '2025타경1422': ('xoxxxxxxx', 'r', {}, {}),
     '2025타경22080': ('oxxxxxxxx', 'v', {}, {}),
     '2025타경8528': ('ooxxxxxxx', 'r', {}, {}),
@@ -6638,14 +6673,14 @@ _Q3_EXP = {
     '2025타경65030(1)': ('-xxxxxxxx', 'y', {}, {}),
     '2025타경38412': ('xxxoxxxxx', 'r', {}, {4: ['공유지분']}),
     '2025타경649': ('xxxoxxxxx', 'r', {}, {4: ['공유지분']}),
-    '2025타경1724': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
-    '2025타경1187': ('-oox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
-    '2025타경524': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
-    '2025타경52833': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
-    '2025타경30576': ('-oox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
-    '2025타경101970(1)': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
-    '2025타경510016': ('-oooxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {4: ['공유지분']}),
-    '2025타경10334': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {}),
+    '2025타경1724': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경1187': ('-oox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경524': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경52833': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경30576': ('-oox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경101970(1)': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경510016': ('-oooxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {4: ['공유지분'], 2: ['기타'], 3: ['기타']}),
+    '2025타경10334': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
 }
 _Q3_SUBPICKS = {
     '2025타경22080': ['가처분'],
@@ -6711,6 +6746,7 @@ _Q3_READ_JS = r"""() => {
       tt: txt(head.querySelector('.v16-tt')), ttCol: rgb(getComputedStyle(head.querySelector('.v16-tt')).color),
       gv: txt(gv), gvCol: rgb(getComputedStyle(gv).color),
       cnt: txt(cnt), cntColO: cntO ? rgb(getComputedStyle(cntO).color) : null, cntColX: cntX ? rgb(getComputedStyle(cntX).color) : null,
+      leg: txt(it.querySelector('.v18-q3leg')),
       rows: rows, selN: it.querySelectorAll('select').length, q3selN: it.querySelectorAll('.v18-q3sel').length,
       docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth,
       bodySW: body ? body.scrollWidth : 0, bodyCW: body ? body.clientWidth : 0,
@@ -6764,12 +6800,12 @@ def _q3_probs(say, r, stexp, grade, hotexp, pickexp, subpicks=None):
     if got != stexp:
         out.append((say, "1)~9) 판정이 «%s»입니다(«%s» 기대)" % (got, stexp)))
         return out
-    n_o = got.count("o"); n_x = got.count("x"); n_na = got.count("-")
-    exp_cnt = "O %d·X %d·– %d" % (n_o, n_x, n_na)
-    if r.get("cnt") != exp_cnt:
-        out.append((say, "상단 개수(«%s»)가 판정과 다릅니다(«%s» 기대)" % (r.get("cnt"), exp_cnt)))
-    if not _q3_red(r.get("cntColO")) or not _q3_dark(r.get("cntColX")):
-        out.append((say, "상단 개수 색이 O 빨강·X 검정이 아닙니다(O %s · X %s)" % (r.get("cntColO"), r.get("cntColX"))))
+    if r.get("cnt"):
+        out.append((say, "③번 상단 개수(«%s»)가 남아 있습니다 — 삭제 대상입니다" % r.get("cnt")))
+    leg = r.get("leg") or ""
+    for tok in ("예 = 해당 있음(위험)", "아니요 = 해당 없음(안전)", "가로줄 = 서류로 판단 불가"):
+        if tok not in leg:
+            out.append((say, "③번 범례에 «%s»가 없습니다(«%s»)" % (tok, leg[:90])))
     sp = list(subpicks or [])
     for i, x in enumerate(rows):
         n = i + 1
@@ -7028,7 +7064,7 @@ _Q1_CHK = {
 }
 _Q1_FIXED_NA = (0, 1, 2, 8)
 _Q1_EXP = {
-    '2024타경41234': '---xooo--o-x',
+    '2024타경41234': '---xoo---o-x',
     '2025타경514170': '---o-----x-x',
     '2025타경8582': '---o-----x-x',
     '2025타경65139': '---------o--',
@@ -7639,7 +7675,7 @@ def search_result3pAiChat(ctx):
         ("acSearch16", "Q&A 검색 엔진(acSearch16)이 없습니다"),
         ("더 자세한 상담이 필요하신가요?", "답변 아래 2차 상담 안내 «더 자세한 상담이 필요하신가요?»가 없습니다"),
         ("💬 카톡 오픈채팅 상담", "카카오톡 오픈채팅 버튼 글씨 «💬 카톡 오픈채팅 상담»이 없습니다"),
-        ("📞 사무실 바로 전화", "사무실 전화 버튼 글씨 «📞 사무실 바로 전화»가 없습니다"),
+        ("📞 전화 상담", "전화 상담 버튼 글씨 «📞 전화 상담»이 없습니다"),
         ("#v16-root .ac-cta-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }", "⑦·⑧ 버튼을 2열 한 줄로 놓는 격자 규칙(.ac-cta-btns)이 없습니다"),
         ("궁금한 내용을 입력해 주세요", "입력창 안내 문구가 없습니다"),
     ):
@@ -7765,7 +7801,7 @@ def search_result3pAiChat(ctx):
                     bad("카카오톡 버튼 링크·글씨가 다릅니다(%s · %s · %s)" % (kak.get("href"), kak.get("target"), kak.get("txt")))
                 if kak.get("bg") != [254, 229, 0] or kak.get("col") != [25, 22, 0]:
                     bad("카카오톡 버튼 색이 노랑(#fee500)·검정 글씨가 아닙니다(%s · %s)" % (kak.get("bg"), kak.get("col")))
-                if tel.get("href") != "tel:010-9414-9265" or (tel.get("txt") or "") != "📞 사무실 바로 전화":
+                if tel.get("href") != "tel:010-9414-9265" or (tel.get("txt") or "") != "📞 전화 상담":
                     bad("전화 버튼 링크·글씨가 다릅니다(%s · %s)" % (tel.get("href"), tel.get("txt")))
                 if tel.get("bg") != [30, 41, 59] or tel.get("col") != [255, 255, 255]:
                     bad("전화 버튼 색이 남색(#1e293b)·흰 글씨가 아닙니다(%s · %s)" % (tel.get("bg"), tel.get("col")))
@@ -13331,14 +13367,14 @@ def search_tenNoDepSafe(ctx):
                     out.append(("2025타경22180 화면", "②번 항목 머리줄을 찾지 못했습니다"))
                 if "점포임차인" not in (dom.get("whoSub") or []):
                     out.append(("2025타경22180 화면", "점유자 칸에 «점포임차인»이 표시되지 않았습니다(%s)" % (dom.get("whoSub"),)))
-                if "-현황" not in (dom.get("whoSrc") or []):
-                    out.append(("2025타경22180 화면", "점유자 칸에 «-현황» 출처 표시가 없습니다(%s)" % (dom.get("whoSrc"),)))
+                if "현황조사" not in (dom.get("whoSrc") or []):
+                    out.append(("2025타경22180 화면", "점유자 칸에 «현황조사» 정보출처 표시가 없습니다(%s)" % (dom.get("whoSrc"),)))
                 if "미전입" not in (dom.get("moves") or []):
                     out.append(("2025타경22180 화면", "전입일/사업자등록일 칸에 «미전입»이 표시되지 않았습니다(%s)" % (dom.get("moves"),)))
         if errs:
             out.append(("콘솔", "브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
         if not out:
-            _note(ctx, "②번 미전입·무상 → 안전(녹색): 판정 시험 11종(안전 5·위험 유지 5·임차인 없음 1)·41건 미전입·무상 %d건 unk 0 · 2025타경22180 ② 안전(g)·점포임차인·-현황·미전입 표시 통과" % len(sweep))
+            _note(ctx, "②번 미전입·무상 → 안전(녹색): 판정 시험 11종(안전 5·위험 유지 5·임차인 없음 1)·41건 미전입·무상 %d건 unk 0 · 2025타경22180 ② 안전(g)·점포임차인·현황조사·미전입 표시 통과" % len(sweep))
     except Exception as e:
         out.append(("②", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
     finally:
@@ -13498,12 +13534,24 @@ def search_riskGaugeLive(ctx):
             d = pg.evaluate(_RISK_LIVE_READ_JS)
             if d.get("mode") != "idle":
                 out.append(("2025타경22180 안착", "4.3초 뒤에도 바늘이 자리를 잡지 못했습니다(상태 %s)" % d.get("mode")))
-            if str(d.get("zval")) != str(e80["pct"]) or str(d.get("pctApi")) != str(e80["pct"]):
-                out.append(("2025타경22180 안착", "퍼센트 글씨(«%s»·«%s»)가 계산값 %s%%가 아닙니다" % (d.get("zval"), d.get("pctApi"), e80["pct"])))
+            zlo = int(round(e80["zone"] * 25))
+            zhi = zlo + 25
+            try:
+                zv80 = int(float(str(d.get("zval")).strip()))
+            except Exception:
+                zv80 = None
+            if zv80 is None or not (zlo + 1 <= zv80 <= zhi - 1):
+                out.append(("2025타경22180 안착", "퍼센트 글씨(«%s»)가 %d~%d%% 구간 안이 아닙니다" % (d.get("zval"), zlo, zhi)))
+            if str(d.get("pctApi")) != str(e80["pct"]):
+                out.append(("2025타경22180 안착", "계기판 계산 점수(«%s»)가 %s%%가 아닙니다" % (d.get("pctApi"), e80["pct"])))
             if (d.get("zname") or "").strip() != e80["name"]:
                 out.append(("2025타경22180 안착", "상태 문구가 «%s»인데 «%s»여야 합니다" % (d.get("zname"), e80["name"])))
-            if d.get("mark") != (str(e80["pct"]) + "%"):
-                out.append(("2025타경22180 안착", "눈금 표시가 «%s»인데 «%s%%»여야 합니다" % (d.get("mark"), e80["pct"])))
+            try:
+                mk80 = float(str(d.get("mark") or "").replace("%", "").strip())
+            except Exception:
+                mk80 = None
+            if mk80 is None or not (zlo + 1 <= mk80 <= zhi - 1):
+                out.append(("2025타경22180 안착", "눈금 표시(«%s»)가 %d~%d%% 구간 안이 아닙니다" % (d.get("mark"), zlo, zhi)))
             if str(d.get("segOn")) != str(e80["zone"]) or str(d.get("lglOn")) != str(e80["zone"]):
                 out.append(("2025타경22180 안착", "위험 단계 막대·글씨 표시가 %s구간이어야 하는데 막대 %s·글씨 %s입니다" % (e80["zone"], d.get("segOn"), d.get("lglOn"))))
             _note(ctx, "위험 계기판 실연동(2025타경22180): ①~⑦ %s → 최고 «%s» → 목표 %s%% · 안착 %s%%(«%s») · 바늘 %.0f도 · 막대·눈금 %s구간"
@@ -13529,6 +13577,480 @@ def search_riskGaugeLive(ctx):
                 pg.close()
             except Exception:
                 pass
+    return out
+
+
+_BATCH_READ_JS = r"""() => {
+  const qa = s => Array.from(document.querySelectorAll(s));
+  const txt = e => e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  const rgb = c => { const m = String(c || '').match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/); return m ? [+m[1], +m[2], +m[3]] : null; };
+  const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}; };
+  const out = { err: '' };
+  try {
+    const root = document.getElementById('v16-root');
+    if (!root) return { err: 'v16-root 없음' };
+    const pin = document.getElementById('v16-tbl-pin');
+    const ks = Array.from(pin.querySelectorAll('.v16-k')), vs = Array.from(pin.querySelectorAll('.v16-v'));
+    const iBid = ks.findIndex(e => txt(e) === '입찰일');
+    const kEl = ks[iBid], vEl = vs[iBid], kDep = ks[iBid + 1], vDep = vs[iBid + 1];
+    out.bid = {
+      kCls: kEl ? kEl.className : '', vCls: vEl ? vEl.className : '', depKCls: kDep ? kDep.className : '', depVCls: vDep ? vDep.className : '',
+      kCol: rgb(kEl ? getComputedStyle(kEl).color : ''), vCol: rgb(vEl ? getComputedStyle(vEl).color : ''),
+      depKCol: rgb(kDep ? getComputedStyle(kDep).color : ''), depVCol: rgb(vDep ? getComputedStyle(vDep).color : ''),
+      depSmCol: rgb(vDep && vDep.querySelector('.sm') ? getComputedStyle(vDep.querySelector('.sm')).color : ''),
+      time: (function () { const t = vEl ? vEl.querySelector('.v16-bidtime') : null; if (!t) return null; const sp = Array.from(t.children).map(function (c) { return { txt: txt(c), top: Math.round(c.getBoundingClientRect().top * 10) / 10, fs: parseFloat(getComputedStyle(c).fontSize), col: rgb(getComputedStyle(c).color) }; }); return { txt: txt(t), sp: sp, fs: parseFloat(getComputedStyle(t).fontSize), col: rgb(getComputedStyle(t).color), inCell: !!(t.closest('.v16-v') === vEl), rowH: Math.round(vEl.getBoundingClientRect().height * 10) / 10 }; })()
+    };
+    const q1 = document.getElementById('v16-item-q1');
+    const q1lead = q1.querySelector('.v16-lead');
+    const q1tt = q1.querySelector('.v16-item-h');
+    out.q1 = { lead: txt(q1lead), leadCol: rgb(getComputedStyle(q1lead).color), gap: Math.round((q1lead.getBoundingClientRect().top - q1tt.getBoundingClientRect().bottom) * 10) / 10 };
+    const q3 = document.getElementById('v16-item-q3');
+    out.q3 = {
+      cnt: q3.querySelectorAll('.v18-q3cnt').length,
+      leg: txt(q3.querySelector('.v18-q3leg')),
+      legR: R(q3.querySelector('.v18-q3leg')), listR: R(q3.querySelector('.v18-q3')),
+      legML: q3.querySelector('.v18-q3leg') ? getComputedStyle(q3.querySelector('.v18-q3leg')).marginLeft : null
+    };
+    out.q3items = Array.from(q3.querySelectorAll('.v18-q3 > li')).map(function (li) {
+      return {
+        n: li.getAttribute('data-n'), st: (String(li.className).match(/st-(o|x|na)/) || [])[1] || '',
+        opts: Array.from(li.querySelectorAll('.qt .v18-opt')).map(function (o) { return { t: txt(o), ck: !!(o.querySelector('input') || {}).checked, deco: getComputedStyle(o).textDecorationLine, col: rgb(getComputedStyle(o).color), cls: o.className }; }),
+        sub: Array.from(li.querySelectorAll('.v18-q3sub .v18-opt')).map(function (o) { return { t: txt(o), ck: !!(o.querySelector('input') || {}).checked, col: rgb(getComputedStyle(o).color), cls: o.className }; })
+      };
+    });
+    const ten = document.getElementById('v16-item-ten');
+    const who = ten.querySelector('.v16-ten td.who');
+    out.ten = {
+      whoTxt: txt(who),
+      subBefore: who && who.querySelector('.sub') ? getComputedStyle(who.querySelector('.sub'), '::before').content : null,
+      srcBefore: who && who.querySelector('.src') ? getComputedStyle(who.querySelector('.src'), '::before').content : null,
+      srcTxt: txt(who && who.querySelector('.src')), subTxt: txt(who && who.querySelector('.sub')),
+      moveTxt: txt(ten.querySelector('.v16-ten tbody tr.data td.dt')),
+      dates: Array.from(ten.querySelectorAll('.v16-tendates .v16-dv')).map(txt),
+      dsub: txt(ten.querySelector('.v16-tendates .v16-dsub')),
+      critRows: Array.from(ten.querySelectorAll('.v16-crit tbody tr')).map(function (tr) { return Array.from(tr.children).map(txt); }),
+      ccNoteBB: (function () { const c = ten.querySelector('.v16-crit td.cc-note'); if (!c) return null; const s = getComputedStyle(c); return { w: s.borderBottomWidth, col: rgb(s.borderBottomColor) }; })(),
+      cellBB: (function () { const c = ten.querySelector('.v16-crit tbody tr:last-child td'); if (!c) return null; const s = getComputedStyle(c); return { w: s.borderBottomWidth, col: rgb(s.borderBottomColor) }; })(),
+      srcMT: who && who.querySelector('.src') ? getComputedStyle(who.querySelector('.src')).marginTop : null,
+      srcTop: who && who.querySelector('.src') ? Math.round(who.querySelector('.src').getBoundingClientRect().top) : null,
+      subBot: who && who.querySelector('.sub') ? Math.round(who.querySelector('.sub').getBoundingClientRect().bottom) : null
+    };
+    const occ = document.getElementById('v16-item-occ');
+    out.occ = Array.from(occ.querySelectorAll('.v16-lead')).map(function (p) { return { t: txt(p), col: rgb(getComputedStyle(p).color), fs: parseFloat(getComputedStyle(p).fontSize), fw: getComputedStyle(p.querySelector('b') || p).fontWeight, top: Math.round(p.getBoundingClientRect().top) }; });
+    out.occNote = occ.querySelectorAll('.v16-note').length;
+    out.unreg = txt(document.getElementById('v16-item-unreg').querySelector('.v16-body'));
+    out.noown = txt(document.getElementById('v16-item-noown').querySelector('.v16-body'));
+    const viol = document.getElementById('v16-item-viol');
+    const vtail = viol.querySelector('.v16-violtail');
+    out.viol = { txt: txt(viol.querySelector('.v16-body')), tail: txt(vtail), tailCol: vtail ? rgb(getComputedStyle(vtail).color) : null, tailTop: vtail ? Math.round(vtail.getBoundingClientRect().top) : null,
+      btnTop: viol.querySelector('.v22-bldg-btn') ? Math.round(viol.querySelector('.v22-bldg-btn').getBoundingClientRect().top) : null, leadBot: Math.round(viol.querySelector('.v16-lead').getBoundingClientRect().bottom) };
+    const sim = document.getElementById('v16sim');
+    out.sim = {
+      ph: qa('#v16sim .v16sim-pct input').map(function (i) { return { id: i.id, ph: i.placeholder, val: i.value }; }),
+      intLabel: txt(document.getElementById('sim-int-label')),
+      yearLabel: txt(Array.from(document.querySelectorAll('#v16sim-loan .v16sim-lk')).filter(function (e) { return /연이자/.test(txt(e)); })[0]),
+      pctCells: Array.from(sim.querySelectorAll('.v16sim-pct')).map(function (e) { return { txt: txt(e), units: e.querySelectorAll('.v16sim-u').length }; }),
+      simTxt: txt(sim)
+    };
+    const cs = getComputedStyle(root);
+    out.pal = {
+      vars: ['--v16-gsafe', '--v16-gwarn', '--v16-grisk', '--v16-gvdanger'].map(function (k) { return cs.getPropertyValue(k).trim(); }),
+      ld: ['--ld-safe', '--ld-warn', '--ld-risk', '--ld-danger'].map(function (k) { return getComputedStyle(document.getElementById('v16led') || root).getPropertyValue(k).trim(); }),
+      lamp: Array.from(document.querySelectorAll('#v16-root .v16-warn .v16-lamps .lp')).map(function (e) { return { cls: e.className, col: rgb(getComputedStyle(e).color), dot: rgb(getComputedStyle(e).color) }; }),
+      seg: Array.from(document.querySelectorAll('#v16led .v16led-seg')).map(function (e) { return rgb(getComputedStyle(e).backgroundColor); })
+    };
+    try { if (typeof window.v16.acOpen === 'function') window.v16.acOpen(); } catch (e) { }
+    out.tel = txt(document.getElementById('v16-ac-tel'));
+    out.telHref = document.getElementById('v16-ac-tel') ? document.getElementById('v16-ac-tel').getAttribute('href') : '';
+    try { if (typeof window.v16.acClose === 'function') window.v16.acClose(); } catch (e) { }
+    out.synth9 = (function () { try { const c = JSON.parse(JSON.stringify(CASES.find(function (x) { return x.id === '2025타경22180'; }))); c.checks.cond = String(c.checks.cond || '') + ' · 행정재산(국유) 해당'; const q = window.v18.q3(c); return { st9: q[8].st, picks9: q[8].picks || [] }; } catch (e) { return { err: String(e).slice(0, 100) }; } })();
+    const c80 = CASES.find(function (x) { return x.id === '2025타경22180'; });
+    out.g22180 = { q3: window.v18.q3(c80).map(function (x) { return x.st; }).join(''), grade: window.v18.q3Grade(window.v18.q3(c80)) };
+    return out;
+  } catch (e) { out.err = String(e).slice(0, 200); return out; }
+}"""
+
+_LED_SAMPLE_JS = r"""(async () => {
+  const sl = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  const api = window.__v16led || {};
+  const out = { z: [], t: [], mode: '' };
+  for (let i = 0; i < 45; i++) {
+    out.z.push(Number((document.getElementById('v16led-zval') || {}).textContent || 0));
+    out.t.push(api.theta ? api.theta() : null);
+    await sl(32);
+  }
+  out.mode = api.mode ? api.mode() : '';
+  try {
+    const cv = document.getElementById('v16led-canvas');
+    const g = api.geom ? api.geom() : null;
+    const c = cv.getContext('2d');
+    const dpr = cv.width / Math.max(1, g.w);
+    const bw = Math.round(g.r * 0.86), bh = Math.round(g.r * 0.5);
+    const bx = Math.round((g.cx - bw / 2) * dpr), by = Math.round((g.cy - g.r * 0.30 - bh / 2) * dpr);
+    const im = c.getImageData(bx, by, Math.round(bw * dpr), Math.round(bh * dpr)).data;
+    let white = 0;
+    for (let k = 0; k < im.length; k += 4) { if (im[k] > 200 && im[k + 1] > 200 && im[k + 2] > 200) white++; }
+    out.bigWhite = white;
+    const nx = g.cx + Math.cos(api.theta() * Math.PI / 180) * g.r * 0.45, ny = g.cy + Math.sin(api.theta() * Math.PI / 180) * g.r * 0.45;
+    const nw = Math.round(g.r * 0.16);
+    const im2 = c.getImageData(Math.round((nx - nw) * dpr), Math.round((ny - nw) * dpr), Math.round(nw * 2 * dpr), Math.round(nw * 2 * dpr)).data;
+    let bright = 0;
+    for (let k = 0; k < im2.length; k += 4) { if (im2[k] > 190 || im2[k + 1] > 190 || im2[k + 2] > 190) bright++; }
+    out.needlePx = bright;
+  } catch (e) { out.pxErr = String(e).slice(0, 80); }
+  return out;
+})()"""
+
+_LED_SWING_JS = r"""(async () => {
+  const sl = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  const api = window.__v16led || {};
+  try { api.replay(); } catch (e) { }
+  const out = { t: [], mode: '' };
+  for (let i = 0; i < 82; i++) { out.t.push(api.theta()); await sl(40); }
+  out.mode = api.mode();
+  return out;
+})()"""
+
+_Q1_LI7_JS = r"""() => {
+  const li = document.querySelectorAll('#v16-item-q1 .v16-q1 > li')[6];
+  if (!li) return null;
+  const m = String(li.className).match(/st-(o|x|na)/);
+  const chk = li.querySelector('.v16-q1chk');
+  return { st: m ? m[1] : '', deco: chk ? getComputedStyle(chk).textDecorationLine : '', txt: (li.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 90) };
+}"""
+
+_Q1_ROAD_SYNTH_JS = r"""(cfg) => {
+  try {
+    const base = CASES.find(function (x) { return x.id === '2025타경22180'; });
+    const c = JSON.parse(JSON.stringify(base));
+    c.id = 'SYNTH-ROAD'; c.uid = 'SYNTH-ROAD';
+    c.checks = c.checks || {};
+    c.checks.offReg = cfg; c.checks.cond = ''; c.violation = ''; c.rawNote = ''; c.rawSurvey = ''; c.survey = ''; c.shareNote = '';
+    CASES.push(c);
+    state.v13SkipStage = true; proceedOpenCase(c.uid); state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    const li = document.querySelectorAll('#v16-item-q1 .v16-q1 > li')[6];
+    const m = li ? String(li.className).match(/st-(o|x|na)/) : null;
+    const res = m ? m[1] : '?';
+    CASES.pop();
+    return res;
+  } catch (e) { try { CASES.pop(); } catch (x) { } return 'err:' + String(e).slice(0, 100); }
+}"""
+
+_ITEMS_UNREG_JS = r"""() => {
+  document.querySelectorAll('#v16-zone .v16-item').forEach(function (it) { it.classList.add('open'); });
+  const its = Array.from(document.querySelectorAll('#v16-zone .v16-item')).map(function (it) { return it.getAttribute('data-no') + ':' + it.getAttribute('data-g'); });
+  const g = function (k) { const e = document.getElementById('v16-item-' + k); return e ? (e.textContent || '') : ''; };
+  const txt = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
+  return { its: its, unreg: txt(g('unreg')), noown: txt(g('noown')) };
+}"""
+
+_OCC_LINES_JS = r"""() => {
+  const occ = document.getElementById('v16-item-occ');
+  if (!occ) return null;
+  const txt = e => e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  return Array.from(occ.querySelectorAll('.v16-lead')).map(txt);
+}"""
+
+
+def search_3pBatch261221(ctx):
+    """3페이지 2026-12-21 대기 건 일괄(300~332행) — ① 입찰일·입찰보증금 빨간 글씨+시작·마감 시간 두 줄 · ① 안내 빨간 글씨·제목 밑 바짝 · ② 정보출처·권원·미전입 표시 · 최선순위설정일 두 날짜 나란히+앞선 날짜 기준 · ③ 개수 삭제·상자 범례 왼쪽·기타 체크·5) 가로선·9) 다섯 항목만 예 · ④ 점유 안내 4가지 · ⑤ 안내 한 줄 삭제 · ⑦ 빨간 안내 밑 줄+버튼 아래 · Ⅲ %% 중복 0·투자 기간 기준 문구 연동 · 신호등·계기판·막대 색 통일 · 전화 상담 문구."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok in ("placeholder=\"%\"", "사무실 바로 전화", "충분히 있을 수 있습니다", "※ 건물만 매각·대지권 미등기·토지 별도등기는 등기부등본으로 최종 확인이 필요합니다", "건축물대장 열람으로 최종 확인해 보시고", "명도 비용·기간은 점유 형태에 따라 달라지므로"):
+        if tok in raw:
+            out.append(("파일", "«%s»가 파일에 남아 있습니다" % tok))
+    for tok, nm in (("sim-int-label", "대출이자 기간 기준 라벨"), ("v16-bidtime", "입찰 시간 두 줄"), ("firstRightList16", "최선순위설정일 목록"), ("v16-violtail", "⑦ 빨간 안내 줄"), ("v18-cbx", "③ 상자 범례"), ("📞 전화 상담", "전화 상담 버튼"), ("v16-bidred", "입찰일 빨간 글씨"), ("occLines16", "④ 점유 안내 규칙")):
+        if tok not in raw:
+            out.append(("파일", "«%s»(%s)가 파일에 없습니다" % (tok, nm)))
+    for hx in ("0FA35C", "C99200", "EF2B4B", "BF2BD6"):
+        if raw.count("#" + hx) < 3:
+            out.append(("색 통일", "색값 #%s 가 신호등·계기판·막대에 모두 들어 있지 않습니다(%d곳)" % (hx, raw.count("#" + hx))))
+    if "21.02.21" in raw:
+        out.append(("기준표", "고정 글씨 «21.02.21»이 남아 있습니다"))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("일괄", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(450)
+        ok = pg.evaluate(_Q3_OPEN_JS, "2025타경22180")
+        if ok != "ok":
+            return out + [("일괄", "2025타경22180 화면을 열지 못했습니다(%s)" % ok)]
+        pg.wait_for_timeout(260)
+        pg.evaluate("() => { document.querySelectorAll('#v16-zone .v16-item').forEach(function (it) { it.classList.add('open'); }); }")
+        pg.wait_for_timeout(160)
+        r = pg.evaluate(_BATCH_READ_JS)
+        if r.get("err"):
+            return out + [("일괄", "화면을 읽지 못했습니다: %s" % r.get("err"))]
+        red = lambda c: bool(c) and c[0] >= 150 and c[1] <= 90 and c[2] <= 90 and (c[0] - max(c[1], c[2])) >= 60
+        b = r.get("bid") or {}
+        for nm, col in (("입찰일 이름", b.get("kCol")), ("입찰일 값", b.get("vCol")), ("입찰보증금 이름", b.get("depKCol")), ("입찰보증금 값", b.get("depVCol")), ("입찰보증금 괄호", b.get("depSmCol")), ("입찰 시간", (b.get("time") or {}).get("col"))):
+            if not red(col):
+                out.append(("입찰일 빨강", "%s가 빨간 글씨가 아닙니다(%s)" % (nm, col)))
+        for nm, cl in (("입찰일", b.get("kCls")), ("입찰일 값", b.get("vCls")), ("입찰보증금", b.get("depKCls")), ("입찰보증금 값", b.get("depVCls"))):
+            if "v16-bidred" not in (cl or ""):
+                out.append(("입찰일 빨강", "%s 칸에 빨간 글씨 표시가 없습니다(%s)" % (nm, cl)))
+        t = b.get("time") or {}
+        if not t:
+            out.append(("입찰 시간", "입찰일 옆 시작·종료 시간이 없습니다"))
+        else:
+            sp = t.get("sp") or []
+            if len(sp) != 2 or sp[0].get("txt") != "10:00 시작" or sp[1].get("txt") != "11:10 마감":
+                out.append(("입찰 시간", "시작·종료 시간 두 줄이 «10:00 시작»·«11:10 마감»이 아닙니다(%s)" % (sp,)))
+            elif not (sp[0]["top"] < sp[1]["top"] and sp[1]["top"] - sp[0]["top"] < 16):
+                out.append(("입찰 시간", "시작·종료 시간이 한 줄 안 위·아래 두 줄로 놓이지 않았습니다(%s / %s)" % (sp[0]["top"], sp[1]["top"])))
+            if (t.get("fs") or 99) > 12:
+                out.append(("입찰 시간", "입찰 시간 글씨가 작지 않습니다(%.1fpx)" % t.get("fs")))
+            if not t.get("inCell"):
+                out.append(("입찰 시간", "입찰 시간이 입찰일 칸 밖에 있습니다"))
+            if not red(t.get("col")):
+                out.append(("입찰 시간", "입찰 시간이 빨간 글씨가 아닙니다(%s)" % (t.get("col"),)))
+            if (t.get("rowH") or 0) > 40:
+                out.append(("입찰 시간", "입찰일 줄 높이가 %.1fpx로 커졌습니다(36.4 유지)" % t.get("rowH")))
+        q1 = r.get("q1") or {}
+        if not red(q1.get("leadCol")):
+            out.append(("① 안내", "①번 안내 문구가 빨간 글씨가 아닙니다(%s)" % (q1.get("leadCol"),)))
+        if (q1.get("gap") or 0) > 4:
+            out.append(("① 안내", "①번 제목과 안내 문구 사이가 %.1fpx로 떨어져 있습니다(4px 이하)" % q1.get("gap")))
+        q3 = r.get("q3") or {}
+        if q3.get("cnt"):
+            out.append(("③ 범례", "③번 상단 개수 상자(.v18-q3cnt)가 %d개 남아 있습니다" % q3.get("cnt")))
+        for tok in ("예 = 해당 있음(위험)", "아니요 = 해당 없음(안전)", "가로줄 = 서류로 판단 불가"):
+            if tok not in (q3.get("leg") or ""):
+                out.append(("③ 범례", "범례에 «%s»가 없습니다(%s)" % (tok, q3.get("leg"))))
+        lr, nr = q3.get("legR") or {}, q3.get("listR") or {}
+        if abs((lr.get("l") or 0) - (nr.get("l") or 0)) > 3:
+            out.append(("③ 범례", "범례가 왼쪽으로 오지 않았습니다(범례 %.0f · 목록 %.0f)" % (lr.get("l") or 0, nr.get("l") or 0)))
+        it = r.get("q3items") or []
+        if len(it) != 9:
+            out.append(("③ 판정", "③번 질문이 9개가 아닙니다(%d)" % len(it)))
+        else:
+            for i5 in (it[4],):
+                for o in (i5.get("opts") or []):
+                    if "line-through" not in (o.get("deco") or ""):
+                        out.append(("5) 가로선", "5) 판정 불가 줄 «%s»에 가로선(취소선)이 없습니다(%s)" % (o.get("t"), o.get("deco"))))
+            i9 = it[8]
+            if i9.get("st") != "x":
+                out.append(("9) 판정", "2025타경22180 9)번이 «%s»입니다(매각제외 견사만 있어 «x» 기대)" % i9.get("st")))
+            o9 = {o["t"]: o for o in (i9.get("opts") or [])}
+            if not (o9.get("아니요") or {}).get("ck"):
+                out.append(("9) 판정", "9)번 «아니요»가 체크되지 않았습니다"))
+            if any(o.get("ck") for o in (i9.get("sub") or [])):
+                out.append(("9) 판정", "9)번 아래 다섯 항목이 체크되어 있습니다"))
+            for idx in (1, 2):
+                om = {o["t"]: o for o in (it[idx].get("opts") or [])}
+                g = om.get("기타")
+                if not g or not g.get("ck") or "on" not in (g.get("cls") or "") or "hot" not in (g.get("cls") or ""):
+                    out.append(("기타 체크", "%d)번 «기타»가 체크된 빨간 상자(on)가 아닙니다(%s)" % (idx + 1, g)))
+        tn = r.get("ten") or {}
+        for tok in ("점포임차인", "현황조사", "점포임차인", "미전입"):
+            if tok not in ((tn.get("whoTxt") or "") + " " + (tn.get("moveTxt") or "")):
+                out.append(("② 표시", "②번 임차인 칸에 «%s»가 없습니다(«%s» / «%s»)" % (tok, tn.get("whoTxt"), tn.get("moveTxt"))))
+        if "권원" not in (tn.get("subBefore") or ""):
+            out.append(("② 표시", "점유의 권원 이름표가 없습니다(%s)" % tn.get("subBefore")))
+        if "정보출처" not in (tn.get("srcBefore") or ""):
+            out.append(("② 표시", "정보출처 구분 이름표가 없습니다(%s)" % tn.get("srcBefore")))
+        if "-" in (tn.get("srcTxt") or ""):
+            out.append(("② 표시", "정보출처 값에 «-»가 남아 있습니다(%s)" % tn.get("srcTxt")))
+        dv = tn.get("dates") or []
+        if not dv or " ".join(str(dv[0] or "").split()) != "2011.09.28 · 2015.05.19":
+            out.append(("최선순위 두 날짜", "최선순위설정일이 두 날짜 나란히(«2011.09.28 · 2015.05.19»)가 아닙니다(%s)" % (dv[:1],)))
+        if "앞선 날짜" not in (tn.get("dsub") or ""):
+            out.append(("최선순위 두 날짜", "«앞선 날짜 기준» 표시가 없습니다(%s)" % tn.get("dsub")))
+        cr = tn.get("critRows") or []
+        if not cr or "10.07.26" not in (cr[0][0] if cr else "") or "10.07.26" not in (cr[1][0] if len(cr) > 1 else ""):
+            out.append(("최선순위 두 날짜", "기준표가 앞선 날짜(2011) 기준 2010.07.26 법령이 아닙니다(%s)" % (cr,)))
+        cb, kb = tn.get("ccNoteBB") or {}, tn.get("cellBB") or {}
+        if not cb or not kb or cb.get("w") != kb.get("w") or cb.get("col") != kb.get("col"):
+            out.append(("기준표 가로줄", "비고 칸 아랫줄이 다른 칸과 두께·색이 다릅니다(비고 %s · 다른 칸 %s)" % (cb, kb)))
+        if tn.get("srcMT") not in ("0px", None) and float(str(tn.get("srcMT")).replace("px", "")) > 0.5:
+            out.append(("현황 줄", "«현황» 줄이 «점포임차인» 밑에 바로 붙지 않았습니다(위 여백 %s)" % tn.get("srcMT")))
+        oc = r.get("occ") or []
+        if not oc:
+            out.append(("④ 점유", "④번 점유 안내 줄이 없습니다"))
+        else:
+            if oc[0].get("t") != "점유: 소유자 또는 채무자 본인이 점유하고 있음":
+                out.append(("④ 점유", "④번 첫 줄이 «점유: 소유자 또는 채무자 본인이 점유하고 있음»이 아닙니다(«%s»)" % oc[0].get("t")))
+            if len(oc) < 2 or oc[1].get("t") != "임차인 1명 (②번 참조)":
+                out.append(("④ 점유", "④번 둘째 줄이 «임차인 1명 (②번 참조)»가 아닙니다(%s)" % [x.get("t") for x in oc]))
+            elif (oc[0].get("col") != oc[1].get("col") or oc[0].get("fs") != oc[1].get("fs") or oc[0].get("fw") != oc[1].get("fw")):
+                out.append(("④ 점유", "④번 두 줄의 색·크기·두께가 다릅니다(%s/%s/%s · %s/%s/%s)" % (oc[0].get("col"), oc[0].get("fs"), oc[0].get("fw"), oc[1].get("col"), oc[1].get("fs"), oc[1].get("fw"))))
+        if r.get("occNote"):
+            out.append(("④ 점유", "④번 현장 조사 안내(빨간 박스)가 %d개 남아 있습니다" % r.get("occNote")))
+        u = r.get("unreg") or ""
+        if "제시외 건물 ㄱ" not in u or "매각 포함 (등기 안 됨)" not in u or "계) 등기안됨 2건" not in u or "건물만 매각" in u or "확인되지 않았습니다" in u:
+            out.append(("⑤ 안내", "⑤번에 매각 포함 제시외 미등기 건물(제시외 건물 ㄱ·ㄴ)이 표로 나오지 않습니다(«%s»)" % u[:140]))
+        na = r.get("noown") or ""
+        if "목록[5] 지상 이설 및 해체가 용이한 견사" not in na or "계) 소유권취득 불가 1건" not in na:
+            out.append(("⑥ 안내", "⑥번에 매각 제외 1건(목록[5] 견사) 표가 나오지 않습니다(«%s»)" % na[:140]))
+        v = r.get("viol") or {}
+        if "※ 단, 건축물대장 등재 전" not in (v.get("tail") or ""):
+            out.append(("⑦ 안내", "⑦번 빨간 안내 줄이 없습니다(«%s»)" % (v.get("tail") or "")))
+        if not red(v.get("tailCol")):
+            out.append(("⑦ 안내", "⑦번 «단, …» 안내가 빨간 글씨가 아닙니다(%s)" % (v.get("tailCol"),)))
+        if (v.get("tailTop") or 0) <= (v.get("leadBot") or 0) - 1:
+            out.append(("⑦ 안내", "⑦번 빨간 안내가 첫 줄 밑 줄로 옮겨지지 않았습니다(위 %s · 첫 줄 아래 %s)" % (v.get("tailTop"), v.get("leadBot"))))
+        if (v.get("btnTop") or 0) <= (v.get("tailTop") or 0):
+            out.append(("⑦ 안내", "⑦번 건축물대장 보기 버튼이 아래 줄로 내려가지 않았습니다(버튼 %s · 안내 %s)" % (v.get("btnTop"), v.get("tailTop"))))
+        if "열람으로 최종 확인" in (v.get("txt") or ""):
+            out.append(("⑦ 안내", "⑦번 옛 «건축물대장 열람으로 최종 확인» 줄이 남아 있습니다"))
+        sm = r.get("sim") or {}
+        for p in sm.get("ph") or []:
+            if (p.get("ph") or "") == "%":
+                out.append(("Ⅲ %%", "%s 칸 placeholder가 «%»라 옆 단위 %%와 겹쳐 «%%»로 보입니다" % p.get("id")))
+        for c in sm.get("pctCells") or []:
+            if "%%" in (c.get("txt") or "") or (c.get("units") or 0) != 1:
+                out.append(("Ⅲ %%", "%% 칸에 %%가 두 개 보입니다(«%s» · 단위 %d)" % (c.get("txt"), c.get("units"))))
+        if "%%" in (sm.get("simTxt") or ""):
+            out.append(("Ⅲ %%", "Ⅲ 구역 글씨에 «%%»가 보입니다"))
+        if sm.get("intLabel") != "대출이자 (1년 기준)":
+            out.append(("기간 기준 문구", "처음 대출이자 라벨이 «대출이자 (1년 기준)»이 아닙니다(«%s»)" % sm.get("intLabel")))
+        if "1년 기준" not in (sm.get("yearLabel") or ""):
+            out.append(("기간 기준 문구", "③ 연이자 라벨이 «1년 기준»이 아닙니다(«%s»)" % sm.get("yearLabel")))
+        for per, want in ((3, "대출이자 (3개월 기준)"), (6, "대출이자 (6개월 기준)")):
+            pg.evaluate("(p) => { const b = document.getElementById('sim-b' + p); if (b) b.click(); }", per)
+            pg.wait_for_timeout(120)
+            got = pg.evaluate("() => (document.getElementById('sim-int-label') || {}).textContent || ''")
+            if got != want:
+                out.append(("기간 기준 문구", "투자 기간 %d개월일 때 «%s»이어야 하는데 «%s»입니다" % (per, want, got)))
+        pg.evaluate("() => { const e = document.getElementById('sim-custom'); e.value = '2년'; e.dispatchEvent(new Event('input', {bubbles:true})); }")
+        pg.wait_for_timeout(120)
+        got = pg.evaluate("() => (document.getElementById('sim-int-label') || {}).textContent || ''")
+        if got != "대출이자 (2년 기준)":
+            out.append(("기간 기준 문구", "투자 기간 2년 직접 입력일 때 «대출이자 (2년 기준)»이어야 하는데 «%s»입니다" % got))
+        s9 = r.get("synth9") or {}
+        if s9.get("st9") != "o" or not (s9.get("picks9") or []):
+            out.append(("9) 판정", "행정재산이 있는 시험 사건에서 9)번이 예·체크가 되지 않습니다(%s)" % (s9,)))
+        g = r.get("g22180") or {}
+        gotq3 = str(g.get("q3") or "").replace("na", "-")
+        if gotq3 != "xoox-oxxx" or g.get("grade") != "r":
+            out.append(("③ 판정", "2025타경22180 ③ 판정이 «%s»·등급 «%s»가 아닙니다(«xoox-oxxx»·«r»)" % (gotq3, g.get("grade"))))
+        pl = r.get("pal") or {}
+        vs, ld = pl.get("vars") or [], pl.get("ld") or []
+        if len(vs) != 4 or [x.upper() for x in vs] != [x.upper() for x in ld] or len(set(x.upper() for x in vs)) != 4:
+            out.append(("색 통일", "신호등 색값(%s)과 계기판·막대 색값(%s)이 다릅니다" % (vs, ld)))
+        lamp = pl.get("lamp") or []
+        seg = pl.get("seg") or []
+        lcols = [x.get("col") for x in lamp]
+        ldots = [x.get("dot") for x in lamp]
+        if len(lcols) != 4 or lcols != seg or lcols != ldots:
+            out.append(("색 통일", "신호등 색(%s)과 막대 색(%s)이 서로 다릅니다" % (lcols, seg)))
+        if (r.get("tel") or "") != "📞 전화 상담" or r.get("telHref") != "tel:010-9414-9265":
+            out.append(("전화 상담", "AI 상담창 전화 버튼이 «📞 전화 상담»·tel:010-9414-9265가 아닙니다(«%s» · «%s»)" % (r.get("tel"), r.get("telHref"))))
+        # ④ 다른 갈래 (소유자만 · 임차인만 · 조사서 그대로)
+        occ_cases = []
+        for cid, want in (("2025타경102711", ["점유: 소유자 또는 채무자 본인이 점유하고 있음 — 임대차 없음"]),
+                          ("2025타경54777", ["점유: 임차인이 점유", "임차인 16명 (②번 참조)"]),
+                          ("2025타경1970", None)):
+            ok2 = pg.evaluate(_Q3_OPEN_JS, cid)
+            if ok2 != "ok":
+                out.append(("④ 점유", "%s 화면을 열지 못했습니다(%s)" % (cid, ok2)))
+                continue
+            pg.wait_for_timeout(200)
+            lines = pg.evaluate(_OCC_LINES_JS) or []
+            occ_cases.append((cid, lines))
+            if want is not None and lines != want:
+                out.append(("④ 점유", "%s ④번 줄이 %s 이어야 하는데 %s 입니다" % (cid, want, lines)))
+        for cid, lines in occ_cases:
+            if cid == "2025타경1970" and (not lines or "폐문" not in lines[0]):
+                out.append(("④ 점유", "폐문 사건 ④번에 조사서 내용 그대로가 보이지 않습니다(%s)" % (lines,)))
+            if cid == "2025타경1970" and len(lines) > 1:
+                out.append(("④ 점유", "폐문 사건 ④번에 두 줄이 나옵니다(%s)" % (lines,)))
+        # ① 7) 주변도로 — 실제 도로·통행 제한 문구만 예, 경계·측량·침범·현황 도로는 가로줄(na)
+        q1road = {}
+        for cid in ("2025타경22180", "2025타경1970", "2025타경1187", "2025타경649", "2024타경41234"):
+            okr = pg.evaluate(_Q3_OPEN_JS, cid)
+            if okr != "ok":
+                out.append(("① 7) 도로", "%s 화면을 열지 못했습니다(%s)" % (cid, okr)))
+                continue
+            pg.wait_for_timeout(140)
+            q1road[cid] = pg.evaluate(_Q1_LI7_JS) or {}
+        for cid, want in (("2025타경22180", "na"), ("2025타경1970", "na"), ("2024타경41234", "na"), ("2025타경1187", "o"), ("2025타경649", "o")):
+            got = (q1road.get(cid) or {}).get("st")
+            if got != want:
+                out.append(("① 7) 도로", "%s 7)번이 «%s»입니다(«%s» 기대 · %s)" % (cid, got, want, (q1road.get(cid) or {}).get("txt"))))
+            if want == "na" and "line-through" not in ((q1road.get(cid) or {}).get("deco") or ""):
+                out.append(("① 7) 도로", "%s 7)번 가로줄에 취소선이 없습니다" % cid))
+        for txt_syn, want_syn in (("맹지 (도로에 접하지 않음)", "o"), ("인접지 경계 정밀 측량 필요 · 건물 일부 침범", "na"), ("주위토지통행권 분쟁 있음 · 진입 불가", "o"), ("도로 2필지 공유지분만 매각", "o"), ("현황이 도로임", "na")):
+            got_syn = pg.evaluate(_Q1_ROAD_SYNTH_JS, txt_syn)
+            if got_syn != want_syn:
+                out.append(("① 7) 도로", "시험 문구 «%s»에서 7)번이 «%s»입니다(«%s» 기대)" % (txt_syn, got_syn, want_syn)))
+        # 2025타경1970 — ⑤·⑥ 전수 판정(제시외 물건: 매각 포함 1건 → ⑤ 주의 · 매각 제외 4건 → ⑥ 매우위험)
+        ok70 = pg.evaluate(_Q3_OPEN_JS, "2025타경1970")
+        if ok70 != "ok":
+            out.append(("1970 ⑤⑥", "화면을 열지 못했습니다(%s)" % ok70))
+        else:
+            pg.wait_for_timeout(200)
+            r70 = pg.evaluate(_ITEMS_UNREG_JS) or {}
+            its70 = r70.get("its") or []
+            if "⑤:y" not in its70:
+                out.append(("1970 ⑤", "⑤번이 «주의»가 아닙니다(%s)" % its70))
+            if "⑥:v" not in its70:
+                out.append(("1970 ⑥", "⑥번이 «매우위험»이 아닙니다(%s)" % its70))
+            u70 = r70.get("unreg") or ""
+            for tok in ("2-1. 주방 및 보일러실", "제시외 건물 · 매각 포함 (등기 안 됨)", "계) 등기안됨 1건"):
+                if tok not in u70:
+                    out.append(("1970 ⑤", "⑤번 표에 «%s»가 없습니다(«%s»)" % (tok, u70[:160])))
+            n70 = r70.get("noown") or ""
+            for tok in ("창고 7.59㎡", "주택 22.45㎡", "주방 및 창고 5.69㎡", "기타 1건", "계) 소유권취득 불가 4건", "매각 제외", "취득 불가"):
+                if tok not in n70:
+                    out.append(("1970 ⑥", "⑥번 표에 «%s»가 없습니다(«%s»)" % (tok, n70[:200])))
+            if "2-1. 주방" in n70:
+                out.append(("1970 ⑥", "⑥번 표에 매각 포함 물건(2-1. 주방 및 보일러실)이 섞여 있습니다"))
+        # 위험 계기판: 중앙 큰 % · 굵은 바늘 · 안착 후 큰 흔들림(등급 유지) · 처음 0↔100 왕복
+        okled = pg.evaluate(_Q3_OPEN_JS, "2025타경22180")
+        if okled == "ok":
+            pg.wait_for_timeout(4300)
+            ls = pg.evaluate(_LED_SAMPLE_JS) or {}
+            zt = ls.get("z") or []
+            th = ls.get("t") or []
+            if ls.get("mode") != "idle":
+                out.append(("LED 계기판", "안착 뒤 상태가 «%s»입니다(«idle» 기대)" % ls.get("mode")))
+            if not zt or (max(zt) - min(zt)) < 4 or len(set(zt)) < 3:
+                out.append(("LED 계기판", "안착 뒤 퍼센트 숫자 흔들림이 작습니다(%s)" % (sorted(set(zt)),)))
+            if th and (max(th) - min(th)) < 14:
+                out.append(("LED 계기판", "안착 뒤 바늘 흔들림 폭이 %.1f도뿐입니다(14도 이상 기대)" % (max(th) - min(th))))
+            if th and (min(th) < 337 or max(th) > 383):
+                out.append(("LED 계기판", "안착 뒤 바늘이 매우위험 구간(337~383도) 밖으로 나갑니다(%.1f~%.1f)" % (min(th), max(th))))
+            if (ls.get("bigWhite") or 0) < 120:
+                out.append(("LED 계기판", "계기판 가운데 큰 퍼센트 글씨가 보이지 않습니다(흰 픽셀 %s개)" % ls.get("bigWhite")))
+            if (ls.get("needlePx") or 0) < 25:
+                out.append(("LED 계기판", "바늘 부분 밝은 픽셀이 %s개뿐입니다(굵고 선명한 바늘 기대)" % ls.get("needlePx")))
+            sw = pg.evaluate(_LED_SWING_JS) or {}
+            st = sw.get("t") or []
+            flips = 0
+            for i in range(2, len(st)):
+                if (st[i] - st[i - 1]) * (st[i - 1] - st[i - 2]) < 0:
+                    flips += 1
+            if flips < 6 or (st and (max(st) - min(st)) < 200):
+                out.append(("LED 계기판", "처음 왕복이 약합니다(방향 전환 %d회 · 폭 %.0f도 · 0↔100 왕복 3회 이상 기대)" % (flips, (max(st) - min(st)) if st else 0)))
+            if sw.get("mode") != "idle":
+                out.append(("LED 계기판", "처음 왕복 뒤 %.1f초 안에 안착하지 못했습니다(상태 %s)" % (3.28, sw.get("mode"))))
+        else:
+            out.append(("LED 계기판", "2025타경22180 화면을 다시 열지 못했습니다(%s)" % okled))
+        if errs:
+            out.append(("콘솔", "브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        _note(ctx, "3페이지 12-21 일괄(300~332행): 입찰일·입찰보증금 빨강+10:00 시작/11:10 마감 두 줄 · ① 안내 빨강·제목 밑 %.1fpx · ③ 개수 삭제·상자 범례 왼쪽·기타 체크·5) 가로선·9) 아니오 · ② 권원·정보출처(현황조사)·미전입·최선순위설정일 두 날짜(앞선 기준) · ④ 4갈래(22180·102711·54777·1970) · ① 7) 도로(22180·1970·41234 가로줄, 1187·649 예, 시험 5문구) · ⑤⑥ 전수(22180 ⑤ 주의 2건·⑥ 1건, 1970 ⑤ 주의 1건·⑥ 매우위험 4건) · ⑦ 안내 정리 · Ⅲ %% 0·기간 기준 문구(3개월·6개월·2년) · 색 통일(%s) · 전화 상담 · 계기판 중앙 큰 %%·굵은 바늘·안착 뒤 큰 흔들림·0↔100 왕복" % (q1.get("gap") or 0, "·".join(vs)))
+    except Exception as e:
+        out.append(("일괄", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        try:
+            if pg is not None:
+                pg.close()
+        except Exception:
+            pass
     return out
 
 FUNCS = {
@@ -13698,6 +14220,7 @@ FUNCS = {
     "search_itemNoRule": (search_itemNoRule, True),
     "search_tenNoDepSafe": (search_tenNoDepSafe, True),
     "search_riskGaugeLive": (search_riskGaugeLive, True),
+    "search_3pBatch261221": (search_3pBatch261221, True),
     "reg_hasCards": (reg_hasCards, True),
     "reg_hasRows": (reg_hasRows, True),
     "reg_verdictMatch": (reg_verdictMatch, True),
