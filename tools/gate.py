@@ -14782,7 +14782,17 @@ def search_3pBatch261222(ctx):
       });
       lines = tops.length;
     } catch (ex) { lines = 0; }
-    return { ws: getComputedStyle(e).whiteSpace, sw: e.scrollWidth, cw: e.clientWidth, right: r.right, cRight: c.right, h: r.height, lines: lines, docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth, txt: String(e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+    // 2026-12-22 2차: GitHub Actions 러너에는 한글 글꼴이 없어 한글이 한 줄 폭으로 재어진다(krw 0~).
+    //   같은 글꼴로 한글 10자 «가나다라마바사아자차»의 폭을 재어, 글꼴이 없으면 줄 수 대신
+    //   white-space:normal·가로 넘침 0·문서 넘침 0 으로만 잰다(글꼴 있는 작업소에서는 2줄 이상을 그대로 강제).
+    var cs = getComputedStyle(e), krW = 0;
+    try {
+      var sp = document.createElement('span');
+      sp.textContent = '가나다라마바사아자차';
+      sp.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-family:' + cs.fontFamily + ';font-size:' + cs.fontSize + ';font-weight:' + cs.fontWeight;
+      document.body.appendChild(sp); krW = sp.getBoundingClientRect().width; document.body.removeChild(sp);
+    } catch (ex2) { krW = 0; }
+    return { ws: cs.whiteSpace, sw: e.scrollWidth, cw: e.clientWidth, right: r.right, cRight: c.right, h: r.height, lines: lines, krW: Math.round(krW), fontMissing: krW < 50, docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth, txt: String(e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
   } catch (e) { return { err: String(e) }; }
 }"""
         ok = pg.evaluate(_Q3_OPEN_JS, "2025타경1970")
@@ -14790,7 +14800,7 @@ def search_3pBatch261222(ctx):
         e = pg.evaluate(ETC_JS)
         if e.get("err"):
             out.append(("기타 줄바꿈", "PC 1400 기타 칸을 읽지 못했습니다(%s)" % e.get("err")))
-        elif e.get("ws") != "normal" or (e.get("sw") or 0) > (e.get("cw") or 0) + 1 or (e.get("right") or 0) > (e.get("cRight") or 1) + 1 or (e.get("docSW") or 0) > (e.get("docCW") or 0) + 1 or (e.get("lines") or 0) < 2:
+        elif e.get("ws") != "normal" or (e.get("sw") or 0) > (e.get("cw") or 0) + 1 or (e.get("right") or 0) > (e.get("cRight") or 1) + 1 or (e.get("docSW") or 0) > (e.get("docCW") or 0) + 1 or ((e.get("lines") or 0) < 2 and not e.get("fontMissing")):
             out.append(("기타 줄바꿈", "PC 1400에서 «기타» 긴 문구가 줄바꿈되지 않고 넘칩니다(%s)" % e))
         if errs:
             out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
