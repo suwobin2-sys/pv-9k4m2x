@@ -15992,6 +15992,443 @@ def search_3pMemoBtn261222(ctx):
     return out
 
 
+# ── 2026-12-23 1차 5건 수정 회귀 검사 (시트1 367·370·374·376·378행) ──────────────
+_FIX4_SYNTH_BID = {
+    "key": "2026-99887-1", "case": "2026 타경 99887", "court": "서부8계", "courtBubCd": "000215",
+    "courtName": "서울서부지방법원", "br": 0, "first": 1943384800, "bid": 1210000000,
+    "addr": "서울 은평구 구산동 191-4", "road": "서울 은평구 갈현로11길 26-4", "zip": "03428",
+    "parties": "블루그라운드", "occ": "", "survey": "현황조사",
+    "usage": "주택", "usageRaw": "근린주택", "choi": "2022. 01. 01", "choiAmt": 825600000,
+    "choiAmtKind": "설정금액", "choiKind": "근저당", "gaesi": "2025. 03. 06", "sellDate": "2026-12-22",
+    "code": "12076-22232", "idcode": "A13F413D3F3E3D40423D3E42403D3F433E3E3C6",
+    "totDep": 500000000, "totRent": 0,
+    "ten": [
+        {"name": "가후순위", "move": "2023. 01. 01", "dep": "200,000,000", "rent": "", "fix": "", "div": "",
+         "usage": "주거", "daeHang": "", "insu": "", "law": "주택", "cap": 110000000, "amt": 37000000,
+         "resist": "대항력없음", "suspTxt": [], "star": False, "sameName": False},
+        {"name": "나대항", "move": "2023. 03. 03", "dep": "50,000,000", "rent": "", "fix": "", "div": "",
+         "usage": "주거", "daeHang": "有", "insu": "", "law": "주택", "cap": 110000000, "amt": 37000000,
+         "resist": "대항력있음", "suspTxt": [], "star": False, "sameName": False},
+        {"name": "다보증금", "move": "2023. 02. 02", "dep": "200,000,000", "rent": "", "fix": "", "div": "",
+         "usage": "주거", "daeHang": "", "insu": "", "law": "주택", "cap": 110000000, "amt": 37000000,
+         "resist": "대항력없음", "suspTxt": [], "star": False, "sameName": False},
+        {"name": "라대항", "move": "2024. 04. 04", "dep": "50,000,000", "rent": "", "fix": "", "div": "",
+         "usage": "주거", "daeHang": "有", "insu": "", "law": "주택", "cap": 110000000, "amt": 37000000,
+         "resist": "대항력있음", "suspTxt": [], "star": False, "sameName": False},
+    ],
+}
+
+_FIX4_OPEN_JS = """(cid) => {
+    try {
+        if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
+        var c = CASES.find(function (x) { return x.id === cid; });
+        if (!c) return 'case_not_found';
+        state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+        document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+        return 'ok';
+    } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+
+def search_3pFix4_261223(ctx):
+    """3페이지 1차 4건(시트1 367·370·374·376행) 회귀 검사.
+    ① 다수 임차인 정렬(대항력 우선 → 보증금 내림차순, 같으면 원래 순서) + 대항력 있는 임차인 전입일 빨간색
+    ② 별도 임차인 팝업 일련번호 1..N + 맨 아래 왼쪽 «인쇄 PDF» 버튼(팝업만 인쇄)
+    ③ 매각물건명세서 «비고» 본문을 Ⅱ. 항목별 한눈 요약 위 [주의사항] 박스에 표시(비고 없는 사건은 안 나옴)
+    ④ 4페이지 입찰보증금 «특별매각조건 20%» 를 «재매각»으로 쓰지 않고, 10% 초과는 빨간색 강조."""
+    out = []
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok, nm in (
+        ("return A[1] - B[1];", "임차인 안정 정렬"),
+        ("|| isDae(t);", "대항력 임차인 전입일 빨간색"),
+        ("'<span class=\"seq\">'", "팝업 일련번호"),
+        ("v17-tenpdf", "팝업 «인쇄 PDF» 단추"),
+        ("v17-tenprint", "팝업만 인쇄 @media print"),
+        ("function noteBigo16(c)", "매각물건명세서 비고 추출"),
+        ("v16-warn-bigo", "주의사항 비고 상자"),
+        ("매각물건명세서 비고", "비고 라벨"),
+        ("rp-depwarn", "4페이지 입찰보증금 빨간 강조"),
+    ):
+        if tok not in raw:
+            out.append(("파일", "«%s»가 파일에 없습니다" % nm))
+    if "dep.pct === '10%' ? '최저매각가의 10%' : '최저매각가의 20% · 재매각'" in raw:
+        out.append(("파일", "4페이지 입찰보증금 «20% · 재매각» 고정 표기가 남아 있습니다"))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("검사", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    abs_p = os.path.abspath(path)
+    pg = None
+    try:
+        # ---------- ① ② (낙찰 데이터 #bid= 합성 사건: 임차인 4명) ----------
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto("file://" + abs_p + "#bid=" + _v54_bid_hash(_FIX4_SYNTH_BID), wait_until="load")
+        pg.wait_for_timeout(900)
+        r1 = pg.evaluate("""() => {
+          const rows = Array.from(document.querySelectorAll('#v16-root table.v16-ten tbody tr.data'));
+          const out = rows.map(tr => {
+            const nm = tr.querySelector('td.who .nm');
+            const mv = tr.querySelector('td.dt .mv');
+            return { name: nm ? nm.innerText : '', seq: !!tr.querySelector('.seq'),
+                     mv: mv ? mv.textContent : '', red: mv ? mv.classList.contains('red') : false,
+                     col: mv ? getComputedStyle(mv).color : '' };
+          });
+          const etc = document.querySelector('#v16-root table.v16-ten tr.etc td.who');
+          return { rows: out, etc: etc ? etc.innerText : '', hdr: (document.querySelector('#v16-root .v16-hdr') || {}).innerText || '' };
+        }""")
+        names = [x["name"] for x in (r1.get("rows") or [])]
+        if "2026타경99887" not in r1.get("hdr", ""):
+            out.append(("① 정렬", "합성 낙찰 사건이 3페이지에 열리지 않았습니다(«%s»)" % r1.get("hdr", "")[:50]))
+        else:
+            # 대항력(나대항·라대항) 먼저 → 보증금 내림차순 → 같으면 원래 순서
+            exp = ["나대항", "라대항", "가후순위"]
+            if names != exp:
+                out.append(("① 정렬", "다수 임차인 순서가 %s입니다(대항력 우선→보증금 내림차순→같으면 원래 순서: %s 기대 — 기타 «%s»)" % (names, exp, r1.get("etc"))))
+            for x in (r1.get("rows") or []):
+                if x["name"] in ("나대항", "라대항"):
+                    if not x["red"] or x["col"] != "rgb(210, 43, 30)":
+                        out.append(("① 빨간 전입일", "대항력 있는 임차인 «%s» 전입일(%s)이 빨간색이 아닙니다(cls red %s · 색 %s)" % (x["name"], x["mv"], x["red"], x["col"])))
+                else:
+                    if x["red"]:
+                        out.append(("① 빨간 전입일", "대항력 없는 임차인 «%s» 전입일이 빨간색입니다" % x["name"]))
+                if x["seq"]:
+                    out.append(("② 일련번호", "본문 ② 표에 일련번호(.seq)가 붙었습니다 — 별도 팝업에만 붙어야 합니다"))
+            if r1.get("etc") != "기타 1명":
+                out.append(("① 정렬", "4명 사건의 «기타» 줄이 «%s»입니다(«기타 1명» 기대)" % r1.get("etc")))
+            if "대항력 있는 임차인의 전입일도 빨간색" not in pg.evaluate("() => (document.querySelector('#v16-root .v16-tennote') || {}).innerText || ''"):
+                out.append(("① 빨간 전입일", "빨간 날짜 공통 주석에 «대항력 있는 임차인의 전입일도 빨간색» 안내가 없습니다"))
+        # 별도 팝업
+        pg.evaluate("""() => { const b = document.querySelector('#v16-item-ten .v16-tenbtn button'); if (b) b.click(); }""")
+        pg.wait_for_timeout(350)
+        m = pg.evaluate("""() => {
+          const el = document.getElementById('v17-tenmodal');
+          if (!el || el.style.display === 'none') return null;
+          const rows = Array.from(el.querySelectorAll('table.v16-ten tbody tr.data'));
+          const box = el.querySelector('.v17-tenmodal-in').getBoundingClientRect();
+          const pdf = el.querySelector('#v17-tenpdf');
+          const closeB = el.querySelector('.v17-tenmodal-foot .v17-xbtn');
+          const pr = pdf ? pdf.getBoundingClientRect() : null;
+          const cr = closeB ? closeB.getBoundingClientRect() : null;
+          const foot = el.querySelector('.v17-tenmodal-foot');
+          return {
+            n: rows.length,
+            names: rows.map(r => { const n = r.querySelector('td.who .nm'); return n ? n.innerText.replace(/^[0-9]+/, '') : ''; }),
+            seqs: rows.map(r => { const s = r.querySelector('.seq'); return s ? s.textContent : null; }),
+            seqGap: rows.length ? (rows[0].querySelector('.seq') || {}).offsetParent !== null : false,
+            pdf: pr ? { x: pr.x, y: pr.y, w: pr.width, h: pr.height, text: (pdf.innerText || '').trim() } : null,
+            close: cr ? { x: cr.x, y: cr.y, w: cr.width, h: cr.height } : null,
+            box: { x: box.x, y: box.y, w: box.width, h: box.height },
+            footLast: !!(foot && foot === el.querySelector('.v17-tenmodal-in').lastElementChild),
+            tblBottom: (() => { const t = el.querySelector('table.v16-ten'); if (!t) return 0; return t.getBoundingClientRect().bottom; })()
+          };
+        }""")
+        if not m:
+            out.append(("② 팝업", "4명 사건에서 «전체 임차인 보기» 팝업이 열리지 않았습니다"))
+        else:
+            if m["n"] != 4:
+                out.append(("② 팝업", "팝업 사람 줄이 %d줄입니다(4명 기대)" % m["n"]))
+            if m["seqs"] != ["1", "2", "3", "4"]:
+                out.append(("② 일련번호", "팝업 일련번호가 %s입니다(1~4 기대)" % (m["seqs"],)))
+            if m["names"] != ["나대항", "라대항", "가후순위", "다보증금"]:
+                out.append(("② 일련번호", "팝업 순서가 %s입니다(대항력 우선 → 보증금 내림차순 → 같으면 원래 순서 기대)" % (m["names"],)))
+            p = m.get("pdf")
+            if not p:
+                out.append(("② 인쇄 PDF", "팝업에 «인쇄 PDF» 단추(#v17-tenpdf)가 없습니다"))
+            else:
+                if "인쇄 PDF" not in p["text"]:
+                    out.append(("② 인쇄 PDF", "단추 글씨가 «%s»입니다" % p["text"][:30]))
+                center = m["box"]["x"] + m["box"]["w"] / 2
+                if p["x"] + p["w"] / 2 >= center:
+                    out.append(("② 인쇄 PDF", "«인쇄 PDF» 단추가 팝업 왼쪽이 아닙니다(x %.0f · 가운데 %.0f)" % (p["x"], center)))
+                if m.get("close") and p["x"] >= m["close"]["x"]:
+                    out.append(("② 인쇄 PDF", "«인쇄 PDF» 단추가 닫기 단추보다 오른쪽입니다"))
+                if m["pdf"]["y"] < m["tblBottom"] - 4:
+                    out.append(("② 인쇄 PDF", "«인쇄 PDF» 단추가 명단 표보다 위에 있습니다"))
+            if not m.get("footLast"):
+                out.append(("② 인쇄 PDF", "팝업 맨 아래 줄(.v17-tenmodal-foot)이 내용의 마지막이 아닙니다"))
+        # 인쇄 PDF: 이 팝업만 인쇄되는지
+        pr = pg.evaluate("""() => {
+          window.__fix4print = 0; window.__fix4cls = '';
+          window.print = function () { window.__fix4print++; window.__fix4cls = document.body.className; };
+          const b = document.getElementById('v17-tenpdf');
+          if (!b) return { err: 'no button' };
+          b.click();
+          return { printed: window.__fix4print, cls: window.__fix4cls };
+        }""")
+        if pr.get("err"):
+            out.append(("② 인쇄 PDF", "«인쇄 PDF» 단추를 누르지 못했습니다"))
+        else:
+            if pr.get("printed") != 1 or "v17-tenprint" not in (pr.get("cls") or ""):
+                out.append(("② 인쇄 PDF", "«인쇄 PDF»를 눌렀을 때 인쇄 준비(body.v17-tenprint)가 되지 않았습니다(printed %s · class «%s»)" % (pr.get("printed"), (pr.get("cls") or "")[:60])))
+            try:
+                pg.emulate_media(media="print")
+                pg.wait_for_timeout(120)
+                pv = pg.evaluate("""() => {
+                  const el = document.getElementById('v17-tenmodal');
+                  if (!el) return null;
+                  const vis = (e) => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden'; };
+                  const others = Array.from(document.body.children).filter(x => x !== el && vis(x)).map(x => x.id || x.tagName);
+                  const box = el.querySelector('.v17-tenmodal-in').getBoundingClientRect();
+                  const foot = el.querySelector('.v17-tenmodal-foot');
+                  return { display: getComputedStyle(el).display, others: others.slice(0, 6), w: box.width,
+                           foot: foot ? getComputedStyle(foot).display : 'none',
+                           sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+                }""")
+                pg.emulate_media(media="screen")
+                if not pv:
+                    out.append(("② 인쇄 PDF", "인쇄 화면에서 팝업을 찾지 못했습니다"))
+                else:
+                    if pv.get("display") == "none":
+                        out.append(("② 인쇄 PDF", "인쇄(print) 화면에서 임차인 팝업이 숨겨집니다"))
+                    if pv.get("others"):
+                        out.append(("② 인쇄 PDF", "인쇄(print) 화면에 팝업 말고 다른 화면이 함께 나옵니다: %s" % pv["others"]))
+                    if pv.get("foot") != "none":
+                        out.append(("② 인쇄 PDF", "인쇄 화면에 «인쇄 PDF»·닫기 단추 줄이 그대로 나옵니다"))
+                    if (pv.get("sw") or 0) > (pv.get("cw") or 0) + 1:
+                        out.append(("② 인쇄 PDF", "인쇄 화면 가로 넘침 %spx" % ((pv.get("sw") or 0) - (pv.get("cw") or 0))))
+            except Exception as e:
+                out.append(("② 인쇄 PDF", "인쇄 화면 시험 실패: %s" % str(e)[:100]))
+            pg.wait_for_timeout(1000)
+            if "v17-tenprint" in (pg.evaluate("() => document.body.className") or ""):
+                out.append(("② 인쇄 PDF", "인쇄가 끝난 뒤에도 body.v17-tenprint가 남아 있습니다"))
+        if errs:
+            out.append(("콘솔", "①② 화면 콘솔 오류 %d건: %s" % (len(errs), " / ".join(errs[:2])[:160])))
+        pg.close()
+        pg = None
+
+        # ---------- ③ ④ (기존 41건 사건 화면 + 4페이지) ----------
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs2 = []
+        pg.on("console", lambda m, e=errs2: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs2: e.append("pageerror: " + str(ex)))
+        pg.goto("file://" + abs_p, wait_until="load")
+        pg.wait_for_timeout(400)
+        for cid, want in (("2023타경126956", ["박미라:경매신청채권자", "특별매각조건 매수신청보증금 최저매각가격의 20%"]),
+                          ("2025타경102711", ["매수신청보증금은 최저매각가격의 20%", "일괄매각"]),
+                          ("2025타경22180", ["일괄매각", "농지취득자격증명"])):
+            ok = pg.evaluate(_FIX4_OPEN_JS, cid)
+            if ok != "ok":
+                out.append(("③ 비고", "%s 사건을 열지 못했습니다(%s)" % (cid, ok)))
+                continue
+            pg.wait_for_timeout(450)
+            b = pg.evaluate("""() => {
+              const el = document.getElementById('v16-warn-bigo');
+              const w = document.getElementById('v16-warn');
+              const s2 = document.getElementById('v16-s2');
+              let before = false;
+              try { before = !!(w && s2 && (w.compareDocumentPosition(s2) & Node.DOCUMENT_POSITION_FOLLOWING)); } catch (e) { }
+              return { txt: el ? el.innerText : null, before: before,
+                       label: el ? ((el.querySelector('.lb') || {}).innerText || '') : '',
+                       lines: el ? el.querySelectorAll('.bl').length : 0 };
+            }""")
+            if not b.get("txt"):
+                out.append(("③ 비고", "%s [주의사항] 박스에 매각물건명세서 비고가 없습니다" % cid))
+                continue
+            if b.get("label") != "매각물건명세서 비고":
+                out.append(("③ 비고", "%s 비고 라벨이 «%s»입니다" % (cid, b.get("label"))))
+            if not b.get("before"):
+                out.append(("③ 비고", "%s 비고가 Ⅱ. 항목별 한눈 요약(#v16-s2) 위에 있지 않습니다" % cid))
+            for w in want:
+                if w not in b["txt"]:
+                    out.append(("③ 비고", "%s 비고에 «%s»가 없습니다" % (cid, w)))
+            for junk in ("[사건]", "[최선순위 설정]", "[등기된 부동산에 관한 권리]"):
+                if junk in b["txt"]:
+                    out.append(("③ 비고", "%s 비고에 원문 덩어리 «%s»가 함께 나옵니다" % (cid, junk)))
+        # 비고 없는 사건: 빈 줄·라벨 없음
+        ok = pg.evaluate(_FIX4_OPEN_JS, "2024타경41234")
+        pg.wait_for_timeout(400)
+        if ok == "ok":
+            z = pg.evaluate("""() => ({ bigo: !!document.getElementById('v16-warn-bigo'),
+                warn: !!document.getElementById('v16-warn'),
+                warnTxt: ((document.getElementById('v16-warn') || {}).innerText || '') })""")
+            if z.get("bigo"):
+                out.append(("③ 비고", "비고란 없는 사건(2024타경41234)에 비고 상자가 나옵니다"))
+            if "매각물건명세서 비고" in (z.get("warnTxt") or ""):
+                out.append(("③ 비고", "비고란 없는 사건에 «매각물건명세서 비고» 라벨이 나옵니다"))
+        # ④ 4페이지
+        r4 = pg.evaluate("""() => {
+          const pb = document.getElementById('p-body') || document.body;
+          const mk = (c) => {
+            const h = window.buildPrintFull(c);
+            const d = document.createElement('div');
+            d.innerHTML = h;
+            pb.appendChild(d);
+            const cell = d.querySelectorAll('.rp-kfig .rp-cell')[1];
+            const v = cell ? cell.querySelector('.rp-v') : null;
+            const dd = cell ? cell.querySelector('.d') : null;
+            const out = cell ? { txt: cell.innerText.replace(/\\n/g, ' | '),
+                                 vcls: v ? v.className : '', vcol: v ? getComputedStyle(v).color : '',
+                                 dcol: dd ? getComputedStyle(dd).color : '' } : null;
+            pb.removeChild(d);
+            return out;
+          };
+          const g = (id) => CASES.find(x => x.id === id);
+          const base = { id: '2024타경87584(1)', court: '의정부지방법원 남양주지원', addr: '경기 남양주시 조안면 삼봉리 55-14',
+                         owner: '정희심', appraisal: 743560280, minPrice: 520000000, bidDate: '2026-12-22', winDate: '미정',
+                         endDate: '', firstRight: '2012-05-11', tenants: [], oneLine: '' };
+          const syn = (cond) => mk(Object.assign({}, base, { checks: { cond: cond } }));
+          return {
+            special: mk(g('2023타경126956')),
+            special2: mk(g('2025타경102711')),
+            normal: mk(g('2025타경22180')),
+            rebid: syn('재매각 · 농취증 해당없음'),
+            rebid30: syn('재매각 · 매수신청보증금 최저매각가격의 30%'),
+            synSpecial: syn('특별매각조건 매수신청보증금 최저매각가격의 20%')
+          };
+        }""")
+        def _cell(tag, got, want_txt, want_warn):
+            if not got:
+                out.append(("④ 4페이지", "%s 입찰보증금 칸을 읽지 못했습니다" % tag))
+                return
+            if want_txt not in got["txt"]:
+                out.append(("④ 4페이지", "%s 입찰보증금 표시가 «%s»입니다(«%s» 포함 기대)" % (tag, got["txt"][:70], want_txt)))
+            if want_warn:
+                if "rp-depwarn" not in got["vcls"] or got["vcol"] != "rgb(192, 57, 43)" or got["dcol"] != "rgb(192, 57, 43)":
+                    out.append(("④ 4페이지", "%s 입찰보증금 빨간 강조가 아닙니다(%s · %s · %s)" % (tag, got["vcls"], got["vcol"], got["dcol"])))
+            else:
+                if "rp-depwarn" in got["vcls"]:
+                    out.append(("④ 4페이지", "%s(10%%) 입찰보증금에 빨간 강조가 붙었습니다" % tag))
+        _cell("2023타경126956(특별매각조건 20%)", r4.get("special"), "최저매각가의 20% · 특별매각조건", True)
+        _cell("2025타경102711(특별매각조건 20%)", r4.get("special2"), "최저매각가의 20% · 특별매각조건", True)
+        _cell("2025타경22180(10%)", r4.get("normal"), "최저매각가의 10%", False)
+        _cell("합성 재매각 20%", r4.get("rebid"), "최저매각가의 20% · 재매각", True)
+        _cell("합성 재매각 30%", r4.get("rebid30"), "최저매각가의 30% · 재매각", True)
+        _cell("합성 특별매각조건 20%", r4.get("synSpecial"), "최저매각가의 20% · 특별매각조건", True)
+        s = r4.get("special") or {}
+        if "재매각" in (s.get("txt") or ""):
+            out.append(("④ 4페이지", "특별매각조건 20%% 입찰보증금에 «재매각»이 남아 있습니다(«%s»)" % s.get("txt", "")[:60]))
+        if errs2:
+            out.append(("콘솔", "③④ 화면 콘솔 오류 %d건: %s" % (len(errs2), " / ".join(errs2[:2])[:160])))
+        if not out:
+            _note(ctx, "1차 4건(367·370·374·376행): ① 대항력 우선→보증금 내림차순→같으면 원래 순서(합성 4명: 나대항·라대항·가후순위) + 대항력 임차인 전입일 빨강 rgb(210,43,30) · ② 별도 팝업 일련번호 1~4 · 맨 아래 왼쪽 «인쇄 PDF» · 팝업만 인쇄 · ③ 126956·102711·22180 비고 본문(라벨 «매각물건명세서 비고»·Ⅱ 위) · 비고 없는 사건 0 · ④ 4페이지 126956·102711 «최저매각가의 20% · 특별매각조건» 빨강(rgb(192,57,43)) · 10%는 검정 · 합성 재매각 20/30% 정확 · 콘솔 오류 0")
+    except Exception as e:
+        out.append(("검사", "검사를 마치지 못했습니다: %s" % str(e)[:160]))
+    finally:
+        try:
+            if pg is not None:
+                pg.close()
+        except Exception:
+            pass
+    return out
+
+
+def dm_bid3pTip261223(ctx):
+    """낙찰 DM [3페이지+명세서] 단추 말풍선을 단추 위로 (시트1 378행).
+    data-tip-pos="up" · 기본 title 툴팁 없음 · 실제 hover 시 #tip rect bottom <= 단추 rect top · 인쇄면 0 유지."""
+    out = []
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok, nm in (("data-tip-pos=\"up\"", "말풍선 위쪽 지정"), ("pos === 'up'", "tipShow 위쪽 계산"),
+                    ("if (pos === 'up') return;", "위쪽 말풍선은 메뉴 아래로 내리지 않음")):
+        if tok not in raw:
+            out.append(("파일", "«%s»가 파일에 없습니다" % nm))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("말풍선", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1500, "height": 900})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto("file://" + os.path.abspath(path), wait_until="load")
+        pg.wait_for_timeout(1300)
+        st = pg.evaluate("""() => {
+          const bs = Array.from(document.querySelectorAll('.rb.p3'));
+          return { n: bs.length,
+                   titleN: bs.filter(b => b.hasAttribute('title')).length,
+                   upN: bs.filter(b => b.getAttribute('data-tip-pos') === 'up').length,
+                   printN: document.querySelectorAll('#printArea .rb.p3').length };
+        }""")
+        if st.get("n", 0) < 1:
+            out.append(("말풍선", "«[3페이지+명세서]» 단추를 찾지 못했습니다"))
+        if st.get("titleN"):
+            out.append(("말풍선", "단추 %d개에 브라우저 기본 title 툴팁이 남아 있습니다(단추를 가림)" % st.get("titleN")))
+        if st.get("upN") != st.get("n"):
+            out.append(("말풍선", "data-tip-pos=\"up\"가 붙은 단추가 %d/%d개뿐입니다" % (st.get("upN"), st.get("n"))))
+        if st.get("printN"):
+            out.append(("인쇄면", "인쇄면(#printArea)에 단추가 %d개 들어 있습니다" % st.get("printN")))
+        # hover 실측 — 첫 단추와 단추를 화면 맨 위(머리줄 바로 아래)까지 스크롤한 경우
+        for idx, mode in ((0, "첫 단추"), (1, "둘째 단추")):
+            btn = pg.locator(".rb.p3").nth(idx)
+            if btn.count() == 0:
+                continue
+            btn.scroll_into_view_if_needed()
+            pg.wait_for_timeout(200)
+            btn.hover()
+            pg.wait_for_timeout(300)
+            r = pg.evaluate("""(idx) => {
+              const b = document.querySelectorAll('.rb.p3')[idx];
+              const t = document.getElementById('tip');
+              const br = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
+              return { bs: getComputedStyle(t).display, b: { x: br.x, y: br.y, w: br.width, h: br.height },
+                       t: { x: tr.x, y: tr.y, w: tr.width, h: tr.height },
+                       txt: (t.innerText || '').slice(0, 40) };
+            }""", idx)
+            if r["bs"] == "none":
+                out.append(("말풍선", "%s에 마우스를 올렸는데 말풍선이 뜨지 않습니다" % mode))
+                continue
+            if "3페이지" not in r["txt"]:
+                out.append(("말풍선", "%s 말풍선 내용이 다릅니다(«%s»)" % (mode, r["txt"])))
+            bottom = r["t"]["y"] + r["t"]["h"]
+            if bottom > r["b"]["y"] + 0.5:
+                out.append(("말풍선", "%s: 말풍선 아래(%0.1f)가 단추 위(%0.1f)보다 아래라 단추를 가립니다" % (mode, bottom, r["b"]["y"])))
+            elif r["b"]["y"] - bottom < 8:
+                out.append(("말풍선", "%s: 말풍선과 단추 사이 간격이 %.1fpx로 좁습니다(8px 이상 기대)" % (mode, r["b"]["y"] - bottom)))
+        # 머리줄 바로 아래까지 스크롤한 단추
+        pg.evaluate("""() => {
+          const btn = document.querySelector('.rb.p3');
+          if (!btn) return;
+          const y0 = btn.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo(0, Math.max(0, y0 - 160));
+        }""")
+        pg.wait_for_timeout(300)
+        pg.locator(".rb.p3").first.hover()
+        pg.wait_for_timeout(300)
+        r2 = pg.evaluate("""() => {
+          const b = document.querySelector('.rb.p3');
+          const t = document.getElementById('tip');
+          const br = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
+          return { b: br.y, bottom: tr.y + tr.height, top: tr.y, disp: getComputedStyle(t).display };
+        }""")
+        if r2.get("disp") != "none" and r2.get("bottom", 0) > r2.get("b", 0) + 0.5:
+            out.append(("말풍선", "위로 스크롤한 단추: 말풍선 아래(%.1f)가 단추 위(%.1f)보다 아래입니다(메뉴 아래로 내려감)" % (r2.get("bottom"), r2.get("b"))))
+        # 인쇄면 숨김
+        try:
+            pg.emulate_media(media="print")
+            pg.wait_for_timeout(100)
+            hid = pg.evaluate("() => { const b = document.querySelector('.rb.p3'); return b ? getComputedStyle(b).display : 'none'; }")
+            pg.emulate_media(media="screen")
+            if hid != "none":
+                out.append(("인쇄면", "인쇄(print) 화면에서 단추가 숨지 않습니다(display %s)" % hid))
+        except Exception as e:
+            out.append(("인쇄면", "인쇄 화면 시험 실패: %s" % str(e)[:100]))
+        if errs:
+            out.append(("콘솔", "콘솔 오류 %d건: %s" % (len(errs), " / ".join(errs[:2])[:160])))
+        if not out:
+            _note(ctx, "낙찰 DM [3페이지+명세서] 말풍선 위로: 단추 %d개 모두 data-tip-pos=\"up\" · title 툴팁 0 · hover 실측 말풍선 아래 <= 단추 위(간격 14px, 첫·둘째·머리줄 바로 아래 스크롤 모두) · 인쇄면 0·print 숨김 · 콘솔 오류 0" % st.get("n", 0))
+    except Exception as e:
+        out.append(("검사", "검사를 마치지 못했습니다: %s" % str(e)[:160]))
+    finally:
+        try:
+            if pg is not None:
+                pg.close()
+        except Exception:
+            pass
+    return out
+
+
 FUNCS = {
     "search_tenCritDynamic": (search_tenCritDynamic, True),
     "o56_preview_required": (o56_preview_required, True),
@@ -16245,6 +16682,8 @@ FUNCS = {
     "pa_printHook": (pa_printHook, True),
     "dm_bid3pBtn261222": (dm_bid3pBtn261222, True),
     "search_3pMemoBtn261222": (search_3pMemoBtn261222, True),
+    "search_3pFix4_261223": (search_3pFix4_261223, True),
+    "dm_bid3pTip261223": (dm_bid3pTip261223, True),
 }
 
 

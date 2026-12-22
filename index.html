@@ -2299,6 +2299,10 @@ body.hide-qa .v10-mark { outline: none !important; }
   font-family: var(--p11-sans); font-size: 6.4pt; font-weight: 400; color: var(--p11-gray2); letter-spacing: 0; margin-left: 1.1mm;
 }
 #p-body .p11p .rp-kfig .d, #p-annexes .p11p .rp-kfig .d { font-size: 6.3pt; color: var(--p11-gray2); margin-top: .4mm; line-height: 1.35; }
+/* 2026-12-23 (시트1 376행): 입찰보증금 10% 초과(재매각·특별매각조건)는 빨간색 강조 */
+#p-body .p11p .rp-kfig .rp-v.rp-depwarn, #p-annexes .p11p .rp-kfig .rp-v.rp-depwarn { color: var(--p11-danger); }
+#p-body .p11p .rp-kfig .rp-v.rp-depwarn small, #p-annexes .p11p .rp-kfig .rp-v.rp-depwarn small { color: var(--p11-danger); }
+#p-body .p11p .rp-kfig .d.rp-depwarn, #p-annexes .p11p .rp-kfig .d.rp-depwarn { color: var(--p11-danger); font-weight: 700; }
 
 #p-body .p11p .rp-bgrid, #p-annexes .p11p .rp-bgrid {
   display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; border-top: 1px solid var(--p11-hair2);
@@ -4323,6 +4327,10 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v16-warnsum b.vd { color: var(--v16-vdanger); }
 #v16-root .v16-warnsum b.y { color: #8A5A00; }
 #v16-root .v16-warnsum.v16-blur { filter: blur(5.5px); user-select: none; -webkit-user-select: none; }
+#v16-root .v16-warnbigo { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #D9D2C2; font-size: 13px; line-height: 1.68; color: #2f2b22; }
+#v16-root .v16-warnbigo .lb { display: inline-block; margin: 0 6px 2px 0; padding: 1px 7px; border: 1px solid #d8b56a; border-radius: 5px; background: #FFF6DE; font-size: 11.6px; font-weight: 900; color: #7a4a00; vertical-align: middle; }
+#v16-root .v16-warnbigo .bl { display: block; padding-left: 2px; }
+#v16-root .v16-warnbigo.v16-blur { filter: blur(5.5px); user-select: none; -webkit-user-select: none; }
 #v16-root .v16-warn .v16-lockhint {
   margin-top: 9px; font-size: 12.4px; font-weight: 800; color: #8A2B22;
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -4994,7 +5002,17 @@ body.hide-qa .v10-mark { outline: none !important; }
   color: #6F6858; font-size: 12px; font-weight: 900; cursor: pointer; line-height: 1;
 }
 #v17-tenmodal .v17-tenmodal-lead { margin: 0 0 10px; font-size: 12.4px; color: #6F6858; }
-#v17-tenmodal .v17-tenmodal-foot { margin: 14px 0 0; display: flex; justify-content: flex-end; }
+#v17-tenmodal .v17-tenmodal-foot { margin: 14px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#v17-tenmodal .v16-ten td.who .nm .seq { display: inline-block; min-width: 22px; margin-right: 5px; font-weight: 900; color: #123a6b; font-variant-numeric: tabular-nums; }
+#v17-tenmodal .v17-pdfbtn { border: 1.4px solid #9db0e8; background: #EEF4FF; color: #123a6b; font-weight: 800; }
+@media print {
+  body.v17-tenprint > *:not(#v17-tenmodal) { display: none !important; }
+  body.v17-tenprint #v17-tenmodal { position: static !important; display: block !important; inset: auto !important; background: #fff !important; padding: 0 !important; overflow: visible !important; }
+  body.v17-tenprint #v17-tenmodal .v17-tenmodal-in { max-width: none !important; width: 100% !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important; border-top: 0 !important; padding: 0 !important; background: #fff !important; }
+  body.v17-tenprint #v17-tenmodal .v17-x, body.v17-tenprint #v17-tenmodal .v17-tenmodal-foot { display: none !important; }
+  body.v17-tenprint #v17-tenmodal .v16-ten th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.v17-tenprint #v17-tenmodal .v16-tenscroll { overflow: visible !important; }
+}
 #v17-tenmodal .v16-ten { font-size: 13.2px; }
 
 @media (max-width: 640px) {
@@ -17678,6 +17696,12 @@ function removeBatchCase(uid, ev) {
     var b = window.v5BasicOf ? window.v5BasicOf(c) : { jibun: c.addr, road: '', lotExtra: 0, nextBid: '' };
     var info = legacyBasic11(c);
     var dep = calcBidDeposit(c);
+    /* 2026-12-23 (시트1 376행): 입찰보증금 비율을 dep.pct 그대로 — 특별매각조건 20%를 «재매각»으로 잘못 쓰지 않는다 */
+    var depPt = String(dep.pct || '10%').split('·');
+    var depRate = depPt[0] || '10%';
+    var depKind = depPt.slice(1).join('·');
+    var depNote = '최저매각가의 ' + depRate + (depKind ? ' · ' + depKind : '');
+    var depWarn = depRate !== '10%';
     var pct = Math.round((Number(c.minPrice) / Number(c.appraisal)) * 100);
     var sg = overall11(c);
     var done = c.winDate && String(c.winDate).indexOf('미정') === -1;
@@ -17714,8 +17738,8 @@ function removeBatchCase(uid, ev) {
         '<div class="rp-kfig">' +
           '<div class="rp-cell"><div class="rp-k">최저매각가</div><div class="rp-v num">' + numAmt(c.minPrice) + '<small>원</small></div>' +
             '<div class="d">' + (info.fail || 0) + '회 유찰 · 최초매각가의 ' + pct + '%</div></div>' +
-          '<div class="rp-cell"><div class="rp-k">입찰보증금</div><div class="rp-v num">' + numAmt(dep.amt) + '<small>원</small></div>' +
-            '<div class="d">' + (dep.pct === '10%' ? '최저매각가의 10%' : '최저매각가의 20% · 재매각') + '</div></div>' +
+          '<div class="rp-cell"><div class="rp-k">입찰보증금</div><div class="rp-v num' + (depWarn ? ' rp-depwarn' : '') + '">' + numAmt(dep.amt) + '<small>원</small></div>' +
+            '<div class="d' + (depWarn ? ' rp-depwarn' : '') + '">' + depNote + '</div></div>' +
           '<div class="rp-cell"><div class="rp-k">입찰일</div><div class="rp-v num">' + korYmd(c.bidDate) + '<small>' + wd(c.bidDate) + '</small></div>' +
             '<div class="d">매각결정기일 ' + korYmd(addDays(c.bidDate, 7)) + '</div></div>' +
           k4 +
@@ -24071,10 +24095,38 @@ window.__3P_SIGNAL = {
     return bits.join(' · ') || '요약 정보가 없습니다.';
   }
 
+  function noteBigo16(c) {
+    /* 2026-12-23 (시트1 374행): 매각물건명세서 «비고» 본문만 뽑아 주의사항 박스에 표시 — 원문 전체([사건]·[최선순위] 등)는 붓지 않는다 */
+    var raw = String((c && c.rawNote) || '').replace(/\r/g, '');
+    if (!raw) return [];
+    var body = '';
+    var m = raw.match(/<비고>\s*([\s\S]*?)(?:\n\s*(?:\[사건\]|※)|$)/);
+    if (m && m[1]) body = m[1];
+    else {
+      var m2 = raw.match(/^매각물건명세서 비고란[^\n]*\n([\s\S]*)$/);
+      if (m2 && m2[1]) body = m2[1];
+      else {
+        var m3 = raw.match(/^\[비고란 · 확인된 내용만\]\n([\s\S]*)$/);
+        if (m3 && m3[1]) body = m3[1];
+      }
+    }
+    if (!body) return [];
+    return body.split('\n').map(function (s) {
+      return s.replace(/^\s*[-–·]\s*/, '').replace(/\s+$/, '').trim();
+    }).filter(function (s) { return s.length > 0 && !/^\[(?:비고|비고란)\]$/.test(s); });
+  }
+
   function warnBlock(c, n, locked) {
+    var bn = noteBigo16(c);
+    var bigo = bn.length
+      ? '<div class="v16-warnbigo' + (locked ? ' v16-blur' : '') + '" id="v16-warn-bigo">' +
+          '<span class="lb">매각물건명세서 비고</span>' +
+          bn.map(function (s) { return '<span class="bl">' + ESC(s) + '</span>'; }).join('') + '</div>'
+      : '';
     return '<div class="v16-warn" id="v16-warn">' +
       '<div class="wt">⚠️ [주의사항] ' + lampsHtml(n) + '</div>' +
       '<div class="v16-warnsum' + (locked ? ' v16-blur' : '') + '" id="v16-warnsum">' + ESC(detailSum16(c)) + '</div>' +
+      bigo +
       (locked
         ? '<div class="v16-lockhint">🔒 위 요약은 유료 고객에게만 선명하게 보입니다. ' +
           '<button type="button" class="btn sm primary" onclick="openModal(\'modal-pay\')">유료 결제하고 전체 보기</button></div>'
@@ -24219,13 +24271,19 @@ window.__3P_SIGNAL = {
   function fullDiv(t) { return !!pd(t && t.fix) && !!pd(t && t.div); }
 
   function tenSort(list) {
-    return list.slice().sort(function (a, b) {
+    /* 2026-12-23 (시트1 370행): ① 대항력 있는 임차인 우선 → ② 임차보증금 내림차순 — 같거나 미확인이면 원래 순서(안정 정렬) 그대로 */
+    var rows = [];
+    for (var i = 0; i < list.length; i++) rows.push([list[i], i]);
+    rows.sort(function (A, B) {
+      var a = A[0], b = B[0];
       var da = isDae(a) ? 0 : 1, db = isDae(b) ? 0 : 1;
       if (da !== db) return da - db;
       var va = wonOf(a.dep), vb = wonOf(b.dep);
       va = (va == null ? -1 : va); vb = (vb == null ? -1 : vb);
-      return vb - va;
+      if (vb !== va) return vb - va;
+      return A[1] - B[1];
     });
+    return rows.map(function (x) { return x[0]; });
   }
   function sumOf(list) {
     var s = 0, unk = 0, rent = 0, rentUnk = 0;
@@ -24615,12 +24673,13 @@ window.__3P_SIGNAL = {
     var moveLine = { t: '', red: false };
     if (mv) {
       moveLine.t = tenDot(t.move);
-      moveLine.red = !!(fr && mv.n < fr.n);
+      /* 2026-12-23 (시트1 370행): 대항력 있는 임차인의 전입일은 기준일보다 뒤여도 빨간색 */
+      moveLine.red = !!(fr && mv.n < fr.n) || isDae(t);
       if (wk && tenDot(t.work) !== moveLine.t) moveLine.src = '사업자등록일 ' + tenDot(t.work);
     } else if (wk) {
       moveLine.t = tenDot(t.work);
       moveLine.src = '사업자등록일';
-      moveLine.red = !!(fr && wk.n < fr.n);
+      moveLine.red = !!(fr && wk.n < fr.n) || isDae(t);
     } else {
       var rawMv = String((t && t.move) || '').trim();
       if (/미전입|미등록|사업자등록\s*없/.test(rawMv)) moveLine.t = rawMv;
@@ -24658,14 +24717,15 @@ window.__3P_SIGNAL = {
     }).join('');
     return '<td class="' + (cls || 'num') + '" data-l="' + label + '"><span class="vl">' + inner + '</span></td>';
   }
-  function tenWhoTd(p) {
-    return '<td class="who" data-l="점유자(임차인)"><span class="nm">' + ESC(p.name) + '</span>' +
+  function tenWhoTd(p, seq) {
+    /* 2026-12-23 (시트1 367행): 별도 임차인 팝업(all)에서만 임차인 앞에 1번부터 순차 일련번호 */
+    return '<td class="who" data-l="점유자(임차인)"><span class="nm">' + (seq != null ? '<span class="seq">' + seq + '</span>' : '') + ESC(p.name) + '</span>' +
       (p.sub ? '<span class="sub">' + tenWbr(p.sub) + '</span>' : '') +
       (p.src ? '<span class="src">' + ESC(p.src) + '</span>' : '') +
       (p.regflag ? '<span class="regflag">' + ESC(p.regflag) + '</span>' : '') + '</td>';
   }
-  function tenRowHtml(p) {
-    return '<tr class="data">' + tenWhoTd(p) + tenLinesCell(p.depLines, '보증금', 'num') +
+  function tenRowHtml(p, seq) {
+    return '<tr class="data">' + tenWhoTd(p, seq) + tenLinesCell(p.depLines, '보증금', 'num') +
       '<td class="num" data-l="월세"><span class="vl"><span class="ml"><span class="mv">' + ESC(p.rentTxt) + '</span></span></span></td>' +
       tenLinesCell([p.moveLine], '전입일/사업자등록일', 'dt') +
       tenLinesCell(p.fixLines, '확정일자', 'dt') +
@@ -24709,7 +24769,7 @@ window.__3P_SIGNAL = {
     var h = '<div class="v16-tenscroll"><table class="v16-ten"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup><thead><tr>' +
       '<th class="who">점유자(임차인)</th><th class="num">보증금</th><th class="num">월세</th>' +
       '<th class="dt">전입일/<wbr>사업자등록일</th><th class="dt">확정일자</th><th class="dt">배당요구신청일</th></tr></thead><tbody>';
-    rows.forEach(function (p) { h += tenRowHtml(p); });
+    rows.forEach(function (p, i) { h += tenRowHtml(p, all ? (i + 1) : null); });
     if (!all && ppl.length > 3) {
       var rest = ppl.slice(3), sr = tenSum(rest);
       h += '<tr class="etc"><td class="who" data-l="점유자(임차인)"><span class="nm">기타 ' + rest.length + '명</span></td>' +
@@ -24722,7 +24782,7 @@ window.__3P_SIGNAL = {
     return h;
   }
   function tenNoteHtml(info) {
-    return '<p class="v16-tennote">* 빨간색 날짜는 기준일보다 앞선 날이며, 실제 대항력은 점유 여부 등에 따라 달라질 수 있습니다.</p>';
+    return '<p class="v16-tennote">* 빨간색 날짜는 기준일보다 앞선 날이며, 실제 대항력은 점유 여부 등에 따라 달라질 수 있습니다. 대항력 있는 임차인의 전입일도 빨간색으로 표시합니다.</p>';
   }
   function tenDedupNote16(info) {
     if (!(info && info.deduped > 0)) return '';
@@ -26265,13 +26325,25 @@ window.__3P_SIGNAL = {
       '<button type="button" class="v17-x" aria-label="닫기" onclick="v17TenAllClose()">✕</button></div>' +
       '<p class="v17-tenmodal-lead">대항력 있는 임차인부터 보증금 내림차순입니다.</p>' +
       '<div class="v16-tenwrap">' + tenCritHtml(c) + tenHrHtml() + tenDatesHtml(c) + tenTableHtml(c, info, true) + tenNoteHtml(info) + tenRegWarnHtml(c) + tenTaxWarnHtml(c) + '</div>' +
-      '<div class="v17-tenmodal-foot"><button type="button" class="btn" onclick="v17TenAllClose()">닫기</button></div>';
+      '<div class="v17-tenmodal-foot"><button type="button" class="btn v17-pdfbtn" id="v17-tenpdf" onclick="v17TenPrint()">🖨️ 인쇄 PDF</button>' +
+      '<button type="button" class="btn v17-xbtn" onclick="v17TenAllClose()">닫기</button></div>';
     el.style.display = 'flex';
     fitTenNow(box);
+  };
+  W.v17TenPrint = function () {
+    /* 2026-12-23 (시트1 367행): 팝업 맨 아래 왼쪽 «인쇄 PDF» — 이 팝업 명단만 깔끔하게 인쇄/PDF 저장 */
+    var off = function () { try { document.body.classList.remove('v17-tenprint'); } catch (e) { } try { window.removeEventListener('afterprint', off); } catch (e) { } };
+    try {
+      document.body.classList.add('v17-tenprint');
+      window.addEventListener('afterprint', off);
+      window.print();
+    } catch (e) { }
+    try { setTimeout(off, 800); } catch (e) { }
   };
   function closeTenAll() {
     var el = document.getElementById('v17-tenmodal');
     if (el) el.style.display = 'none';
+    try { document.body.classList.remove('v17-tenprint'); } catch (e) { }
   }
   W.v17TenAllClose = closeTenAll;
 
