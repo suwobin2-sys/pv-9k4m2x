@@ -14769,7 +14769,20 @@ def search_3pBatch261222(ctx):
     var e = document.querySelector('#v16-tbl-rest .v16-v.v16-etc');
     if (!e) return { err: 'no_etc' };
     var r = e.getBoundingClientRect(), c = document.getElementById('v16-tbl-rest').getBoundingClientRect();
-    return { ws: getComputedStyle(e).whiteSpace, sw: e.scrollWidth, cw: e.clientWidth, right: r.right, cRight: c.right, h: r.height, docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth, txt: String(e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+    // 2026-12-22: 글꼴 높이 차이(작업소 한글 글꼴 vs GitHub Actions 기본 글꼴)에 속지 않게
+    //   «줄이 2줄 이상인가»를 글자 줄 상자(Range.getClientRects 의 top) 개수로 잰다. 옛 기준 h<40은 글꼴에 따라 거짓 차단.
+    var lines = 0;
+    try {
+      var rg = document.createRange(); rg.selectNodeContents(e);
+      var tops = [];
+      Array.prototype.forEach.call(rg.getClientRects(), function (q) {
+        if (!(q.width > 0 && q.height > 0)) return;
+        for (var i = 0; i < tops.length; i++) { if (Math.abs(tops[i] - q.top) < 2) return; }
+        tops.push(q.top);
+      });
+      lines = tops.length;
+    } catch (ex) { lines = 0; }
+    return { ws: getComputedStyle(e).whiteSpace, sw: e.scrollWidth, cw: e.clientWidth, right: r.right, cRight: c.right, h: r.height, lines: lines, docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth, txt: String(e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
   } catch (e) { return { err: String(e) }; }
 }"""
         ok = pg.evaluate(_Q3_OPEN_JS, "2025타경1970")
@@ -14777,7 +14790,7 @@ def search_3pBatch261222(ctx):
         e = pg.evaluate(ETC_JS)
         if e.get("err"):
             out.append(("기타 줄바꿈", "PC 1400 기타 칸을 읽지 못했습니다(%s)" % e.get("err")))
-        elif e.get("ws") != "normal" or (e.get("sw") or 0) > (e.get("cw") or 0) + 1 or (e.get("right") or 0) > (e.get("cRight") or 1) + 1 or (e.get("docSW") or 0) > (e.get("docCW") or 0) + 1 or (e.get("h") or 0) < 40:
+        elif e.get("ws") != "normal" or (e.get("sw") or 0) > (e.get("cw") or 0) + 1 or (e.get("right") or 0) > (e.get("cRight") or 1) + 1 or (e.get("docSW") or 0) > (e.get("docCW") or 0) + 1 or (e.get("lines") or 0) < 2:
             out.append(("기타 줄바꿈", "PC 1400에서 «기타» 긴 문구가 줄바꿈되지 않고 넘칩니다(%s)" % e))
         if errs:
             out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
