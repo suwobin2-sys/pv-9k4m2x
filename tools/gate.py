@@ -635,7 +635,7 @@ def pre_singleBody(ctx):
     pg.goto("file://" + os.path.abspath(ctx["path"]), wait_until="load")
     pg.wait_for_timeout(250)
     res = pg.evaluate("""() => {
-      const it = ITEMS.find(x => !x.share && !x.shareOwn);
+      const it = ITEMS.find(x => (typeof isBType === 'function') ? !isBType(x) : (!x.share && !x.shareOwn));
       if (!it) return {ok: false, reason: '단독 소유자 건 없음'};
       buildPages([it.key]);
       const pa = document.getElementById('printArea');
@@ -926,8 +926,9 @@ def pre_coownerBody(ctx):
     """공유자용(B종) 속지 — 공유자 건에만 나오고, 개시일이 박히고, 아랫단 표와 겹치지 않는지"""
     js = """
     () => {
-      const sh = ITEMS.filter(x => x.share || x.shareOwn);
-      const one = ITEMS.filter(x => !x.share && !x.shareOwn);
+      const B = (x) => (typeof isBType === 'function') ? isBType(x) : (x.share || x.shareOwn);
+      const sh = ITEMS.filter(B);
+      const one = ITEMS.filter(x => !B(x));
       if (!sh.length) return {ok: false, reason: '공유자 건이 없음'};
       if (!one.length) return {ok: false, reason: '단독 소유자 건이 없음'};
       const o = {nShare: sh.length};
@@ -984,7 +985,7 @@ def pre_batangFont(ctx):
       const sans = draw("'Noto Sans CJK KR'");
       const out = {};
       const one = (sel, tag) => {
-        buildPages([ITEMS.filter(x => tag ? (x.share || x.shareOwn) : !(x.share || x.shareOwn))[0].key]);
+        buildPages([ITEMS.filter(x => { const B = (typeof isBType === 'function') ? isBType(x) : (x.share || x.shareOwn); return tag ? B : !B; })[0].key]);
         const el = document.querySelector('#printArea .page .p36-pre');
         if (!el) return {sel: sel, err: '속지 본문 없음'};
         const fam = getComputedStyle(el).fontFamily;
@@ -1400,7 +1401,7 @@ def _pre_excl_expected(it, prior_items, name_zip, cases, contacts):
         return []
     out = []
     owner = str(it.get("owner") or "")
-    share = bool(it.get("share") or it.get("shareOwn"))
+    share = _is_b_type(it)
     if not share and PRE_EXCL_ORG_RE.search(owner):
         out.append("법인·조합")
     try:
@@ -1444,11 +1445,137 @@ def _pre_excl_expected(it, prior_items, name_zip, cases, contacts):
     return out
 
 
+def _is_b_type(it):
+    """속지 B종인가 — 지분매각(share) + 등기부 확인(shareRegChecked===true) + 매각 범위가 전체매각·미확인이 아님.
+
+    2026-12-22 사장님 확정. 매각 범위 칸이 빈 건은 개시일 2026-12-22 이전이면 종전처럼 B종(기존 935건 현행 유지),
+    그 이후 신규 건이면 미확정이라 보수적으로 A종이다.
+    """
+    if not it or it.get("share") is not True:
+        return False
+    if it.get("shareRegChecked") is not True:
+        return False
+    st = str(it.get("saleType") or "").strip()
+    if st in ("전체매각", "미확인"):
+        return False
+    if st == "지분매각":
+        return True
+    d = re.sub(r"[^0-9]", "", str(it.get("open") or it.get("openDate") or ""))
+    if len(d) >= 8:
+        return d < "20261222"
+    return True
+
+
+def pre_shareNamesRequired(ctx):
+    """[50] 등기부로 공유가 확인된 건은 공유자 전원 이름을 담는다 (개시일 2026-12-22 이후 신규 건부터).
+
+    IF (신규 건인데 shareOwn===true && shareRegChecked===true 이고 owner에 이름이 1명뿐(쉼표 없음)) → 차단.
+    기존 935건(개시일 2026-12-17 이하)에는 소급하지 않는다.
+    """
+    new_n, shared_n, bad = 0, 0, []
+    for it in ctx["items"]:
+        d = _pre_excl_d8(it.get("open") or it.get("openDate"))
+        if not d or d < PRE_ISBTYPE_FROM:
+            continue
+        new_n += 1
+        if it.get("shareOwn") is True and it.get("shareRegChecked") is True:
+            shared_n += 1
+            if "," not in str(it.get("owner") or ""):
+                bad.append("%s(%s)" % (it.get("case") or "", it.get("owner") or ""))
+    out = []
+    if bad:
+        out.append(("전체", "등기부 공유 확인 건인데 공유자 이름이 1명뿐 %d건: %s" % (len(bad), ", ".join(bad[:5]))))
+    if not out:
+        _note(ctx, "공유자 전원 이름 — 개시일 %s 이후 신규 %d건 중 등기부 공유 확인 %d건 모두 이름 여럿(기존 935건 소급 없음)"
+              % (PRE_ISBTYPE_FROM, new_n, shared_n))
+    return out
+
+
+def pre_saleTypeMatchesShare(ctx):
+    """[51] 매각 범위(saleType)와 지분매각 표시가 어긋나지 않는가 — 개시일 2026-12-22 이후 신규 건부터.
+
+    IF (① saleType='전체매각'인데 share=true(B종) ② share=true인데 saleType이 없거나 '미확인'
+        ③ saleType이 «전체매각·지분매각·미확인» 밖의 값 ④ 프로그램에 A/B종 판정 함수(isBType)가 없거나
+        A/B종 판정이 «it.share || it.shareOwn» 으로 되돌아감) → 차단. 기존 935건에는 소급하지 않는다.
+    """
+    out = []
+    try:
+        src = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    except Exception:
+        src = ""
+    if "function isBType(it){" not in src:
+        out.append(("전체", "속지 A/B종 판정 함수(isBType)가 없음 — 지분매각 기준 미반영"))
+    merged = src.count("it.share || it.shareOwn")
+    if merged:
+        out.append(("전체", "A/B종 판정이 «it.share || it.shareOwn»으로 되돌아간 곳 %d곳 — 공유만으로 B종이 됨" % merged))
+    new_n, bad = 0, []
+    for it in ctx["items"]:
+        d = _pre_excl_d8(it.get("open") or it.get("openDate"))
+        if not d or d < PRE_ISBTYPE_FROM:
+            continue
+        new_n += 1
+        st = str(it.get("saleType") or "").strip()
+        sh = it.get("share") is True
+        tag = "%s(%s)" % (it.get("case") or "", it.get("owner") or "")
+        if st and st not in ("전체매각", "지분매각", "미확인"):
+            bad.append("%s 매각 범위 «%s»" % (tag, st))
+        elif st == "전체매각" and sh:
+            bad.append("%s 전체매각인데 지분매각(share=true)" % tag)
+        elif sh and st in ("", "미확인"):
+            bad.append("%s 지분매각인데 매각 범위 «%s»" % (tag, st or "없음"))
+    if bad:
+        out.append(("전체", "매각 범위와 지분매각 표시가 어긋남 %d건: %s" % (len(bad), ", ".join(bad[:5]))))
+    if not out:
+        js = """() => {
+          const B = (x) => (typeof isBType === 'function') ? isBType(x) : null;
+          if (typeof isBType !== 'function') return {ok: false, why: 'isBType 없음'};
+          const T = [
+            ['지분매각(share+등기 확인)', {share: true, shareRegChecked: true, saleType: '지분매각'}],
+            ['전체매각(share)', {share: true, shareRegChecked: true, saleType: '전체매각'}],
+            ['미확인(share)', {share: true, shareRegChecked: true, saleType: '미확인'}],
+            ['등기 미확인(share)', {share: true, shareRegChecked: false, saleType: '지분매각'}],
+            ['공유만(shareOwn)', {share: false, shareOwn: true, shareRegChecked: true}],
+            ['기존 데이터(saleType 없음)', {share: true, shareRegChecked: true, openDate: '2026.12.17'}],
+            ['신규인데 매각 범위 없음', {share: true, shareRegChecked: true, openDate: '2026.12.22'}]
+          ].map(t => {
+            const it = Object.assign({}, ITEMS[0] || {}, t[1]);
+            return {name: t[0], b: B(it)};
+          });
+          const real = ITEMS.map(x => ({key: x.key, b: B(x), share: !!x.share, own: !!x.shareOwn, st: String(x.saleType || '')}));
+          return {ok: true, T: T, realN: real.length, realB: real.filter(r => r.b).length,
+                  badReal: real.filter(r => r.b && (r.st === '전체매각' || r.st === '미확인')).map(r => r.key)};
+        }"""
+        r = {}
+        try:
+            r = _dom_check(ctx["path"], js) or {}
+        except Exception as e:
+            out.append(("전체", "A/B종 판정을 화면에서 시험하지 못함: %s" % e))
+            r = None
+        if r is not None:
+            if not r.get("ok"):
+                out.append(("전체", "A/B종 판정 시험 실패: %s" % r.get("why")))
+            else:
+                want = {"지분매각(share+등기 확인)": True, "전체매각(share)": False, "미확인(share)": False,
+                        "등기 미확인(share)": False, "공유만(shareOwn)": False, "기존 데이터(saleType 없음)": True,
+                        "신규인데 매각 범위 없음": False}
+                wrongt = [t["name"] for t in r.get("T") or [] if t.get("b") is not want.get(t["name"])]
+                if wrongt:
+                    out.append(("전체", "A/B종 판정 시험 실패 — %s" % ", ".join(
+                        "%s→%s" % (t["name"], t.get("b")) for t in r.get("T") or [] if t["name"] in wrongt)))
+                if r.get("badReal"):
+                    out.append(("전체", "전체매각·미확인인데 B종으로 판정된 건 %d건: %s"
+                                % (len(r["badReal"]), ", ".join(r["badReal"][:4]))))
+    if not out:
+        _note(ctx, "매각 범위 대조 — 개시일 %s 이후 신규 %d건(소급 없음) · A/B종 판정 시험 7건 통과 · 이 파일 목록 %d건 중 B종(지분매각) %d건"
+              % (PRE_ISBTYPE_FROM, new_n, r.get("realN") or 0, r.get("realB") or 0))
+    return out
+
+
 def pre_autoExclude4(ctx):
     """IF (개시일 2026-12-15 이후 신규 건 자동 인쇄 제외 4기준이 프로그램 코드·인쇄 체크 해제에 없거나 어긋남) → 차단.
 
     2026-12-18 사장님 확정 — 2026-12-18 밤 21:30 작업분(개시일 2026-12-15)부터 새로 들어오는 건에만 적용한다.
-      ① 소유자가 법인·조합인 건(단, 공유자 B종 사건은 발송 포함)
+      ① 소유자가 법인·조합인 건(단, 지분매각 B종 사건만 발송 포함 — 2026-12-22 기준)
       ② 강제경매이면서 청구금액이 0원 초과 3천만 원 미만인 건(임의경매·청구금액 0/미확인은 제외 안 함)
       ③ 용도가 «콘도»인 건
       ④ 이미 우편을 보낸 이전 DM·기존 상담 중복(소유자 이름+우편번호 또는 법원+사건번호)
@@ -1495,7 +1622,9 @@ def pre_autoExclude4(ctx):
       };
       tt('기존 날짜(12-14) 법인 — 소급 제외 안 함', mk({openDate: '2026.12.14', owner: '(주)테스트', parties: '(주)테스트'}), []);
       tt('법인 단독', mk({owner: '(주)테스트', parties: '(주)테스트'}), ['법인·조합']);
-      tt('법인 공유자(B종) — 발송 포함', mk({owner: '(주)테스트', parties: '(주)테스트', share: true, shareOwn: true}), []);
+      tt('법인 지분매각(B종) — 발송 포함', mk({owner: '(주)테스트', parties: '(주)테스트', share: true, shareOwn: true, shareRegChecked: true, saleType: '지분매각'}), []);
+      tt('법인 공유·전체매각(A종) — 제외', mk({owner: '(주)테스트', parties: '(주)테스트', share: true, shareOwn: true, shareRegChecked: true, saleType: '전체매각'}), ['법인·조합']);
+      tt('법인 공유·매각 범위 미확인(A종) — 제외', mk({owner: '(주)테스트', parties: '(주)테스트', share: true, shareOwn: true, shareRegChecked: true, saleType: '미확인'}), ['법인·조합']);
       tt('조합', mk({owner: '테스트재건축정비사업조합', parties: '테스트재건축정비사업조합'}), ['법인·조합']);
       tt('강제경매 25,000,000', mk({typeFlag: '강제경매', claim: 25000000}), ['강제경매 3천만 미만']);
       tt('강제경매 30,000,000 — 포함', mk({typeFlag: '강제경매', claim: 30000000}), []);
@@ -4429,7 +4558,7 @@ _R3P272_OW = {
     "2025타경22180": "소유자 신○○ · 채무자 신○○",
     "2025타경510016": "소유자 서○○ · 채무자 서○○",
     "2025타경5912(1)": "소유자 미확인 · 채무자 미확인",
-    "2025타경54777": "소유자 주식회사 ○○개발 · 채무자 주식회사 ○○개발",
+    "2025타경54777": "소유자 이○○ · 채무자 이○○",
 }
 
 
@@ -5088,8 +5217,8 @@ _SIM_GEO_JS = r"""() => {
 _SIM_EXPECT_HEAD = "Ⅲ. 예상수익 분석"
 _SIM_BAD_LABEL = "취·등록세"
 _SIM_EXPECT_ROWS = ["sale", "bid", "tax", "deliv", "repair", "int", "comm", "take", "other"]
-_SIM_EXPECT_LABELS = ["① 예상매도가(최초매각가)", "입찰가(낙찰가)", "취득세 등", "인도비용", "수리비(인테리어)",
-                      "대출이자 (1년 기준)", "부동산중개수수료", "인수금(보증금 등)", "기타(미납관리비 등)"]
+_SIM_EXPECT_LABELS = ["예상 매도가(최초매각가)", "입찰가(낙찰가)", "취득세 등", "인도비용", "수리비(인테리어)",
+                      "대출이자(12개월)", "부동산중개수수료", "인수금(임차보증금 등)", "기타(미납관리비 등)"]
 
 
 def _sim_rgb(col):
@@ -5565,9 +5694,9 @@ def search_incomeCalc(ctx):
         if oks == "ok":
             sp.wait_for_timeout(110)
             nh = sp.evaluate(_SIM_NONHOUSE_JS)
-            for k, want in {"sale": "280,000,000", "tax": "", "taxp": "", "take": "90,000,000", "badge": False,
+            for k, want in {"sale": "280,000,000", "tax": "", "taxp": "", "take": "0", "badge": False,
                             "taxAfterBid": "22,000,000", "taxpAfterBid": "4.4", "badgeAfterBid": True, "pct5": 0, "int": "—",
-                            "total": "612,000,000", "profit": "-332,000,000"}.items():
+                            "total": "522,000,000", "profit": "-242,000,000"}.items():
                 if nh.get(k) != want:
                     out.append(("비주택(근린상가)", "%s 가 «%s»이어야 하는데 «%s»입니다" % (k, want, nh.get(k))))
             bt = nh.get("bubTax") or ""
@@ -5578,7 +5707,7 @@ def search_incomeCalc(ctx):
                 out.append(("비주택(근린상가)", "말풍선에 «최저매각가» 표현이 남아 있습니다: %s" % bt[:100]))
             if serrs:
                 out.append(("콘솔", "비주택 화면 브라우저 오류 %d건 — %s" % (len(serrs), str(serrs[0])[:80])))
-            _note(ctx, "Ⅲ. 예상수익 분석(비주택 2025타경1422 근린상가): 기본 — 예상매도가 280,000,000 · 입찰가 공란 → 취득세 등 공란(⚠·기본값 딱지 숨김) · 인수금 90,000,000 · 입찰가 5억 → 취득세 등 22,000,000(입력한 입찰가 기준 세율 4.4%, 딱지 보임) · 5곳 % 칸 없음")
+            _note(ctx, "Ⅲ. 예상수익 분석(비주택 2025타경1422 근린상가): 기본 — 예상매도가 280,000,000 · 입찰가 공란 → 취득세 등 공란(⚠·기본값 딱지 숨김) · 인수금 0(임차인 0명 — 법원 원본) · 입찰가 5억 → 취득세 등 22,000,000(입력한 입찰가 기준 세율 4.4%, 딱지 보임) · 5곳 % 칸 없음")
         else:
             out.append(("비주택(근린상가)", "2025타경1422 사건을 열지 못했습니다(%s)" % oks))
         sp.close()
@@ -5884,8 +6013,8 @@ def _result3p6_probs(r, ctx=None):
 
     if r.get("err"):
         return [("3페이지 6건", r["err"])]
-    if r.get("intLabel") != "대출이자 (1년 기준)":
-        bad("왼쪽 대출이자 라벨이 «대출이자 (1년 기준)»이어야 하는데 «%s»입니다" % r.get("intLabel"))
+    if r.get("intLabel") != "대출이자(12개월)":
+        bad("왼쪽 대출이자 라벨이 «대출이자(12개월)»이어야 하는데 «%s»입니다" % r.get("intLabel"))
     pb = r.get("pb1") or []
     for want in ("투자 기간 3개월", "투자 기간 6개월", "투자 기간 1년"):
         if not any(want in x for x in pb):
@@ -6440,7 +6569,7 @@ def search_result3p7(ctx):
             pg.goto(url, wait_until="load")
             pg.wait_for_timeout(220)
             notes = []
-            for cid, kind in (("2024타경1234", "normal"), ("2025타경22180", "normal"), ("2025타경8528", "legal"), ("2025타경1422", "legal")):
+            for cid, kind in (("2024타경1234", "normal"), ("2025타경22180", "normal"), ("2025타경8528", "legal"), ("2025타경1187", "legal"), ("2025타경1422", "empty")):
                 ok = pg.evaluate(_R3P7_PROBE_JS, cid)
                 if ok != "ok":
                     out.append((tag, "%s 화면을 열지 못했습니다(%s)" % (cid, ok)))
@@ -6469,7 +6598,7 @@ def search_result3p7(ctx):
                         bad("법정지상권 해당 없는 사건인데 빨간 줄이 %d개 보입니다: «%s»" % (r.get("lgCount"), (r.get("lg") or "")[:60]))
                     if r.get("taxCount"):
                         bad("세금 압류 4조건 해당 없는 사건인데 경고문이 %d개 보입니다: «%s»" % (r.get("taxCount"), (r.get("tax") or "")[:60]))
-                else:
+                elif kind == "legal":
                     if r.get("lgCount") != 1 or r.get("lg") != LG:
                         bad("법정지상권 빨간 줄이 정확히 1개(«%s»)가 아닙니다: 개수 %s · «%s»" % (LG[:30], r.get("lgCount"), (r.get("lg") or "")[:60]))
                     if not r.get("lgIn2"):
@@ -6645,7 +6774,7 @@ _Q3_R9 = [
     '집합건물 공용부분(복도, 계단, 옥상, 관리실, 경비실 등)',
     '불법전용 농지(불법 건축물이 들어선 전·답·과수원)'
 ]
-_Q3_R1 = ['가등기', '가처분', '전세권', '지상권', '환매등기', '예고등기', '철거가처분', '구분지상권', '토지별도등기', '전소유자 가압류']
+_Q3_R1 = ['가등기', '가처분', '전세권', '지상권', '환매등기', '예고등기', '철거가처분', '구분지상권', '토지별도등기', '임차권등기', '전소유자 가압류']
 _Q3_OPTS_EXP = [
     ['예', '아니요'],
     ['예', '아니요', '건물', '토지', '대지권', '기타'],
@@ -6661,31 +6790,40 @@ _Q3_EXP = {
     '2025타경514170': ('-oxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
     '2025타경5912(1)': ('-oxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
     '2025타경4212': ('-oxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
-    '2024타경41234': ('oooo-oxxx', 'r', {2: ['기타']}, {4: ['공유지분'], 2: ['기타']}),
-    '2025타경41795': ('-xxxxxxxx', 'y', {}, {}),
-    '2025타경1970': ('xxxxxxxxx', 'g', {}, {}),
-    '2025타경102711': ('xooxxxxxx', 'r', {3: ['기타']}, {3: ['기타']}),
-    '2025타경1422': ('xoxxxxxxx', 'r', {}, {}),
+    '2024타경41234': ('oooo-oxxx', 'r', {2: ['기타'], 3: ['건물']}, {4: ['공유지분'], 2: ['기타'], 3: ['건물']}),
+    '2025타경41795': ('oxxxxxxxx', 'r', {}, {}),
+    '2025타경12296': ('o--xxxxxx', 'r', {}, {}),
+    '2025타경13083': ('oxxxxxxxx', 'r', {}, {}),
+    '2025타경1970': ('xooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경102711': ('xxxxxxxxx', 'g', {}, {}),
+    '2025타경1422': ('xoxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
     '2025타경22080': ('oxxxxxxxx', 'v', {}, {}),
-    '2025타경8528': ('ooxxxxxxx', 'r', {}, {}),
-    '2025타경65139': ('xxoxxxxxx', 'r', {}, {}),
-    '2025타경54777': ('xxxxxxxxx', 'g', {}, {}),
-    '2025타경65030(1)': ('-xxxxxxxx', 'y', {}, {}),
+    '2025타경8528': ('ooxxxxxxx', 'r', {2: ['토지']}, {2: ['토지']}),
+    '2025타경65139': ('oxxxxxxxx', 'r', {}, {}),
+    '2025타경54777': ('oxxxxxxxx', 'r', {}, {}),
+    '2025타경65030(1)': ('oxxxxxxxx', 'r', {}, {}),
     '2025타경38412': ('xxxoxxxxx', 'r', {}, {4: ['공유지분']}),
     '2025타경649': ('xxxoxxxxx', 'r', {}, {4: ['공유지분']}),
-    '2025타경1724': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경1724': ('---xxxxxx', 'y', {}, {}),
     '2025타경1187': ('-oox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
-    '2025타경524': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
-    '2025타경52833': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
-    '2025타경30576': ('-oox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경524': ('-o-xxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
+    '2025타경52833': ('-o-xxxxxx', 'r', {2: ['토지']}, {2: ['토지']}),
+    '2025타경30576': ('---x-oxxx', 'r', {}, {}),
     '2025타경101970(1)': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
-    '2025타경510016': ('-oooxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {4: ['공유지분'], 2: ['기타'], 3: ['기타']}),
-    '2025타경10334': ('-ooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
+    '2025타경510016': ('xoooxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {4: ['공유지분'], 2: ['기타'], 3: ['기타']}),
+    '2025타경10334': ('---xxxxxx', 'y', {}, {}),
 }
 _Q3_SUBPICKS = {
     '2025타경22080': ['가처분'],
+    '2025타경41795': ['임차권등기'],
+    '2025타경12296': ['임차권등기'],
+    '2025타경13083': ['임차권등기'],
+    '2025타경65139': ['임차권등기'],
     '2024타경41234': ['전소유자 가압류'],
     '2025타경8528': ['지상권', '전소유자 가압류'],
+    '2025타경54777': ['토지별도등기'],
+    '2025타경65030(1)': ['토지별도등기'],
+    '2025타경8582': ['임차권등기'],
 }
 
 _Q3_OPEN_JS = """(cid) => {
@@ -6776,6 +6914,18 @@ _Q3_CLICK_JS = r"""({idx, label}) => {
     return {err: '', ck: !!inp.checked, on: /(^|\s)on(\s|$)/.test(lb.className), col: kind, cls: lb.className};
   } catch (e) { return {err: 'err:' + String(e).slice(0, 120)}; }
 }"""
+
+
+def _q3_grade_col(c, g):
+    """항목 등급 색(333: 안전=초록 #1A6B42, 주의=#A87800, 위험/매우위험은 빨강 검사로 따로 본다)."""
+    if not c or len(c) < 3:
+        return False
+    r, gg, b = c[0], c[1], c[2]
+    if g == "g":
+        return abs(r - 26) <= 28 and abs(gg - 107) <= 28 and abs(b - 66) <= 28
+    if g == "y":
+        return abs(r - 168) <= 28 and abs(gg - 120) <= 28 and b <= 28
+    return _q3_dark(c)
 
 
 def _q3_red(c):
@@ -6889,8 +7039,8 @@ def _q3_probs(say, r, stexp, grade, hotexp, pickexp, subpicks=None):
     for nm, col in (("③ 제목", r.get("ttCol")), ("③ 번호", r.get("cnCol")), ("③ 배지", r.get("gvCol"))):
         if red_grade and not _q3_red(col):
             out.append((say, "%s 색이 빨간색이 아닙니다(%s)" % (nm, col)))
-        if (not red_grade) and not _q3_dark(col):
-            out.append((say, "%s 색이 검정이 아닙니다(%s — 주황·초록 등 불가)" % (nm, col)))
+        if (not red_grade) and not _q3_grade_col(col, grade):
+            out.append((say, "%s 색이 «%s» 항목 색(초록·주의)이 아닙니다(%s)" % (nm, _Q3_GRADE_LABEL.get(grade), col)))
     items = r.get("items") or []
     cnt = {"g": 0, "y": 0, "r": 0, "v": 0}
     for itx in items:
@@ -6927,23 +7077,35 @@ def search_result3pQ3(ctx):
         raw = open(path, encoding="utf-8", errors="ignore").read()
     except Exception:
         raw = ""
-    a0 = raw.find("var Q3_OPTS = {")
+    a0 = raw.find("var Q3 = R16['③']")
     a1 = raw.find("function items16(c)", a0 if a0 > 0 else 0)
     q3raw = raw[a0:a1] if (a0 > 0 and a1 > a0) else raw
+    rules = _inj_json(raw, _INJ_RB, _INJ_RE, "__3P_RULES")
+    q3obj = (rules or {}).get("③") or {}
+    q3q = [str(x.get("질문") or "") for x in (q3obj.get("문항") or [])]
     for t in _Q3_QTEXT:
-        if t not in q3raw:
-            out.append(("파일", "새 질문 문구가 ③번 코드에 없습니다: «%s»" % t))
+        if t not in q3q:
+            out.append(("파일", "새 질문 문구가 ③번 조견표(판정 조견표 JSON)에 없습니다: «%s»" % t))
     for t in _Q3_OLD_QTEXT:
+        if t in q3q:
+            out.append(("파일", "옛 질문 문구가 ③번 조견표에 남아 있습니다: «%s»" % t))
+    for t in _Q3_QTEXT:
         if t in q3raw:
-            out.append(("파일", "옛 질문 문구가 ③번 코드에 남아 있습니다: «%s»" % t))
+            out.append(("파일", "질문 문구가 조견표 밖 ③번 코드에 또 박혀 있습니다(중복 기준): «%s»" % t))
     if "v18-q3sel" in raw:
         out.append(("파일", "삭제한 오른쪽 콤보박스 클래스(v18-q3sel)가 파일에 남아 있습니다"))
     if "q3Combo" in raw:
         out.append(("파일", "삭제한 콤보박스 함수(q3Combo)가 파일에 남아 있습니다"))
-    if "r3: ['건물', '기타']" not in raw:
-        out.append(("파일", "Q3_OPTS.r3 = ['건물', '기타'] 선택지가 파일에 없습니다"))
-    if "r2: ['건물', '토지', '대지권', '기타']" not in raw:
-        out.append(("파일", "Q3_OPTS.r2 = ['건물', '토지', '대지권', '기타'] 선택지가 파일에 없습니다"))
+    q3opts = q3obj.get("선택항목") or {}
+    if q3opts.get("r3") != ['건물', '기타']:
+        out.append(("파일", "③ 조견표 r3 = ['건물', '기타'] 선택지가 없습니다"))
+    if list(q3opts.get("r2") or []) != ['건물', '토지', '대지권', '기타']:
+        out.append(("파일", "③ 조견표 r2 = ['건물', '토지', '대지권', '기타'] 선택지가 없습니다"))
+    if '임차권등기' not in (q3opts.get('r1b') or []):
+        out.append(("파일", "③ 조견표 1) 선택 항목에 «임차권등기»가 없습니다(2026-12-22 이름표 통일)"))
+    for badlit in ("'가처분', '가등기', '전세권', '지상권', '환매등기'", "'무단\\s*증축', '불법\\s*증축'"):
+        if badlit in q3raw:
+            out.append(("파일", "③번 옛 기준 배열이 본문 코드에 남아 있습니다: %s" % badlit))
     if ".v18-opt.hot" not in raw:
         out.append(("파일", "«기타» 빨간색 규칙(.v18-opt.hot)이 파일에 없습니다"))
     if "v18Chip" not in raw:
@@ -7066,12 +7228,12 @@ _Q1_FIXED_NA = (0, 1, 2, 8)
 _Q1_EXP = {
     '2024타경41234': '---xoo---o-x',
     '2025타경514170': '---o-----x-x',
-    '2025타경8582': '---o-----x-x',
+    '2025타경8582': '---o--------',
     '2025타경65139': '---------o--',
     '2025타경1187': '------o--x-o',
-    '2025타경54777': '----x----x-x',
-    '2025타경1422': '----x----x-x',
-    '2025타경102711': '----xx---x-x',
+    '2025타경54777': '------------',
+    '2025타경1422': '------------',
+    '2025타경102711': '------------',
     '2025타경649': '----x-o-----',
     '2025타경10837': '----xx------',
     '2025타경1724': '----o----x-o',
@@ -7212,8 +7374,8 @@ def _q1_probs(say, r, stexp):
     for nm, col in (("① 번호", r.get("cnCol")), ("① 제목", r.get("ttCol")), ("① 배지", r.get("gvCol"))):
         if red_grade and not _q3_red(col):
             out.append((say, "%s 색이 빨간색이 아닙니다(%s)" % (nm, col)))
-        if (not red_grade) and not _q3_dark(col):
-            out.append((say, "%s 색이 검정이 아닙니다(%s)" % (nm, col)))
+        if (not red_grade) and not _q3_grade_col(col, grade):
+            out.append((say, "%s 색이 «%s» 항목 색(초록·주의)이 아닙니다(%s)" % (nm, _Q1_GRADE_LABEL.get(grade), col)))
     items = r.get("items") or []
     if len(items) != 7:
         out.append((say, "Ⅱ. 한눈 요약 항목이 7개가 아닙니다(%d개)" % len(items)))
@@ -7250,6 +7412,36 @@ def _q1_probs(say, r, stexp):
     return out
 
 
+def _strip_inj(raw):
+    """조견표 주입 블록 두 개를 지운 본문 — 옛 중복 기준 상수 잔존 검사용."""
+    out = raw
+    for b, e in (("/*:3P_RULES_INJECT_BEGIN:*/", "/*:3P_RULES_INJECT_END:*/"), ("/*:3P_SIGNAL_INJECT_BEGIN:*/", "/*:3P_SIGNAL_INJECT_END:*/")):
+        while b in out and e in out and out.index(b) < out.index(e):
+            i0 = out.index(b); i1 = out.index(e) + len(e)
+            out = out[:i0] + "/*injected*/" + out[i1:]
+    return out
+
+
+def _inj_json(raw, begin, end, var):
+    """pv-deploy/index.html 안의 조견표 주입 블록(window.__3P_RULES / window.__3P_SIGNAL)을 JSON으로 읽는다."""
+    if begin not in raw or end not in raw:
+        return None
+    try:
+        seg = raw[raw.index(begin) + len(begin): raw.index(end)].strip()
+        pre = "window." + var + " = "
+        if not seg.startswith(pre) or not seg.endswith(";"):
+            return None
+        return json.loads(seg[len(pre):-1])
+    except Exception:
+        return None
+
+
+_INJ_RB = "/*:3P_RULES_INJECT_BEGIN:*/"
+_INJ_RE = "/*:3P_RULES_INJECT_END:*/"
+_INJ_SB = "/*:3P_SIGNAL_INJECT_BEGIN:*/"
+_INJ_SE = "/*:3P_SIGNAL_INJECT_END:*/"
+
+
 def search_result3pQ1(ctx):
     """3페이지 ①번 워드 원안 1)~12) 두 칸 체크·가로선 — 문구·예(빨강)/아니오(검정)/가로선 취소선·원자료 판정·새 안내 문구·① 헤더·Ⅱ 요약·⑦ 연동·PC 1400·모바일 390 실측."""
     out = []
@@ -7264,20 +7456,34 @@ def search_result3pQ1(ctx):
     q1raw = raw[a0:a1] if (a0 > 0 and a1 > a0) else raw
     if a0 < 0:
         out.append(("파일", "①번 새 판정 코드(Q1_NEU·q1Judge·q1Set)가 파일에 없습니다"))
+    rules = _inj_json(raw, _INJ_RB, _INJ_RE, "__3P_RULES")
+    if rules is None:
+        out.append(("파일", "판정 조견표 주입 블록(/*:3P_RULES_INJECT_BEGIN:*/ … window.__3P_RULES = JSON)이 없습니다"))
+    q1obj = (rules or {}).get("①") or {}
+    q1q = [str(x.get("질문") or "") for x in (q1obj.get("문항") or [])]
     for t in _Q1_QTEXT:
-        if t not in q1raw:
-            out.append(("파일", "새 질문 문구가 ①번 코드에 없습니다: «%s»" % t))
+        if t not in q1q:
+            out.append(("파일", "새 질문 문구가 ①번 조견표(판정 조견표 JSON)에 없습니다: «%s»" % t))
     for t in _Q1_OLD_QTEXT:
+        if t in q1q:
+            out.append(("파일", "옛 질문 문구가 ①번 조견표에 남아 있습니다: «%s»" % t))
+    for t in _Q1_QTEXT:
         if t in q1raw:
-            out.append(("파일", "옛 질문 문구가 ①번 코드에 남아 있습니다: «%s»" % t))
+            out.append(("파일", "질문 문구가 조견표 밖 ①번 코드에 또 박혀 있습니다(중복 기준): «%s»" % t))
     for badtok in ("o: ['체납관리비']", "o: ['유치권']", "o: ['분묘기지권']", "'맹지', '주변도로 유무'", "function q1Fee("):
         if badtok in q1raw or badtok in raw:
             out.append(("파일", "①번 옛 판정 코드가 남아 있습니다: %s" % badtok))
+    q1keys = json.dumps(q1obj.get("기준") or {}, ensure_ascii=False)
     for key in ("관리비", "유치권", "분묘", "맹지", "폐기물", "위반", "누전", "수목"):
-        if key not in q1raw:
-            out.append(("파일", "①번 판정 기준어(«%s»)가 ①번 코드에 없습니다" % key))
-    if q1raw.count("st: 'na'") != len(_Q1_FIXED_NA):
-        out.append(("파일", "①번 무조건 판단 불가(na 고정)가 4개가 아닙니다(%d개)" % q1raw.count("st: 'na'")))
+        if key not in q1keys:
+            out.append(("파일", "①번 판정 기준어(«%s»)가 ①번 조견표에 없습니다" % key))
+        if key in q1raw:
+            out.append(("파일", "①번 판정 기준어(«%s»)가 조견표 밖 ①번 코드에 다시 박혀 있습니다" % key))
+    fixedn = len([x for x in (q1obj.get("문항") or []) if x.get("자동") == "가로줄고정"])
+    if fixedn != len(_Q1_FIXED_NA):
+        out.append(("파일", "①번 무조건 판단 불가(가로줄 고정)가 %d개입니다(%d개 기대)" % (fixedn, len(_Q1_FIXED_NA))))
+    if "st: 'na'" in q1raw:
+        out.append(("파일", "①번 코드에 옛 «st: 'na'» 고정 문구가 남아 있습니다"))
     if "q1[9].st === 'o'" not in raw:
         out.append(("파일", "⑦번 등급을 ①번 10) 판정과 묶는 코드(q1[9].st === 'o')가 파일에 없습니다"))
     if _Q1_LEAD not in raw:
@@ -8184,6 +8390,7 @@ def _ten_light_blue(col):
 
 
 _TENCRIT_NOTE = "상가 적용범위 = 보증금 + (월세 × 100)"
+_TENCRIT_DIFF = (["주택 · 건물 기준 (토지 상이 — 확인 필요)", "-", "-", "-", _TENCRIT_NOTE], ["상가 · 건물 기준 (토지 상이 — 확인 필요)", "-", "-", "-"])
 
 _TEN_CRIT_EXPECT = {
     "2024타경1234": (["주택 (21.05.11.~)", "-", "15,000만원 이하", "5,000만원까지", _TENCRIT_NOTE],
@@ -8192,8 +8399,7 @@ _TEN_CRIT_EXPECT = {
                       ["상가 (10.07.26.~)", "15,000만원", "2,500만원 이하", "750만원까지"]),
     "2025타경8582": (["주택 (23.02.21.~)", "-", "8,500만원 이하", "2,800만원까지", _TENCRIT_NOTE],
                      ["상가 (14.01.01.~)", "54,000만원", "3,800만원 이하", "1,300만원까지"]),
-    "2024타경7054": (["주택 (18.09.18.~)", "-", "10,000만원 이하", "3,400만원까지", _TENCRIT_NOTE],
-                     ["상가 (14.01.01.~)", "69,000만원", "5,500만원 이하", "1,900만원까지"]),
+    "2024타경7054": _TENCRIT_DIFF,
     "2025타경8528": (["주택 (23.02.21.~)", "-", "7,500만원 이하", "2,500만원까지", _TENCRIT_NOTE],
                      ["상가 (14.01.01.~)", "37,000만원", "3,000만원 이하", "1,000만원까지"]),
     "2025타경1422": (["주택 (21.05.11.~)", "-", "13,000만원 이하", "4,300만원까지", _TENCRIT_NOTE],
@@ -8206,8 +8412,9 @@ _TEN_CRIT_EXPECT = {
                      ["상가 (14.01.01.~)", "90,000만원", "6,500만원 이하", "2,200만원까지"]),
     "2025타경13083": (["주택 (23.02.21.~)", "-", "16,500만원 이하", "5,500만원까지", _TENCRIT_NOTE],
                       ["상가 (14.01.01.~)", "90,000만원", "6,500만원 이하", "2,200만원까지"]),
-    "2025타경12296": (["주택 (21.05.11.~)", "-", "15,000만원 이하", "5,000만원까지", _TENCRIT_NOTE],
-                      ["상가 (14.01.01.~)", "90,000만원", "6,500만원 이하", "2,200만원까지"]),
+    "2025타경12296": _TENCRIT_DIFF,
+    "2025타경102711": (["주택 (01.09.15.~)", "-", "4,000만원 이하", "1,600만원까지", _TENCRIT_NOTE],
+                       ["상가 (02.11.01.~)", "24,000만원", "4,500만원 이하", "1,350만원까지"]),
 }
 
 _TENC_H_REF = [
@@ -8381,6 +8588,7 @@ _TENCRIT_READ_JS = r"""() => {
     if (r.width > 0 && (r.right > wr.right + 1.5 || r.left < wr.left - 1.5)) clips.push('out:' + (e.className || e.tagName));
   });
   return {rows: rows, clips: clips.slice(0, 4), cur: cur.id || '', fr: cur.firstRight || '', ad: cur.addr || '',
+          fl: cur.firstRightLand || '', fb: cur.firstRightBuild || '',
           sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth};
 }"""
 
@@ -8506,7 +8714,10 @@ def search_tenCritDynamic(ctx):
                         continue
                     ncrit += 1
                     rowsm = r.get("rows") or []
-                    w1, w2 = _tencrit_ref(r.get("ad") or "", r.get("fr") or "")
+                    if (r.get("fl") or "") and (r.get("fb") or "") and r.get("fl") != r.get("fb"):
+                        w1, w2 = _TENCRIT_DIFF
+                    else:
+                        w1, w2 = _tencrit_ref(r.get("ad") or "", r.get("fr") or "")
                     if rowsm != [w1, w2]:
                         out.append(("41건 전수", "%s(설정일 %s · %s) 기준표가 법령 표와 다릅니다: 표시 %s / %s · 법령 %s / %s"
                                     % (cid, r.get("fr"), (r.get("ad") or "")[:14], rowsm[0] if rowsm else None, rowsm[1] if len(rowsm) > 1 else None, w1, w2)))
@@ -8700,9 +8911,9 @@ def search_tenantNewForm(ctx):
         _get_page(path)
     except Exception as e:
         return out + [("새 양식", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
-    CASES = [("2025타경102711", 0, []), ("2025타경22180", 1, []), ("2025타경1422", 2, ["2022.04.10"]),
+    CASES = [("2025타경1422", 0, []), ("2025타경22180", 1, []), ("2025타경102711", 2, ["1999.02.01"]),
              ("2024타경1234", 7, ["2022.01.10", "2021.11.02"]),
-             ("2025타경54777", 16, ["2021.01.15", "2021.01.15", "2021.01.15"])]
+             ("2025타경54777", 1, [])]
     pg = None
     mp = None
     try:
@@ -8822,10 +9033,10 @@ def search_cartTenantExamples(ctx):
         ("2025타경1197", "대구지방법원", 0, []),
         ("2025타경8582", "대구지방법원", 1, ["2019.08.26"]),
         ("2026타경100298", "대구지방법원", 2, []),
-        ("2025타경5339", "서울북부지방법원", 3, ["2022.08.08", "2022.08.08"]),
+        ("2025타경5339", "서울북부지방법원", 2, ["2022.08.08"]),
         ("2025타경13083", "서울남부지방법원", 4, ["2020.11.23", "2020.11.23", "2022.04.22"]),
         ("2025타경12296", "서울북부지방법원", 10, []),
-        ("2024타경7054", "수원지방법원", 17, []),
+        ("2024타경7054", "수원지방법원", 10, []),
     ]
     try:
         _get_page(path)
@@ -9064,9 +9275,9 @@ _O56_READ_JS = r"""({cid, kind}) => {
   } catch (e) { return {err: 'err:' + String(e).slice(0, 140)}; }
 }"""
 
-_O56_MODAL_JS = r"""({cid}) => {
+_O56_MODAL_JS = r"""({cid, kind}) => {
   try {
-    var it = document.getElementById('v16-item-noown');
+    var it = document.getElementById('v16-item-' + (kind || 'noown'));
     var ab = it ? it.querySelector('.uc52-allbtn') : null;
     if (!ab) return {err: 'no_allbtn'};
     ab.click();
@@ -9128,19 +9339,27 @@ def search_unregExclForm(ctx):
     for oldtok in ("계 등기 안 됨 ", "계 매각 제외 "):
         if oldtok in raw:
             out.append(("파일", "옛 «계» 문구(«%s…»)가 파일에 남아 있습니다" % oldtok))
+    UNC = "제시외 건물 · 미등기/제시외(매각 포함 여부 명세서 확인 필요)"
+    INC = "제시외 건물 · 매각 포함 (등기 안 됨)"
     SAMP = [
         ("2025타경514170", "5", ["대지권"], ["대지권 면적 미상 (원자료 공란)"], "계) 등기안됨 1건"),
         ("2025타경5912(1)", "5", ["대지권"], ["대지권 면적 45.3㎡ (13.7평)"], "계) 등기안됨 1건"),
         ("2025타경4212", "5", ["대지권"], ["대지권 면적 55.0㎡ (16.6평)"], "계) 등기안됨 1건"),
         ("2025타경41795", "5", ["4층 다락 85.86㎡"], ["미등기 · 건축물대장 등재 · 대장상 연면적 미포함"], "계) 등기안됨 1건"),
-        ("2025타경1724", "6", ["다용도실 25.8㎡"], [], "계) 소유권취득 불가 1건"),
-        ("2025타경1187", "6", ["주택일부 26.2㎡", "창고 8.8㎡"], [], "계) 소유권취득 불가 2건"),
-        ("2025타경524", "6", ["차양 18㎡", "창고 10.2㎡", "보일러실 3㎡"], [], "계) 소유권취득 불가 3건"),
-        ("2025타경52833", "6", ["출입구,다용도실등 65.5㎡", "차양 12㎡", "마루등 12㎡", "차양 3.6㎡"], [], "계) 소유권취득 불가 4건"),
-        ("2025타경30576", "6", ["원두막등 24㎡", "차양 12㎡", "보일러실 10㎡", "차양 7㎡", "차양 6㎡", "다용도실 4.5㎡"], [], "계) 소유권취득 불가 6건"),
-        ("2025타경101970(1)", "6", ["주택,창고 33.4㎡ (입찰외제시외)", "창고 11.6㎡", "보일러실 7.6㎡", "다용도실 6㎡", "화장실 2.7㎡", "소각장 1㎡", "가스보관소 0.6㎡"], [], "계) 소유권취득 불가 7건"),
-        ("2025타경510016", "6", ["옥탑 계단실 8.36㎡", "2층 다용도실 7.2㎡", "1층 거실 6.75㎡", "1층 다용도실 5.4㎡", "2층 침실 5.25㎡", "2층 침실 4.95㎡", "2층 침실 4.5㎡", "1층 현관 3.24㎡", "조립식창고 2㎡ (입찰외)"], [], "계) 소유권취득 불가 9건"),
-        ("2025타경10334", "6", ["2층 창고 98㎡", "가추 70㎡", "창고 32㎡", "2층 창고 17.5㎡", "다용도실 10.5㎡", "창고 9㎡", "포도나무지지대 7.5㎡", "닭장 7.5㎡", "창고 6.25㎡", "다용도실 6.25㎡", "다용도실 6㎡"], [], "계) 소유권취득 불가 11건"),
+        ("2025타경1724", "5", ["다용도실 25.8㎡"], [UNC], "계) 등기안됨 1건"),
+        ("2025타경1187", "5", ["주택일부 26.2㎡", "창고 8.8㎡"], [UNC, UNC], "계) 등기안됨 2건"),
+        ("2025타경1187", "6", ["근린시설 148.7㎡ (입찰외제시외)", "차양 9.3㎡ (입찰외제시외)"], [], "계) 소유권취득 불가 2건"),
+        # 342행 — 제시외(미등기)를 ⑤ 미등기로 옮기고 ⑥ 매각 제외에서 뺀 6건
+        ("2025타경524", "5", ["차양 18㎡", "창고 10.2㎡", "보일러실 3㎡"], [UNC, UNC, UNC], "계) 등기안됨 3건"),
+        ("2025타경52833", "5", ["출입구,다용도실등 65.5㎡", "차양 12㎡", "마루등 12㎡", "차양 3.6㎡"], [UNC, UNC, UNC, UNC], "계) 등기안됨 4건"),
+        ("2025타경30576", "5", ["원두막등 24㎡", "차양 12㎡", "보일러실 10㎡", "차양 7㎡", "차양 6㎡", "다용도실 4.5㎡"], [UNC, UNC, UNC, UNC, UNC, UNC], "계) 등기안됨 6건"),
+        ("2025타경101970(1)", "5", ["창고 11.6㎡", "보일러실 7.6㎡", "다용도실 6㎡", "화장실 2.7㎡", "소각장 1㎡", "가스보관소 0.6㎡"], [UNC, UNC, UNC, UNC, UNC, UNC], "계) 등기안됨 6건"),
+        ("2025타경510016", "5", ["제시외 2-8 계단실 8.36㎡", "제시외 2-7 다용도실 7.2㎡", "제시외 2-2 거실 6.75㎡", "제시외 2-3 다용도실 5.4㎡", "제시외 2-5 침실 5.25㎡", "제시외 2-6 침실 4.95㎡", "제시외 2-4 침실 4.5㎡", "제시외 2-1 현관 3.24㎡"], [INC, INC, INC, INC, INC, INC, INC, INC], "계) 등기안됨 8건"),
+        ("2025타경10334", "5", ["2층 창고 98㎡", "가추 70㎡", "창고 32㎡", "2층 창고 17.5㎡", "다용도실 10.5㎡", "창고 9㎡", "포도나무지지대 7.5㎡", "닭장 7.5㎡", "창고 6.25㎡", "다용도실 6.25㎡", "다용도실 6㎡"], [UNC, UNC, UNC, UNC, UNC, UNC, UNC, UNC, UNC, UNC, UNC], "계) 등기안됨 11건"),
+        ("2025타경510016", "6", ["조립식창고 2㎡ (입찰외)"], [], "계) 소유권취득 불가 1건"),
+        ("2025타경101970(1)", "6", ["주택,창고 33.4㎡ (입찰외제시외)"], [], "계) 소유권취득 불가 1건"),
+        # 344행 — 면적상세 원자료 descs «멸실» 3건은 ⑥ 표(매각여부 «멸실»·소유권취득 «취득 불가(없음)»·대책 «멸실등기 정리 여부 확인»)
+        ("2025타경10334", "6", ["부속창고 39㎡ (멸실)", "부속창고 36.15㎡ (멸실)", "부속화장실 3.5㎡ (멸실)"], [], "계) 소유권취득 불가 3건"),
     ]
     try:
         _get_page(path)
@@ -9158,7 +9377,10 @@ def search_unregExclForm(ctx):
         pg.wait_for_timeout(220)
         meta = pg.evaluate("""() => {
             const ids = %s;
-            const found = ids.map(id => { const c = CASES.find(x => x.id === id); return c ? {id: c.id, court: c.court, u: (c.unregItems||[]).length, x: (c.exclItems||[]).length, areas: (c.exclItems||[]).map(r => r.area), uareas: (c.unregItems||[]).map(r => r.area)} : null; });
+            const found = ids.map(id => { const c = CASES.find(x => x.id === id); if (!c) return null;
+                let dx = 0, dareas = [];
+                (c.areaDetails || []).forEach(function (cat) { ((cat && cat.detailUsages) || []).forEach(function (u) { if (((u && u.descs) || []).some(function (d) { return /멸실/.test(String(d || '')); })) { dx++; const a = Number(u.area); if (!isNaN(a)) dareas.push(a); } }); });
+                return {id: c.id, court: c.court, u: (c.unregItems||[]).length, x: (c.exclItems||[]).length, dx: dx, areas: (c.exclItems||[]).map(r => r.area), dareas: dareas, uareas: (c.unregItems||[]).map(r => r.area)}; });
             const paren = CASES.filter(c => /\\(\\d+\\)/.test(c.id)).map(c => c.id);
             return {found, paren, flag: (function(){try{return localStorage.getItem('ra_cart_seed_v3');}catch(e){return null;}})(), saved: batchSavedIds.slice()};
         }""" % json.dumps([s[0] for s in SAMP], ensure_ascii=False))
@@ -9166,12 +9388,12 @@ def search_unregExclForm(ctx):
             if not f:
                 out.append(("12 샘플", "«%s»가 CASES에 없습니다" % cid))
                 continue
-            if kind == "5" and f.get("u") != 1:
-                out.append(("12 샘플", "«%s» unregItems가 %s건입니다(1건 기대)" % (cid, f.get("u"))))
-            if kind == "6" and f.get("x") != len(items):
-                out.append(("12 샘플", "«%s» exclItems가 %s건입니다(%d건 기대)" % (cid, f.get("x"), len(items))))
+            if kind == "5" and f.get("u") not in (0, 1):
+                out.append(("12 샘플", "«%s» unregItems가 %s건입니다(0~1건 기대)" % (cid, f.get("u"))))
+            if kind == "6" and ((f.get("x") or 0) + (f.get("dx") or 0)) != len(items):
+                out.append(("12 샘플", "«%s» ⑥ 물건 수가 %s건입니다(%d건 기대 — 매각 제외 + 면적상세 «멸실»)" % (cid, (f.get("x") or 0) + (f.get("dx") or 0), len(items))))
             if kind == "6":
-                aa = [a for a in (f.get("areas") or []) if a is not None]
+                aa = [a for a in ((f.get("areas") or []) + (f.get("dareas") or [])) if a is not None]
                 if aa != sorted(aa, reverse=True):
                     out.append(("면적 내림차순(자료)", "«%s» exclItems area가 내림차순이 아닙니다: %s" % (cid, aa)))
         want_paren = ["2025타경5912(1)", "2025타경65030(1)", "2025타경101970(1)"]
@@ -9221,8 +9443,8 @@ def search_unregExclForm(ctx):
                     out.append((say, "표에 보이는 물건이 %s 입니다(면적 내림차순 %s 기대)" % (got_items, items[:shown])))
                 if kind == "5":
                     subs_got = [d.get("sub") for d in r.get("data") or []]
-                    if subs_got != subs:
-                        out.append((say, "물건 칸 작은 글씨가 %s 입니다(%s 기대)" % (subs_got, subs)))
+                    if subs_got != subs[:shown]:
+                        out.append((say, "물건 칸 작은 글씨가 %s 입니다(%s 기대)" % (subs_got, subs[:shown])))
                 if n > 3:
                     if not r.get("etc") or r["etc"].get("text") != "기타 %d건" % (n - 3):
                         out.append((say, "«기타 %d건» 줄이 없거나 다릅니다: %s" % (n - 3, r.get("etc"))))
@@ -9301,12 +9523,13 @@ def search_unregExclForm(ctx):
                     out.append((say, "[%s] 표·요약·버튼이 겹칩니다(%d곳)" % (tag, r.get("overlap"))))
                 # 4건 이상 팝업
                 if n >= 4:
-                    mm = cur.evaluate(_O56_MODAL_JS, {"cid": cid})
+                    mm = cur.evaluate(_O56_MODAL_JS, {"cid": cid, "kind": k})
                     if mm.get("err"):
                         out.append((say + " 팝업", "«전체 보기» 팝업을 열지 못했습니다(%s)" % mm.get("err")))
                     else:
-                        if mm.get("title") != "⑥ 매각 제외 — 전체 %d건" % n:
-                            out.append((say + " 팝업", "팝업 제목이 «%s»입니다" % mm.get("title")))
+                        wt = ("⑤ 등기 안 됨 — 전체 %d건" % n) if kind == "5" else ("⑥ 매각 제외 — 전체 %d건" % n)
+                        if mm.get("title") != wt:
+                            out.append((say + " 팝업", "팝업 제목이 «%s»입니다(«%s» 기대)" % (mm.get("title"), wt)))
                         if cid not in (mm.get("meta") or ""):
                             out.append((say + " 팝업", "팝업 사건 정보에 사건번호가 없습니다: %s" % mm.get("meta")))
                         full = [d.get("item") for d in mm.get("data") or []]
@@ -9393,15 +9616,19 @@ def search_unregExclForm(ctx):
         mymap = {r["uid"]: r for r in my}
         meta2 = pg.evaluate("() => { const m = {}; %s.forEach(id => { const c = CASES.find(x => x.id === id); if (c) m[id] = c.court; }); return m; }" %
                             json.dumps([s[0] for s in SAMP], ensure_ascii=False))
+        fmeta = {f["id"]: f for f in (meta.get("found") or []) if f}
         for cid, kind, items, subs, tot_txt in SAMP:
             u = meta2.get(cid, "") + "|" + cid
             r = mymap.get(u)
             if not r:
                 out.append(("마이페이지 장바구니", "«%s» 행이 없습니다" % u))
                 continue
-            want = "미등기 1건" if kind == "5" else "매각 제외 %d건" % len(items)
-            if r.get("uc") != [want]:
-                out.append(("마이페이지 배지", "«%s» 배지가 %s 입니다([«%s»] 기대)" % (cid, r.get("uc"), want)))
+            ff0 = fmeta.get(cid) or {}
+            wantL = []
+            if ff0.get("u"): wantL.append("미등기 %d건" % ff0["u"])
+            if ff0.get("x"): wantL.append("매각 제외 %d건" % ff0["x"])
+            if r.get("uc") != wantL:
+                out.append(("마이페이지 배지", "«%s» 배지가 %s 입니다(%s 기대)" % (cid, r.get("uc"), wantL)))
             if r.get("pill") and r.get("tenPill"):
                 if r["pill"]["br"] != r["tenPill"]["br"] or r["pill"]["bg"] != r["tenPill"]["bg"] or r["pill"]["fw"] != r["tenPill"]["fw"] or r["pill"]["disp"] != r["tenPill"]["disp"]:
                     out.append(("배지 모양", "«%s» 새 배지 모양이 임차인 배지와 다릅니다: %s / %s" % (cid, r.get("pill"), r.get("tenPill"))))
@@ -9415,12 +9642,15 @@ def search_unregExclForm(ctx):
         for cid, kind, items, subs, tot_txt in SAMP:
             sr = pg.evaluate("""(cid) => { const el = document.getElementById('s-query'); if (el) el.value = cid; if (typeof renderSearchList === 'function') renderSearchList(); const r = document.querySelector('#sr-list .sr-row'); if (!r) return null; return {uid: r.getAttribute('data-uid'), uc: Array.from(r.querySelectorAll('.uc52-badge')).map(x => String(x.textContent || '').replace(/\\s+/g, ' ').trim()), inL1: !!r.querySelector('.sr-l1 .uc52-badge'), ten: !!r.querySelector('.tencnt-badge')}; }""", cid)
             pg.evaluate("() => { if (typeof closeModal === 'function') closeModal('modal-search-results'); }")
-            want = "미등기 1건" if kind == "5" else "매각 제외 %d건" % len(items)
+            ff1 = fmeta.get(cid) or {}
+            wantL = []
+            if ff1.get("u"): wantL.append("미등기 %d건" % ff1["u"])
+            if ff1.get("x"): wantL.append("매각 제외 %d건" % ff1["x"])
             if not sr:
                 out.append(("검색 목록 배지", "«%s» 검색 결과 줄이 없습니다" % cid))
-            elif sr.get("uc") != [want]:
-                out.append(("검색 목록 배지", "«%s» 사건번호 옆 배지가 %s 입니다([«%s»] 기대)" % (cid, sr.get("uc"), want)))
-            elif not sr.get("inL1") or not sr.get("ten"):
+            elif sr.get("uc") != wantL:
+                out.append(("검색 목록 배지", "«%s» 사건번호 옆 배지가 %s 입니다(%s 기대)" % (cid, sr.get("uc"), wantL)))
+            elif (wantL and not sr.get("inL1")) or not sr.get("ten"):
                 out.append(("검색 목록 배지", "«%s» 배지가 사건번호 옆 임차인 배지 자리에 없습니다" % cid))
 
         # ④ 장바구니 시드 v3 — 기존 장바구니 합류 & v2만 지웠을 때 12건이 다시 안 붙음
@@ -13032,11 +13262,73 @@ def _party_truth():
     return truth
 
 
-def dm_partyRule(ctx):
-    """[30] 당사자 4명 이상 — 법인(ENT_RE) 제외, 사람 이름만 최대 3명 (2026-12-21).
+# 2026-12-22 사장님 확정 — 이름 3명 규칙(사건번호 고정·3글자 개인 우선) 검사용 파이썬 기준
+_NAME_ENT_RE = re.compile(r'법인|단체|주식회사|\(주\)|㈜|유한회사|합자회사|합명회사|조합|재단|사단|의료|병원|학교|종교|교회|성당|사찰|금고|은행|공사|공단|협회|협의회|건설|개발|부동산|신탁|산업|투자|상사|종합|물산|공업|기업|자산|운영|관리|센터|카페|마트')
+_NAME_TAIL_RE = re.compile(r'(?:외\s*\d+|\d+)$')
+_NAME_3_RE = re.compile(r'^[가-힣]{3}$')
 
-    IF (받는 사람 이름표가 4명 이상일 때 법인 이름을 그대로 표시 / 3명 이하 규칙을 바꿈 /
-        가상 시험 개인3+법인2=5명에서 법인이 남음 / 실데이터 4명 이상의 표시가 규칙과 다름) → 차단.
+
+def _name_seed(s):
+    """화면의 nameSeed()와 같은 32비트 해시 — 사건번호 글자로 늘 같은 순서를 만든다."""
+    h = 2166136261
+    for ch in str('' if s is None else s):
+        h ^= ord(ch)
+        h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) & 0xFFFFFFFF
+    return h & 0xFFFFFFFF
+
+
+def _name_shuffle(arr, seed):
+    a = list(arr)
+    h = _name_seed(seed)
+    for k in range(len(a) - 1, 0, -1):
+        h = (h * 1664525 + 1013904223) & 0xFFFFFFFF
+        j = int((h / 4294967296.0) * (k + 1))
+        a[k], a[j] = a[j], a[k]
+    return a
+
+
+def _name_parts(parties, clean=False):
+    out = []
+    for s in str(parties or "").split(","):
+        v = s.strip()
+        if clean and v and not _NAME_ENT_RE.search(v):
+            c = _NAME_TAIL_RE.sub("", v).strip()
+            if c:
+                v = c
+        if v:
+            out.append(v)
+    return out
+
+
+def _name_line_ref(parties, seed="", clean=False):
+    """화면 nameLine(parties, seed)의 기댓값 — 3명 이하 그대로, 4명 이상은 3글자 개인 → 그 외 개인 → 법인 순 3명."""
+    names = _name_parts(parties, clean)
+    if not names:
+        return "- 귀하"
+    if len(names) == 1 and re.match(r"^[가-힣]{2,4}$", names[0]) and not _NAME_ENT_RE.search(names[0]):
+        return " ".join(list(names[0])) + " 귀하"
+    if len(names) >= 4:
+        three = [n for n in names if not _NAME_ENT_RE.search(n) and _NAME_3_RE.match(n)]
+        persons = [n for n in names if not _NAME_ENT_RE.search(n) and not _NAME_3_RE.match(n)]
+        ents = [n for n in names if _NAME_ENT_RE.search(n)]
+        ordered = _name_shuffle(three, seed) + _name_shuffle(persons, seed) + _name_shuffle(ents, seed)
+        head = ", ".join(ordered[:3]) + ((" 외 %d명" % (len(ordered) - 3)) if len(ordered) > 3 else "")
+    else:
+        head = ", ".join(names)
+    return head + " 귀하"
+
+
+_NAME_SEED_CALL = "nameLine(it.parties, it.case || it.caseNo || it.key || '')"
+_NAME_TAIL_SEED_CALL = "nameLine(it.parties, it.case || it.caseNo || it.key || '')"
+PRE_ISBTYPE_FROM = "2026-12-22"      # 매각 범위·공유자 전원 이름 규칙은 이 개시일 이후 신규 건부터 (기존 935건 소급 없음)
+
+
+def dm_partyRule(ctx):
+    """[49·31] 당사자 이름표 — 3명 이하 그대로, 4명 이상은 사건번호(seed) 기준 고정 + 3글자 개인 우선 (2026-12-22).
+
+    IF (3명 이하를 바꿈 / 4명 이상에서 3글자 개인 이름이 남의 자리를 밀림 / 법인이 3명 자리를 차지함 /
+        같은 사건번호로 두 번 인쇄했을 때 다른 3명이 나옴 / seed 없이 부르면 오류 / 인쇄면 이름표가 규칙과 다름 /
+        이름표 호출부가 사건번호를 seed로 넘기지 않음 / 실데이터 표시가 규칙과 다름) → 차단.
     """
     out = []
     src = ""
@@ -13044,81 +13336,163 @@ def dm_partyRule(ctx):
         src = open(ctx["path"], encoding="utf-8", errors="ignore").read()
     except Exception:
         pass
-    i = src.find("function nameLine(parties){")
-    blk = src[i:src.find("\n}", i) + 2] if i >= 0 else ""
-    if "ENT_RE.test" not in blk or "names.length >= 4" not in blk:
-        return [("전체", "받는 사람 이름표(nameLine)에 당사자 4명 이상 법인 제외·사람 이름 3명 규칙이 없음")]
-    js = """() => {
-      const tests = [
-        ['개인3+법인2(5명)', '김철수, 이영희, 박민수, (주)대한건설, 주식회사 한빛', '김철수, 이영희, 박민수 귀하'],
-        ['3명이하 그대로', '김철수, (주)대한건설, 이영희', '김철수, (주)대한건설, 이영희 귀하'],
-        ['개인5+법인2(7명)', '박일, 박이, 박삼, 박사, 박오, (주)육, 주식회사 칠', '박일, 박이, 박삼 외 2명 귀하'],
-        ['법인만 4명', '(주)가나, (주)다라, 주식회사 마바, 유한회사 사아', '(주)가나, (주)다라, 주식회사 마바 외 1명 귀하']
+    i = src.find("function nameLine(parties, seed){")
+    blk = src[i:src.find("\n}\n", i) + 3] if i >= 0 else ""
+    if not blk:
+        return [("전체", "받는 사람 이름표가 nameLine(parties, seed) 형태가 아님 — 사건번호 고정 규칙 미반영")]
+    for need, why in (("seededShuffle", "사건번호 기준 섞기(seededShuffle) 없음"),
+                      ("/^[가-힣]{3}$/", "3글자 한글 개인 이름 우선 규칙 없음"),
+                      ("ordered.slice(0,3)", "3명 자르기(ordered.slice(0,3)) 없음")):
+        if need not in blk:
+            out.append(("전체", "받는 사람 이름표에 %s" % why))
+    calls = src.count(_NAME_SEED_CALL)
+    if calls != 10:
+        out.append(("전체", "이름표 호출부가 사건번호를 seed로 넘긴 곳이 %d곳(기대 10곳) — 빠진 자리가 있음" % calls))
+    if out:
+        return out
+
+    tests = [
+        ("3명 이하 그대로", "김철수, (주)대한건설, 이영희"),
+        ("개인3+법인2(5명)", "김철수, 이영희, 박민수, (주)대한건설, 주식회사 한빛"),
+        ("2·4글자 개인+3글자 개인(5명)", "김철, 선우민수, 박영희, 최수진, 이도현"),
+        ("개인1+법인3(4명)", "김철수, (주)대한건설, 주식회사 한빛, 유한회사 미래"),
+        ("법인만 4명", "(주)가나, (주)다라, 주식회사 마바, 유한회사 사아"),
+        ("단일 개인", "김철수"),
+    ]
+    js = """(arg) => {
+      const T = arg.tests, S = arg.seed;
+      const res = T.map(t => {
+        let a = '', b = '', e = '';
+        try { a = nameLine(t[1], S); b = nameLine(t[1], S); } catch(err) { e = String(err); }
+        return {name: t[0], parties: t[1], got: a, twice: b, err: e};
+      });
+      let noSeed = '', noSeedErr = '';
+      try { noSeed = nameLine('김철수, 이영희, 박민수, 최우진'); } catch(err) { noSeedErr = String(err); }
+      /* 인쇄면까지 — 4명 이상 가짜 건을 실제 인쇄면(.p36-rname)으로 만들어 두 번 찍어 본다 */
+      const base = JSON.parse(JSON.stringify(ITEMS[0] || {}));
+      const mk = (seq, parties, seedCase) => {
+        const x = JSON.parse(JSON.stringify(base));
+        Object.assign(x, {key: 'PRE-TEST-NAME-' + seq, court: '테스트1계', case: seedCase, caseNo: seedCase,
+                          parties: parties, owner: parties, ten: [], sel: false, shade: false});
+        return x;
+      };
+      const fakes = [
+        mk(1, '김철수, 이영희, 박민수, (주)대한건설, 주식회사 한빛', '2026 타경 88001'),
+        mk(2, '김철, 선우민수, 박영희, 최수진, 이도현', '2026 타경 88002'),
+        mk(3, '김철수, (주)대한건설, 주식회사 한빛, 유한회사 미래', '2026 타경 88003')
       ];
-      const res = tests.map(t => ({name: t[0], got: nameLine(t[1]), want: t[2]}));
-      const list = [];
-      if (typeof RAW !== 'undefined') RAW.forEach(x => list.push(x));
-      if (typeof RAW_D1 !== 'undefined') RAW_D1.forEach(x => list.push(x));
-      if (typeof RAW_DAYS !== 'undefined') Object.keys(RAW_DAYS).forEach(d => (RAW_DAYS[d] || []).forEach(x => list.push(x)));
-      if (typeof PRE_RAW !== 'undefined') PRE_RAW.forEach(x => list.push({key: 'PRE-' + x.case, court: x.court, case: x.caseDisp, parties: x.owner}));
-      return {res: res, real: list.map(x => ({key: String(x.key || ''), court: String(x.court || ''),
-              case: String(x.case || x.caseDisp || ''), parties: String(x.parties || x.owner || ''),
-              line: nameLine(x.parties || x.owner || '')}))};
+      const pr = [];
+      try {
+        fakes.forEach(f => { ITEMS.push(f); });
+        if (typeof PRE_ALL !== 'undefined' && Array.isArray(PRE_ALL)) fakes.forEach(f => PRE_ALL.push(f));
+        rebuildOrder(); renderTable();
+        const read = (keys) => {
+          buildPages(keys);
+          return keys.map(k => {
+            const el = document.querySelector('#printArea .page[data-key="' + k + '"] .p36-rname');
+            return el ? (el.innerText || '').trim() : '';
+          });
+        };
+        const keys = fakes.map(f => f.key);
+        const once = read(keys), twice = read(keys);
+        fakes.forEach((f, n) => pr.push({key: f.key, parties: f.parties, once: once[n], twice: twice[n]}));
+      } catch(err) {
+        pr.push({err: String(err)});
+      }
+      return {res: res, noSeed: noSeed, noSeedErr: noSeedErr, printed: pr};
     }"""
     try:
-        r = _dom_check(ctx["path"], js)
+        r = _dom_check(ctx["path"], js, {"tests": tests, "seed": "2026 타경 7777"})
     except Exception as e:
-        return [("전체", "당사자 이름표 검사를 실행하지 못함: %s" % e)]
-    for t in r.get("res") or []:
-        if t.get("got") != t.get("want"):
-            out.append(("전체", "가상 시험 %s 실패 — «%s» (기대 «%s»)" % (t.get("name"), t.get("got"), t.get("want"))))
+        return [("전체", "이름표 규칙 검사를 실행하지 못함: %s" % e)]
+    out2 = []
+    for t in (r.get("res") or []):
+        exp = _name_line_ref(t.get("parties") or "", "2026 타경 7777")
+        if t.get("err") or t.get("got") != exp or t.get("twice") != exp:
+            out2.append("%s → «%s»(기대 «%s»%s)" % (t.get("name"), t.get("got"), exp,
+                                                    "" if t.get("twice") == exp else " · 두 번째 «%s»" % t.get("twice")))
+    # 3명 이하·3글자 우선·법인 뒤로 를 이름 자체로도 확인
+    checks = {t.get("name"): t.get("got") for t in (r.get("res") or [])}
+    if checks.get("3명 이하 그대로") not in (None, "김철수, (주)대한건설, 이영희 귀하"):
+        out2.append("3명 이하를 바꿈 «%s»" % checks.get("3명 이하 그대로"))
+    g5 = checks.get("개인3+법인2(5명)") or ""
+    if g5 and any(_NAME_ENT_RE.search(p.strip()) for p in g5.replace("귀하", "").split(",")):
+        out2.append("개인3+법인2(5명)에 법인이 남음 «%s»" % g5)
+    g2 = checks.get("2·4글자 개인+3글자 개인(5명)") or ""
+    first3 = [p.strip() for p in re.sub(r"\s*외\s*\d+\s*명", "", g2.replace("귀하", "")).split(",")[:3]]
+    if g2 and not all(_NAME_3_RE.match(p or "") for p in first3):
+        out2.append("3글자 개인 이름이 우선하지 않음 «%s»" % g2)
+    g1 = checks.get("개인1+법인3(4명)") or ""
+    if g1 and "김철수" not in g1:
+        out2.append("개인1+법인3(4명)에서 개인이 빠짐 «%s»" % g1)
+    if g1 and len([p for p in g1.replace("귀하", "").replace("외 1명", "").split(",") if p.strip()]) < 3:
+        out2.append("개인1+법인3(4명)에서 자리가 남는데 법인을 못 채움 «%s»" % g1)
+    ga = checks.get("법인만 4명") or ""
+    if ga and "외 1명" not in ga:
+        out2.append("법인만 4명에서 «외 1명»이 없음 «%s»" % ga)
+    if r.get("noSeedErr"):
+        out2.append("seed 없이 부르면 오류: %s" % r.get("noSeedErr"))
+    elif not r.get("noSeed"):
+        out2.append("seed 없이 부르면 빈 값")
+    for p in (r.get("printed") or []):
+        if p.get("err"):
+            out2.append("인쇄면 시험 실패: %s" % p.get("err"))
+            continue
+        # 인쇄면은 그 건 사건번호를 seed로 쓴다 — 같은 사건번호로 두 번 찍으면 같아야 한다
+        seedp = (p.get("key") or "").replace("PRE-TEST-NAME-", "")
+        exp = _name_line_ref(p.get("parties") or "", "2026 타경 8800" + seedp)
+        if p.get("once") != p.get("twice"):
+            out2.append("같은 사건을 두 번 인쇄했는데 이름표가 다름 «%s» vs «%s»" % (p.get("once"), p.get("twice")))
+        if not p.get("once"):
+            out2.append("인쇄면 이름표가 비어 있음: %s" % p.get("key"))
+        elif p.get("once") != exp:
+            out2.append("인쇄면 이름표가 규칙과 다름 «%s»(기대 «%s»)" % (p.get("once"), exp))
+    if out2:
+        out.append(("전체", "이름표 규칙 시험 %d건 실패: %s" % (len(out2), " / ".join(out2[:4]))))
+
+    # 실데이터 — 화면 nameLine 결과를 같은 규칙으로 다시 계산한 값과 맞춘다(두 구현 대조)
     mode = ctx.get("mode", "bid")
-    real = r.get("real") or []
-    bad = []
-    n4 = 0
-    if mode == "bid":
-        truth = _party_truth()
-        for x in real:
-            m = _ITEMNO_KEY_RE.match(x.get("key") or "")
-            if not m:
-                continue
-            yr, num, mul = m.group(1), int(m.group(2)), int(m.group(3))
-            names = truth.get((x.get("court") or "", yr, num, mul))
-            if not names or len(names) < 4:
-                continue
+    js2 = """() => {
+      const list = [];
+      if (typeof RAW !== 'undefined' && Array.isArray(RAW)) RAW.forEach(x => list.push(x));
+      if (typeof RAW_D1 !== 'undefined' && Array.isArray(RAW_D1)) RAW_D1.forEach(x => list.push(x));
+      if (typeof RAW_DAYS !== 'undefined' && RAW_DAYS) Object.keys(RAW_DAYS).forEach(d => (RAW_DAYS[d] || []).forEach(x => list.push(x)));
+      if (typeof PRE_RAW !== 'undefined' && Array.isArray(PRE_RAW)) PRE_RAW.forEach(x => list.push({key: 'PRE-' + x.case, court: x.court, case: String(x.caseDisp || x.case || ''), caseNo: String(x.caseNo || ''), parties: String(x.owner || ''), owner: String(x.owner || '')}));
+      const seen = {}, rows = [];
+      list.forEach(x => {
+        const k = String(x.key || '') || ((x.court || '') + '|' + (x.case || ''));
+        if (seen[k]) return;
+        seen[k] = 1;
+        const p = String(x.parties || x.owner || '');
+        const seed = String(x.case || x.caseNo || x.key || '');
+        let line = '', err = '';
+        try { line = nameLine(p, seed); } catch(e) { err = String(e); }
+        rows.push({key: k, case: String(x.case || ''), parties: p, line: line, err: err, n: nameParts(p).length});
+      });
+      return rows;
+    }"""
+    try:
+        rows = _dom_check(ctx["path"], js2) or []
+    except Exception as e:
+        out.append(("전체", "실데이터 이름표를 읽지 못함: %s" % e))
+        return out
+    bad, n4, with_comma = [], 0, 0
+    for x in rows:
+        if x.get("err"):
+            bad.append("%s 오류 «%s»" % (x.get("case"), x.get("err")))
+            continue
+        if x.get("n", 0) >= 4:
             n4 += 1
-            persons = [n for n in names if not _PARTY_ENT_RE.search(n)]
-            keep = persons if persons else names
-            exp = ", ".join(keep[:3]) + " 귀하"
-            got = x.get("line") or ""
-            if got != exp:
-                bad.append("%s %s «%s» (기대 «%s»)" % (x.get("court"), x.get("case"), got[:30], exp[:30]))
-            elif persons and any(_PARTY_ENT_RE.search(z.strip()) for z in got.replace("귀하", "").split(",")):
-                bad.append("%s %s 법인 이름 남음 «%s»" % (x.get("court"), x.get("case"), got[:30]))
-        if bad:
-            out.append(("전체", "당사자 4명 이상 표시 이상 %d건: %s" % (len(bad), ", ".join(bad[:4]))))
-        elif not out:
-            _note(ctx, "당사자 4명 이상 법인 제외·사람 이름 3명 — 실데이터 %d건 대조 일치 · 가상 시험 4건 통과" % n4)
-    else:
-        for x in real:
-            p = x.get("parties") or ""
-            mt = re.search(r"외\s*(\d+)\s*$", p)
-            total = 1 + int(mt.group(1)) if mt else len([y for y in p.split(",") if y.strip()])
-            if total < 4:
-                continue
-            n4 += 1
-            got = x.get("line") or ""
-            base = re.sub(r"\s*외\s*\d+\s*$", "", p).strip()
-            if "," not in p and not _PARTY_ENT_RE.search(base):
-                want = (" ".join(list(base)) if re.fullmatch(r"[가-힣]{2,4}", base) else base) + " 귀하"
-                if got != want:
-                    bad.append("%s «%s»" % (x.get("case"), got[:30]))
-            elif any(_PARTY_ENT_RE.search(z.strip()) for z in got.replace("귀하", "").split(",")):
-                bad.append("%s 법인 이름 남음 «%s»" % (x.get("case"), got[:30]))
-        if bad:
-            out.append(("전체", "당사자 4명 이상 표시 이상 %d건: %s" % (len(bad), ", ".join(bad[:4]))))
-        elif not out:
-            _note(ctx, "당사자 4명 이상 법인 제외·사람 이름 3명 — 실데이터 %d건 대조 일치 · 가상 시험 4건 통과" % n4)
+        if "," in (x.get("parties") or ""):
+            with_comma += 1
+        exp = _name_line_ref(x.get("parties") or "", x.get("case") or "", clean=(mode != "bid"))
+        if x.get("line") != exp:
+            bad.append("%s «%s»(기대 «%s»)" % (x.get("case"), (x.get("line") or "")[:32], exp[:32]))
+    if bad:
+        out.append(("전체", "이름표 실데이터 불일치 %d건: %s" % (len(bad), " / ".join(bad[:4]))))
+    elif not out:
+        _note(ctx, "당사자 이름표 — 가상 시험 %d건·인쇄면 3건 통과 · 실데이터 %d건(4명 이상 %d건·이름 여럿 %d건) 두 구현 대조 일치 · 사건번호 고정(같은 사건 2회 동일)"
+              % (len(tests), len(rows), n4, with_comma))
     return out
 
 
@@ -13458,8 +13832,17 @@ def search_riskGaugeLive(ctx):
                     ("ignite(zoneCenter(2))", "계기판 시작 목표가 «위험» 구간 가운데로 고정된 옛 코드")):
         if bad in raw:
             out.append(("고정값 제거", "파일에 %s가 남아 있습니다" % nm))
-    if not re.search(r"RISK16_SCORE\s*=\s*\{\s*g:\s*10\s*,\s*y:\s*35\s*,\s*r:\s*70\s*,\s*v:\s*95\s*\}", raw):
-        out.append(("점수표", "계기판 점수표(안전 g 10 · 주의 y 35 · 위험 r 70 · 매우위험 v 95)가 파일에 없습니다"))
+    sig = _inj_json(raw, _INJ_SB, _INJ_SE, "__3P_SIGNAL")
+    if sig is None:
+        out.append(("점수표", "신호등 조견표 주입 블록(/*:3P_SIGNAL_INJECT_BEGIN:*/ … window.__3P_SIGNAL = JSON)이 없습니다"))
+    sp = {k: ((sig or {}).get("등급") or {}).get(k, {}).get("계기판") for k in ("g", "y", "r", "v")}
+    if sp != {"g": 10, "y": 35, "r": 70, "v": 95}:
+        out.append(("점수표", "신호등 조견표 계기판 점수(안전 g 10 · 주의 y 35 · 위험 r 70 · 매우위험 v 95)가 다릅니다: %s" % sp))
+    raw_wo = _strip_inj(raw)
+    if "RISK16_SCORE" in raw_wo:
+        out.append(("점수표", "옛 계기판 점수 상수(RISK16_SCORE)가 본문에 남아 있습니다 — 신호등 조견표가 유일한 입력이어야 합니다"))
+    if "SCORES = [10, 35, 70, 95]" in raw_wo:
+        out.append(("점수표", "옛 계기판 점수 배열(v16led SCORES = [10, 35, 70, 95])이 본문에 남아 있습니다"))
     if "ledDash16(c)" not in raw:
         out.append(("연동", "ledDash16(c) 호출이 없습니다(사건을 넘기지 않음)"))
     try:
@@ -13865,8 +14248,10 @@ def search_3pBatch261221(ctx):
         if "-" in (tn.get("srcTxt") or ""):
             out.append(("② 표시", "정보출처 값에 «-»가 남아 있습니다(%s)" % tn.get("srcTxt")))
         dv = tn.get("dates") or []
-        if not dv or " ".join(str(dv[0] or "").split()) != "2011.09.28 · 2015.05.19":
-            out.append(("최선순위 두 날짜", "최선순위설정일이 두 날짜 나란히(«2011.09.28 · 2015.05.19»)가 아닙니다(%s)" % (dv[:1],)))
+        if not dv or " ".join(str(dv[0] or "").split()) != "최선순위 설정 확인 필요":
+            out.append(("최선순위 두 날짜", "최선순위설정일이 복수일 때 빨간 깜빡임 «최선순위 설정 확인 필요»가 아닙니다(%s)" % (dv[:1],)))
+        if "2011.09.28 · 2015.05.19" not in (tn.get("dsub") or ""):
+            out.append(("최선순위 두 날짜", "«2011.09.28 · 2015.05.19» 두 날짜가 나란히 표시되지 않았습니다(%s)" % tn.get("dsub")))
         if "앞선 날짜" not in (tn.get("dsub") or ""):
             out.append(("최선순위 두 날짜", "«앞선 날짜 기준» 표시가 없습니다(%s)" % tn.get("dsub")))
         cr = tn.get("critRows") or []
@@ -13881,8 +14266,8 @@ def search_3pBatch261221(ctx):
         if not oc:
             out.append(("④ 점유", "④번 점유 안내 줄이 없습니다"))
         else:
-            if oc[0].get("t") != "점유: 소유자 또는 채무자 본인이 점유하고 있음":
-                out.append(("④ 점유", "④번 첫 줄이 «점유: 소유자 또는 채무자 본인이 점유하고 있음»이 아닙니다(«%s»)" % oc[0].get("t")))
+            if oc[0].get("t") != "점유: 소유자(채무자) 통화 진술 — 뉴스앤거제가 임대차 없이 무상으로 사무실 이용(소유자는 직원이라고 진술)":
+                out.append(("④ 점유", "④번 첫 줄이 현황조사서의 소유자 통화 진술(임대차 없이 무상으로 사무실 이용)이 아닙니다(«%s»)" % oc[0].get("t")))
             if len(oc) < 2 or oc[1].get("t") != "임차인 1명 (②번 참조)":
                 out.append(("④ 점유", "④번 둘째 줄이 «임차인 1명 (②번 참조)»가 아닙니다(%s)" % [x.get("t") for x in oc]))
             elif (oc[0].get("col") != oc[1].get("col") or oc[0].get("fs") != oc[1].get("fs") or oc[0].get("fw") != oc[1].get("fw")):
@@ -13915,11 +14300,11 @@ def search_3pBatch261221(ctx):
                 out.append(("Ⅲ %%", "%% 칸에 %%가 두 개 보입니다(«%s» · 단위 %d)" % (c.get("txt"), c.get("units"))))
         if "%%" in (sm.get("simTxt") or ""):
             out.append(("Ⅲ %%", "Ⅲ 구역 글씨에 «%%»가 보입니다"))
-        if sm.get("intLabel") != "대출이자 (1년 기준)":
-            out.append(("기간 기준 문구", "처음 대출이자 라벨이 «대출이자 (1년 기준)»이 아닙니다(«%s»)" % sm.get("intLabel")))
+        if sm.get("intLabel") != "대출이자(12개월)":
+            out.append(("기간 기준 문구", "처음 대출이자 라벨이 «대출이자(12개월)»이 아닙니다(«%s»)" % sm.get("intLabel")))
         if "1년 기준" not in (sm.get("yearLabel") or ""):
             out.append(("기간 기준 문구", "③ 연이자 라벨이 «1년 기준»이 아닙니다(«%s»)" % sm.get("yearLabel")))
-        for per, want in ((3, "대출이자 (3개월 기준)"), (6, "대출이자 (6개월 기준)")):
+        for per, want in ((3, "대출이자(3개월)"), (6, "대출이자(6개월)")):
             pg.evaluate("(p) => { const b = document.getElementById('sim-b' + p); if (b) b.click(); }", per)
             pg.wait_for_timeout(120)
             got = pg.evaluate("() => (document.getElementById('sim-int-label') || {}).textContent || ''")
@@ -13928,8 +14313,8 @@ def search_3pBatch261221(ctx):
         pg.evaluate("() => { const e = document.getElementById('sim-custom'); e.value = '2년'; e.dispatchEvent(new Event('input', {bubbles:true})); }")
         pg.wait_for_timeout(120)
         got = pg.evaluate("() => (document.getElementById('sim-int-label') || {}).textContent || ''")
-        if got != "대출이자 (2년 기준)":
-            out.append(("기간 기준 문구", "투자 기간 2년 직접 입력일 때 «대출이자 (2년 기준)»이어야 하는데 «%s»입니다" % got))
+        if got != "대출이자(24개월)":
+            out.append(("기간 기준 문구", "투자 기간 2년 직접 입력일 때 «대출이자(24개월)»이어야 하는데 «%s»입니다" % got))
         s9 = r.get("synth9") or {}
         if s9.get("st9") != "o" or not (s9.get("picks9") or []):
             out.append(("9) 판정", "행정재산이 있는 시험 사건에서 9)번이 예·체크가 되지 않습니다(%s)" % (s9,)))
@@ -13951,8 +14336,8 @@ def search_3pBatch261221(ctx):
             out.append(("전화 상담", "AI 상담창 전화 버튼이 «📞 전화 상담»·tel:010-9414-9265가 아닙니다(«%s» · «%s»)" % (r.get("tel"), r.get("telHref"))))
         # ④ 다른 갈래 (소유자만 · 임차인만 · 조사서 그대로)
         occ_cases = []
-        for cid, want in (("2025타경102711", ["점유: 소유자 또는 채무자 본인이 점유하고 있음 — 임대차 없음"]),
-                          ("2025타경54777", ["점유: 임차인이 점유", "임차인 16명 (②번 참조)"]),
+        for cid, want in (("2025타경102711", ["점유: 김미숙 · 주거 임차인 · 1999.02.01. / 김지오 · 점포 임차인 · 2023.01.06. (보증금·확정일자·배당요구 기재 없음 · 현황조사서 원문 미확보)", "임차인 2명 (②번 참조)"]),
+                          ("2025타경54777", ["점유: 주택도시보증공사(양도인: 배승진) · 전유부분의 전부 · 주거 임차인 · 전입 2024.7.25. · 보증금 140,000,000원 · 확정 2024.6.25. · 배당요구 2025.5.8. (현황조사서 원문 미확보)", "임차인 1명 (②번 참조)"]),
                           ("2025타경1970", None)):
             ok2 = pg.evaluate(_Q3_OPEN_JS, cid)
             if ok2 != "ok":
@@ -14052,6 +14437,887 @@ def search_3pBatch261221(ctx):
         except Exception:
             pass
     return out
+
+
+def search_3pBatch261222(ctx):
+    """3페이지 2026-12-22 일괄(333·334·335·340·341 대기 + 342 비교 오류 5건) — 333 ③·① 안전 초록·주의 색 통일 · 334 ② 아코디언 열기/닫기 · 335 ①~⑥ «매각물건명세서 원문 보기»(①·④ «현황조사서 원문 보기» 동반)·팝업 · 340~341 Ⅲ 예상수익 분석 새 양식(① 수입·② 지출·③ 예상 투자수익·지출.계·«대출이자(N개월)»·세로줄 맞춤) · 342 매각 포함/제외(510016 ⑤8·⑥1, 1970 ③2) 예·위험, 524·52833·30576·101970·10334 미등기/제시외 확인 필요) · 344 면적상세 «멸실» 3건 ⑥ 표 자동 표시(10334) · ②·④ 실제 현황조사 연동 · Ⅰ 기타 긴 문구 줄바꿈(PC 1400·1500·모바일 390)."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok, nm in (("v16sim-grp", "① 수입/② 지출 라벨 칸"), ("v16sim-expgrp", "② 지출 묶음"),
+                    ("예상 투자수익(①-②)", "③ 예상 투자수익 라벨"), ("지출.계", "지출.계 라벨"),
+                    ("v16-etck", "Ⅰ 기타 줄바꿈 칸"), ("surveyLine16", "현황조사서 문장 해석"),
+                    ("unconfirmedExtra16", "매각 포함 여부 확인 필요 제시외"), ("v22-note-btn", "매각물건명세서 원문 보기 버튼"),
+                    ("modal-v22-note", "매각물건명세서 원문 팝업"), ("v22NoteOpen", "매각물건명세서 원문 열기 함수")):
+        if tok not in raw:
+            out.append(("파일", "%s(«%s»)가 파일에 없습니다" % (nm, tok)))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("일괄", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+
+    pg = None
+    pg2 = None
+    mp = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(300)
+        pg.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+        pg.wait_for_timeout(80)
+
+        # ── 333: ③·① 안전(g) 초록 · 주의(y) 주의색 통일 ──
+        r = pg.evaluate(r"""() => {
+  try {
+    var rgb = function (c) { var m = String(c || '').match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/); return m ? [+m[1], +m[2], +m[3]] : null; };
+    var res = {};
+    ['2025타경54777', '2025타경65030(1)', '2025타경1422'].forEach(function (cid) {
+      var c = CASES.find(function (x) { return x.id === cid; });
+      state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+      document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+      var g = function (k) {
+        var it = document.getElementById('v16-item-' + k), h = it.querySelector('.v16-item-h');
+        return { gr: it.getAttribute('data-g'), tt: rgb(getComputedStyle(h.querySelector('.v16-tt')).color), cn: rgb(getComputedStyle(h.querySelector('.v16-cn')).color), gv: rgb(getComputedStyle(it.querySelector('.v16-gv')).color) };
+      };
+      res[cid] = { q3: g('q3'), q1: g('q1') };
+    });
+    return res;
+  } catch (e) { return { err: String(e) }; }
+}""")
+        if r.get("err"):
+            out.append(("333 색", "색을 읽지 못했습니다: %s" % r["err"]))
+        else:
+            for cid, key, grade, col in (("2025타경54777", "q3", "r", [220, 38, 38]), ("2025타경65030(1)", "q3", "r", [220, 38, 38]), ("2025타경1422", "q1", "y", [168, 120, 0])):
+                d = (r.get(cid) or {}).get(key) or {}
+                if d.get("gr") != grade:
+                    out.append(("333 색", "%s %s 등급이 «%s»가 아닙니다(%s)" % (cid, key, grade, d.get("gr"))))
+                for nm in ("tt", "cn", "gv"):
+                    got = d.get(nm)
+                    if not got or max(abs(got[0] - col[0]), abs(got[1] - col[1]), abs(got[2] - col[2])) > 22:
+                        out.append(("333 색", "%s %s %s 색이 «%s» 항목 색이 아닙니다(%s)" % (cid, key, nm, grade, got)))
+
+        # ── 334: ② 아코디언 열기·닫기 (1970 · caseNo 1 이전 flat) ──
+        ok = pg.evaluate(_Q3_OPEN_JS, "2025타경1970")
+        pg.wait_for_timeout(150)
+        r = pg.evaluate(r"""() => {
+  try {
+    var it = document.getElementById('v16-item-ten');
+    var h = it.querySelector('.v16-item-h'), ch = it.querySelector('.v16-chev');
+    var body = it.querySelector('.v16-body');
+    var vis = function () { if (!body) return false; var r = body.getBoundingClientRect(); return r.height > 0 && getComputedStyle(body).display !== 'none'; };
+    var b0 = { flat: it.classList.contains('v16-flat'), open: it.classList.contains('open'), chev: ch ? String(ch.textContent || '').trim() : '', vis: vis() };
+    h.click();
+    var a1 = { open: it.classList.contains('open'), vis: vis() };
+    h.click();
+    var a2 = { open: it.classList.contains('open'), vis: vis() };
+    return { b0: b0, a1: a1, a2: a2, txt: String(body ? body.innerText : '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+  } catch (e) { return { err: String(e) }; }
+}""")
+        if r.get("err"):
+            out.append(("334 아코디언", "읽지 못했습니다: %s" % r["err"]))
+        else:
+            b0 = r.get("b0") or {}
+            if b0.get("flat"):
+                out.append(("334 아코디언", "②번이 아직 v16-flat(접힘 고정)입니다"))
+            if b0.get("chev") != "▼":
+                out.append(("334 아코디언", "②번 머리에 ▼ 표시가 없습니다(«%s»)" % b0.get("chev")))
+            if b0.get("open") or b0.get("vis"):
+                out.append(("334 아코디언", "②번이 처음부터 열려 있습니다(%s)" % b0))
+            if not (r.get("a1") or {}).get("open") or not (r.get("a1") or {}).get("vis"):
+                out.append(("334 아코디언", "②번 머리를 눌러도 열리지 않습니다(%s)" % r.get("a1")))
+            if (r.get("a2") or {}).get("open") or (r.get("a2") or {}).get("vis"):
+                out.append(("334 아코디언", "②번 머리를 한 번 더 눌러도 닫히지 않습니다(%s)" % r.get("a2")))
+            if "0원" not in (r.get("txt") or ""):
+                out.append(("334 아코디언", "②번을 열었을 때 «0원» 안내가 아닙니다(«%s»)" % r.get("txt")))
+
+        # ── 335: ①~⑥ «매각물건명세서 원문 보기» 버튼·팝업 (22180) ──
+        ok = pg.evaluate(_Q3_OPEN_JS, "2025타경22180")
+        pg.wait_for_timeout(150)
+        r = pg.evaluate(r"""() => {
+  try {
+    var res = {};
+    ['q1', 'ten', 'q3', 'occ', 'unreg', 'noown'].forEach(function (k) {
+      var it = document.getElementById('v16-item-' + k);
+      if (!it) { res[k] = null; return; }
+      if (!it.classList.contains('open')) it.querySelector('.v16-item-h').click();
+      var body = it.querySelector('.v16-body');
+      var acts = body.querySelectorAll('.v22-act-row');
+      var last = acts.length ? acts[acts.length - 1] : null;
+      var btns = last ? Array.prototype.map.call(last.querySelectorAll('button'), function (b) { return String(b.textContent || '').replace(/\s+/g, ' ').trim(); }) : [];
+      res[k] = { btns: btns, lastIsEnd: !!(last && last === body.lastElementChild), note: !!body.querySelector('.v22-note-btn'), surv: !!body.querySelector('.v22-survey-btn') };
+    });
+    var nb = document.querySelector('#v16-item-q3 .v22-note-btn');
+    if (nb) nb.click();
+    var m = document.getElementById('modal-v22-note');
+    var op = { open: !!(m && !m.hidden && m.classList.contains('on')), title: m ? String((m.querySelector('#v22-note-title') || {}).textContent || '').trim() : '', body: m ? String((m.querySelector('#v22-note-body') || {}).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '' };
+    window.v22NoteClose();
+    var cl = !!(m && (m.hidden || !m.classList.contains('on')));
+    var sb = document.querySelector('#v16-item-q1 .v22-survey-btn');
+    if (sb) sb.click();
+    var s = document.getElementById('modal-v22-survey');
+    var so = { open: !!(s && !s.hidden && s.classList.contains('on')), body: s ? String((s.querySelector('#v22-survey-body') || {}).innerText || '').trim().length : 0 };
+    window.v22SurveyClose();
+    return { res: res, noteOp: op, noteClosed: cl, survOpen: so };
+  } catch (e) { return { err: String(e) }; }
+}""")
+        NB = "📄 매각물건명세서 원문 보기"
+        SB = "📄 현황조사서 원문 보기"
+        if r.get("err"):
+            out.append(("335 버튼", "읽지 못했습니다: %s" % r["err"]))
+        else:
+            res = r.get("res") or {}
+            for k, want in (("q1", [NB, SB]), ("ten", [NB]), ("q3", [NB]), ("occ", [NB, SB]), ("unreg", [NB]), ("noown", [NB])):
+                d = res.get(k) or {}
+                if d.get("btns") != want:
+                    out.append(("335 버튼", "%s번 맨 아래 버튼이 %s 입니다(%s 기대)" % (k, d.get("btns"), want)))
+                if not d.get("lastIsEnd"):
+                    out.append(("335 버튼", "%s번 버튼 줄이 본문 맨 아래가 아닙니다" % k))
+            op = r.get("noteOp") or {}
+            if not op.get("open"):
+                out.append(("335 팝업", "«매각물건명세서 원문 보기»를 눌러도 팝업이 열리지 않습니다"))
+            elif op.get("title") != "📄 매각물건명세서 원문" or len(op.get("body") or "") < 10:
+                out.append(("335 팝업", "매각물건명세서 원문 팝업 제목·본문이 비었습니다(«%s» / %s자)" % (op.get("title"), len(op.get("body") or ""))))
+            if not r.get("noteClosed"):
+                out.append(("335 팝업", "매각물건명세서 원문 팝업이 닫히지 않습니다"))
+            so = r.get("survOpen") or {}
+            if not so.get("open") or (so.get("body") or 0) < 10:
+                out.append(("335 팝업", "① «현황조사서 원문 보기» 팝업이 열리지 않거나 비었습니다(%s)" % so))
+
+        # ── 340·341: Ⅲ 예상수익 분석 새 양식 — 라벨·세로줄 맞춤 ──
+        ok = pg.evaluate(_Q3_OPEN_JS, "2025타경22180")
+        pg.wait_for_timeout(200)
+        r = pg.evaluate(r"""() => {
+  try {
+    var R = function (e) { var r = e.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, r: Math.round(r.right * 10) / 10 }; };
+    var left = document.getElementById('v16sim-left');
+    var sale = left.querySelector('.v16sim-row.v16sim-sale');
+    var gl = left.querySelector('.v16sim-gl');
+    var grp = sale.querySelector('.v16sim-grp');
+    var rows = Array.prototype.slice.call(left.querySelectorAll('.v16sim-row, .v16sim-sum'));
+    var info = rows.map(function (e) {
+      var k = e.querySelector('.v16sim-k'), a = e.querySelector('.v16sim-amt'), p = e.querySelector('.v16sim-pct');
+      return { f: e.getAttribute('data-f') || (e.id === 'v16sim-totalrow' ? 'total' : 'profit'), kl: k ? R(k).l : null, ar: a ? R(a).r : null, pr: p ? R(p).r : null };
+    });
+    var labels = Array.prototype.map.call(left.querySelectorAll('.v16sim-kl'), function (e) { return e.textContent.replace(/\s+/g, ' ').trim(); });
+    return { grpL: R(grp).l, glL: R(gl).l, grpText: grp.textContent.replace(/\s+/g, ' ').trim(), glText: gl.textContent.replace(/\s+/g, ' ').trim(), info: info, labels: labels, intLabel: String((document.getElementById('sim-int-label') || {}).textContent || '') };
+  } catch (e) { return { err: String(e) }; }
+}""")
+        if r.get("err"):
+            out.append(("340 양식", "Ⅲ 계산기를 읽지 못했습니다: %s" % r["err"]))
+        else:
+            if r.get("grpText") != "① 수입":
+                out.append(("340 양식", "① 라벨 칸이 «① 수입»이 아닙니다(«%s»)" % r.get("grpText")))
+            if r.get("glText") != "② 지출":
+                out.append(("340 양식", "② 라벨 칸이 «② 지출»이 아닙니다(«%s»)" % r.get("glText")))
+            want_labels = ["예상 매도가(최초매각가)", "입찰가(낙찰가)", "취득세 등", "인도비용", "수리비(인테리어)", "대출이자(12개월)", "부동산중개수수료", "인수금(임차보증금 등)", "기타(미납관리비 등)", "지출.계", "③ 예상 투자수익(①-②)"]
+            if r.get("labels") != want_labels:
+                out.append(("340 양식", "왼쪽 표 라벨 순서가 다릅니다: %s" % r.get("labels")))
+            if abs((r.get("grpL") or 0) - (r.get("glL") or 0)) > 1:
+                out.append(("340 세로줄", "①·② 라벨 왼쪽 줄이 어긋납니다(%.1f / %.1f)" % (r.get("grpL") or 0, r.get("glL") or 0)))
+            inf = r.get("info") or []
+            kls = [x.get("kl") for x in inf if x.get("kl") is not None and x.get("f") != "profit"]
+            prof = next((x for x in inf if x.get("f") == "profit"), {})
+            ars = [x.get("ar") for x in inf if x.get("ar") is not None]
+            prs = [x.get("pr") for x in inf if x.get("pr") is not None]
+            if kls and (max(kls) - min(kls)) > 1.2:
+                out.append(("340 세로줄", "항목 이름 왼쪽 줄이 어긋납니다(%s)" % kls))
+            if prof.get("kl") is not None and abs(prof.get("kl") - (r.get("grpL") or 0)) > 1.2:
+                out.append(("340 세로줄", "③ 라벨 왼쪽(%.1f)이 ①·② 라벨 왼쪽(%.1f)과 어긋납니다" % (prof.get("kl"), r.get("grpL") or 0)))
+            if ars and (max(ars) - min(ars)) > 1.2:
+                out.append(("340 세로줄", "금액 오른쪽 끝 줄이 어긋납니다(%s)" % ars))
+            if prs and (max(prs) - min(prs)) > 1.2:
+                out.append(("340 세로줄", "%% 오른쪽 끝 줄이 어긋납니다(%s)" % prs))
+            t = pg.evaluate(r"""() => {
+  var g = function () { return String((document.getElementById('sim-int-label') || {}).textContent || ''); };
+  var o = { d0: g() };
+  document.getElementById('sim-b3').click(); o.m3 = g();
+  document.getElementById('sim-b6').click(); o.m6 = g();
+  var e = document.getElementById('sim-custom'); e.value = '2년'; e.dispatchEvent(new Event('input', { bubbles: true })); o.y2 = g();
+  document.getElementById('sim-b12').click(); o.d12 = g();
+  return o;
+}""")
+            for k, want in (("d0", "대출이자(12개월)"), ("m3", "대출이자(3개월)"), ("m6", "대출이자(6개월)"), ("y2", "대출이자(24개월)"), ("d12", "대출이자(12개월)")):
+                if t.get(k) != want:
+                    out.append(("340 라벨", "대출이자 라벨이 «%s»여야 하는데 «%s»입니다" % (want, t.get(k))))
+        gg = pg.evaluate(_SIM_GEO_JS)
+        out.extend(_sim_geo_probs("PC", gg))
+
+        # ── 342: 매각 포함/제외 · 현황조사 연동 · ⑤⑥ · ③2) (PC 1400) ──
+        BIDS = ["2025타경524", "2025타경52833", "2025타경30576", "2025타경101970(1)", "2025타경510016", "2025타경10334", "2025타경1970"]
+        B = pg.evaluate(r"""(cids) => {
+  var out = {};
+  cids.forEach(function (cid) {
+    var c = CASES.find(function (x) { return x.id === cid; });
+    state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    Array.prototype.forEach.call(document.querySelectorAll('#v16-zone .v16-item'), function (it) { if (!it.classList.contains('open')) it.querySelector('.v16-item-h').click(); });
+    var T = function (id) { var e = document.getElementById(id); return e ? String(e.innerText || '').replace(/\s+/g, ' ').trim() : ''; };
+    var gmap = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#v16-zone .v16-item'), function (it) { gmap[it.id.replace('v16-item-', '')] = it.getAttribute('data-g'); });
+    var q3 = Array.prototype.slice.call(document.querySelectorAll('#v16-item-q3 .v18-q3 > li')).map(function (li) {
+      var st = (String(li.className).match(/st-(o|x|na)/) || [])[1] || '';
+      var picks = Array.prototype.slice.call(li.querySelectorAll('.qt .v18-opt.on, .v18-q3sub .v18-opt.on')).map(function (o) { return String(o.textContent || '').replace(/\s+/g, ' ').trim(); });
+      return st + (picks.length ? '[' + picks.join(',') + ']' : '');
+    });
+    var q1 = Array.prototype.slice.call(document.querySelectorAll('#v16-item-q1 .v16-q1 > li')).map(function (li) { return (String(li.className).match(/st-(o|x|na)/) || [])[1] || ''; });
+    var lgw = document.querySelector('#v16-item-q3 .v18-lgwarn');
+    out[cid] = { g: gmap, q3: q3, q1: q1, q3gv: String((document.querySelector('#v16-item-q3 .v16-gv') || {}).textContent || '').trim(), lgw: lgw ? String(lgw.textContent || '').replace(/\s+/g, ' ').trim() : '',
+      ten: T('v16-item-ten'), occ: T('v16-item-occ'), unreg: T('v16-item-unreg'), noown: T('v16-item-noown') };
+  });
+  return out;
+}""", BIDS)
+        UNC = "미등기/제시외(매각 포함 여부 명세서 확인 필요)"
+
+        def has(say, txt, toks, want=True):
+            for tk in toks:
+                okk = tk in (txt or "")
+                if okk != want:
+                    out.append((say, "「%s」가 %s합니다(«%s»)" % (tk, "없습니다" if want else "남아 있습니다", (txt or "")[:160])))
+
+        if isinstance(B, dict) and B.get("err"):
+            out.append(("342", "자료를 읽지 못했습니다: %s" % B.get("err")))
+        elif isinstance(B, dict):
+            d = B.get("2025타경510016") or {}
+            g = d.get("g") or {}
+            for k, want in (("unreg", "y"), ("noown", "v"), ("ten", "v"), ("occ", "r"), ("q3", "r")):
+                if g.get(k) != want:
+                    out.append(("510016", "%s 등급이 «%s»가 아닙니다(%s)" % (k, want, g.get(k))))
+            has("510016 ⑤", d.get("unreg"), ["제시외 2-8 계단실 8.36㎡", "제시외 건물 · 매각 포함 (등기 안 됨)", "계) 등기안됨 8건"])
+            has("510016 ⑥", d.get("noown"), ["조립식창고 2㎡ (입찰외)", "계) 소유권취득 불가 1건"])
+            has("510016 ②", d.get("ten"), ["박소린"])
+            has("510016 ④", d.get("occ"), ["폐문부재", "친척을 임차인으로 봄"])
+            q3 = d.get("q3") or []
+            if len(q3) < 9 or not q3[1].startswith("o") or not q3[2].startswith("o") or not q3[3].startswith("o") or "공유지분" not in q3[3]:
+                out.append(("510016 ③", "③ 판정이 기대와 다릅니다: %s" % q3))
+            if len(d.get("q1") or []) >= 12 and d["q1"][11] != "o":
+                out.append(("510016 ①", "① 12)가 «예»가 아닙니다(%s)" % d["q1"][11]))
+
+            d = B.get("2025타경1970") or {}
+            g = d.get("g") or {}
+            q3 = d.get("q3") or []
+            if g.get("q3") != "r":
+                out.append(("1970 ③", "③ 등급이 «위험»이 아닙니다(%s)" % g.get("q3")))
+            if len(q3) < 9 or not q3[1].startswith("o") or "기타" not in q3[1] or not q3[2].startswith("o") or "기타" not in q3[2]:
+                out.append(("1970 ③", "③ 2)·3)이 «예·기타»가 아닙니다: %s" % q3))
+            if d.get("q3gv") != "위험":
+                out.append(("1970 ③", "③ 배지 글씨가 «위험»이 아닙니다(«%s»)" % d.get("q3gv")))
+            has("1970 ③", d.get("lgw"), ["법정지상권"])
+            has("1970 ⑤", d.get("unreg"), ["매각 포함", "계) 등기안됨 1건"])
+            has("1970 ⑥", d.get("noown"), ["계) 소유권취득 불가 4건"])
+
+            d = B.get("2025타경524") or {}
+            g = d.get("g") or {}
+            has("524 ⑤", d.get("unreg"), ["차양 18㎡", "제시외 건물 · " + UNC, "확인 필요", "계) 등기안됨 3건"])
+            has("524 ⑥", d.get("noown"), ["매각물건명세서 비고란 확인이 필요합니다"], True)
+            has("524 ⑥", d.get("noown"), ["소유권취득 불가"], False)
+            if g.get("noown") != "y":
+                out.append(("524 ⑥", "⑥ 등급이 «주의»가 아닙니다(%s)" % g.get("noown")))
+            has("524 ②", d.get("ten"), ["이점례"])
+            has("524 ④", d.get("occ"), ["등재사유 미상"])
+
+            d = B.get("2025타경52833") or {}
+            g = d.get("g") or {}
+            has("52833 ⑤", d.get("unreg"), ["출입구,다용도실등 65.5㎡", "계) 등기안됨 4건"])
+            has("52833 ②", d.get("ten"), ["이재곤", "조혜진", "송후범", "기타 1명", "전체 임차인 보기 (4명)"])
+            has("52833 ④", d.get("occ"), ["소유자점유"])
+            if g.get("noown") != "y":
+                out.append(("52833 ⑥", "⑥ 등급이 «주의»가 아닙니다(%s)" % g.get("noown")))
+            q3 = d.get("q3") or []
+            if len(q3) < 9 or not q3[1].startswith("o"):
+                out.append(("52833 ③", "③ 2)가 «예»가 아닙니다: %s" % q3))
+
+            d = B.get("2025타경30576") or {}
+            g = d.get("g") or {}
+            has("30576 ④", d.get("occ"), ["이해관계인을 만나지 못해", "점유관계 불명"])
+            if g.get("occ") != "y":
+                out.append(("30576 ④", "④ 등급이 «주의»가 아닙니다(%s)" % g.get("occ")))
+            has("30576 ⑤", d.get("unreg"), ["원두막등 24㎡", "계) 등기안됨 6건"])
+            has("30576 ②", d.get("ten"), ["임차인 자체가 없습니다"])
+            if g.get("noown") != "y":
+                out.append(("30576 ⑥", "⑥ 등급이 «주의»가 아닙니다(%s)" % g.get("noown")))
+
+            d = B.get("2025타경101970(1)") or {}
+            g = d.get("g") or {}
+            has("101970 ⑤", d.get("unreg"), ["창고 11.6㎡", "계) 등기안됨 6건"])
+            has("101970 ⑥", d.get("noown"), ["주택,창고 33.4㎡ (입찰외제시외)", "계) 소유권취득 불가 1건", "미등기 제시외 6건"])
+            has("101970 ②", d.get("ten"), ["윤상연"])
+            has("101970 ④", d.get("occ"), ["윤상현 세대"])
+            for k, want in (("noown", "v"), ("ten", "v"), ("occ", "y")):
+                if g.get(k) != want:
+                    out.append(("101970", "%s 등급이 «%s»가 아닙니다(%s)" % (k, want, g.get(k))))
+
+            d = B.get("2025타경10334") or {}
+            g = d.get("g") or {}
+            has("10334 ④", d.get("occ"), ["동생 정원영"])
+            has("10334 ②", d.get("ten"), ["임차인 자체가 없습니다"])
+            has("10334 ⑤", d.get("unreg"), ["2층 창고 98㎡", "계) 등기안됨 11건"])
+            has("10334 ⑥", d.get("noown"), ["미등기 제시외 11건"])
+            has("10334 ⑥ 멸실", d.get("noown"), ["부속창고 39㎡ (멸실)", "부속창고 36.15㎡ (멸실)", "부속화장실 3.5㎡ (멸실)", "취득 불가(없음)", "멸실등기 정리 여부 확인", "계) 소유권취득 불가 3건"])
+            if g.get("noown") != "v" or g.get("q3") != "y":
+                out.append(("10334", "⑥ 매우위험·③ 주의가 아닙니다(⑥ %s · ③ %s)" % (g.get("noown"), g.get("q3"))))
+
+        # ── 342-5/기타: Ⅰ 물건기본정보 «기타» 긴 문구 줄바꿈 (PC 1400) ──
+        ETC_JS = r"""() => {
+  try {
+    var e = document.querySelector('#v16-tbl-rest .v16-v.v16-etc');
+    if (!e) return { err: 'no_etc' };
+    var r = e.getBoundingClientRect(), c = document.getElementById('v16-tbl-rest').getBoundingClientRect();
+    return { ws: getComputedStyle(e).whiteSpace, sw: e.scrollWidth, cw: e.clientWidth, right: r.right, cRight: c.right, h: r.height, docSW: document.documentElement.scrollWidth, docCW: document.documentElement.clientWidth, txt: String(e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+  } catch (e) { return { err: String(e) }; }
+}"""
+        ok = pg.evaluate(_Q3_OPEN_JS, "2025타경1970")
+        pg.wait_for_timeout(150)
+        e = pg.evaluate(ETC_JS)
+        if e.get("err"):
+            out.append(("기타 줄바꿈", "PC 1400 기타 칸을 읽지 못했습니다(%s)" % e.get("err")))
+        elif e.get("ws") != "normal" or (e.get("sw") or 0) > (e.get("cw") or 0) + 1 or (e.get("right") or 0) > (e.get("cRight") or 1) + 1 or (e.get("docSW") or 0) > (e.get("docCW") or 0) + 1 or (e.get("h") or 0) < 40:
+            out.append(("기타 줄바꿈", "PC 1400에서 «기타» 긴 문구가 줄바꿈되지 않고 넘칩니다(%s)" % e))
+        if errs:
+            out.append(("콘솔", "PC 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+
+        # ── PC 1500: 기타 줄바꿈 한 번 더 ──
+        pg2 = _BROWSER.new_page(viewport={"width": 1500, "height": 1000})
+        e2 = []
+        pg2.on("pageerror", lambda ex: e2.append(str(ex)))
+        pg2.goto(url, wait_until="load")
+        pg2.wait_for_timeout(300)
+        pg2.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+        pg2.wait_for_timeout(80)
+        pg2.evaluate(_Q3_OPEN_JS, "2025타경1970")
+        pg2.wait_for_timeout(150)
+        e = pg2.evaluate(ETC_JS)
+        if e.get("err") or e.get("ws") != "normal" or (e.get("sw") or 0) > (e.get("cw") or 0) + 1 or (e.get("right") or 0) > (e.get("cRight") or 1) + 1 or (e.get("docSW") or 0) > (e.get("docCW") or 0) + 1:
+            out.append(("기타 줄바꿈", "PC 1500에서 «기타» 긴 문구가 넘칩니다(%s)" % e))
+        if e2:
+            out.append(("콘솔", "PC 1500 브라우저 오류 %d건 — %s" % (len(e2), str(e2[0])[:80])))
+        pg2.close()
+        pg2 = None
+
+        # ── 모바일 390: 334 아코디언 · Ⅲ 지오 · 기타 줄바꿈 · 버튼 ──
+        mp = _BROWSER.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        merrs = []
+        mp.on("console", lambda m, e=merrs: e.append(m.text) if m.type == "error" else None)
+        mp.on("pageerror", lambda ex, e=merrs: e.append("pageerror: " + str(ex)))
+        mp.goto(url, wait_until="load")
+        mp.wait_for_timeout(300)
+        mp.evaluate("() => { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); }")
+        mp.wait_for_timeout(80)
+        mp.evaluate(_Q3_OPEN_JS, "2025타경1970")
+        mp.wait_for_timeout(150)
+        rm = mp.evaluate(r"""() => {
+  try {
+    var it = document.getElementById('v16-item-ten');
+    var h = it.querySelector('.v16-item-h');
+    var body = it.querySelector('.v16-body');
+    var vis = function () { if (!body) return false; var r = body.getBoundingClientRect(); return r.height > 0 && getComputedStyle(body).display !== 'none'; };
+    h.click(); var a1 = { open: it.classList.contains('open'), vis: vis() };
+    h.click(); var a2 = { open: it.classList.contains('open'), vis: vis() };
+    return { a1: a1, a2: a2 };
+  } catch (e) { return { err: String(e) }; }
+}""")
+        if rm.get("err") or not (rm.get("a1") or {}).get("open") or (rm.get("a2") or {}).get("open"):
+            out.append(("모바일 334", "모바일에서 ② 아코디언이 열고 닫히지 않습니다(%s)" % rm))
+        e = mp.evaluate(ETC_JS)
+        if e.get("err") or e.get("ws") != "normal" or (e.get("sw") or 0) > (e.get("cw") or 0) + 1 or (e.get("right") or 0) > (e.get("cRight") or 1) + 1 or (e.get("docSW") or 0) > (e.get("docCW") or 0) + 1:
+            out.append(("기타 줄바꿈", "모바일 390에서 «기타» 긴 문구가 넘칩니다(%s)" % e))
+        gg = mp.evaluate(_SIM_GEO_JS)
+        out.extend(_sim_geo_probs("모바일", gg))
+        ok = mp.evaluate(_Q3_OPEN_JS, "2025타경22180")
+        mp.wait_for_timeout(150)
+        rb = mp.evaluate(r"""() => {
+  try {
+    var n = 0, bad = [];
+    ['q1', 'ten', 'q3', 'occ', 'unreg', 'noown'].forEach(function (k) {
+      var it = document.getElementById('v16-item-' + k);
+      if (!it) return;
+      if (!it.classList.contains('open')) it.querySelector('.v16-item-h').click();
+      var b = it.querySelector('.v16-body .v22-note-btn');
+      if (b) n++; else bad.push(k);
+    });
+    return { n: n, bad: bad };
+  } catch (e) { return { err: String(e) }; }
+}""")
+        if rb.get("err") or rb.get("n") != 6:
+            out.append(("모바일 335", "모바일에서 매각물건명세서 원문 보기 버튼이 6곳에 없습니다(%s)" % rb))
+        if merrs:
+            out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
+
+        _note(ctx, "3페이지 12-22 일괄(333~335·340~341 대기 + 342 비교 오류 5건): 333 ③·① 안전 초록(#1A6B42)·주의(#A87800) 확인 · 334 ② 아코디언 ▼ 열기/닫기(PC·모바일) · 335 ①~⑥ 매각물건명세서 원문 보기(+①·④ 현황조사서 원문 보기) 맨 아래 버튼·팝업 · 340~341 새 양식(① 수입·② 지출·③ 예상 투자수익(①-②)·지출.계·대출이자(N개월)) 세로줄 맞춤 · 342 510016 ⑤8·⑥1 · 1970 ③2) 예·기타·위험 · 524·52833·30576·101970·10334 미등기/제시외 확인 필요·⑥ 주의 · 344 10334 면적상세 «멸실» 3건 ⑥ «매각여부 멸실·취득 불가(없음)·멸실등기 정리 여부 확인»·⑥ 매우위험 · ②·④ 현황조사 연동 · Ⅰ 기타 줄바꿈(1400·1500·390)")
+    except Exception as e:
+        out.append(("일괄", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        for p in (pg, pg2, mp):
+            try:
+                if p is not None:
+                    p.close()
+            except Exception:
+                pass
+    return out
+
+
+
+_PM_OPEN_JS = r"""() => {
+  try {
+    var out = {};
+    var txt = function (e) { return e ? String(e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+    var ids = CASES.map(function (x) { return x.id; });
+    var read = function (cid) {
+      var c = CASES.find(function (x) { return x.id === cid; });
+      if (!c) return { missing: true };
+      state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+      document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+      ['q1', 'ten', 'q3', 'occ', 'unreg', 'noown', 'viol'].forEach(function (k) {
+        var it = document.getElementById('v16-item-' + k);
+        if (it && !it.classList.contains('open')) { var h = it.querySelector('.v16-item-h'); if (h) h.click(); }
+      });
+      var ten = document.getElementById('v16-item-ten');
+      var q3el = document.getElementById('v16-item-q3');
+      var v = document.getElementById('v16-item-viol');
+      var q3 = Array.from(q3el.querySelectorAll('.v18-q3 > li')).map(function (li) { return (String(li.className).match(/st-(o|x|na)/) || [])[1] || ''; }).join('');
+      var q3picks = Array.from(q3el.querySelectorAll('.v18-q3 > li')).map(function (li) {
+        var me = li.querySelector('.qt .v18-opt.on');
+        return me ? txt(me) : '';
+      }).join(',');
+      var blink = document.querySelectorAll('#v16-root .v16-frblink').length;
+      var anim = '';
+      var be = document.querySelector('#v16-root .v16-frblink');
+      if (be) anim = getComputedStyle(be).animationName || '';
+      var dv = ten.querySelector('.v16-tendates .v16-dv');
+      var dsub = ten.querySelector('.v16-tendates .v16-dsub');
+      var crit = Array.from(ten.querySelectorAll('.v16-crit tbody tr')).map(function (tr) { return Array.from(tr.children).map(txt).join('|'); });
+      var q1 = document.getElementById('v16-item-q1');
+      var q1n = q1.querySelector('.v1-q1note, .v16-q1note');
+      var rootEl = document.getElementById('v16-root');
+      var body = (rootEl ? (rootEl.textContent || rootEl.innerText) : '') || '';
+      return {
+        fr: c.firstRight || '', dates: txt(dv), dsub: txt(dsub), blink: blink, anim: anim, q3: q3, q3picks: q3picks,
+        crit: crit, q1note: q1n ? txt(q1n) : '', body: String(body).replace(/\s+/g, ' ').trim(),
+        occ: txt(document.getElementById('v16-item-occ')), unreg: txt(document.getElementById('v16-item-unreg')),
+        noown: txt(document.getElementById('v16-item-noown')), ten: txt(ten), q1: txt(q1),
+        sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth
+      };
+    };
+    ['2025타경1724', '2025타경12296', '2025타경65139', '2025타경510016', '2025타경41795', '2025타경22180', '2025타경1187', '2025타경1197', '2026타경100298', '2025타경4212', '2025타경514170', '2025타경13083', '2025타경52833', '2025타경1970'].forEach(function (cid) { out[cid] = read(cid); });
+    // 합성 시험 — 건물 최선순위설정일 복수(가장 앞선 날짜 기준 + 빨간 깜빡임)
+    var bc = JSON.parse(JSON.stringify(CASES.find(function (x) { return x.id === '2025타경22180'; })));
+    bc.id = 'SYNTH-BUILD-MULTI'; bc.uid = 'SYNTH-BUILD-MULTI'; bc.firstRight = '2019-03-02';
+    bc.firstRightBuilds = ['2019-03-02', '2021-07-15']; bc.firstRightLand = '2019-03-02';
+    CASES.push(bc);
+    out.synth = read('SYNTH-BUILD-MULTI');
+    CASES.pop();
+    // 합성 시험 — 토지·건물 같음(대부분) → 경고 없음
+    var sc = JSON.parse(JSON.stringify(CASES.find(function (x) { return x.id === '2025타경1197'; })));
+    sc.id = 'SYNTH-SAME'; sc.uid = 'SYNTH-SAME'; sc.firstRight = '2016-04-21'; sc.firstRightLand = '2016-04-21'; sc.firstRightBuild = '2016-04-21';
+    CASES.push(sc);
+    out.synth_same = read('SYNTH-SAME');
+    CASES.pop();
+    return out;
+  } catch (e) { return { err: String(e).slice(0, 200) }; }
+}"""
+
+
+def search_3pPriorityMulti261222(ctx):
+    """3페이지 최선순위설정일 복수 규칙 + 19건 원자료 연동 오류 일괄 수정(2026-12-22) — ① 토지·건물 최선순위설정일이 다르면 빨간 깜빡임 «목록별 최선순위 상이»·«각 목록의 최선순위 설정 확인 필요»·«주의·위험»·기준표 «건물 기준 (토지 상이 — 확인 필요)»(금액 -) ② 같은 목록에 여러 개면 가장 앞선 날짜 기준 + «최선순위 설정 확인 필요» 빨간 깜빡임(510016=법원 매각물건명세서 2023.05.26 기준, 41795·22180=앞선 날짜) ③ 같으면 경고 없음(합성 시험) ④ 원자료 연동(65139 임차인 12명·대항력 0·기준 2014.05.01, 41795 임차인 5명, 1724 제시외 확인 필요, 1187 입찰외제시외, 1197 제시외 5건, 12296 옥탑, 100298 가압류 소멸·현황조사 공란, 4212·514170·1187·13083 ④ 현황조사 원문, 22180 비고란 추가 확인, 52833 ③2) «토지», 1970 농취증 해당없음) ⑤ PC 1400·모바일 390 콘솔 오류 0·가로 넘침 0."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok, nm in (("frInfo16", "최선순위설정일 목록 분류 함수"), ("frWarnBlock16", "0명 사건 경고 상자"),
+                    ("firstRightLand", "토지 최선순위설정일 필드"), ("firstRightBuild", "건물 최선순위설정일 필드"),
+                    ("firstRightBasis", "법원 최선순위설정일 기준일 필드"), ("firstRightLands", "토지 최선순위설정일 목록"),
+                    ("목록별 최선순위 상이", "상이 빨간 깜빡임 글씨"), ("최선순위 설정 확인 필요", "복수 빨간 깜빡임 글씨"),
+                    ("각 목록의 최선순위 설정 확인 필요", "상이 안내 문구"), ("건물 기준 (토지 상이 — 확인 필요)", "기준표 대체 문구"),
+                    ("v16-frblink", "빨간 깜빡임 CSS 클래스"), ("q1Remark16", "① 비고란 추가 확인 함수"),
+                    ("households", "현황조사 공란 사건 전입세대")):
+        if tok not in raw:
+            out.append(("파일", "%s(«%s»)가 파일에 없습니다" % (nm, tok)))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("복수 규칙", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        for tag, w, h, is_mob in (("PC 1400", 1400, 1000, False), ("모바일 390", 390, 844, True)):
+            kw = {"viewport": {"width": w, "height": h}}
+            if is_mob:
+                kw.update(device_scale_factor=2, is_mobile=True, has_touch=True)
+            pg = _BROWSER.new_page(**kw)
+            errs = []
+            pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+            pg.goto(url, wait_until="load")
+            pg.wait_for_timeout(350)
+            pg.evaluate("() => { try { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); } catch (e) { } }")
+            pg.wait_for_timeout(80)
+            r = pg.evaluate(_PM_OPEN_JS)
+            if r.get("err"):
+                out.append((tag, "화면을 읽지 못했습니다: %s" % r["err"]))
+                pg.close(); pg = None
+                continue
+            def has(say, d, toks, want=True):
+                body = (d or {}).get("body") or ""
+                miss = [t for t in toks if (t in body) != want]
+                if miss:
+                    out.append((say, "%s: %s" % ("없음" if want else "있음", ", ".join(miss[:6]))))
+            # ── ① 토지·건물 상이 ──
+            for cid in ("2025타경1724", "2025타경12296", "2025타경65139"):
+                d = r.get(cid) or {}
+                if cid == "2025타경1724":
+                    if "목록별 최선순위 상이" not in (d.get("body") or ""):
+                        out.append((cid + " 빨간 깜빡임", "0명 사건 ②에 «목록별 최선순위 상이»가 없습니다"))
+                elif (d.get("dates") or "") != "목록별 최선순위 상이":
+                    out.append((cid + " 빨간 깜빡임", "최선순위설정일 칸이 «목록별 최선순위 상이»가 아닙니다(«%s»)" % (d.get("dates") or "")))
+                if not d.get("blink") or d.get("anim") in ("", "none", None):
+                    out.append((cid + " 빨간 깜빡임", "빨간 깜빡임(.v16-frblink)이 없거나 움직이지 않습니다(개수 %s · 애니 %s)" % (d.get("blink"), d.get("anim"))))
+                has(cid + " 상이 안내", d, ["각 목록의 최선순위 설정 확인 필요", "주의·위험"])
+            if "토지 2018.01.19 / 건물 2018.06.25" not in ((r.get("2025타경1724") or {}).get("body") or ""):
+                out.append(("1724 날짜", "토지 2018.01.19 / 건물 2018.06.25가 나란히 표시되지 않았습니다"))
+            if (r.get("2025타경12296") or {}).get("dsub", "").find("토지 2021.07.16") < 0 or (r.get("2025타경12296") or {}).get("dsub", "").find("건물 2022.09.30") < 0:
+                out.append(("12296 날짜", "토지 2021.07.16 / 건물 2022.09.30가 나란히 표시되지 않았습니다(«%s»)" % (r.get("2025타경12296") or {}).get("dsub")))
+            if (r.get("2025타경65139") or {}).get("dsub", "").find("토지 2013.08.28") < 0 or (r.get("2025타경65139") or {}).get("dsub", "").find("건물 2014.05.01") < 0:
+                out.append(("65139 날짜", "토지 2013.08.28 / 건물 2014.05.01가 나란히 표시되지 않았습니다(«%s»)" % (r.get("2025타경65139") or {}).get("dsub")))
+            for cid in ("2025타경1724", "2025타경12296", "2025타경65139"):
+                d = r.get(cid) or {}
+                body = d.get("body") or ""
+                if "건물 기준 (토지 상이 — 확인 필요)" not in body:
+                    out.append((cid + " 기준표", "«건물 기준 (토지 상이 — 확인 필요)»가 화면에 없습니다"))
+                if cid != "2025타경1724":
+                    cr = d.get("crit") or []
+                    if len(cr) < 2 or "건물 기준 (토지 상이 — 확인 필요)" not in cr[0] or "건물 기준 (토지 상이 — 확인 필요)" not in cr[1]:
+                        out.append((cid + " 기준표", "기준표 두 줄이 «…건물 기준 (토지 상이 — 확인 필요)»가 아닙니다(%s)" % (cr[:2],)))
+                    if "만원" in " ".join(cr) or ("|" + "-|" + "-|" + "-") not in ("|" + "|".join(cr[0].split("|")[1:]) if cr else ""):
+                        pass
+                    for row in cr[:2]:
+                        cells = row.split("|")
+                        if len(cells) >= 4 and any(("%s만원" % "") in c for c in cells[1:4]) and any(c.strip() not in ("-", "") for c in cells[2:4]):
+                            out.append((cid + " 기준표", "상이 기준표 금액 칸이 비워지지 않았습니다(%s)" % (cells[:4],)))
+                        break
+            # 1724 0명 사건 — ②에 경고 상자 + ⑥는 매각 제외 단정 없음
+            d = r.get("2025타경1724") or {}
+            body = d.get("body") or ""
+            for tok in ("다용도실 25.8㎡", "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "확인 필요"):
+                if tok not in body:
+                    out.append(("1724 ⑤", "⑤에 «%s»가 없습니다" % tok))
+            if "원자료에서 매각 제외로 확인된 물건은 없습니다" not in (d.get("noown") or ""):
+                out.append(("1724 ⑥", "⑥가 매각 제외 «다용도실»로 단정돼 있습니다(«%s»)" % (d.get("noown") or "")[:90]))
+            if "폐문 상태로 점유자 불명" not in (d.get("occ") or ""):
+                out.append(("1724 ④", "④가 현황조사(폐문·전입세대 없음)와 다릅니다(«%s»)" % (d.get("occ") or "")[:90]))
+            # ── ② 같은 목록 복수 ──
+            for cid, dd, basis in (("2025타경510016", "2020.01.03 · 2023.05.26", "23.02.21"), ("2025타경41795", "2022.09.02 · 2024.02.07", "21.05.11"), ("2025타경22180", "2011.09.28 · 2015.05.19", "10.07.26")):
+                d = r.get(cid) or {}
+                if (d.get("dates") or "") != "최선순위 설정 확인 필요":
+                    out.append((cid + " 복수", "최선순위설정일 칸이 «최선순위 설정 확인 필요»가 아닙니다(«%s»)" % (d.get("dates") or "")))
+                if not d.get("blink") or d.get("anim") in ("", "none", None):
+                    out.append((cid + " 복수", "빨간 깜빡임이 없거나 움직이지 않습니다(개수 %s · 애니 %s)" % (d.get("blink"), d.get("anim"))))
+                if dd not in (d.get("dsub") or ""):
+                    out.append((cid + " 복수", "«%s» 두 날짜가 나란히 없습니다(«%s»)" % (dd, d.get("dsub"))))
+                if basis not in " ".join(d.get("crit") or []):
+                    out.append((cid + " 복수", "기준표가 기준일(%s) 법령이 아닙니다(%s)" % (basis, (d.get("crit") or [])[:1])))
+            if "2023.05.26" not in ((r.get("2025타경510016") or {}).get("dsub") or "") or "기준일 2023.05.26" not in ((r.get("2025타경510016") or {}).get("dsub") or ""):
+                out.append(("510016 기준일", "법원 매각물건명세서 최선순위설정일(2023.05.26) 기준 표시가 아닙니다(«%s»)" % (r.get("2025타경510016") or {}).get("dsub")))
+            # 합성 — 건물 복수는 가장 앞선 날짜(2019.03.02) 기준 + 빨간 깜빡임
+            s = r.get("synth") or {}
+            if (s.get("dates") or "") != "최선순위 설정 확인 필요":
+                out.append(("건물 복수 시험", "«최선순위 설정 확인 필요»가 아닙니다(«%s»)" % (s.get("dates") or "")))
+            if "2019.03.02 · 2021.07.15" not in (s.get("dsub") or "") or "앞선 날짜 기준" not in (s.get("dsub") or ""):
+                out.append(("건물 복수 시험", "가장 앞선 날짜 기준 표시가 아닙니다(«%s»)" % (s.get("dsub") or "")))
+            if "2018.09.18" not in " ".join(s.get("crit") or []) and "18.09.18" not in " ".join(s.get("crit") or []):
+                out.append(("건물 복수 시험", "기준표가 앞선 날짜(2019.03.02 → 2018.09.18 법령)가 아닙니다(%s)" % ((s.get("crit") or [])[:1],)))
+            if not s.get("blink"):
+                out.append(("건물 복수 시험", "빨간 깜빡임이 없습니다"))
+            # 합성 — 같음은 경고 없음
+            ss = r.get("synth_same") or {}
+            if ss.get("blink"):
+                out.append(("같음 시험", "토지·건물 설정일이 같은데 빨간 깜빡임이 %s개 나옵니다" % ss.get("blink")))
+            # ── ④ 원자료 연동 ──
+            for cid, tok in (("2025타경1724", "폐문 상태로 점유자 불명 — 등록된 전입세대 없음"),
+                             ("2025타경1187", "폐문부재로 점유자 조사 불가 — 소유자 김동완 전입(2025.05.23), 실제 점유 확인 필요"),
+                             ("2025타경4212", "개문거부·폐문부재 — 신원미상 점유자(여성)가 개문 거부, 전입세대 없음"),
+                             ("2025타경514170", "폐문부재 — 소유자(채무자)와 그 가족 외 전입세대 없음"),
+                             ("2025타경13083", "폐문부재 — 외국인체류확인서 등재자를 일응 임차인으로 기재(점유 확인 필요)"),
+                             ("2025타경22180", "소유자(채무자) 통화 진술 — 뉴스앤거제가 임대차 없이 무상으로 사무실 이용"),
+                             ("2026타경100298", "현황조사서 공란(현황조사 없음) — 전입세대 1명(김○○ 2023.08.21) 등재"),
+                             ("2025타경41795", "현장 면담 결과 일부 호실 임차인 거주·202호는 폐문으로 점유 불명 — 전입세대 4세대 등재")):
+                d = r.get(cid) or {}
+                if tok not in (d.get("occ") or ""):
+                    out.append((cid + " ④", "④가 원자료 현황조사 문구와 다릅니다(«%s»)" % (d.get("occ") or "")[:100]))
+            # ── 원자료 값 반영 ──
+            d = r.get("2025타경65139") or {}
+            b65139 = d.get("body") or ""
+            for tok in ("김영혜", "박승수", "임은혜", "기타 9명", "계 12명", "870,000,000원", "위반건축물"):
+                if tok not in b65139:
+                    out.append(("65139 ②", "«%s»가 화면에 없습니다" % tok))
+            if "대항력 있음" in (d.get("ten") or ""):
+                out.append(("65139 ②", "2014.05.01 기준인데 «대항력 있음»으로 표시됩니다"))
+            if d.get("q3") != "oxxxxxxxx":
+                out.append(("65139 ③", "③ 판정이 «%s» 입니다(«oxxxxxxxx» 기대 — 1) 임차권등기 예, 3) 철거 위험은 «아니요»)" % d.get("q3")))
+            d = r.get("2026타경100298") or {}
+            if d.get("q3") != "xxxxxxxxx":
+                out.append(("100298 ③", "③ 1) «전소유자 가압류» 오탐이 남아 있습니다(«%s»)" % d.get("q3")))
+            if "2014.09.05" not in (d.get("body") or ""):
+                out.append(("100298 최선순위", "최선순위설정일 2014.09.05가 없습니다"))
+            if (d.get("dates") or "") != "2014.09.05":
+                out.append(("100298 최선순위", "최선순위설정일 칸이 «2014.09.05»가 아닙니다(«%s»)" % d.get("dates")))
+            d = r.get("2025타경52833") or {}
+            if "토지" not in (d.get("q3picks") or ""):
+                out.append(("52833 ③2)", "2) 선택 항목에 «토지»가 체크되지 않았습니다(«%s»)" % d.get("q3picks")))
+            d = r.get("2025타경1187") or {}
+            for tok in ("주택일부 26.2㎡", "창고 8.8㎡", "근린시설 148.7㎡ (입찰외제시외)", "차양 9.3㎡ (입찰외제시외)", "계) 등기안됨 2건", "계) 소유권취득 불가 2건"):
+                if tok not in (d.get("body") or ""):
+                    out.append(("1187 ⑤⑥", "«%s»가 화면에 없습니다" % tok))
+            d = r.get("2025타경1197") or {}
+            for tok in ("창고 26.5㎡", "창고 6.3㎡", "거실,출입구 6.2㎡", "기타 2건", "계) 등기안됨 5건"):
+                if tok not in (d.get("body") or ""):
+                    out.append(("1197 ⑤", "«%s»가 화면에 없습니다" % tok))
+            d = r.get("2025타경12296") or {}
+            for tok in ("옥탑 12.4㎡", "계) 등기안됨 1건"):
+                if tok not in (d.get("body") or ""):
+                    out.append(("12296 ⑤", "«%s»가 화면에 없습니다" % tok))
+            d = r.get("2025타경22180") or {}
+            qn = d.get("q1note") or ""
+            for tok in ("현황은 '도로'", "면적", "상이", "인접지", "81-4"):
+                if tok not in qn:
+                    out.append(("22180 ① 비고", "① 비고란 추가 확인에 «%s»가 없습니다(«%s»)" % (tok, qn[:100])))
+            d = r.get("2025타경1970") or {}
+            if "농취증 필요" in (d.get("body") or ""):
+                out.append(("1970 Ⅰ 기타", "«농취증 해당없음»인데 Ⅰ 기타에 «농취증 필요»가 남아 있습니다"))
+            d = r.get("2025타경4212") or {}
+            if "최선순위설정일 2024.04.25" not in (d.get("ten") or ""):
+                out.append(("4212 최선순위", "0명 사건 ②에 «최선순위설정일 2024.04.25»가 없습니다"))
+            d = r.get("2025타경514170") or {}
+            if "최선순위설정일 2022.08.08" not in (d.get("ten") or ""):
+                out.append(("514170 최선순위", "0명 사건 ②에 «최선순위설정일 2022.08.08»이 없습니다"))
+            d = r.get("2025타경41795") or {}
+            for tok in ("김근우", "권영훈", "전재곤", "기타 2명", "계 5명", "전체 임차인 보기 (5명)"):
+                if tok not in (d.get("ten") or ""):
+                    out.append(("41795 ②", "임차인 «%s»가 없습니다" % tok))
+            # 넘침·콘솔
+            for cid, d in r.items():
+                if isinstance(d, dict) and (d.get("sw") or 0) > (d.get("cw") or 0) + 1:
+                    out.append((tag + " 넘침", "%s 화면이 가로로 넘칩니다(%spx)" % (cid, (d.get("sw") or 0) - (d.get("cw") or 0))))
+            if errs:
+                out.append(("콘솔", "%s 브라우저 오류 %d건 — %s" % (tag, len(errs), str(errs[0])[:100])))
+            pg.close(); pg = None
+    except Exception as e:
+        out.append(("복수 규칙", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        if pg is not None:
+            try: pg.close()
+            except Exception: pass
+    if not out:
+        _note(ctx, "3페이지 최선순위설정일 복수 규칙·19건 원자료 연동(2026-12-22): 토지·건물 상이 1724·12296·65139 «목록별 최선순위 상이» 빨간 깜빡임·기준표 «건물 기준 (토지 상이 — 확인 필요)» · 같은 목록 복수 510016(기준 2023.05.26)·41795·22180 «최선순위 설정 확인 필요»(앞선 날짜 기준) · 건물 복수 합성 시험 · 같음 경고 0 · 원자료 연동(65139 임차인 12명·합계 8억 7,000만·대항력 0·③3) x, 41795 임차인 5명, 1724 제시외 확인 필요, 1187 입찰외제시외 2건, 1197 제시외 5건, 12296 옥탑, 100298 ③1) x·현황조사 공란, 4212·514170·1187·13083·22180 ④ 현황조사, 52833 ③2) 토지, 1970 농취증, 22180 ① 비고란 3건) — PC 1400·모바일 390 콘솔 오류 0·가로 넘침 0")
+    return out
+
+
+# ── 2026-12-22 「3페이지 판정 조견표」·「신호등 조견표」 분리 — 새 검사 2개 ──────────────────
+def _rules_paths(path):
+    """조견표 JSON 자리를 찾는다 (2026-12-22 수정).
+
+    · 작업소: 화면은 /workspace/pv-deploy/index.html — 화면 폴더(D)/items 와 한 단계 위(W)/items 두 벌을 모두 잰다.
+    · 저장소·GitHub Actions·pre-push 검사 폴더: 화면이 저장소 루트에 바로 있고 items 사본이 한 벌뿐이다.
+      → 화면 파일이 있는 폴더(D)를 기준으로 찾는다(옛 코드는 «두 단계 위»를 루트로 보아
+        저장소·Actions에서 items 를 못 찾고 거짓 차단을 냈다).
+    """
+    d = os.path.dirname(os.path.abspath(path))   # 화면 폴더
+    w = os.path.dirname(d)                        # 작업소 루트(저장소 체크아웃이면 저장소 바깥)
+    nm1, nm2 = "3페이지_판정_조견표.json", "신호등_조견표.json"
+    fi_d, fi_w = os.path.join(d, "items", nm1), os.path.join(w, "items", nm1)
+    si_d, si_w = os.path.join(d, "items", nm2), os.path.join(w, "items", nm2)
+    if os.path.isfile(fi_d) and os.path.isfile(fi_w):
+        # 작업소: W/items(정본) → f_, D/items(pv-deploy 사본) → d_
+        return (d, fi_w, si_w, fi_d, si_d)
+    if os.path.isfile(fi_d):
+        # 저장소·Actions·검사 폴더: 한 벌뿐 — 같은 파일을 두 번 잰다
+        return (d, fi_d, si_d, fi_d, si_d)
+    # 화면 폴더에 없으면 옛처럼 W 기준(파일 없음 오류를 그대로 보여 준다)
+    return (d, fi_w, si_w, os.path.join(d, "pv-deploy", "items", nm1), os.path.join(d, "pv-deploy", "items", nm2))
+
+
+_RULES_BAN = (
+    ("var Q3_OPTS = {", "옛 ③ 선택지 상수 Q3_OPTS"),
+    ("var RISK16_SCORE", "옛 계기판 점수표 RISK16_SCORE"),
+    ("var RISK16_NAME", "옛 등급 이름표 RISK16_NAME"),
+    ("var RISK16_RANGE", "옛 등급 범위표 RISK16_RANGE"),
+    ("var RISK16_ZONE", "옛 계기판 구간표 RISK16_ZONE"),
+    ("var G_LABEL", "옛 등급 이름표 G_LABEL"),
+    ("var GRADE_RANK", "옛 등급 순위 GRADE_RANK"),
+    ("SCORES = [10, 35, 70, 95]", "옛 계기판 점수 배열 SCORES"),
+    ("'가처분', '가등기', '전세권'", "옛 ③ 1) 위험 권리 키워드 목록"),
+    ("'예고등기', '철거가처분', '구분지상권'", "옛 ③ 1) 추가 위험 권리 목록"),
+    ("'무단\\s*증축', '불법\\s*증축'", "옛 ③ 3) 철거 표현 정규식"),
+    ("'정상매각', '건물만 매각', '토지만 매각'", "옛 ③ 2) 매각 제한 표현 목록"),
+    ("'권리 없음'", "옛 ③ 1) 권리없음 표현 리터럴"),
+)
+
+
+def search_3pRulesNoDup261222(ctx):
+    """「3페이지 판정 조견표」·「신호등 조견표」 분리 — ① 조견표 밖 본문 코드에 옛 중복 판정 기준(상수·목록·질문 문구) 0 ② 조견표 JSON 안에 질문 12+9개 모두 있음 ③ 주입 블록은 규칙·신호등 각 1곳 ④ 본문이 window.__3P_RULES·window.__3P_SIGNAL 을 읽음 ⑤ 조견표 파일 4개 존재."""
+    out = []
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    w = _strip_inj(raw)
+    if w == raw:
+        out.append(("주입 블록", "조견표 주입 블록(/*:3P_RULES_INJECT_BEGIN:*/ … __3P_SIGNAL)이 없어 본문 잔존 검사를 할 수 없습니다"))
+    for tok, nm in _RULES_BAN:
+        if tok in w:
+            out.append(("중복 기준 잔존", "본문 코드(조견표 밖)에 %s 가 남아 있습니다: %s" % (nm, tok)))
+    qts = list(_Q1_QTEXT) + list(_Q3_QTEXT)
+    for t in qts:
+        if t in w:
+            out.append(("질문 문구 중복", "질문 문구가 조견표 밖 본문에 또 있습니다: «%s»" % t))
+    rules = _inj_json(raw, _INJ_RB, _INJ_RE, "__3P_RULES")
+    if rules is None:
+        out.append(("주입 블록", "window.__3P_RULES 주입 블록이 없습니다"))
+    else:
+        q1q = [str(x.get("질문") or "") for x in ((rules.get("①") or {}).get("문항") or [])]
+        q3q = [str(x.get("질문") or "") for x in ((rules.get("③") or {}).get("문항") or [])]
+        for t in _Q1_QTEXT:
+            if t not in q1q:
+                out.append(("조견표 질문", "① 질문이 조견표에 없습니다: «%s»" % t))
+        for t in _Q3_QTEXT:
+            if t not in q3q:
+                out.append(("조견표 질문", "③ 질문이 조견표에 없습니다: «%s»" % t))
+    if raw.count(_INJ_RB) != 1 or raw.count(_INJ_SB) != 1:
+        out.append(("주입 블록", "조견표 주입 블록이 1곳이 아닙니다(규칙 %d · 신호등 %d)" % (raw.count(_INJ_RB), raw.count(_INJ_SB))))
+    for tok in ("window.__3P_RULES", "window.__3P_SIGNAL"):
+        if w.count(tok) < 2:
+            out.append(("주입 연동", "본문 코드가 %s 를 읽지 않습니다(%d곳)" % (tok, w.count(tok))))
+    for p in _rules_paths(path)[1:]:
+        if not os.path.isfile(p):
+            out.append(("조견표 파일", "%s 가 없습니다" % os.path.relpath(p, os.path.dirname(os.path.dirname(os.path.abspath(path))))))
+    _note(ctx, "판정 조견표 단일 출처: 조견표 밖 옛 기준 상수·목록·질문 문구 잔존 0 · 주입 블록 규칙 1곳·신호등 1곳 · 질문 ① 12 + ③ 9 조견표 안 · 조견표 파일 4개(items·pv-deploy/items)")
+    return out
+
+
+_R3P_RULES_MUT_JS = r"""() => {
+  try {
+    var out = {};
+    var cA = CASES.find(function (x) { return x.id === '2025타경65139'; });
+    var cB = CASES.find(function (x) { return x.id === '2025타경1422' && x.court === '인천지방법원'; });
+    if (!cA || !cB) return {err: 'case_not_found'};
+    var S = window.__3P_SIGNAL, R = window.__3P_RULES;
+    out.sigBase = window.v16.risk(cA).pct;
+    var oldS = S['등급']['r']['계기판']; S['등급']['r']['계기판'] = 77;
+    out.sigMut = window.v16.risk(cA).pct;
+    S['등급']['r']['계기판'] = oldS;
+    out.sigRest = window.v16.risk(cA).pct;
+    out.q3Base = window.v18.q3(cB)[0].st;
+    var kw = R['③']['규칙']['1']['권리키워드'];
+    kw.push('대지권');
+    out.q3Mut = window.v18.q3(cB)[0].st;
+    kw.pop();
+    out.q3Rest = window.v18.q3(cB)[0].st;
+    out.qBase = window.v18.q3(cB)[0].q;
+    var Q = R['③']['문항'][0]; var qOld = Q['질문']; Q['질문'] = '시험 질문 가나다';
+    out.qMut = window.v18.q3(cB)[0].q;
+    Q['질문'] = qOld;
+    out.qRest = window.v18.q3(cB)[0].q;
+    return out;
+  } catch (e) { return {err: String(e).slice(0, 140)}; }
+}"""
+
+
+def search_3pRulesInject261222(ctx):
+    """「3페이지 판정 조견표」·「신호등 조견표」 JSON 주입 일치 — ① index.html 안 window.__3P_RULES·window.__3P_SIGNAL 내용 == items/*.json == pv-deploy/items/*.json ② 조견표 모양(①~⑦·최선순위·특별매각조건·공통 · ③ 문항 9 · 신호등 등급 g·y·r·v) ③ tools/build_3p_rules.py 존재 ④ 브라우저 변이 시험 — 신호등 점수(v 95→r 70→77)·③ 권리키워드(대지권 추가)·③ 질문 문구를 바꾸면 화면 판정·문구가 즉시 따라 바뀌고 되돌리면 원래대로 ⑤ 조견표 주입 블록이 없는 사본에서는 읽기 실패(음성)."""
+    out = []
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    root, f_rules, f_sig, d_rules, d_sig = _rules_paths(path)
+    rules = _inj_json(raw, _INJ_RB, _INJ_RE, "__3P_RULES")
+    sig = _inj_json(raw, _INJ_SB, _INJ_SE, "__3P_SIGNAL")
+    if rules is None:
+        out.append(("주입 일치", "index.html 안 window.__3P_RULES 주입을 읽지 못했습니다"))
+    if sig is None:
+        out.append(("주입 일치", "index.html 안 window.__3P_SIGNAL 주입을 읽지 못했습니다"))
+    for fp, obj, nm in ((f_rules, rules, "items/3페이지_판정_조견표.json"), (f_sig, sig, "items/신호등_조견표.json"),
+                        (d_rules, rules, "pv-deploy/items/3페이지_판정_조견표.json"), (d_sig, sig, "pv-deploy/items/신호등_조견표.json")):
+        try:
+            fj = json.load(open(fp, encoding="utf-8"))
+        except Exception as e:
+            out.append(("주입 일치", "%s 파일을 읽지 못했습니다: %s" % (nm, str(e)[:80])))
+            continue
+        if obj is not None and fj != obj:
+            out.append(("주입 일치", "%s 내용이 index.html 주입 내용과 다릅니다 — tools/build_3p_rules.py 를 다시 돌리세요" % nm))
+    try:
+        if json.load(open(f_rules, encoding="utf-8")) != json.load(open(d_rules, encoding="utf-8")):
+            out.append(("사본", "items 와 pv-deploy/items 의 판정 조견표가 다릅니다"))
+        if json.load(open(f_sig, encoding="utf-8")) != json.load(open(d_sig, encoding="utf-8")):
+            out.append(("사본", "items 와 pv-deploy/items 의 신호등 조견표가 다릅니다"))
+    except Exception:
+        pass
+    if rules is not None:
+        for k in ("①", "②", "③", "④", "⑤", "⑥", "⑦", "최선순위", "특별매각조건", "공통"):
+            if k not in rules:
+                out.append(("조견표", "판정 조견표에 «%s» 칸이 없습니다" % k))
+        r3 = (rules.get("③") or {})
+        if len(r3.get("문항") or []) != 9:
+            out.append(("조견표", "③ 문항이 9개가 아닙니다(%d)" % len(r3.get("문항") or [])))
+        if len((rules.get("①") or {}).get("문항") or []) != 12:
+            out.append(("조견표", "① 문항이 12개가 아닙니다(%d)" % len((rules.get("①") or {}).get("문항") or [])))
+    if sig is not None:
+        for k in ("g", "y", "r", "v"):
+            if k not in (sig.get("등급") or {}):
+                out.append(("신호등 조견표", "등급 «%s»가 없습니다" % k))
+    if not any(os.path.isfile(os.path.join(r, "tools", "build_3p_rules.py")) for r in (root, os.path.dirname(root))):
+        out.append(("빌드 스크립트", "tools/build_3p_rules.py 가 없습니다"))
+    # 음성 시험(오프라인) — 주입 블록을 지운 본문에서는 읽기 실패여야 한다
+    if _inj_json(_strip_inj(raw), _INJ_RB, _INJ_RE, "__3P_RULES") is not None:
+        out.append(("음성 시험", "주입 블록을 지운 본문에서도 조견표를 읽었습니다"))
+    # 변이 시험(브라우저)
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("변이 시험", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        pg.goto("file://" + os.path.abspath(path), wait_until="load")
+        pg.wait_for_timeout(900)
+        pg.evaluate("() => { try { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); } catch (e) { } }")
+        pg.wait_for_timeout(120)
+        mt = pg.evaluate(_R3P_RULES_MUT_JS) or {}
+        if mt.get("err"):
+            out.append(("변이 시험", "변이 시험을 돌리지 못했습니다: %s" % mt.get("err")))
+        else:
+            if not (mt.get("sigBase") == 70 and mt.get("sigMut") == 77 and mt.get("sigRest") == 70):
+                out.append(("변이 시험", "신호등 조견표 계기판 점수를 70→77 로 바꿨을 때 계기판 %%가 따라오지 않았습니다: %s → %s → %s(되돌림)" % (mt.get("sigBase"), mt.get("sigMut"), mt.get("sigRest"))))
+            if not (mt.get("q3Base") == "x" and mt.get("q3Mut") == "o" and mt.get("q3Rest") == "x"):
+                out.append(("변이 시험", "판정 조견표 ③ 1) 권리키워드에 «대지권»을 넣었을 때 1) 판정이 x→o 로 바뀌지 않았습니다: %s → %s → %s(되돌림)" % (mt.get("q3Base"), mt.get("q3Mut"), mt.get("q3Rest"))))
+            if not (mt.get("qBase") and mt.get("qMut") == "시험 질문 가나다" and mt.get("qRest") == mt.get("qBase")):
+                out.append(("변이 시험", "판정 조견표 ③ 1) 질문 문구를 바꿨을 때 화면 질문이 따라 바뀌지 않았습니다: %s → %s → %s(되돌림)" % (mt.get("qBase"), mt.get("qMut"), mt.get("qRest"))))
+        if errs:
+            out.append(("콘솔", "변이 시험 중 브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
+        _note(ctx, "조견표 JSON 주입 일치: index.html 주입 == items/*.json == pv-deploy/items/*.json (작업소 4파일 · 저장소 한 벌이면 그 파일) · 변이 시험 — 신호등 점수 70→77→70 · ③ 1) 판정 x→o→x · ③ 질문 문구 교체/복원 확인 · 음성(블록 제거) 실패 확인")
+    except Exception as e:
+        out.append(("변이 시험", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        if pg is not None:
+            try:
+                pg.close()
+            except Exception:
+                pass
+    return out
+
+
 
 FUNCS = {
     "search_tenCritDynamic": (search_tenCritDynamic, True),
@@ -14163,6 +15429,8 @@ FUNCS = {
     "pre_noAppraisalLeak": (pre_noAppraisalLeak, True),
     "pre_crossCode": (pre_crossCode, False),
     "pre_autoExclude4": (pre_autoExclude4, True),
+    "pre_shareNamesRequired": (pre_shareNamesRequired, True),
+    "pre_saleTypeMatchesShare": (pre_saleTypeMatchesShare, True),
     "pre_dateSwitchClean": (pre_dateSwitchClean, True),
     "pre_printDone": (pre_printDone, True),
     "pre_sentBadge": (pre_sentBadge, True),
@@ -14221,6 +15489,10 @@ FUNCS = {
     "search_tenNoDepSafe": (search_tenNoDepSafe, True),
     "search_riskGaugeLive": (search_riskGaugeLive, True),
     "search_3pBatch261221": (search_3pBatch261221, True),
+    "search_3pBatch261222": (search_3pBatch261222, True),
+    "search_3pPriorityMulti261222": (search_3pPriorityMulti261222, True),
+    "search_3pRulesNoDup261222": (search_3pRulesNoDup261222, True),
+    "search_3pRulesInject261222": (search_3pRulesInject261222, True),
     "reg_hasCards": (reg_hasCards, True),
     "reg_hasRows": (reg_hasRows, True),
     "reg_verdictMatch": (reg_verdictMatch, True),

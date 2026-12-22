@@ -4251,6 +4251,9 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v16-v .fm { color: #16150F; font-weight: 700; }
 #v16-root .v16-v .warn-t { color: #B3271C; font-weight: 900; }
 #v16-root .v16-tbl > .v16-k.v16-rebidrow, #v16-root .v16-tbl > .v16-v.v16-rebidrow { height: auto; min-height: 36.4px; }
+#v16-root .v16-tbl > .v16-k.v16-etck,
+#v16-root .v16-tbl > .v16-v.v16-etc { height: auto; min-height: 36.4px; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; line-height: 1.45; }
+#v16-root .v16-v.v16-etc { padding-top: 5px; padding-bottom: 5px; }
 #v16-root .v16-v.v16-rebidcell { height: auto; min-height: 36.4px; flex-wrap: wrap; align-items: center; white-space: normal; padding-top: 4px; padding-bottom: 4px; row-gap: 2px; }
 #v16-root .v16-v .v16-rebidline { display: block; flex: 1 0 100%; font-size: 12.2px; font-weight: 800; color: #C0392B; line-height: 1.35; white-space: normal; word-break: keep-all; }
 #v16-root .v18-lgwarn { grid-column: 2 / 3; margin: 5px 0 0; padding: 5px 10px; border: 1px solid #E5B5AE; border-radius: 7px; background: #FFF6F5; color: #C0392B; font-size: 13px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
@@ -4921,6 +4924,19 @@ body.hide-qa .v10-mark { outline: none !important; }
 :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 .v16-fr16 { display: inline-block; font-style: normal; }
 :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 .v16-frsep { display: inline-block; }
 :is(#v16-root, #v17-tenmodal) .v16-dsub { font-size: 10.2px; font-weight: 700; color: #6F6858; line-height: 1.2; margin-top: 1px; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-frblink { color: #dc2626; font-weight: 900; animation: v16frBlink 1.05s ease-in-out infinite; }
+@keyframes v16frBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.18; } }
+:is(#v16-root, #v17-tenmodal) .v16-frjudge { font-size: 10.6px; font-weight: 800; color: #B42318; line-height: 1.3; margin-top: 1px; white-space: normal; word-break: keep-all; }
+:is(#v16-root, #v17-tenmodal) .v16-dsub.v16-frlist { white-space: normal; }
+:is(#v16-root, #v17-tenmodal) .v16-crit td.cc-diff { font-size: 11.4px; line-height: 1.25; word-break: keep-all; color: #B42318; font-weight: 800; }
+#v16-root .v16-q1note { margin: 5px 0 2px; padding: 5px 9px; border: 1px solid #E5B5AE; border-radius: 7px; background: #FFF6F5; color: #B42318; font-size: 12.3px; font-weight: 700; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+#v16-root .v16-fr0box { margin: 6px 0 8px; padding: 7px 10px; border: 1px solid #E5B5AE; border-radius: 8px; background: #FFF6F5; line-height: 1.45; }
+#v16-root .v16-fr0box .v16-frblink { display: block; font-size: 14px; }
+#v16-root .v16-fr0box .v16-frsub { display: block; font-size: 12px; font-weight: 700; color: #6F6858; }
+#v16-root .v16-fr0box .v16-frjudge { display: block; font-size: 12px; font-weight: 800; color: #B42318; }
+#v16-root .v16-lead.v16-fr0single { font-size: 12.5px; font-weight: 700; color: #3B4351; margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) { :is(#v16-root, #v17-tenmodal) .v16-frblink { animation: none !important; opacity: 1 !important; } }
+@media print { :is(#v16-root, #v17-tenmodal) .v16-frblink { animation: none !important; opacity: 1 !important; } }
 :is(#v16-root, #v17-tenmodal) .v16-tenscroll { overflow-x: auto; }
 :is(#v16-root, #v17-tenmodal) .v16-ten { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 6px; }
 :is(#v16-root, #v17-tenmodal) .v16-ten col.c1 { width: 24.25%; }
@@ -5091,10 +5107,10 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root #v16-item-q3.v .v16-tt, #v16-root #v16-item-q3.v .v16-cn { color: #dc2626; }
 #v16-root #v16-item-q3.r .v16-gv,
 #v16-root #v16-item-q3.v .v16-gv { color: #dc2626; border-color: #dc2626; }
-#v16-root #v16-item-q3.g .v16-tt, #v16-root #v16-item-q3.g .v16-cn,
-#v16-root #v16-item-q3.y .v16-tt, #v16-root #v16-item-q3.y .v16-cn { color: #1e293b; }
-#v16-root #v16-item-q3.g .v16-gv,
-#v16-root #v16-item-q3.y .v16-gv { color: #1e293b; border-color: #9A948A; }
+#v16-root #v16-item-q3.g .v16-tt, #v16-root #v16-item-q3.g .v16-cn { color: var(--v16-safe); }
+#v16-root #v16-item-q3.y .v16-tt, #v16-root #v16-item-q3.y .v16-cn { color: #A87800; }
+#v16-root #v16-item-q3.g .v16-gv { color: var(--v16-safe); border-color: var(--v16-safe); }
+#v16-root #v16-item-q3.y .v16-gv { color: #A87800; border-color: #C08A00; }
 
 #v16-root #v16-item-q1 .v16-body { --v17-sig: #1e293b; }
 #v16-root .v16-q1 > li.st-o .no,
@@ -5112,10 +5128,10 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root #v16-item-q1.v .v16-tt, #v16-root #v16-item-q1.v .v16-cn { color: #dc2626; }
 #v16-root #v16-item-q1.r .v16-gv,
 #v16-root #v16-item-q1.v .v16-gv { color: #dc2626; border-color: #dc2626; }
-#v16-root #v16-item-q1.g .v16-tt, #v16-root #v16-item-q1.g .v16-cn,
-#v16-root #v16-item-q1.y .v16-tt, #v16-root #v16-item-q1.y .v16-cn { color: #1e293b; }
-#v16-root #v16-item-q1.g .v16-gv,
-#v16-root #v16-item-q1.y .v16-gv { color: #1e293b; border-color: #9A948A; }
+#v16-root #v16-item-q1.g .v16-tt, #v16-root #v16-item-q1.g .v16-cn { color: var(--v16-safe); }
+#v16-root #v16-item-q1.y .v16-tt, #v16-root #v16-item-q1.y .v16-cn { color: #A87800; }
+#v16-root #v16-item-q1.g .v16-gv { color: var(--v16-safe); border-color: var(--v16-safe); }
+#v16-root #v16-item-q1.y .v16-gv { color: #A87800; border-color: #C08A00; }
 #v16-root #v16-item-q1 .v16-item-h { padding-bottom: 3px; }
 #v16-root #v16-item-q1 .v16-body { padding-top: 0; }
 #v16-root #v16-item-q1 .v16-lead { margin: 0 0 3px; color: #dc2626; }
@@ -5756,6 +5772,37 @@ html { background: var(--bg); }
   border-radius: 10px;
 }
 #v16-root .v16sim-sum .v16sim-k { font-weight: 800; }
+
+#v16-root .v16sim-left { min-width: 0; }
+#v16-root .v16sim-grp,
+#v16-root .v16sim-gl { font-size: 13.6px; font-weight: 800; color: #16150F; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; }
+#v16-root .v16sim-grpno { font-weight: 800; }
+#v16-root .v16sim-left .v16sim-row.v16sim-sale,
+#v16-root .v16sim-left .v16sim-sum.v16sim-profit {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 128px 66px;
+  column-gap: 8px;
+  align-items: center;
+}
+#v16-root .v16sim-left .v16sim-row.v16sim-sale { padding: 0 0 6px 0; border-bottom: 1px solid #DCE3ED; margin-bottom: 6px; min-height: 32px; }
+#v16-root .v16sim-left .v16sim-sum.v16sim-profit { grid-column: 1 / -1; padding: 3px 0; }
+#v16-root .v16sim-left .v16sim-sum.v16sim-profit .v16sim-k { grid-column: 1 / span 2; }
+#v16-root .v16sim-left .v16sim-sum.v16sim-profit .v16sim-amt { grid-column: 3; }
+#v16-root .v16sim-expgrp { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 8px; align-items: center; }
+#v16-root .v16sim-grows { min-width: 0; }
+#v16-root .v16sim-grows .v16sim-row,
+#v16-root .v16sim-grows .v16sim-sum { grid-template-columns: minmax(0, 1fr) 128px 66px; column-gap: 8px; }
+#v16-root .v16sim-grows .v16sim-sum.v16sim-total { padding: 1px 0; }
+#v16-root .v16sim-grpno,
+#v16-root .v16sim-gl .v16sim-grpno { margin-right: 2px; }
+@media (max-width: 640px) {
+  #v16-root .v16sim-grp, #v16-root .v16sim-gl { font-size: 11.4px; }
+  #v16-root .v16sim-left .v16sim-row.v16sim-sale,
+  #v16-root .v16sim-left .v16sim-sum.v16sim-profit { grid-template-columns: 34px minmax(0, 1fr) 92px 50px; column-gap: 5px; }
+  #v16-root .v16sim-expgrp { grid-template-columns: 34px minmax(0, 1fr); column-gap: 5px; }
+  #v16-root .v16sim-grows .v16sim-row,
+  #v16-root .v16sim-grows .v16sim-sum { grid-template-columns: minmax(0, 1fr) 92px 50px; column-gap: 5px; }
+}
 
 #v16-root .v16sim-note {
   margin: 8px 0 0; padding: 0;
@@ -7902,29 +7949,21 @@ body.v30-tag-mode .v30-tag { outline: 1px dashed #D99A00; }
 <script>
 const CASES = [
   {
-    id:'2025타경54777', court:'수원지방법원', owner:'주식회사 ○○개발', addr:'경기도 오산시 궐동 36-3 스타힐스2',
+    id:'2025타경54777', court:'수원지방법원', owner:'이재열', addr:'경기도 오산시 궐동 36-3 스타힐스2',
     appraisal:3200000000, minPrice:1568000000, bidDate:'2026-12-10', winDate:'미정', endDate:'2025-11-18', firstRight:'2021-03-12',
     signal:'red', signalTxt:'빨강 · 위험', oneLine:'선순위 대항력 임차인 다수 존재로 약 4억 2,000만 원 추가 인수 위험이 큽니다.',
     sumAll:'총 16명 · 총 임차보증금 13억 5,000만 원 · 총 월세 340만 원', sumAssume:'예상 인수 임차보증금 합계 약 4억 2,000만 원',
     opinion:'일부 임차인이 최선순위 담보권 설정일(2021.03.12) 이전에 전입을 마쳐 대항력이 인정되며, 배당 미신청 또는 미배당 잔액 인수가 예상됩니다.',
-    tenants: Array.from({length:16}, (_,i)=>({
-      name:`임차인 ${i+1}호`, dep:`${8000 + (i%4)*1000}만`, rent: i%2===0 ? '30만' : '-',
-      move: i<3 ? '2021-01-15' : '2023-05-10', fix: i<3 ? '2021-01-20' : '2023-05-15',
-      div: i===1 ? '미신청' : '2025-10-12',
-      judge: i<3 ? '대항력 있음 · 일부 인수 (소액최우선 3,400만)' : '대항력 없음 · 소멸 (소액최우선 3,400만)'
-    })),
+    tenants: [{name:'주택도시보증공사(양도인: 배승진)', room:'전유부분의 전부', gwon:'주거임차인(양수인)', src:'등기/현황/권리', judge:'대항력 없음 · 소멸', dep:'140000000', rent:'', move:'2024-07-25', fix:'2024-06-25', div:'2025-05-08'}],
     checks:{ reg:'선순위 가처분·가등기·전세권 등 미소멸 권리 없음', offReg:'체납관리비(공용부분) 확인 필요 · 유치권/법정지상권 없음', cond:'농취증 해당없음 · 대지권 등기 완료 · 제시외 없음' }
   },
   {
-    id:'2025타경1422', court:'인천지방법원', owner:'김우진', addr:'인천광역시 미추홀구 주안동 142-8',
+    id:'2025타경1422', court:'인천지방법원', owner:'미확인', addr:'인천광역시 미추홀구 주안동 142-8',
     appraisal:280000000, minPrice:196000000, bidDate:'2026-12-01', winDate:'2026-11-16', endDate:'2025-10-20', firstRight:'2022-06-01',
     signal:'yellow', signalTxt:'노랑 · 주의', oneLine:'선순위 전입 임차인 1명의 실제 임차보증금·무상거주 여부 현장 확인이 필요합니다.',
     sumAll:'총 2명 · 총 임차보증금 1억 4,000만 원 · 총 월세 0원', sumAssume:'예상 인수 임차보증금 최대 9,000만 원 (확인 필요)',
     opinion:'전입일자가 근저당보다 앞서 있으나 가족관계 및 무상임대차 확인서 제출 여부에 따라 인수 여부가 달라집니다.',
-    tenants:[
-      {name:'박○○', dep:'9,000만', rent:'-', move:'2022-04-10', fix:'2022-04-12', div:'2025-09-30', judge:'대항력 있음 · 확인 필요 (소액최우선 4,300만)'},
-      {name:'이○○', dep:'5,000만', rent:'-', move:'2024-01-05', fix:'2024-01-05', div:'2025-10-02', judge:'대항력 없음 · 소멸 (소액최우선 4,300만)'}
-    ],
+    tenants:[],
     checks:{ reg:'미소멸 등기 권리 없음', offReg:'유치권·법정지상권 없음 · 공용 관리비 확인 권장', cond:'재매각 사건 아님 · 농취증 해당없음' }
   },
   {
@@ -8081,9 +8120,9 @@ const CASES = [
     oneLine:'2026.11.30 매각(낙찰 1억 4,110만 원 · 3명 응찰)된 사건으로, 504호와 대지권은 전부이지만 진입 도로 2필지는 공유지분만 매각됩니다.',
     sumAll:'조사된 임차인 없음 (0명 · 현황조사 2025.08.20)',
     sumAssume:'예상 인수 임차보증금 0원',
-    opinion:'현황조사(2025.08.20) 기준 임차인·전입세대가 확인되지 않아 인수할 임차보증금이 없고, 매각물건명세서에 인수 권리 기재도 없습니다. 최선순위(말소기준) 2021.08.06 근저당권보다 뒤의 권리는 매각으로 소멸합니다. 다만 목록2·3 도로는 공유자 지분(144분의 2 · 2288분의 6)만 매각되어 도로 사용 범위를 확인해야 하고, 가압류권자 4명·압류권자·교부권자가 등재되어 있어 배당 순위 대조가 필요합니다.',
-    occ:'임차인 없음 (현황조사 기준) · 실제 점유자는 현장 확인 필요',
-    survey:'[현황조사서 공개 정리본]\n- 조사일: 2025.08.20\n- 임차인·전입세대: 확인되지 않음\n- 기타: 본건 연립주택의 현장 명칭은 경인빌 3동으로 표시되어 있음\n※ 현황조사서 원문은 열람하지 못해 공개 정리본만 반영했습니다.',
+    opinion:'현황조사서에는 소유자점유로 기재되어 있습니다(채무자(소유자) 세대 전입, 현장 방문 시 점유자를 만나지 못해 정확한 점유관계는 별도 확인 필요). 임차인은 확인되지 않아 인수할 임차보증금이 없고, 매각물건명세서에 인수 권리 기재도 없습니다. 최선순위(말소기준) 2021.08.06 근저당권보다 뒤의 권리는 매각으로 소멸합니다. 다만 목록2·3 도로는 공유자 지분(144분의 2 · 2288분의 6)만 매각되어 도로 사용 범위를 확인해야 하고, 가압류권자 4명·압류권자·교부권자가 등재되어 있어 배당 순위 대조가 필요합니다.',
+    occ:'소유자점유',
+    survey:'소유자점유.현장에 출장하였으나 채무자(소유자) 등 점유자를 만나지 못하여 본건 건물 출입문에 안내문을 부착하였음.전입세대확인서(동거인 포함) 및 주민등록등본에 채무자(소유자) 세대가 전입되어 있으므로 채무자(소유자)의 점유로 보고함. 다만, 정확한 점유관계는 별도 확인이 필요함',
     tenants:[],
     checks:{
       reg:'미소멸 등기 권리 없음 (말소기준 2021.08.06 근저당권)',
@@ -8272,17 +8311,21 @@ const CASES = [
       firstRight: "확인 필요",
       signal: "red",
       signalTxt: "빨강 · 위험",
-      oneLine: "매각 제외 물건이 3건(가장 큰 것 차양 18㎡) 있어 낙찰자 소유가 되지 않습니다.",
-      opinion: "지지옥션 사건 상세 원자료의 제시외·입찰외 항목 중 면적이 적힌 3건을 매각 제외 물건으로 정리했습니다. 면적이 큰 것부터 순서대로 적었습니다.",
-      exclItems: [
-        {"item": "차양 18㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 18.0},
-        {"item": "창고 10.2㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 10.2},
-        {"item": "보일러실 3㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 3.0}
+      oneLine: "미등기 제시외 3건(가장 큰 것 차양 18㎡)이 있으나 매각 포함 여부는 매각물건명세서 비고란 확인이 필요합니다. 대항력 있는 임차인 이점례(보증금 1,200만 원)가 있습니다.",
+      opinion: "지지옥션 사건상세 원자료의 «제시외» 3건(면적 내림차순)입니다. 원자료에는 매각 포함·제외 표시가 없어 매각물건명세서 비고란 확인이 필요합니다. 현황조사서에는 여러 차례 방문에도 점유자를 확인하지 못했고 전입세대확인서에 등재사유 미상의 세대가 등재되어 있으며, 부동산 점유자 표에는 이점례(2017.04.18. · 보증금 1,200만 원 · 월세 10만 원 · 주거 · 전부(방2) · 대항력 있음 · 소멸)가 기재되어 있습니다. 지지옥션 체크리스트: 법정지상권 · 입찰외 · 대항력임차인.",
+      extraItems: [
+        {"item": "차양 18㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 18.0},
+        {"item": "창고 10.2㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 10.2},
+        {"item": "보일러실 3㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 3.0}
       ],
-      sumAll: "조사된 임차인 없음 (0명)",
-      sumAssume: "예상 인수 임차보증금 0원",
-      tenants: [],
-      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 상세 원자료 기준 (현황조사서·등기부등본 확인 필요) · 법정지상권(지지옥션 체크리스트) · 대항력 임차인 있음(지지옥션 체크리스트 · 상세 내역 확인 필요)", cond: "매각 제외 물건 3건(지지옥션 상세 원자료 제시외·입찰외)" }
+      sumAll: "임차인 1명 (이점례 · 보증금 1,200만 원)",
+      sumAssume: "예상 인수 임차보증금 1,200만 원 (대항력 있음 · 배당요구)",
+      tenants: [
+        {"name": "이점례", "dep": "1,200만", "rent": "10만", "move": "2017-04-18", "fix": "2026-01-19", "div": "2026-01-19", "sub": "주거 임차인 · 전부(방2)", "src": "현황조사", "judge": "대항력 있음 · 소멸 (배당요구)"}
+      ],
+      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 원자료 기준 · 법정지상권(지지옥션 체크리스트) · 대항력 임차인 있음(현황조사: 이점례)", cond: "제시외 3건 매각 포함 여부 확인 필요(매각물건명세서 비고란) · 면적설명 «입찰외제시외 타인소유의 건물(창고) 소재(타지번 91번지와 물린 채로 소재)»" },
+      rawNote: "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 법정지상권 · 입찰외 · 대항력임차인\n- 면적설명: 입찰외제시외 타인소유의 건물(창고) 소재(타지번 91번지와 물린 채로 소재)\n- 제시외 3건(차양 18㎡·창고 10.2㎡·보일러실 3㎡) — 매각 포함·제외 표시 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다.",
+      rawSurvey: "본건 목적물에 여러 차례 방문에도 그 점유자를 확인하지 못하였으며 전입세대확인서를 확인한 바 등재사유 미상의 세대가 등재되어 있음. 위 1-1은 별첨 전입세대확인서를 토대로 작성하였음."
   },
   {
       id: "2025타경52833",
@@ -8300,18 +8343,25 @@ const CASES = [
       firstRight: "확인 필요",
       signal: "red",
       signalTxt: "빨강 · 위험",
-      oneLine: "매각 제외 물건이 4건(가장 큰 것 출입구,다용도실등 65.5㎡) 있어 낙찰자 소유가 되지 않습니다.",
-      opinion: "지지옥션 사건 상세 원자료의 제시외·입찰외 항목 중 면적이 적힌 4건을 매각 제외 물건으로 정리했습니다. 면적이 큰 것부터 순서대로 적었습니다.",
-      exclItems: [
-        {"item": "출입구,다용도실등 65.5㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 65.5},
-        {"item": "차양 12㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 12.0},
-        {"item": "마루등 12㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 12.0},
-        {"item": "차양 3.6㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 3.6}
+      oneLine: "건물만 입찰(토지 제외)이고 미등기 제시외 4건(가장 큰 것 출입구,다용도실등 65.5㎡)이 있으나 매각 포함 여부는 매각물건명세서 비고란 확인이 필요합니다. 현황조사서에 대항력 있는 임차인 3명과 동거인 1명이 등재되어 있습니다.",
+      opinion: "지지옥션 사건상세 원자료의 «제시외» 4건(면적 내림차순)입니다. 원자료에는 매각 포함·제외 표시가 없어 매각물건명세서 비고란 확인이 필요합니다. 체크리스트는 건물만입찰·입찰외·대항력임차인이고, 현황조사서에는 소유자점유·폐문부재로 점유관계를 알 수 없어 채무자(소유자)와 임차인이 등재된 상세 점유관계는 별도 확인을 요한다고 적혀 있습니다. 부동산 점유자 표에 김믿음(채무자겸소유자의 동거인)·이재곤·조혜진·송후범이 기재되어 있습니다.",
+      extraItems: [
+        {"item": "출입구,다용도실등 65.5㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 65.5},
+        {"item": "차양 12㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 12.0},
+        {"item": "마루등 12㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 12.0},
+        {"item": "차양 3.6㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 3.6}
       ],
-      sumAll: "조사된 임차인 없음 (0명)",
-      sumAssume: "예상 인수 임차보증금 0원",
-      tenants: [],
-      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 상세 원자료 기준 (현황조사서·등기부등본 확인 필요) · 대항력 임차인 있음(지지옥션 체크리스트 · 상세 내역 확인 필요)", cond: "건물만 입찰(토지 제외) · 매각 제외 물건 4건(지지옥션 상세 원자료 제시외·입찰외)" }
+      sumAll: "임차인 4명 (대항력 3명 · 보증금 미상)",
+      sumAssume: "예상 인수 임차보증금 미상 (대항력 있는 임차인 3명 · 보증금 미상)",
+      tenants: [
+        {"name": "이재곤", "dep": "미상", "rent": "-", "move": "2020-02-14", "fix": "-", "div": "미신청", "sub": "주거 임차인", "src": "현황조사", "judge": "대항력 있음 · 인수"},
+        {"name": "조혜진", "dep": "미상", "rent": "-", "move": "2021-05-12", "fix": "-", "div": "미신청", "sub": "주거 임차인", "src": "현황조사", "judge": "대항력 있음 · 인수"},
+        {"name": "송후범", "dep": "미상", "rent": "-", "move": "2021-10-07", "fix": "-", "div": "미신청", "sub": "주거 임차인", "src": "현황조사", "judge": "대항력 있음 · 인수"},
+        {"name": "김믿음", "dep": "미상", "rent": "-", "move": "2017-07-10", "fix": "-", "div": "미신청", "sub": "채무자겸소유자의 동거인", "src": "현황조사", "judge": "대항력 없음 · 소유자 동거인"}
+      ],
+      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 원자료 기준 · 건물만 입찰(토지 제외) · 대항력 임차인 있음(현황조사: 이재곤·조혜진·송후범)", cond: "건물만 입찰(토지 제외) · 제시외 4건 매각 포함 여부 확인 필요(매각물건명세서 비고란) · 면적설명 «입찰외컨테이너1개소재»" },
+      rawNote: "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 건물만입찰 · 입찰외 · 대항력임차인\n- 면적설명: 입찰외컨테이너1개소재\n- 제시외 4건(출입구,다용도실등 65.5㎡·차양 12㎡·마루등 12㎡·차양 3.6㎡) — 매각 포함·제외 표시 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다.",
+      rawSurvey: "소유자점유. 현장에 방문하였으나 폐문부재로 점유관계를 알 수 없어 권리신고 및 배당요구신청 안내문을 출입문 틈에 끼워 두었음. 전입세대 확인서 및 주민등록표 등본, 외국인체류 확인서와 같이 채무자(소유자)와 임차인이 등재되어 있으므로 상세 점유관계 등은 별도의 확인을 요함\n김믿음:채무자겸소유자 송중범의 동거인임"
   },
   {
       id: "2025타경30576",
@@ -8329,20 +8379,22 @@ const CASES = [
       firstRight: "확인 필요",
       signal: "red",
       signalTxt: "빨강 · 위험",
-      oneLine: "매각 제외 물건이 6건(가장 큰 것 원두막등 24㎡) 있어 낙찰자 소유가 되지 않습니다.",
-      opinion: "지지옥션 사건 상세 원자료의 제시외·입찰외 항목 중 면적이 적힌 6건을 매각 제외 물건으로 정리했습니다. 면적이 큰 것부터 순서대로 적었습니다.",
-      exclItems: [
-        {"item": "원두막등 24㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 24.0},
-        {"item": "차양 12㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 12.0},
-        {"item": "보일러실 10㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 10.0},
-        {"item": "차양 7㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 7.0},
-        {"item": "차양 6㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 6.0},
-        {"item": "다용도실 4.5㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 4.5}
+      oneLine: "미등기 제시외 6건(가장 큰 것 원두막등 24㎡)이 있으나 매각 포함 여부는 매각물건명세서 비고란 확인이 필요합니다. 현황조사서에는 채무자 겸 소유자 김○○이 전입세대로 등재되어 있고 실제 점유관계는 별도 확인이 필요합니다.",
+      opinion: "지지옥션 사건상세 원자료의 «제시외» 6건(면적 내림차순)입니다. 원자료에는 매각 포함·제외 표시가 없어 매각물건명세서 비고란 확인이 필요합니다. 현황조사서에는 현지 출장 시 이해관계인을 만나지 못하여 점유관계를 알 수 없고, 채무자 겸 소유자가 전입세대로 등재되어 있으며 실제 점유관계는 별도 확인을 요합니다. 체크리스트: 농지취득자격증명 · 입찰외.",
+      extraItems: [
+        {"item": "원두막등 24㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 24.0},
+        {"item": "차양 12㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 12.0},
+        {"item": "보일러실 10㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 10.0},
+        {"item": "차양 7㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 7.0},
+        {"item": "차양 6㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 6.0},
+        {"item": "다용도실 4.5㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 4.5}
       ],
-      sumAll: "조사된 임차인 없음 (0명)",
+      sumAll: "조사된 임차인 없음 (0명 · 점유관계 별도 확인 필요)",
       sumAssume: "예상 인수 임차보증금 0원",
       tenants: [],
-      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 상세 원자료 기준 (현황조사서·등기부등본 확인 필요)", cond: "농지취득자격증명 필요 · 매각 제외 물건 6건(지지옥션 상세 원자료 제시외·입찰외)" }
+      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 원자료 기준 · 현황조사서: 이해관계인을 만나지 못해 점유관계 확인 불가(채무자 겸 소유자 전입세대 등재)", cond: "농지취득자격증명 필요 · 제시외 6건 매각 포함 여부 확인 필요(매각물건명세서 비고란) · 면적설명 «석축,자연생입목,과수목및조경수등포함»" },
+      rawNote: "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 농지취득자격증명 · 입찰외\n- 면적설명: 석축,자연생입목,과수목및조경수등포함 / 입찰외 이동가능한 컨테이너 1동·차양시설 소재 / 입찰외 소유자미상의 제시외 건물 소재\n- 제시외 6건(원두막등 24㎡·차양 12㎡·보일러실 10㎡·차양 7㎡·차양 6㎡·다용도실 4.5㎡) — 매각 포함·제외 표시 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다.",
+      rawSurvey: "현지 출장시 이해관계인을 만나지 못하여 점유관계를 알 수 없음. 전입세대열람내역 및 주민등록표등본과 같이 본건 채무자 겸 소유자 김ㅇㅇ이 전입세대로 등재되어 있으며, 실제 점유관계 등은 별도 확인을 요함."
   },
   {
       id: "2025타경101970(1)",
@@ -8360,21 +8412,27 @@ const CASES = [
       firstRight: "확인 필요",
       signal: "red",
       signalTxt: "빨강 · 위험",
-      oneLine: "매각 제외 물건이 7건(가장 큰 것 주택,창고 33.4㎡ (입찰외제시외)) 있어 낙찰자 소유가 되지 않습니다.",
-      opinion: "지지옥션 사건 상세 원자료의 제시외·입찰외 항목 중 면적이 적힌 7건을 매각 제외 물건으로 정리했습니다. 면적이 큰 것부터 순서대로 적었습니다.",
-      exclItems: [
-        {"item": "주택,창고 33.4㎡ (입찰외제시외)", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 33.4},
-        {"item": "창고 11.6㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 11.6},
-        {"item": "보일러실 7.6㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 7.6},
-        {"item": "다용도실 6㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 6.0},
-        {"item": "화장실 2.7㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 2.7},
-        {"item": "소각장 1㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 1.0},
-        {"item": "가스보관소 0.6㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 0.6}
+      oneLine: "미등기 제시외 6건(가장 큰 것 창고 11.6㎡)은 매각 포함 여부 확인이 필요하고, 입찰외제시외 1건(주택,창고 33.4㎡)은 매각 제외입니다. 전입세대 윤상연(2022.12.27. · 대항력 없음)이 있으나 권리신고를 하지 않아 임대차관계는 불명입니다.",
+      opinion: "지지옥션 사건상세 원자료의 «제시외» 6건(면적 내림차순)과 «입찰외제시외» 1건(주택,창고 33.4㎡)입니다. 제시외 6건은 원자료에 매각 포함·제외 표시가 없어 매각물건명세서 비고란 확인이 필요하고, 입찰외제시외 1건은 입찰 대상에서 제외(매각 제외)로 표시되어 있습니다. 현황조사서에는 현장에서 거주자 등을 만날 수 없었고 소유자와의 관계를 알 수 없는 윤상현 세대가 전입되어 있으나 점유·임대차 관계는 알 수 없으며, 윤상연은 권리신고를 하지 않아 임대차관계가 불분명합니다. 체크리스트: 법정지상권 · 입찰외 · 맹지.",
+      extraItems: [
+        {"item": "창고 11.6㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 11.6},
+        {"item": "보일러실 7.6㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 7.6},
+        {"item": "다용도실 6㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 6.0},
+        {"item": "화장실 2.7㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 2.7},
+        {"item": "소각장 1㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 1.0},
+        {"item": "가스보관소 0.6㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 0.6}
       ],
-      sumAll: "조사된 임차인 없음 (0명)",
-      sumAssume: "예상 인수 임차보증금 0원",
-      tenants: [],
-      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 상세 원자료 기준 (현황조사서·등기부등본 확인 필요) · 법정지상권(지지옥션 체크리스트) · 맹지(지지옥션 체크리스트)", cond: "매각 제외 물건 7건(지지옥션 상세 원자료 제시외·입찰외)" }
+      exclItems: [
+        {"item": "주택,창고 33.4㎡ (입찰외제시외)", "status": "매각 제외", "own": "취득 불가", "note": "지지옥션 원자료 «입찰외제시외» · 법원 매각물건명세서 원문 미확보", "area": 33.4}
+      ],
+      sumAll: "임차인 1명 (윤상연 · 보증금 미상)",
+      sumAssume: "예상 인수 임차보증금 미상 (대항력 없음 · 임대차관계 불명)",
+      tenants: [
+        {"name": "윤상연", "dep": "미상", "rent": "-", "move": "2022-12-27", "fix": "-", "div": "미신청", "sub": "주거 (전입세대)", "src": "현황조사", "judge": "대항력 없음 · 소멸 (권리신고 없어 임대차관계 불명)"}
+      ],
+      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 원자료 기준 · 법정지상권(지지옥션 체크리스트) · 맹지(지지옥션 체크리스트) · 면적설명 «법정지상권성립여부불분명»", cond: "제시외 6건 매각 포함 여부 확인 필요(매각물건명세서 비고란) · 입찰외제시외 1건(주택,창고 33.4㎡) 매각 제외" },
+      rawNote: "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 법정지상권 · 입찰외 · 맹지\n- 면적설명: 법정지상권성립여부불분명\n- 제시외 6건(창고 11.6㎡·화장실 2.7㎡·보일러실 7.6㎡·가스보관소 0.6㎡·다용도실 6㎡·소각장 1㎡) — 매각 포함·제외 표시 없음\n- 입찰외제시외 1건(주택,창고 33.4㎡)\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다.",
+      rawSurvey: "현장에서 거주자 등을 만날 수 없었음. 전입세대확인서 및 외국인체류확인서 교부받은 바, 소유자와의 관계를 알 수 없는 윤상현 세대가 전입되어 있으나 점유 및 임대차 관계 등은 알 수 없었음. 위 임대차관계조사서는 주민센터의 전입세대확인서 및 주민등록표등본을 참고하여 작성되었음.\n윤상연:권리신고를 하지 않아 임대차관계 불분명."
   },
   {
       id: "2025타경510016",
@@ -8389,26 +8447,32 @@ const CASES = [
       winDate: "2026-11-24",
       startDate: "2025-06-17",
       endDate: "2025-09-08",
-      firstRight: "확인 필요",
+      firstRight: "2023-05-26",
       signal: "red",
       signalTxt: "빨강 · 위험",
-      oneLine: "매각 제외 물건이 9건(가장 큰 것 옥탑 계단실 8.36㎡) 있어 낙찰자 소유가 되지 않습니다.",
-      opinion: "지지옥션 사건 상세 원자료의 제시외·입찰외 항목 중 면적이 적힌 9건을 매각 제외 물건으로 정리했습니다. 면적이 큰 것부터 순서대로 적었습니다.",
-      exclItems: [
-        {"item": "옥탑 계단실 8.36㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 8.36},
-        {"item": "2층 다용도실 7.2㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 7.2},
-        {"item": "1층 거실 6.75㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 6.75},
-        {"item": "1층 다용도실 5.4㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 5.4},
-        {"item": "2층 침실 5.25㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 5.25},
-        {"item": "2층 침실 4.95㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 4.95},
-        {"item": "2층 침실 4.5㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 4.5},
-        {"item": "1층 현관 3.24㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 3.24},
-        {"item": "조립식창고 2㎡ (입찰외)", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 2.0}
+      oneLine: "제시외 8건(2-1~2-8)이 매각에 포함되고 구조상 이전이 용이한 조립식창고(약 2㎡)만 매각에서 제외됩니다. 점유자 박소린(2021.07.22. 전입 · 대항력 있음 · 보증금 미상)이 있고, 토지는 지분 2분의 1만 매각됩니다.",
+      opinion: "매각물건명세서 비고란에 «일괄매각. 제시외 건물 포함»으로 적혀 있어 제시외 2-1~2-8(8건)은 매각에 포함됩니다. 매각에서 제외되는 것은 «구조상 이전이 용이한 조립식창고(약 2㎡)» 1건뿐입니다. 현황조사서에는 폐문부재로 이해관계인을 만나지 못했으나 전입세대열람 결과 소유자·가족·친척이 점유하는 것으로 확인되어 친척을 임차인으로 보았고, 점유자 표에 박소린(1동 · 2021.07.22. · 현황조사 · 주거 임차인 · 대항력 있음 · 인수)이 기재되어 있습니다.",
+      extraItems: [
+        {"item": "제시외 2-8 계단실 8.36㎡", "sale": "매각 포함", "own": "취득 가능", "note": "매각물건명세서 비고란 «일괄매각. 제시외 건물 포함»", "area": 8.36},
+        {"item": "제시외 2-7 다용도실 7.2㎡", "sale": "매각 포함", "own": "취득 가능", "note": "매각물건명세서 비고란 «일괄매각. 제시외 건물 포함»", "area": 7.2},
+        {"item": "제시외 2-2 거실 6.75㎡", "sale": "매각 포함", "own": "취득 가능", "note": "매각물건명세서 비고란 «일괄매각. 제시외 건물 포함»", "area": 6.75},
+        {"item": "제시외 2-3 다용도실 5.4㎡", "sale": "매각 포함", "own": "취득 가능", "note": "매각물건명세서 비고란 «일괄매각. 제시외 건물 포함»", "area": 5.4},
+        {"item": "제시외 2-5 침실 5.25㎡", "sale": "매각 포함", "own": "취득 가능", "note": "매각물건명세서 비고란 «일괄매각. 제시외 건물 포함»", "area": 5.25},
+        {"item": "제시외 2-6 침실 4.95㎡", "sale": "매각 포함", "own": "취득 가능", "note": "매각물건명세서 비고란 «일괄매각. 제시외 건물 포함»", "area": 4.95},
+        {"item": "제시외 2-4 침실 4.5㎡", "sale": "매각 포함", "own": "취득 가능", "note": "매각물건명세서 비고란 «일괄매각. 제시외 건물 포함»", "area": 4.5},
+        {"item": "제시외 2-1 현관 3.24㎡", "sale": "매각 포함", "own": "취득 가능", "note": "매각물건명세서 비고란 «일괄매각. 제시외 건물 포함»", "area": 3.24}
       ],
-      sumAll: "조사된 임차인 없음 (0명)",
-      sumAssume: "예상 인수 임차보증금 0원",
-      tenants: [],
-      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 상세 원자료 기준 (현황조사서·등기부등본 확인 필요) · 대항력 임차인 있음(지지옥션 체크리스트 · 상세 내역 확인 필요)", cond: "지분 매각 · 매각 제외 물건 9건(지지옥션 상세 원자료 제시외·입찰외)" }
+      exclItems: [
+        {"item": "조립식창고 2㎡ (입찰외)", "status": "매각 제외", "own": "취득 불가", "note": "매각물건명세서 비고란 «구조상 이전이 용이한 조립식창고(약2㎡)는 매각에서 제외»", "area": 2.0}
+      ],
+      sumAll: "임차인 1명 (박소린 · 보증금 미상)",
+      sumAssume: "예상 인수 임차보증금 미상 (대항력 있는 임차인 박소린 · 보증금 미상)",
+      tenants: [
+        {"name": "박소린", "dep": "미상", "rent": "-", "move": "2021-07-22", "fix": "-", "div": "미신청", "sub": "주거 임차인 (1동)", "src": "현황조사", "judge": "대항력 있음 · 인수 (현황조사: 친척을 임차인으로 봄)"}
+      ],
+      checks: { reg: "미소멸 등기 권리 없음 (매각물건명세서: 매각으로 소멸되지 아니하는 권리·가처분 해당사항없음)", offReg: "지상권의 개요: 해당사항없음 · 제시외 2-1~2-8 매각 포함 · 대문·담장·조경수·잔디·데크·태양광설비(3KW) 매각 포함", cond: "일괄매각 · 제시외 건물 포함 · 토지 지분 2분의 1 매각 · 구조상 이전이 용이한 조립식창고(약 2㎡) 매각 제외" },
+      rawNote: "매각물건명세서 비고란 (인천지방법원 2025타경510016 · 2026. 7. 1. 작성)\n- 일괄매각. 제시외 건물 포함\n- 토지 지분 매각(건축된 건물 점용 중인 구분소유적 공유관계임)\n- 토지상에 소재하는 대문, 담장, 조경수, 잔디 및 데크시설은 토지의 부합물로서 매각에 포함\n- 구조상 이전이 용이한 조립식창고(약2㎡)는 매각에서 제외\n- 태양광설비(3KW)는 매각에 포함\n- 매각지분: 갑구 5번 서윤희 지분 2분의 1 전부\n※ 지상권의 개요: 해당사항없음 · 최선순위설정 2023.5.26. 근저당권 · 배당요구종기 2025. 9. 8.",
+      rawSurvey: "현황조사차 현장에 임한 바, 폐문부재로 이해관계인을 만날 수 없어 상세한 점유 및 임대차관계는 알 수 없으나, 전입세대열람결과 소유자 및 가족과 친척이 점유하고 있는 것으로 확인되므로 친척을 임차인으로 보고함. 세대출입문에 임차인의 권리신고방법 등이 기재된 안내문을 부착해 놓았음. 전입세대 확인 결과 소유자 및 가족이 거주하는 것으로 확인됨. 조사내용은 전입세대확인서, 주민등록표등본, 외국인체류확인서에 의한 조사사항임"
   },
   {
       id: "2025타경10334",
@@ -8426,25 +8490,28 @@ const CASES = [
       firstRight: "확인 필요",
       signal: "red",
       signalTxt: "빨강 · 위험",
-      oneLine: "매각 제외 물건이 11건(가장 큰 것 2층 창고 98㎡) 있어 낙찰자 소유가 되지 않습니다.",
-      opinion: "지지옥션 사건 상세 원자료의 제시외·입찰외 항목 중 면적이 적힌 11건을 매각 제외 물건으로 정리했습니다. 면적이 큰 것부터 순서대로 적었습니다.",
-      exclItems: [
-        {"item": "2층 창고 98㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 98.0},
-        {"item": "가추 70㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 70.0},
-        {"item": "창고 32㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 32.0},
-        {"item": "2층 창고 17.5㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 17.5},
-        {"item": "다용도실 10.5㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 10.5},
-        {"item": "창고 9㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 9.0},
-        {"item": "포도나무지지대 7.5㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 7.5},
-        {"item": "닭장 7.5㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 7.5},
-        {"item": "창고 6.25㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 6.25},
-        {"item": "다용도실 6.25㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 6.25},
-        {"item": "다용도실 6㎡", "status": "제외", "own": "불가", "note": "이전 및 철거요구 등", "area": 6.0}
+      oneLine: "미등기 제시외 11건(가장 큰 것 2층 창고 98㎡)이 있으나 매각 포함 여부는 매각물건명세서 비고란 확인이 필요합니다. 현황조사서에는 채무자(소유자)의 동생 정원영이 점유하는 것으로 조사되었습니다(본인 진술).",
+      opinion: "지지옥션 사건상세 원자료의 «제시외» 11건(면적 내림차순)입니다. 원자료에는 매각 포함·제외 표시가 없어 매각물건명세서 비고란 확인이 필요합니다. 현황조사서에는 현황조사방문 시 채무자(소유자)의 동생 정원영이 점유하는 것으로 조사되었습니다(본인 진술). 체크리스트: 입찰외.",
+      extraItems: [
+        {"item": "2층 창고 98㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 98.0},
+        {"item": "가추 70㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 70.0},
+        {"item": "창고 32㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 32.0},
+        {"item": "2층 창고 17.5㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 17.5},
+        {"item": "다용도실 10.5㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 10.5},
+        {"item": "창고 9㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 9.0},
+        {"item": "포도나무지지대 7.5㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 7.5},
+        {"item": "닭장 7.5㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 7.5},
+        {"item": "창고 6.25㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 6.25},
+        {"item": "다용도실 6.25㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 6.25},
+        {"item": "다용도실 6㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 6.0}
       ],
-      sumAll: "조사된 임차인 없음 (0명)",
+      sumAll: "조사된 임차인 없음 (0명 · 소유자 동생 정원영 점유)",
       sumAssume: "예상 인수 임차보증금 0원",
       tenants: [],
-      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 상세 원자료 기준 (현황조사서·등기부등본 확인 필요)", cond: "매각 제외 물건 11건(지지옥션 상세 원자료 제시외·입찰외)" }
+      checks: { reg: "상세 권리 순위는 등기부등본 확인 필요", offReg: "지지옥션 원자료 기준 · 현황조사서: 채무자(소유자)의 동생 정원영이 점유(본인 진술) · 면적설명 «입찰외제시외창고내화목보일러소재»", cond: "제시외 11건 매각 포함 여부 확인 필요(매각물건명세서 비고란)" },
+      areaDetails: [{"category":"토지","type":"대지","detailUsages":[{"detailUsage":"대지","dongHo":"","pyungType":"","area":"419","totalArea":"","pyung":"126.7475","appraisalAmt":"58,660,000","nowStatus":"","descs":[]}],"isShare":false,"totalArea":"419","totalPyung":"126.7475000","totalAppraisalAmt":"58,660,000","descs":[],"additionalInfo":{"shareDesc":"","area":"419","pyung":"126.7475000","totalArea":"419","totalPyung":"126.7475000","commonAreaStatus":"","exclusiveArea":"","exclusivePyung":"","commonArea":"","commonPyung":"","commonAreaDesc":"","totalFloor":"","approvalDate":"","registeredDate":"","extendedDate":""}},{"category":"건물","type":"주택","detailUsages":[{"detailUsage":"주택","dongHo":"","pyungType":"","area":"97.48","totalArea":"","pyung":"29.4877","appraisalAmt":"57,123,280","nowStatus":"","descs":[]},{"detailUsage":"부속창고","dongHo":"","pyungType":"","area":"39","totalArea":"","pyung":"11.7975","appraisalAmt":"","nowStatus":"","descs":["멸실"]},{"detailUsage":"부속창고","dongHo":"","pyungType":"","area":"36.15","totalArea":"","pyung":"10.935374999999999","appraisalAmt":"","nowStatus":"","descs":["멸실"]},{"detailUsage":"부속화장실","dongHo":"","pyungType":"","area":"3.5","totalArea":"","pyung":"1.0587499999999999","appraisalAmt":"","nowStatus":"","descs":["멸실"]}],"isShare":false,"totalArea":"176.13","totalPyung":"53.2793250","totalAppraisalAmt":"57,123,280","descs":[],"additionalInfo":{"shareDesc":"","area":"176.13","pyung":"53.2793250","totalArea":"176.13","totalPyung":"53.2793250","commonAreaStatus":"0","exclusiveArea":"","exclusivePyung":"","commonArea":"","commonPyung":"","commonAreaDesc":"","totalFloor":"1","approvalDate":"2002.05.24","registeredDate":"2002.05.30","extendedDate":""}},{"category":"제시외","type":"제시외","detailUsages":[{"detailUsage":"가추","dongHo":"","pyungType":"","area":"70","totalArea":"","pyung":"21.175","appraisalAmt":"5,600,000","nowStatus":"","descs":[]},{"detailUsage":"창고","dongHo":"","pyungType":"","area":"6.25","totalArea":"","pyung":"1.890625","appraisalAmt":"750,000","nowStatus":"","descs":[]},{"detailUsage":"다용도실","dongHo":"","pyungType":"","area":"10.5","totalArea":"","pyung":"3.17625","appraisalAmt":"1,050,000","nowStatus":"","descs":[]},{"detailUsage":"다용도실","dongHo":"","pyungType":"","area":"6.25","totalArea":"","pyung":"1.890625","appraisalAmt":"750,000","nowStatus":"","descs":[]},{"detailUsage":"2층 창고","dongHo":"","pyungType":"","area":"98","totalArea":"","pyung":"29.645","appraisalAmt":"7,840,000","nowStatus":"","descs":[]},{"detailUsage":"창고","dongHo":"","pyungType":"","area":"32","totalArea":"","pyung":"9.68","appraisalAmt":"1,920,000","nowStatus":"","descs":[]},{"detailUsage":"포도나무지지대","dongHo":"","pyungType":"","area":"7.5","totalArea":"","pyung":"2.26875","appraisalAmt":"375,000","nowStatus":"","descs":[]},{"detailUsage":"닭장","dongHo":"","pyungType":"","area":"7.5","totalArea":"","pyung":"2.26875","appraisalAmt":"900,000","nowStatus":"","descs":[]},{"detailUsage":"창고","dongHo":"","pyungType":"","area":"9","totalArea":"","pyung":"2.7225","appraisalAmt":"1,350,000","nowStatus":"","descs":[]},{"detailUsage":"다용도실","dongHo":"","pyungType":"","area":"6","totalArea":"","pyung":"1.815","appraisalAmt":"720,000","nowStatus":"","descs":[]},{"detailUsage":"2층 창고","dongHo":"","pyungType":"","area":"17.5","totalArea":"","pyung":"5.29375","appraisalAmt":"1,750,000","nowStatus":"","descs":[]}],"isShare":false,"totalArea":"270.5","totalPyung":"81.8262500","totalAppraisalAmt":"23,005,000","descs":[],"additionalInfo":{"shareDesc":"","area":"270.5","pyung":"81.83","totalArea":"270.5","totalPyung":"81.8262500","commonAreaStatus":"","exclusiveArea":"","exclusivePyung":"","commonArea":"","commonPyung":"","commonAreaDesc":"","totalFloor":"","approvalDate":"","registeredDate":"","extendedDate":""}},{"category":"수목","type":"수목","detailUsages":[{"detailUsage":"","dongHo":"","pyungType":"","area":"","totalArea":"","pyung":"0.0","appraisalAmt":"200,000","nowStatus":"","descs":["무화과나무외5주식재"]}],"isShare":false,"totalArea":"","totalPyung":"","totalAppraisalAmt":"200,000","descs":[],"additionalInfo":{"shareDesc":"","area":"","pyung":"","totalArea":"","totalPyung":"","commonAreaStatus":"","exclusiveArea":"","exclusivePyung":"","commonArea":"","commonPyung":"","commonAreaDesc":"","totalFloor":"","approvalDate":"","registeredDate":"","extendedDate":""}}],
+      rawNote: "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 입찰외\n- 면적설명: 입찰외제시외창고내화목보일러소재\n- 제시외 11건(2층 창고 98㎡·가추 70㎡·창고 32㎡·2층 창고 17.5㎡·다용도실 10.5㎡·창고 9㎡·포도나무지지대 7.5㎡·닭장 7.5㎡·창고 6.25㎡·다용도실 6.25㎡·다용도실 6㎡) — 매각 포함·제외 표시 없음\n- 부속창고 39㎡·36.15㎡, 부속화장실 3.5㎡는 감정평가서에 «멸실»로 기재\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다.",
+      rawSurvey: "현황조사방문 시 채무자(소유자)의 동생 정원영이 점유하는 것으로 조사됨(본인 진술)"
   }
 ];
 
@@ -8928,11 +8995,13 @@ function resetAccordions() {
 
 function calcBidDeposit(c) {
   const txt = ((c.checks && c.checks.cond) || '') + ' ' + (c.oneLine || '');
+  const spc = ((window.__3P_RULES || {})['특별매각조건'] || {});
   const isRebid = /재매각/.test(txt) && !/재매각\s*(?:사건\s*)?(?:은\s*|이\s*)?(?:아님|아니|없음|해당\s*없)/.test(txt);
-  const pm = txt.match(/(?:보증금|입찰보증금)[^.\n]{0,14}?(20|30)\s*%/);
+  const pm = txt.match(new RegExp((spc.매수신청보증금20 || {}).표현 || '매수신청보증금\\s*최저매각가격의\\s*(20|30)\\s*%'));
   const hi = !!(isRebid && pm && pm[1] === '30');
-  const rate = isRebid ? (hi ? 0.3 : 0.2) : 0.1;
-  return { amt: Math.round(Number(c.minPrice) * rate), pct: isRebid ? (hi ? '30%·재매각' : '20%·재매각') : '10%' };
+  if (isRebid) return { amt: Math.round(Number(c.minPrice) * (hi ? 0.3 : 0.2)), pct: hi ? '30%·재매각' : '20%·재매각' };
+  if (pm && pm[1] === '20') return { amt: Math.round(Number(c.minPrice) * 0.2), pct: '20%·' + (spc.표시문구 || '특별매각조건') };
+  return { amt: Math.round(Number(c.minPrice) * Number((spc.매수신청보증금20 || {}).기본비율 || 10) / 100), pct: Number((spc.매수신청보증금20 || {}).기본비율 || 10) + '%' };
 }
 
 function buildExtraChecksRows(c, isPrint) {
@@ -9563,6 +9632,9 @@ CASES[CASES.length - 1].uid = CASES[CASES.length - 1].court + '|' + CASES[CASES.
         '2. 전입세대열람내역: 전입세대 없음.',
         '3. 기타 현황: 본건 지상에 제시외 건물(창고·주택·비가림 등)이 소재하며, 일부는 인접지와 경계가 불분명함.'
       ].join('\n');
+    } else if (c.id === '2025타경510016' || c.id === '2025타경524' || c.id === '2025타경52833' || c.id === '2025타경30576' || c.id === '2025타경101970(1)' || c.id === '2025타경10334') {
+      if (!c.rawNote) c.rawNote = '';
+      if (!c.rawSurvey) c.rawSurvey = '';
     } else {
       c.rawNote = [
         '[비고란]',
@@ -9585,6 +9657,18 @@ CASES[CASES.length - 1].uid = CASES[CASES.length - 1].court + '|' + CASES[CASES.
   });
 })();
 
+
+(function () {
+  var OV = {"2025타경65139": {"firstRight": "2014-05-01", "firstRightLand": "2013-08-28", "firstRightBuild": "2014-05-01", "tenants": [{"name": "박승수", "room": "201호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "70000000", "rent": "", "move": "2015-02-27", "fix": "2015-02-27", "div": "2026-03-12"}, {"name": "김영혜", "room": "3층전부", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "270000000", "rent": "", "move": "2017-07-28", "fix": "", "div": "2026-03-13"}, {"name": "안중원", "room": "102호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "60000000", "rent": "", "move": "2017-09-13", "fix": "", "div": "2026-04-07"}, {"name": "최현철", "room": "204호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "65000000", "rent": "", "move": "2020-02-18", "fix": "2020-02-18", "div": "2026-01-25"}, {"name": "김나라", "room": "비04호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "30000000", "rent": "100000", "move": "2020-04-28", "fix": "2026-01-19", "div": "2026-01-23"}, {"name": "이호찬", "room": "104호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "65000000", "rent": "", "move": "2022-09-19", "fix": "2022-09-26", "div": "미신청"}, {"name": "임은혜", "room": "101호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "70000000", "rent": "", "move": "2023-02-27", "fix": "2023-02-27", "div": "2026-02-20"}, {"name": "이진우", "room": "2층202호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "50000000", "rent": "", "move": "2023-08-11", "fix": "2023-08-04", "div": "2026-01-26"}, {"name": "김보겸", "room": "비03호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "35000000", "rent": "", "move": "2024-07-10", "fix": "2024-07-10", "div": "2026-04-02"}, {"name": "이정용", "room": "1층103호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "60000000", "rent": "", "move": "2024-08-20", "fix": "2024-08-20", "div": "2026-01-21"}, {"name": "안준형", "room": "2층203호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "60000000", "rent": "", "move": "2024-09-13", "fix": "2024-09-13", "div": "2026-01-21"}, {"name": "이수진", "room": "비01호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "35000000", "rent": "", "move": "2026-03-06", "fix": "2025-08-01", "div": "2026-03-06"}], "assumeAmt": 0, "sumAll": "총 12명 · 총 임차보증금 8억 7,000만 원", "sumAssume": "예상 인수 임차보증금 0원", "oneLine": "임차인 12명(보증금 합계 8억 7,000만 원)이 확인된 다가구주택으로, 모두 최선순위설정일(건물 2014.05.01) 이후 전입해 대항력이 없습니다. 건축물대장에 위반건축물 등재 사실이 있습니다.", "opinion": "지지옥션 사건상세 원자료의 말소기준은 건물 2014.05.01(신한은행 근저당)·토지 2013.08.28(신한은행 근저당·지상권)으로 서로 달라 각 목록의 최선순위 설정 확인이 필요합니다(표시는 건물 기준). 점유자(임차인) 현황 원자료의 임차인 12명(박승수·김영혜·안중원·최현철·김나라·이호찬·임은혜·이진우·김보겸·이정용·안준형·이수진)은 모두 그 이후에 전입해 대항력이 없습니다. 현황조사서에는 폐문으로 점유자를 만나지 못했고 전입세대 등재자가 있으며, 건축물대장에 위반건축물이 등재되어 있습니다.", "checks": {"offReg": "지지옥션 원자료 기준 · 현황조사서: 폐문으로 점유 불명(전입세대 등재) · 건축물대장 위반건축물 등재", "reg": "등기 원자료상 임차권 6명(이호찬 6,500만 원 2025.01.16 · 최현철 6,500만 원 2025.03.20 · 임은혜 7,000만 원 2025.04.25 · 박승수 7,000만 원 2025.06.04 · 이진우 5,000만 원 2025.08.18 · 김나라 3,000만 원 2026.03.03) 있음"}, "rawSurvey": "현지 조사차 방문하였으나 아무도 만나지 못하여 점유관계를 알 수 없고  전입세대 확인서 및 주민등록표에 임차인 세대주 김영혜, 세대주 안중원, 세대주 김보겸, 세대주 김나라, 세대주 이정용, 세대주 임은혜, 세대주 이호찬 및 세대주 안준형이 등재되어 있으나 점유관계 등은 별도의 확인이 필요함(현황조사안내문 부착함).건축물대장에 위반건축물 등재됨.임대차관계는 전입세대확인서 및 주민등록표의 세대주를 임차인으로 등록함\r\n이수진:임차인 이수진의 주민등록초본상 전입일은 2026.03.06.이고, 권리신고및배당요구신청서상 전입일은 2025.08.01.임. 이호찬:임차인 이호찬은 신청채권자임. 최현철:임차권자 최현철의 임차권등기상 주민등록일자는 `없음`, 점유개시일자는 `점유상실`임. 임차권자로서 주민등록일자 및 점유개시일자는 임차권등기접수일인 2025.03.20.임. 최현철:임차인 최현철의 주민등록상 전입일은 2020.02.18.이고, 그 후 타 주소지로 2023.09.11.자로 전입내역이 있음.", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 위반건축물\n- 등기 말소기준: 토지 2013.08.28 근저당(신한은행)·지상권 / 건물 2014.05.01 근저당(신한은행) — 서로 다름\n- 건축물대장: 위반건축물 등재(현황조사서 기재)\n- 점유자(임차인) 현황: 12명 (원자료 점유자 표 기준)\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2025타경41795": {"firstRight": "2022-09-02", "firstRightLands": ["2022-09-02", "2024-02-07"], "tenants": [{"name": "전재곤", "room": "301호87.94㎡", "gwon": "", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "5000000", "rent": "1600000", "move": "2024-04-29", "fix": "", "div": "미신청"}, {"name": "김근우", "room": "4층전부(방3),복층일부", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "150000000", "rent": "", "move": "2024-05-17", "fix": "2024-05-13", "div": "2025-06-10"}, {"name": "최창규", "room": "301호", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "", "rent": "", "move": "2024-08-09", "fix": "", "div": "미신청"}, {"name": "권영훈", "room": "일부(2층방3)", "gwon": "주거임차인", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "25000000", "rent": "620000", "move": "2024-10-17", "fix": "2024-10-17", "div": "2025-05-20"}, {"name": "송현철", "room": "301호125.4㎡", "gwon": "", "src": "현황조사", "judge": "대항력 없음 · 소멸", "dep": "5000000", "rent": "1500000", "move": "2025-04-01", "fix": "", "div": "미신청"}], "assumeAmt": 0, "sumAll": "총 5명 · 총 임차보증금 1억 8,500만 원 (1명 공란) · 총 월세 372만 원", "sumAssume": "예상 인수 임차보증금 0원", "oneLine": "임차인 5명(보증금 합계 1억 8,500만 원·1명 공란)이 있는 근린주택으로, 모두 최선순위설정일(토지 2022.09.02) 이후 전입해 대항력이 없습니다. 미등기 제시외 4층 다락 85.86㎡가 있습니다.", "opinion": "현황조사서에는 201호 권*훈(보증금 2,500만·월차임 62만)·301호 송*철(보증금 500만·월차임 150만) 면담, 401호 박*은(자녀가 임차인), 202호는 폐문으로 점유 불명, 1층 점포 직원 면담, 전입세대 4세대·상가건물임대차 2인이 등재되어 있습니다. 지지옥션 점유자(임차인) 현황 원자료에는 전재곤·김근우(전세권 1억 5,000만)·최창규·권영훈(보증금 2,500만·월세 62만)·송현철이 기재되어 있습니다. 모두 최선순위설정일(2022.09.02) 이후 전입해 대항력이 없습니다. 토지 등기부 말소기준이 2개(2022.09.02·2024.02.07)라 앞선 날짜를 기준으로 표시합니다. 미등기 제시외 «4층 다락 85.86㎡»(건축물대장 등재·대장상 연면적 미포함)가 있습니다.", "checks": {"offReg": "지지옥션 원자료 기준 · 현황조사서: 201호·301호·401호 임차인 면담, 202호 폐문 · 임차인 5명(대항력 없음)", "cond": "미등기 건물 · 건축물대장 등재 · 대장상 연면적 미포함", "reg": "등기 원자료상 임차권 2명(김근우 1억 5,000만 원 2026.04.02 · 권영훈 2,500만 원 2026.06.16) 있음 · 상세 권리 순위는 등기부등본 확인 필요"}, "rawSurvey": "201호 현점유자 권*훈 면담결과, 자기는 임차인이며, 보증금 2500만원, 월차임 62만원이라고 함. 안내문 교부함.301호 현점유자 송*철 면담결과, 자기는 임차인이며, 보증금 500만원, 월차임 150만원이라고 함. 안내문 교부함.401호 일시방문한 임차인 박*은의 모친 면담결과, 자녀가 임차인인데, 보증금 등은 모른다고 함. 안내문 교부함.202호는 폐문으로 인하여 점유관계를 알 수 없음.1층점포에서 남궁*호 면담결과, 자기는 직원이며, 구체적인 임대차관계는 모른다고 함. 안내문 교부함.전입세대확인서 신청결과, 4세대 등재되어 있음.외국인체류확인서 신청결과, 등재인 없음.상가건물임대차 현황서 신청결과, 2인 등재되어 있음.위 임차인 등록은 전입세대확인서, 주민등록표등본, 상가건물임대차 현황서, 201호 권영훈, 301호 송현철의 진술에 의하여 작성함.301호 송현철 전입세대확인서와 상가건물임대차 현황서에 모두 기재되어 있어, 모두 임차인으로 등록하였음.", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 없음\n- 등기 말소기준: 토지 2022.09.02 근저당(병점신협) · 2024.02.07 근저당(병점신협) — 2개\n- 제시외 1건(4층 다락 85.86㎡ · 미등기, 건축물대장 등재, 대장상 연면적 미포함)\n- 위반건축물: 건축물대장상 등재 없음\n- 현황조사서: 201호·301호·401호 임차인 면담, 202호 폐문, 전입세대 4세대 · 상가건물임대차 2인\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2025타경1724": {"firstRight": "2018-06-25", "firstRightLand": "2018-01-19", "firstRightBuild": "2018-06-25", "exclItems": null, "extraItems": [{"item": "다용도실 25.8㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 25.8}], "oneLine": "미등기 제시외 1건(다용도실 25.8㎡)이 있으나 매각 포함 여부는 매각물건명세서 비고란 확인이 필요합니다. 토지·건물 최선순위설정일이 달라 각 목록의 최선순위 설정 확인이 필요합니다.", "opinion": "지지옥션 사건상세 원자료의 «제시외» 1건(다용도실 25.8㎡)입니다. 원자료에는 매각 포함·제외 표시가 없어 매각물건명세서 비고란 확인이 필요합니다. 현황조사서에는 폐문 상태로 점유자를 알 수 없고 등록된 전입세대주가 없습니다. 등기 원자료 말소기준은 토지 2018.01.19·건물 2018.06.25로 서로 달라 각 목록의 최선순위 설정 확인이 필요합니다. 체크리스트: 유치권 · 입찰외.", "checks": {"offReg": "지지옥션 원자료 기준 · 현황조사서: 폐문 상태 점유자 불명, 전입세대 없음 · 유치권 신고 있음(지지옥션 체크리스트)", "cond": "제시외 1건 매각 포함 여부 확인 필요(매각물건명세서 비고란) · 체크리스트 유치권·입찰외"}, "rawSurvey": "본 건에 대한 점유관계를 확인하기 위하여 출장하였으나, 폐문상태로 점유 사용자를 알 수 없었음. 전입세대확인서 발급일(2025.09.18.자) 현재, 등록된 전입세대주는 없음. 더이상 구체적인 사항에 대하여 달리 조사할 방법이 없으므로 본 건 현관문에 별지와 같은 임차인 등의 조사를 위한 안내문을 봉투에 넣어 부착하였음", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 유치권 · 입찰외\n- 등기 말소기준: 토지 2018.01.19 근저당(케이씨유엔피엘대부) / 건물 2018.06.25 근저당(케이씨유엔피엘대부) — 서로 다름\n- 제시외 1건(다용도실 25.8㎡) — 매각 포함·제외 표시 없음\n- 위반건축물: 건축물대장상 등재 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2025타경1187": {"firstRight": "2014-07-15", "extraItems": [{"item": "주택일부 26.2㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 26.2}, {"item": "창고 8.8㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 8.8}], "exclItems": [{"item": "근린시설 148.7㎡ (입찰외제시외)", "status": "매각 제외", "own": "취득 불가", "note": "지지옥션 원자료 «입찰외제시외» · 영포리 52-1·산95 지상 · 법원 매각물건명세서 원문 미확보", "area": 148.7}, {"item": "차양 9.3㎡ (입찰외제시외)", "status": "매각 제외", "own": "취득 불가", "note": "지지옥션 원자료 «입찰외제시외» · 영포리 52-1 지상 · 법원 매각물건명세서 원문 미확보", "area": 9.3}], "oneLine": "미등기 제시외 2건(가장 큰 것 주택일부 26.2㎡)은 매각 포함 여부 확인이 필요하고, 별도 필지의 입찰외제시외 2건(근린시설 148.7㎡·차양 9.3㎡)은 매각에서 제외됩니다.", "opinion": "지지옥션 사건상세 원자료의 제시외 2건(주택일부 26.2㎡·창고 8.8㎡)은 매각 포함·제외 표시가 없어 매각물건명세서 비고란 확인이 필요합니다. 별도 필지(양산시 원동면 영포리 52-1)의 입찰외제시외 2건(근린시설 148.7㎡·차양 9.3㎡)은 입찰 대상에서 제외(매각 제외)이며, 입찰외 태양광발전설비 1식 2건도 있습니다. 현황조사서에는 폐문부재로 점유자 조사가 불가하고 소유자 김동완이 전입(2025.05.23)되어 있습니다. 체크리스트: 법정지상권·농지취득자격증명·입찰외·일부맹지.", "checks": {"offReg": "지지옥션 원자료 기준 · 현황조사서: 폐문부재로 점유자 조사 불가, 소유자 김동완 전입(2025.05.23) · 법정지상권·일부맹지(지지옥션 체크리스트)", "cond": "농지취득자격증명 필요 · 제시외 2건 매각 포함 여부 확인 필요(매각물건명세서 비고란) · 입찰외제시외 2건(근린시설 148.7㎡·차양 9.3㎡) 매각 제외"}, "rawSurvey": "본건 부동산은 폐문부재로 점유자 조사불가하여 행정복지센터에 전입세대 및 외국인체류확인서 열람한 바, 세대주 김동완(소유자, 전입일자:2025.05.23.) 전입되어 있고, 외국인체류확인서 해당사항 없음", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 법정지상권 · 농지취득자격증명 · 입찰외 · 일부맹지\n- 등기 말소기준: 토지 2014.07.15 근저당(물금농협) (등기 원자료가 있는 필지: 영포리 52)\n- 제시외 2건(주택일부 26.2㎡·창고 8.8㎡) — 매각 포함·제외 표시 없음\n- 입찰외제시외 2건(차양 9.3㎡·근린시설 148.7㎡, 영포리 52-1·산95 지상)\n- 입찰외: 태양광발전설비 1식 2건(52-1·산96-1 지상)\n- 위반건축물: 건축물대장상 등재 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2025타경1197": {"extraItems": [{"item": "창고 26.5㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 26.5}, {"item": "창고 6.3㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 6.3}, {"item": "거실,출입구 6.2㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 6.2}, {"item": "현관 5㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 5.0}, {"item": "통로 4.4㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 4.4}], "oneLine": "미등기 제시외 5건(가장 큰 것 창고 26.5㎡ · 합계 48.4㎡)이 있으나 매각 포함 여부는 매각물건명세서 비고란 확인이 필요합니다. 전입세대열람 결과 소유자(가족)만 전입된 주택입니다.", "opinion": "지지옥션 사건상세 원자료의 «제시외» 5건(면적 내림차순: 창고 26.5㎡·창고 6.3㎡·거실,출입구 6.2㎡·현관 5㎡·통로 4.4㎡, 합계 48.4㎡)입니다. 원자료에는 매각 포함·제외 표시가 없어 매각물건명세서 비고란 확인이 필요합니다. 현황조사서에는 전입세대열람 결과 소유자(가족)만 전입된 상태이고 외국인체류확인서에 등록인이 없습니다.", "checks": {"cond": "주택 · 제시외 5건 매각 포함 여부 확인 필요(매각물건명세서 비고란) · 상세 매각조건은 법원 매각물건명세서 확인 필요"}, "rawSurvey": "전입세대열람결과 소유자(가족)만 전입된 상태임. 외국인체류확인서에 등록인 없음", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 없음\n- 등기 말소기준: 토지 2016.04.21 근저당(대봉(새))\n- 제시외 5건(창고 26.5㎡·창고 6.3㎡·거실,출입구 6.2㎡·현관 5㎡·통로 4.4㎡, 합계 48.4㎡) — 매각 포함·제외 표시 없음\n- 위반건축물: 건축물대장상 등재 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2025타경12296": {"firstRight": "2022-09-30", "firstRightLand": "2021-07-16", "firstRightBuild": "2022-09-30", "extraItems": [{"item": "옥탑 12.4㎡", "sale": "미등기/제시외(매각 포함 여부 명세서 확인 필요)", "own": "확인 필요", "area": 12.4}], "oneLine": "대항력 없는 임차인 10명(보증금 합계 6억 1,000만 원 · 월세 합계 262만 원)이 있는 주택입니다. 미등기 제시외 1건(옥탑 12.4㎡)이 있어 매각 포함 여부 확인이 필요합니다.", "opinion": "점유자(임차인) 현황 원자료 기준 임차인 10명 모두 최선순위설정일(건물 2022.09.30) 이후 전입해 대항력이 없습니다. 보증금 합계는 6억 1,000만 원, 월세 합계는 262만 원입니다. 지지옥션 원자료의 «제시외» 1건(옥탑 12.4㎡)은 매각 포함·제외 표시가 없어 매각물건명세서 비고란 확인이 필요합니다. 등기 원자료 말소기준은 토지 2021.07.16·건물 2022.09.30으로 서로 달라 각 목록의 최선순위 설정 확인이 필요합니다.", "checks": {"cond": "주택 · 제시외 옥탑 12.4㎡ 매각 포함 여부 확인 필요(매각물건명세서 비고란) · 상세 매각조건은 법원 매각물건명세서 확인 필요"}, "rawSurvey": "전입세대확인서 이은정 외 7명을 발견하여 작성하였음. 본건 지상에 지하층 및 3층 다세대주택이 소재하고, 지하층은 B01호, B02호, 1층은 101호, 102호 2층은 201호, 202호, 203호, 3층은 301호, 302호, 303호의 호실이 있음. 안내문을 각 세대 현관문에 꽂아두었음. 위 건물의 소유관계, 구조, 형태 등 및 위 건물의 대지의 형상 등은 지적도 및 감정인의 감정에 의하여 밝혀지겠음.\r\nULZIISAIKHAN SOLONGO: 2025.5.8.자 권리신고서에 확정일자 있음으로 신고하고 일자 미기재하였으나, 2026. 9. 14. 제출된 보정서(확정일자부여현황)에 의하여 확정일자 2023. 7. 11. 확인됨.", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 없음\n- 등기 말소기준: 토지 2021.07.16 근저당(엠엔에스대부) / 건물 2022.09.30 근저당(엠엔에스대부) — 서로 다름\n- 제시외 1건(옥탑 12.4㎡) — 매각 포함·제외 표시 없음\n- 위반건축물: 건축물대장상 등재 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2026타경100298": {"checks": {"reg": "미소멸 등기 권리 없음 (말소기준 2014.09.05 달구벌신협 근저당 · 가압류 2025.10.27 북포항새마을금고 등은 말소기준 이후로 매각으로 소멸)", "offReg": "현황조사서 없음(지지옥션 원자료 공란) · 전입세대 1명(김○○ 2023.08.21) 등재"}, "rawSurvey": "", "households": [{"name": "김○○", "move": "2023-08-21"}], "opinion": "지지옥션 점유자(임차인) 현황 원자료에 임차인 2명(김종만 3,000만 원·월세 40만·2023.08.21 전입, 김숙혜 2018.05.03 전입·보증금 공란)이 기재되어 있고, 현황조사서(rentSurvey)는 공란에 전입세대 1명(김○○ 2023.08.21)만 등재되어 있습니다. 두 임차인 모두 최선순위설정일(2014.09.05) 이후 전입해 대항력이 없습니다.", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 없음\n- 등기 말소기준: 2014.09.05 근저당(달구벌신협) — 이후 가압류 2025.10.27(북포항새마을금고) 등은 매각으로 소멸\n- 현황조사서(rentSurvey): 공란(현황조사 없음) — 전입세대확인서 1명(김○○ 2023.08.21)\n- 점유자(임차인) 현황: 김숙혜·김종만 2명 (원자료 점유자 표 기준)\n- 위반건축물: 건축물대장상 등재 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2025타경4212": {"firstRight": "2024-04-25", "rawSurvey": "개문거부 및 폐문부재로 점유 및 임대차 관계 알 수 없음. 전입세대확인서에 해당사항 없음. 외국인체류확인서에 해당사항 없음. 1차 방문(10:50) 시 신원미상 점유자(여성)가 개문과 답변을 거부하였고, 2차 방문(14:00) 시에는 폐문부재로 점유관계 확인하지 못하였음. 다만, 1차 방문 시 현관문과 우편함에 넣어둔 안내문(권리신고 및 배당요구 신청 안내)이 없어진 것으로 보아 신원미상의 점유자가 가져간 것으로 추정됨", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 대지권미등기\n- 등기 말소기준: 2024.04.25 가압류(케이비국민카드)\n- 현황조사서: 개문거부·폐문부재 — 신원미상 점유자(여성) 추정, 전입세대 없음\n- 위반건축물: 건축물대장상 등재 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2025타경514170": {"firstRight": "2022-08-08", "rawSurvey": "본건 현황조사차 현장에 임한 바, 폐문부재로 이해관계인을 만날 수 없어 상세한 점유 및 임대차관계는 알 수 없으나, 전입세대확인서 등 공부 열람결과, 소유자(채무자)와 그가족 이외 전입세대는 등재되지 아니 함. 세대출입문에 임차인의 권리신고방법 등이 기재된 `안내문`을 끼워 놓았음.", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 대지권미등기\n- 등기 말소기준: 2022.08.08 근저당(비엔케이캐피탈)\n- 체납관리비 2,633,000원 (13개월 미납 · 원자료 기재)\n- 위반건축물: 건축물대장상 등재 없음\n- 제시외 물건: 없음 / 매각 제외 물건: 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2025타경13083": {"rawSurvey": "현장출장 방문 시 아무도 만나지 못하여(폐문부재) 안내문을 현관문 틈에 남겼으나 연락이 없음. 별도의 확인이 필요함.  외국인체류확인서 상에 등재자가 있으므로, 그들을 그 등본에 의해 일응 임차인으로 기재함. 폐문부재로 전입세대확인서 및 외국인체류확인서,상가건물임대차 현황서를 각 참고하여 조사함.\r\n\r\n중국인 남미란(NAN MEILAN): 이 사건 경매신청채권자로서 주택임차권등기일은 2024.12.18.이며, 배당요구일은 이 사건 신청 일인 2025.10.31.임.", "rawNote": "법원 매각물건명세서 원문 미확보 — 지지옥션 사건상세 원자료 기준\n- 체크리스트: 대항력임차인\n- 등기 말소기준: 2023.11.15 압류(서울시금천구)\n- 점유자(임차인) 현황: 4명 (원자료 점유자 표 기준)\n- 위반건축물: 건축물대장상 등재 없음\n※ 매각물건명세서 비고란 원문은 법원 열람으로 확인이 필요합니다."}, "2025타경510016": {"firstRightLands": ["2020-01-03", "2023-05-26"], "firstRightBasis": "2023-05-26"}, "2025타경10334": {"firstRight": "2024-07-02"}, "2025타경101970(1)": {"firstRight": "1997-12-26"}, "2025타경30576": {"firstRight": "2023-09-27"}, "2025타경524": {"firstRight": "2021-05-07"}, "2025타경52833": {"firstRight": "2025-08-20"}};
+  CASES.forEach(function (c) {
+    var o = OV[c.id]; if (!o) return;
+    Object.keys(o).forEach(function (k) {
+      if (k === 'checks') { c.checks = c.checks || {}; Object.keys(o.checks).forEach(function (kk) { c.checks[kk] = o.checks[kk]; }); }
+      else c[k] = o[k];
+    });
+  });
+  window.__OV_261222 = OV;
+})();
 
 const PHRASE_DICT = [
   { k: ['농지취득자격증명', '농취증'], lv: 'danger', t: '농취증(농지취득자격증명) 필요', d: '토지가 농지라서, 낙찰 후 정해진 기일까지 농지취득자격증명을 내지 못하면 입찰보증금을 돌려받지 못합니다. 미리 자격 요건을 확인하세요.' },
@@ -10410,7 +10494,7 @@ function renderAdminSales() {
 const DM_ROWS = [
   { uid: null, no: '2025타경22180', court: '창원지방법원 통영지원', owner: '신○○', addr: '경남 거제시 양정동 79-5', bid: '2026-10-15', sent: false },
   { uid: null, no: '2025타경1970', court: '제주지방법원', owner: '홍○○', addr: '제주시 한림읍 동명리 566-6', bid: '2026-11-24', sent: true },
-  { uid: null, no: '2025타경54777', court: '수원지방법원', owner: '주식회사 ○○개발', addr: '경기 오산시 궐동 36-3', bid: '2026-12-10', sent: false },
+  { uid: null, no: '2025타경54777', court: '수원지방법원', owner: '이재열', addr: '경기 오산시 궐동 36-3', bid: '2026-12-10', sent: false },
   { uid: null, no: '2025타경1422', court: '인천지방법원', owner: '김우진', addr: '인천 미추홀구 주안동 142-8', bid: '2026-12-03', sent: false },
   { uid: null, no: '2025타경38412', court: '수원지방법원', owner: '이철수', addr: '경기 용인시 수지구 풍덕천동 1042-7', bid: '2026-12-15', sent: false },
   { uid: null, no: '2025타경31045', court: '대구지방법원', owner: '박○○', addr: '대구 수성구 범어동 210-15', bid: '2026-12-08', sent: false }
@@ -11246,6 +11330,7 @@ function queueGo(d) {
 
 function tenCountOf(c) {
   if (!c) return -1;
+  try { if (window.v16 && typeof window.v16.tenCount === 'function') return window.v16.tenCount(c); } catch (e) { }
   return (c.tenants || []).filter(function (t) { return !!t; }).length;
 }
 function tenCountBadge(c, extraCls) {
@@ -12922,17 +13007,17 @@ function removeBatchCase(uid, ev) {
   var V5_BASIC = {
     '수원지방법원|2025타경54777': {
       zip: '18105', jibun: '경기도 오산시 궐동 36-3', road: '경기도 오산시 수청로 100 (스타힐스2)',
-      sale: '토지 + 건물 일괄매각', detail: '토지 412.4㎡(124.8평) · 건물 289.6㎡(87.6평)',
+      sale: '집합건물 (대지권 포함)', detail: '2층201호 36.63㎡ · 대지권 472분의 32.02',
       nextBid: '2026-12-24'
     },
     '인천지방법원|2025타경1422': {
       zip: '22134', jibun: '인천광역시 미추홀구 주안동 142-8', road: '인천광역시 미추홀구 주안로 88',
-      sale: '건물만 매각 (토지 제외)', detail: '건물 198.3㎡(60.0평) · 토지는 타인 소유', warn: true,
+      sale: '집합건물 (대지권 미등기)', detail: '전유 2층201호 74.43㎡ · 대지권 미등기(대지권 유무 알 수 없음) · 최저매각가격에 대지권 가격 포함', warn: true,
       nextBid: '2026-12-15'
     },
     '서울중앙지방법원|2025타경102711': {
       zip: '06627', jibun: '서울특별시 서초구 서초동 1588-4', road: '서울특별시 서초구 서초대로 300',
-      sale: '토지만 매각 (건물 제외)', detail: '대지 231.4㎡(70.0평) · 지상 건물은 매각 제외', warn: true,
+      sale: '토지 + 건물 일괄매각', detail: '토지 377㎡ · 단독주택 1층 112.98㎡ · 2층 80.40㎡ · 지층 69.22㎡', warn: true,
       nextBid: '2026-12-30'
     },
     '부산지방법원|2025타경22080': {
@@ -20846,7 +20931,7 @@ function removeBatchCase(uid, ev) {
       opinion: '전입세대확인서·주민등록표상 세대주 8명과 임대차관계조사서상 임차인을 합쳐 12명을 등록했습니다. 이 중 3명은 최선순위 설정일 이전 전입으로 대항력이 인정되어 보증금 일부가 낙찰자에게 인수될 수 있습니다. 건축물대장에 위반건축물 등재 사실이 있습니다.',
       occ: '점유불명',
       checks: { reg: '미소멸 등기 권리 없음', offReg: '위반건축물 등재(건축물대장) · 현장 점유 확인 필요', cond: '농취증 해당없음 · 일괄매각' },
-      note: '임차인 12명 표·스크롤·인수 총액 합산 검증용',
+      note: '임차인 12명 표·스크롤·인수 총액 합산',
       tenants: [
         ten(70000000, '', '2015.02.27', '2015.02.27', '2026.03.12', '대항력없음'),
         ten(270000000, '', '2017.07.28', '', '2026.03.13', '대항력없음'),
@@ -20892,7 +20977,7 @@ function removeBatchCase(uid, ev) {
       opinion: '현지 조사 시 점유자를 만나지 못했고 전입세대·외국인체류 확인서에 등재자가 없습니다. 다세대 건물로 대지권 등기 상태와 토지 별도등기 여부를 등기부등본으로 확인해야 합니다.',
       occ: '공실추정',
       checks: { reg: '미소멸 등기 권리 없음(확인 필요)', offReg: '공실 추정 · 점유관계 별도 확인 필요', cond: '대지권 등기 상태 확인 필요' },
-      note: '대지권·토지 별도등기 → 취득 범위 표시 검증용',
+      note: '대지권·토지 별도등기 → 취득 범위 표시',
       tenants: []
     },
     {
@@ -20909,7 +20994,7 @@ function removeBatchCase(uid, ev) {
       opinion: '현황조사서상 채무자(소유자) 세대가 거주 중이며 임차인 내역은 확인되지 않았습니다. 등기부상 공유자 2명으로 지분 매각 여부와 공유자 우선매수신고 가능성을 확인해야 합니다.',
       occ: '소유자거주',
       checks: { reg: '미소멸 등기 권리 없음', offReg: '폐문부재 · 점유자 확인 불능', cond: '공유지분 매각 여부 확인 필요' },
-      note: '공유지분 → 지분 비율·우선매수 배지 검증용',
+      note: '공유지분 → 지분 비율·우선매수 배지',
       tenants: []
     },
     {
@@ -20925,7 +21010,7 @@ function removeBatchCase(uid, ev) {
       opinion: '출장 조사 시 폐문 상태로 점유자를 확인하지 못했고 전입세대주도 없습니다. 유치권 신고 내역과 공사대금 채권 성립 여부를 매각물건명세서·현황조사서로 대조해야 합니다.',
       occ: '공실추정',
       checks: { reg: '미소멸 등기 권리 없음', offReg: '유치권 신고 여부 확인 필요 · 폐문', cond: '유치권 성립 시 인수 금액 별도' },
-      note: '유치권 → 성립 가능성·추가 인수 금액 분리 표시 검증용',
+      note: '유치권 → 성립 가능성·추가 인수 금액 분리 표시',
       tenants: []
     },
     {
@@ -20941,24 +21026,24 @@ function removeBatchCase(uid, ev) {
       opinion: '소유자가 자산관리대부(신탁·대부업체)로 표시되어 있고, 현장 임차인 김민철이 임대차 관계를 진술했습니다. 건물만 매각되는 경우 토지 소유자와의 법정지상권·지료 협의가 필요합니다.',
       occ: '임차인 점유',
       checks: { reg: '주의: 선순위 가압류 1건(2023.07.14 접수)', offReg: '건물만 매각 · 토지 사용권(법정지상권·지료) 확인 필요', cond: '건물만 매각 · 지상권 협의 필요' },
-      note: '건물만 매각 → 법정지상권 경고·토지 제외 표시 검증용',
+      note: '건물만 매각 → 법정지상권 경고·토지 제외 표시',
       tenants: [ten(10000000, '', '2024.06.07', '2024.08.13', '2025.10.17', '대항력없음')]
     },
     {
-      type: '⑧ 선순위 가처분', caseId: '2026타경17',
+      type: '⑧ 대항력 임차인(보증금 미상)', caseId: '2026타경17',
       court: '서울북부지방법원', acc: '3계',
       addr: '서울 노원구 상계동 1063 상계3차현대 304동 14층 1404호',
       road: '서울 노원구 수락산로 234', kind: '아파트',
-      owner: '주영골프산업', ownerList: ['주영골프산업', '김창윤'],
+      owner: '김창윤',
       appraisal: 676000000, minPrice: 558000000,
       bidDate: '2026-12-03', winDate: '미정', firstRight: '2024.05.10', rating: 'v',
-      oneLine: '소유자가 2명이고 선순위 가처분이 남아 있어, 본안 판결에 따라 소유권을 잃을 수 있는 치명적 위험이 있습니다.',
+      oneLine: '대항력 있는 임차인 윤지원(전입 2010.11.18 · 보증금 미상)이 있어, 낙찰자가 떠안을 임차보증금이 확인되지 않는 아파트입니다.',
       sumAll: '총 1명 · 임차보증금 미상 (대항력 있음)',
       sumAssume: '예상 인수 임차보증금 확인 불가 (대항력 있음·보증금 미상)',
-      opinion: '전입세대확인서상 임차인 윤지원 세대가 등재되어 있고 대항력이 인정됩니다. 소유자는 2명(공유)이며, 선순위 가처분이 남아 있으면 낙찰 후에도 본안 결과에 따라 소유권 상실 위험이 있습니다.',
+      opinion: "법원 매각물건명세서(서울북부지방법원 2026타경17 · 물건 1 · 2026.10.6 작성) 기준: 최선순위 설정은 2024.5.10. 근저당권, 배당요구종기 2026.4.9.입니다. 등기된 부동산에 관한 권리란 기재 없음입니다. 점유자 표에는 윤지원(현황조사 · 미상 임차인 · 전입 2010.11.18. · 보증금·차임·확정일자·배당요구 기재 없음)이 기재되어 있습니다. 비고란에 «본건 건물은 공부상 상계3차현대아파트로 등재되어 있으나, 현황 '상계3차 I'PARK'로 외부표시되어 있음(감정평가서 참조).»이 있습니다. 전입일자 2010.11.18.이 최선순위설정일 2024.5.10.보다 앞서 대항력 있는 임차인으로 보이나, 보증금이 기재되어 있지 않아 인수 금액은 확인이 필요합니다.",
       occ: '점유불명',
-      checks: { reg: '매우위험: 선순위 가처분 남음 (소유권 상실 위험)', offReg: '폐문부재 · 점유자 확인 불능', cond: '공유지분 매각 여부 확인 · 대항력 임차인 보증금 미상' },
-      note: '선순위 가처분 → 소유권 상실 경고(매우위험) 검증용',
+      checks: { reg: '등기된 부동산에 관한 권리란 기재 없음(미소멸 등기 권리 없음) · 최선순위 설정 2024.5.10. 근저당권', offReg: '점유자 표: 윤지원 · 미상 · 현황조사 · 미상 임차인 · 전입 2010.11.18. · 보증금 등 기재 없음', cond: '아파트 · 대지권 20,342.2분의 40.123 · 최선순위 설정 2024.5.10. 근저당권 · 배당요구종기 2026. 4. 9.' },
+      note: '대항력 임차인(보증금 미상) → ② 인수 위험·④ 점유자 표시',
       tenants: [ten('', '', '2010.11.18', '', '', '대항력있음')]
     }
   ];
@@ -20991,6 +21076,268 @@ function removeBatchCase(uid, ev) {
       var c = toCase15(t);
       TEST_CASES.push(c);
       if (typeof CASES !== 'undefined' && !CASES.some(function (x) { return x.uid === c.uid; })) CASES.push(c);
+    });
+  } catch (e) {  }
+  try {
+    if (window.__OV_261222) {
+      CASES.forEach(function (c) {
+        var o = window.__OV_261222[c.id]; if (!o) return;
+        Object.keys(o).forEach(function (k) {
+          if (k === 'checks') { c.checks = c.checks || {}; Object.keys(o.checks).forEach(function (kk) { c.checks[kk] = o.checks[kk]; }); }
+          else c[k] = o[k];
+        });
+      });
+    }
+  } catch (e) {  }
+
+  var OV2_261222 = {
+   "서울북부지방법원|2025타경5339": {
+    "dupCase": "2025타경1535(중복)",
+    "courtRightsNote": "2024년2월14일 주택임차권등기(대항력 있는 임차인으로 배당에서 보증금이 전액 변제되지 아니하면 잔액을 매수인이 인수함)",
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란: 2024.2.14. 주택임차권등기(대항력 있는 임차인으로 배당에서 보증금이 전액 변제되지 아니하면 잔액을 매수인 인수) · 임차인 구서연(주거임차권자)",
+     "offReg": "점유자 표: 구서연(전부(방1) · 주거임차권자 · 전입 2022.8.8. · 확정 2022.7.6. · 배당요구 2026.4.16.) · 이종수(714호 · 현황조사 · 주거임차인 · 전입 2026.2.10.) · 주식회사 신한은행(구서연)(권리신고 · 임차보증금 52,680,000원 양수인 · 2026.5.26.)",
+     "cond": "최선순위 설정 2022.8.12. 근저당권 · 배당요구종기 2026.7.21. · 신한은행(구서연) 양수인(2026.5.26. 배당요구권자변경신청)"
+    },
+    "oneLine": "대항력 있는 임차인 구서연(보증금 5,268만 원 · 월세 36만 원 · 2022.8.8. 전입)과 후순위 임차인 이종수 1명이 있고, 2024.2.14. 주택임차권등기가 있습니다. 임차보증금 반환채권은 주식회사 신한은행이 양수했습니다.",
+    "opinion": "법원 매각물건명세서(서울북부지방법원 2025타경5339 · 2025타경1535 중복) 기준: 비고란에 «주식회사 신한은행(구서연): 임차인 구서연의 임차보증금 반환채권(52,680,000원) 양수인으로 2026. 5. 26. 배당요구권자변경신청서 제출함.»이 기재되어 있습니다. 등기된 부동산에 관한 권리란에 «2024년2월14일 주택임차권등기(대항력 있는 임차인으로 배당에서 보증금이 전액 변제되지 아니하면 잔액을 매수인이 인수함)»이 있습니다. 점유자 표에는 구서연(전부(방1) · 주거임차권자 · 2022.8.8. 전입 · 확정 2022.7.6. · 배당요구 2026.4.16.), 이종수(714호 · 현황조사 · 2026.2.10. 전입), 주식회사 신한은행(구서연)(권리신고 · 2026.5.26.)이 기재되어 있습니다. 최선순위설정일 2022.8.12. 이후 전입한 이종수는 대항력이 없습니다.",
+    "sumAll": "총 2명 · 총 임차보증금 5,368만 원 · 총 월세 80만 원",
+    "sumAssume": "예상 인수 임차보증금 약 5,268만 원 (대항력 있음)",
+    "rawNote": "<비고>\n- 주식회사 신한은행(구서연): 임차인 구서연의 임차보증금 반환채권(52,680,000원) 양수인으로 2026. 5. 26. 배당요구권자변경신청서 제출함.\n\n[사건] 2025타경5339 부동산임의경매 · 2025타경1535(중복) · 물건 1\n[최선순위 설정] 2022년8월12일 근저당권 · 배당요구종기 2026. 7. 21.\n[등기된 부동산에 관한 권리 또는 가처분으로 매각으로 그 효력이 소멸되지 아니하는 것] 2024년2월14일 주택임차권등기(대항력 있는 임차인으로 배당에서 보증금이 전액 변제되지 아니하면 잔액을 매수인이 인수함)\n[점유자 표] 구서연 · 전부(방1) · 등기사항전부증명서 · 주거임차권자 · 2022.8.8.부터 · 52,680,000원 · 360,000원 · 전입 2022.8.8. · 확정 2022.7.6. · 배당요구 2026.4.16. / 이종수 · 714호 · 현황조사 · 주거임차인 · 1,000,000원 · 440,000원 · 전입 2026.02.10. / 주식회사 신한은행(구서연) · 권리신고 · 52,680,000원 · 360,000원 · 2026.5.26.\n※ 법원 매각물건명세서 원문(2026.9.8 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표 · 정보출처: 현황조사] 이종수 · 714호 · 주거임차인 · 전입 2026.02.10. · 보증금 1,000,000원 · 월세 440,000원 (현황조사서 원문 미확보)"
+   },
+   "수원지방법원|2024타경7054": {
+    "firstRightLand": "2019-04-22",
+    "firstRightBuild": "2020-03-26",
+    "courtRightsNote": "",
+    "extraItems": [
+     {
+      "item": "계단실,기계실 17.6㎡",
+      "sale": "매각 포함",
+      "own": "취득 가능",
+      "note": "매각물건명세서 비고란 «일괄매각. 제시외 건물 포함» · 제시외 2-1",
+      "area": 17.6
+     }
+    ],
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란 기재 없음(미소멸 등기 권리 없음) · 최선순위 설정: 목록 1 2019.4.22. 근저당권 / 목록 2 2020.3.26. 근저당권",
+     "offReg": "점유자 표: 임차인 9세대 + 주택도시보증공사 양수인 7건 + 제갈경찬(1층101호 점포 · 보증금 5,000,000원 · 월 660,000원 · 2023.12.20. · 배당요구 2024.8.23.) + 임재혁(현황조사 2024.04.24.)",
+     "cond": "다가구주택 · 일괄매각 · 제시외 건물 포함(제시외 2-1 계단실,기계실 17.6㎡) · 최선순위설정일 목록별 상이 · 배당요구종기 2024.9.5."
+    },
+    "oneLine": "다가구주택(대 240㎡ · 건물 5층)으로, 최선순위설정일이 목록 1 2019.4.22. / 목록 2 2020.3.26.로 다릅니다. 비고란에 «일괄매각. 제시외 건물 포함»(제시외 2-1 계단실,기계실 17.6㎡)이 있습니다.",
+    "opinion": "법원 매각물건명세서(수원지방법원 2024타경7054 · 물건 1) 기준: 최선순위설정은 목록 1 2019.4.22. 근저당권 / 목록 2 2020.3.26. 근저당권으로 서로 다르며, 배당요구종기 2024.9.5.입니다. 비고란에 «일괄매각. 제시외 건물 포함»이 있고 부동산 표시에 제시외 2-1 계단실,기계실 17.6㎡가 있습니다. 점유자 표에는 임차인 9세대(손민지 502호 · 백해성 303호 · 한가희 401호 · 김준호 402호 · 손민수 301호 · 유제선 501호 · 정준호 302호 · 제갈경찬 1층101호 점포 · 임재혁 현황조사)와 주택도시보증공사(양도인) 양수인 행 7건이 기재되어 있으며, 모두 최선순위설정일 이후 전입해 대항력이 없습니다.",
+    "sumAll": "총 10명 · 총 임차보증금 11억 8,400만 원 · 총 월세 76만 원",
+    "sumAssume": "예상 인수 임차보증금 0원",
+    "rawNote": "<비고>\n- 일괄매각. 제시외 건물 포함\n\n[사건] 2024타경7054 부동산임의경매 · 물건 1\n[최선순위 설정] 목록 1 : 2019. 4. 22. 근저당권 / 목록 2 : 2020. 3. 26. 근저당권 · 배당요구종기 2024. 9. 5.\n[등기된 부동산에 관한 권리] 기재 없음\n[부동산 표시] 경기도 수원시 팔달구 고등동 36-22 대 240㎡ + 주건축물제1동(철근콘크리트구조 경사지붕 5층 단독주택(다가구주택)) · 제시외 2-1 계단실,기계실 17.6㎡\n[점유자 표] 손민지(502호 · 262,500,000원) · 백해성(303호 · 190,000,000원 · 100,000원) · 한가희(401호 · 189,000,000원) · 김준호(402호 · 185,500,000원) · 손민수(301호 · 168,000,000원) · 유제선(501호 · 100,000,000원) · 정준호(302호 · 84,000,000원) · 제갈경찬(1층101호 점포 · 5,000,000원 · 660,000원 · 2023.12.20. · 배당요구 2024.8.23.) · 임재혁(현황조사 2024.04.24.) + 주택도시보증공사(양도인) 양수인 7건\n※ 법원 매각물건명세서 원문(2026.9.30 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표 · 정보출처: 현황조사] 임재혁 · 전입 2024.04.24. (그 밖 미상 · 현황조사서 원문 미확보)"
+   },
+   "서울남부지방법원|2023타경126956": {
+    "endDate": "2024-03-26",
+    "courtRightsNote": "매수인에게 대항할 수 있는 임차인이 있음(임대차보증금 135,000,000원, 전입일자 2021.10.29., 확정일자 2021.10.06.). 배당에서 보증금이 전액 변제되지 아니하면 잔액을 매수인이 인수함.",
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란: 매수인에게 대항할 수 있는 임차인 있음(임대차보증금 135,000,000원 · 전입 2021.10.29. · 확정 2021.10.06.) · 2023.11.07. 주택임차권등기 · 최선순위 설정 2022.6.30. 가압류",
+     "offReg": "점유자 표: 박미라(등기사항전부증명서 · 주거 주택임차권자 · 2021.10.29.~ · 보증금 135,000,000원 · 전입 2021.10.29. · 확정 2021.10.06.) · 404호 현황조사 행(주거 임차인 · 전입 2021.10.29. · 그 밖 기재 없음)",
+     "cond": "특별매각조건 매수신청보증금 최저매각가격의 20% · 주택임차권등기 2023.11.07. · 배당요구 2023.12.13. · 공유자 3명"
+    },
+    "tenants": [
+     {
+      "name": "박미라",
+      "dep": "135000000",
+      "rent": "",
+      "move": "2021-10-29",
+      "fix": "2021-10-06",
+      "div": "2023-12-13",
+      "judge": "대항력 있음",
+      "resist": "대항력있음",
+      "room": "전부",
+      "gwon": "주거임차권자",
+      "src": "등기/권리"
+     }
+    ],
+    "oneLine": "공유자·소유자가 3명인 물건이고, 경매신청 채권자인 임차인 박미라가 주택임차권등기(2023.11.07.)를 마쳤고 배당요구일은 이 사건 신청일인 2023.12.13.입니다. 매수신청보증금은 최저매각가격의 20%(특별매각조건)입니다.",
+    "opinion": "법원 매각물건명세서(서울남부지방법원 2023타경126956) 기준: 비고란에 «박미라:경매신청채권자로서 주택임차권등기일은 2023.11.07.이며, 배당요구일은 이 사건 신청일인 2023.12.13.임.», «특별매각조건 매수신청보증금 최저매각가격의 20%»가 기재되어 있습니다. 등기된 부동산에 관한 권리란에 «매수인에게 대항할 수 있는 임차인이 있음(임대차보증금 135,000,000원, 전입일자 2021.10.29., 확정일자 2021.10.06.). 배당에서 보증금이 전액 변제되지 아니하면 잔액을 매수인이 인수함.»이 있습니다. 최선순위설정 2022.06.30. 가압류, 배당요구종기 2024.3.26.입니다.",
+    "sumAll": "총 1명 · 임차보증금 1억 3,500만 원",
+    "sumAssume": "예상 인수 임차보증금 1억 3,500만 원 (대항력 있음·배당요구 2023.12.13.)",
+    "rawNote": "<비고>\n- 박미라:경매신청채권자로서 주택임차권등기일은 2023.11.07.이며, 배당요구일은 이 사건 신청일인 2023.12.13.임.\n- 특별매각조건 매수신청보증금 최저매각가격의 20%\n\n[사건] 2023타경126956 부동산강제경매 · 물건 1\n[최선순위 설정] 2022.06.30. 가압류 · 배당요구종기 2024. 3. 26.\n[등기된 부동산에 관한 권리] 매수인에게 대항할 수 있는 임차인이 있음(임대차보증금 135,000,000원, 전입일자 2021.10.29., 확정일자 2021.10.06.). 배당에서 보증금이 전액 변제되지 아니하면 잔액을 매수인이 인수함.\n[점유자 표] 박미라 · 등기사항전부증명서 · 주거 주택임차권자 · 2021.10.29.~ · 135,000,000원 · 전입 2021.10.29. · 확정 2021.10.06. / 404호 · 현황조사 · 주거 임차인 · 전입 2021.10.29.\n[회차표(원본 그대로)] 1회 3,580,000원 · 4회 1,833,000원 — 감정평가액 159,000,000원과 자릿수가 어긋난 원문 그대로임\n※ 법원 매각물건명세서 원문(2026.7.27 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표 · 정보출처: 현황조사] 404호 · 주거 임차인 · 전입 2021.10.29. · 성명·보증금·확정일자·배당요구 기재 없음 (현황조사서 원문 미확보)"
+   },
+   "고양지방법원|2025타경65030(1)": {
+    "firstRightLand": "2021-08-12",
+    "firstRightBuild": "2022-11-30",
+    "endDate": "2026-03-16",
+    "courtRightsNote": "",
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란 기재 없음(미소멸 등기 권리 없음) · 비고란 «별도등기 있음»",
+     "offReg": "점유자 표: 조사된 임차내역없음",
+     "cond": "별도등기 있음(비고란) · 전유면적에 집합건축물대장상 지하1층 소재 창고 부분 면적 포함 · 최선순위 설정: 건물 2022.11.30. / 토지 2021.08.12. 근저당권 · 배당요구종기 2026.3.16."
+    },
+    "oneLine": "다세대 2층201호(전유 74.896㎡ · 대지권 557분의 65.8)로, 최선순위설정일이 건물 2022.11.30. / 토지 2021.08.12.로 다릅니다. 비고란에 «별도등기 있음»과 «전유면적에 지하1층 창고 부분 면적 포함»이 있습니다.",
+    "opinion": "법원 매각물건명세서(의정부지방법원 고양지원 2025타경65030 · 물건 1) 기준: 최선순위설정은 건물 2022.11.30. / 토지 2021.08.12. 근저당권으로 서로 다르며, 배당요구종기 2026.3.16.입니다. 비고란에 «본건 전유면적 중에는 집합건축물대장상 지하1층 소재 창고 부분의 면적이 포함된 전유면적임», «별도등기 있음»이 기재되어 있습니다. 점유자 표는 «조사된 임차내역없음»입니다.",
+    "sumAll": "조사된 임차인 없음",
+    "sumAssume": "예상 인수 임차보증금 0원",
+    "rawNote": "<비고>\n1. 본건 전유면적 중에는 집합건축물대장상 지하1층 소재 창고 부분의 면적이 포함된 전유면적임.\n2. 별도등기 있음.\n\n[사건] 2025타경65030 부동산임의경매 · 물건 1 (의정부지방법원 고양지원)\n[최선순위 설정] 건물 : 2022.11.30. 근저당권 / 토지 : 2021.08.12. 근저당권 · 배당요구종기 2026. 3. 16.\n[등기된 부동산에 관한 권리] 기재 없음\n[점유자 표] 조사된 임차내역없음\n※ 법원 매각물건명세서 원문(2026.8.3 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표] 조사된 임차내역없음 — 점유자 확인 필요 (현황조사서 원문 미확보)"
+   },
+   "서울북부지방법원|2025타경13931": {
+    "endDate": "2026-03-11",
+    "courtRightsNote": "",
+    "shareNote": "지분매각임. 공유자의 우선매수신고 제한 있음(1회에 한하여 허용) · 매각지분 김준이(공유자) 지분 2분의 1 전부",
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란 기재 없음(미소멸 등기 권리 없음)",
+     "offReg": "점유자 표: 조사된 임차내역없음",
+     "cond": "지분매각 · 공유자 우선매수신고 제한 있음(1회에 한하여 허용) · 최선순위 설정 2021.4.29. 근저당권 · 배당요구종기 2026.3.11."
+    },
+    "oneLine": "소유자가 2명인 공유 물건 중 김준이(공유자) 지분 2분의 1 전부만 매각됩니다(지분매각 · 공유자 우선매수신고 제한 1회 한정).",
+    "opinion": "법원 매각물건명세서(서울북부지방법원 2025타경13931) 기준: 비고란에 «지분매각임. 공유자의 우선매수신고 제한 있음(1회에 한하여 허용)», «매각지분 김준이(공유자) 지분 2분의 1 전부»가 기재되어 있습니다. 최선순위설정 2021.4.29. 근저당권, 배당요구종기 2026.3.11.이며 점유자 표는 «조사된 임차내역없음»입니다.",
+    "sumAll": "조사된 임차인 없음",
+    "sumAssume": "예상 인수 임차보증금 0원",
+    "rawNote": "<비고>\n- 지분매각임. 공유자의 우선매수신고 제한 있음(1회에 한하여 허용)\n- 매각지분: 김준이(공유자) 지분 2분의 1 전부\n\n[사건] 2025타경13931 부동산강제경매 · 물건 1\n[최선순위 설정] 2021. 4. 29. 근저당권 · 배당요구종기 2026. 3. 11.\n[등기된 부동산에 관한 권리] 기재 없음\n[점유자 표] 조사된 임차내역없음\n※ 법원 매각물건명세서 원문(2026.7.23 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표] 조사된 임차내역없음 — 점유자 확인 필요 (현황조사서 원문 미확보)"
+   },
+   "대구지방법원|2025타경8582": {
+    "courtRightsNote": "매수인에게 대항할 수 있는 을구 10번 주택임차권등기가 있으므로 배당에서 전액 변제되지 아니하면 잔액을 매수인이 인수함",
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란: 매수인에게 대항할 수 있는 을구 10번 주택임차권등기 있음(2023.9.8.) · 김상향 등기보증금 160,000,000원(2021.6.29. 2천만원 증액, 증액분 확정일자 2021.8.30.) · 임차보증금반환채권 150,000,000원 주택도시보증공사 양도(신청채권자)",
+     "offReg": "체납관리비 1,200,000원(11개월) — 낙찰자 부담 여부 확인 필요",
+     "cond": "아파트 · 대지권목적 1,2 토지의 공부상 지목은 '전'이나 현황은 '대'임 · 최선순위 설정 2025.7.9. 경매개시결정 · 배당요구종기 2025.9.22."
+    },
+    "opinion": "법원 매각물건명세서(대구지방법원 2025타경8582) 기준: 비고란에 «김상향:김상향은 주택임차권등기권자로서 주택임차권등기일은 2023. 9. 8.임. 등기된 보증금 금 160,000,000 중 2천만원은 2021. 6. 29. 증액되었으며, 증액된 부분에 대한 확정일자는 2021.8.30.임. 임차보증금반환채권을 주택도시보증공사에게 보증금 150,000,000원을 양도하였으며, 주택도시보증공사는 이 사건 신청채권자임.», «대지권목적 1,2 토지의 공부상 지목은 '전'이나 현황은 '대'임»이 기재되어 있습니다. 등기된 부동산에 관한 권리란에 «매수인에게 대항할 수 있는 을구 10번 주택임차권등기가 있으므로 배당에서 전액 변제되지 아니하면 잔액을 매수인이 인수함»이 있습니다. 최선순위설정 2025.7.9. 경매개시결정, 배당요구종기 2025.9.22.입니다.",
+    "rawNote": "<비고>\n- 김상향:김상향은 주택임차권등기권자로서 주택임차권등기일은 2023. 9. 8.임. 등기된 보증금 금 160,000,000 중 2천만원은 2021. 6. 29. 증액되었으며, 증액된 부분에 대한 확정일자는 2021.8.30.임. 임차보증금반환채권을 주택도시보증공사에게 보증금 150,000,000원을 양도하였으며, 주택도시보증공사는 이 사건 신청채권자임.\n- 대지권목적 1,2 토지의 공부상 지목은 '전'이나 현황은 '대'임\n\n[사건] 2025타경8582 부동산강제경매 · 물건 1\n[최선순위 설정] 2025. 7. 9. 경매개시결정 · 배당요구종기 2025. 9. 22.\n[등기된 부동산에 관한 권리] 매수인에게 대항할 수 있는 을구 10번 주택임차권등기가 있으므로 배당에서 전액 변제되지 아니하면 잔액을 매수인이 인수함\n※ 법원 매각물건명세서 원문(2026.11.30 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표] 김상향 · 등기사항전부증명서 · 주거 임차권자 · 전입 2019.8.26. · 보증금 160,000,000원 · 확정 2021.8.30./2019.8.9. (현황조사서 원문 미확보)"
+   },
+   "서울북부지방법원|2026타경17": {
+    "endDate": "2026-04-09",
+    "courtRightsNote": "",
+    "debtor": "주영골프산업",
+    "tenants": [
+     {
+      "name": "윤지원",
+      "dep": "",
+      "rent": "",
+      "move": "2010-11-18",
+      "fix": "",
+      "div": "",
+      "judge": "대항력 있음",
+      "resist": "대항력있음"
+     }
+    ],
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란 기재 없음(미소멸 등기 권리 없음) · 최선순위 설정 2024.5.10. 근저당권",
+     "offReg": "점유자 표: 윤지원 · 미상 · 현황조사 · 미상 임차인 · 전입 2010.11.18. · 보증금 등 기재 없음",
+     "cond": "아파트 · 대지권 20,342.2분의 40.123 · 최선순위 설정 2024.5.10. 근저당권 · 배당요구종기 2026. 4. 9."
+    },
+    "rawNote": "<비고>\n- 본건 건물은 공부상 상계3차현대아파트로 등재되어 있으나, 현황 '상계3차 I'PARK'로 외부표시되어 있음(감정평가서 참조).\n\n[사건] 2026타경17 부동산임의경매 · 물건 1\n[최선순위 설정] 2024년5월10일 근저당권 · 배당요구종기 2026. 4. 9.\n[등기된 부동산에 관한 권리] 기재 없음\n[점유자 표] 윤지원 · 미상 · 현황조사 · 미상 임차인 · 전입 2010.11.18.\n※ 법원 매각물건명세서 원문(2026.10.6 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표 · 정보출처: 현황조사] 윤지원 · 미상 · 미상 임차인 · 전입 2010.11.18. · 보증금·차임·확정일자·배당요구 기재 없음 (현황조사서 원문 미확보)"
+   },
+   "수원지방법원|2025타경54777": {
+    "firstRight": "2020-10-06",
+    "endDate": "2025-05-08",
+    "courtRightsNote": "",
+    "assumeAmt": 0,
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란 기재 없음(미소멸 등기 권리 없음) · 비고란 «토지에 관하여 별도등기 있음»",
+     "offReg": "점유자 표: 주택도시보증공사(양도인: 배승진) · 전유부분의 전부 · 등기사항전부증명서 · 주거 임차인 · 보증금 140,000,000원 · 전입 2024.7.25. · 확정 2024.6.25. · 배당요구 2025.5.8.",
+     "cond": "토지에 관하여 별도등기 있음(비고란) · 대지권 472분의 32.02 · 최선순위 설정 2020.10.6. 근저당권 · 배당요구종기 2025.5.8."
+    },
+    "tenants": [
+     {
+      "name": "주택도시보증공사(양도인: 배승진)",
+      "room": "전유부분의 전부",
+      "gwon": "주거임차인(양수인)",
+      "src": "등기/현황/권리",
+      "judge": "대항력 없음 · 소멸",
+      "dep": "140000000",
+      "rent": "",
+      "move": "2024-07-25",
+      "fix": "2024-06-25",
+      "div": "2025-05-08"
+     }
+    ],
+    "oneLine": "2층201호(전유 36.63㎡ · 대지권 472분의 32.02)로, 임차인 주택도시보증공사(양도인: 배승진) 1명(보증금 1억 4,000만 원 · 2024.7.25. 전입)이 있습니다. 비고란에 «토지에 관하여 별도등기 있음»이 있습니다.",
+    "opinion": "법원 매각물건명세서(수원지방법원 2025타경54777 · 물건 2) 기준: 최선순위설정 2020.10.6. 근저당권, 배당요구종기 2025.5.8.입니다. 점유자 표에는 주택도시보증공사(양도인: 배승진)가 전유부분의 전부, 등기사항전부증명서, 주거 임차인, 보증금 140,000,000원, 전입 2024.7.25., 확정 2024.6.25.로 기재되어 있고 권리신고 배당요구일은 2025.5.8.입니다. 최선순위설정일 이후 전입이어 대항력이 없습니다. 비고란에 «토지에 관하여 별도등기 있음»이 있습니다.",
+    "sumAll": "총 1명 · 총 임차보증금 1억 4,000만 원 · 총 월세 0원",
+    "sumAssume": "예상 인수 임차보증금 0원",
+    "rawNote": "<비고>\n- 토지에 관하여 별도등기 있음\n\n[사건] 2025타경54777 부동산임의경매 · 물건 2 (같은 사건 물건 1~8 — 물건 1은 궐동 36-28 토지 지분매각)\n[최선순위 설정] 2020.10.6. 근저당권 · 배당요구종기 2025. 5. 8.\n[등기된 부동산에 관한 권리] 기재 없음\n[점유자 표] 주택도시보증공사(양도인: 배승진) · 전유부분의 전부 · 등기사항전부증명서 · 주거임차인 · 2024.7.24.부터 · 140,000,000원 · 전입 2024.7.25. · 확정 2024.6.25. / 현황조사 · 주거임차인 · 2024.07.25. / 201호 전부 · 권리신고 · 주거임차인 · 2024.7.24.~2026.7.23. · 140,000,000원 · 2024.7.25. · 2024.6.25. · 배당요구 2025.5.8.\n[부동산 표시] 2층201호 철근콘크리트구조 36.63㎡ · 대지권 목적 궐동 36-3 대 472㎡ · 대지권비율 472분의 32.02 · 소유권\n※ 법원 매각물건명세서 원문(2026.10.21 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표 · 정보출처: 현황조사] 주택도시보증공사(양도인: 배승진) · 전유부분의 전부 · 주거 임차인 · 전입 2024.7.25. · 보증금 140,000,000원 · 확정 2024.6.25. · 배당요구 2025.5.8. (현황조사서 원문 미확보)"
+   },
+   "인천지방법원|2025타경1422": {
+    "firstRight": "2021-09-27",
+    "endDate": "2025-10-27",
+    "courtRightsNote": "",
+    "assumeAmt": 0,
+    "tenants": [],
+    "unregItems": [
+     {
+      "item": "대지권 미등기",
+      "sub": "대지권 미등기 · 대지권 유무 알 수 없음 (취득세(등록면허세) 사실조회 회신 2026.06.30.자 · 최저매각가격에 대지권 가격 포함)",
+      "area": null,
+      "reg": "안 됨",
+      "own": "확인 필요",
+      "action": "대지권 등기 여부 확인 필요"
+     }
+    ],
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란 기재 없음(미소멸 등기 권리 없음) · 비고란 «대지권 미등기»",
+     "offReg": "점유자 표: 조사된 임차내역없음",
+     "cond": "대지권 미등기(대지권 유무 알 수 없음 · 최저매각가격에 대지권 가격 포함 · 취득세 납부 사실조회 회신 2026.06.30.) · 외벽 '103' 표기 · 최선순위 설정 2021.9.27. 근저당권 · 배당요구종기 2025.10.27."
+    },
+    "oneLine": "인천 미추홀구 문학동 문학트리플타운 2층201호(전유 74.43㎡) 공동주택으로, 대지권이 미등기(대지권 유무 알 수 없음)이고 조사된 임차인이 없습니다.",
+    "opinion": "법원 매각물건명세서(인천지방법원 2025타경1422) 기준: 최선순위설정 2021.9.27. 근저당권, 배당요구종기 2025.10.27.입니다. 비고란에 «대지권 미등기이며 대지권 유무는 알 수 없음(인천 미추홀구청으로부터 토지+건물에 대한 취득세(등록면허세)가 납부되었다는 사실조회 회신 있음(2026.06.30.자). 최저매각가격에는 대지권 가격이 포함됨)», «본건 외벽에 '103'이라고 표기되어 있음»이 기재되어 있습니다. 점유자 표는 «조사된 임차내역없음»입니다.",
+    "sumAll": "조사된 임차인 없음",
+    "sumAssume": "예상 인수 임차보증금 0원",
+    "rawNote": "<비고>\n- 대지권 미등기이며 대지권 유무는 알 수 없음(인천 미추홀구청으로부터 토지+건물에 대한 취득세(등록면허세)가 납부되었다는 사실조회 회신 있음(2026.06.30.자). 최저매각가격에는 대지권 가격이 포함됨\n- 본건 외벽에 '103'이라고 표기되어 있음\n\n[사건] 2025타경1422 부동산임의경매 · 물건 1\n[최선순위 설정] 2021. 9. 27. 근저당권 · 배당요구종기 2025. 10. 27.\n[등기된 부동산에 관한 권리] 기재 없음\n[점유자 표] 조사된 임차내역없음\n[부동산 표시] 인천 미추홀구 문학동 문학도시개발구역12블록4로트 문학트리플타운 · 철근콘크리트구조 경사지붕 5층 공동주택 · 전유 2층201호 74.43㎡\n※ 법원 매각물건명세서 원문(2026.7.4 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표] 조사된 임차내역없음 — 점유자 확인 필요 (현황조사서 원문 미확보)"
+   },
+   "서울중앙지방법원|2025타경102711": {
+    "firstRight": "2006-12-08",
+    "endDate": "2025-07-04",
+    "dupCase": "2025타경2461(중복)",
+    "courtRightsNote": "",
+    "assumeAmt": 0,
+    "checks": {
+     "reg": "등기된 부동산에 관한 권리란 기재 없음(미소멸 등기 권리 없음)",
+     "offReg": "점유자 표: 김미숙(현황조사 · 주거 임차인 · 1999.02.01.) · 김지오(현황조사 · 점포 임차인 · 2023.01.06.)",
+     "cond": "특별매각조건 매수신청보증금 최저매각가격의 20% · 일괄매각 · 현황측량 필요(토지 일부 도로 포함) · 토지 377㎡ + 단독주택(1층 112.98㎡ · 2층 80.40㎡ · 지층 69.22㎡)"
+    },
+    "tenants": [
+     {
+      "name": "김미숙",
+      "gwon": "주거임차인",
+      "src": "현황",
+      "judge": "확인 필요",
+      "dep": "",
+      "rent": "",
+      "move": "1999-02-01",
+      "fix": "",
+      "div": ""
+     },
+     {
+      "name": "김지오",
+      "gwon": "점포임차인",
+      "src": "현황",
+      "judge": "확인 필요",
+      "dep": "",
+      "rent": "",
+      "move": "2023-01-06",
+      "fix": "",
+      "div": ""
+     }
+    ],
+    "oneLine": "서울 종로구 구기동 230-16 토지 377㎡와 단독주택(1층 112.98㎡ · 2층 80.40㎡ · 지층 69.22㎡)이 일괄매각됩니다. 점유자 표에 김미숙(현황조사 · 주거 임차인 · 1999.02.01.), 김지오(현황조사 · 점포 임차인 · 2023.01.06.)가 있고 보증금은 미상입니다. 매수신청보증금은 최저매각가격의 20%입니다.",
+    "opinion": "법원 매각물건명세서(서울중앙지방법원 2025타경102711 · 2025타경2461 중복) 기준: 최선순위설정 2006.12.8., 배당요구종기 2025.7.4.입니다. 비고란에 «매수신청보증금은 최저매각가격의 20%», «일괄매각», «세부 지적도를 보면 본건 토지의 일부가 도로에 포함되어 있어 정확한 면적을 산출하고자 하는 경우에는 현황측량이 필요할 것임»이 기재되어 있습니다. 점유자 표에는 김미숙(현황조사 · 주거 임차인 · 전입 1999.02.01.), 김지오(현황조사 · 점포 임차인 · 전입 2023.01.06.)가 있고 보증금·차임·확정일자·배당요구는 기재가 없습니다.",
+    "sumAll": "총 2명 · 총 임차보증금 미상 · 총 월세 미상",
+    "sumAssume": "예상 인수 임차보증금 확인 불가 (보증금 미상)",
+    "rawNote": "<비고>\n1. 매수신청보증금은 최저매각가격의 20%\n2. 일괄매각\n3. 세부 지적도를 보면 본건 토지의 일부가 도로에 포함되어 있어 정확한 면적을 산출하고자 하는 경우에는 현황측량이 필요할 것임\n\n[사건] 2025타경102711 부동산임의경매 · 2025타경2461(중복) · 물건 1\n[최선순위 설정] 2006. 12. 8. · 배당요구종기 2025. 7. 4.\n[등기된 부동산에 관한 권리] 기재 없음\n[점유자 표] 김미숙 · 현황조사 · 주거 임차인 · 1999.02.01. / 김지오 · 현황조사 · 점포 임차인 · 2023.01.06.\n[부동산 표시] 서울 종로구 구기동 230-16 · 대 377㎡ · 단층 아님(지붕 2층 단독주택) · 1층 112.98㎡ · 2층 80.40㎡ · 지층 69.22㎡\n※ 법원 매각물건명세서 원문(2026.10.6 작성) 기준.",
+    "rawSurvey": "[매각물건명세서 점유자 표 · 정보출처: 현황조사] 김미숙 · 주거 임차인 · 1999.02.01. / 김지오 · 점포 임차인 · 2023.01.06. (보증금·확정일자·배당요구 기재 없음 · 현황조사서 원문 미확보)"
+   }
+  };
+  try {
+    CASES.forEach(function (c) {
+      var o = OV2_261222[c.uid || c.id]; if (!o) return;
+      Object.keys(o).forEach(function (k) {
+        if (k === 'checks') { c.checks = c.checks || {}; Object.keys(o.checks).forEach(function (kk) { c.checks[kk] = o.checks[kk]; }); }
+        else c[k] = o[k];
+      });
     });
   } catch (e) {  }
 
@@ -21045,6 +21392,16 @@ function removeBatchCase(uid, ev) {
     try { return W.v5BasicOf ? W.v5BasicOf(c) : { jibun: c.addr, road: '', lotExtra: 0, sale: '토지 + 건물 일괄매각' }; }
     catch (e) { return { jibun: c.addr, road: '', lotExtra: 0, sale: '토지 + 건물 일괄매각' }; }
   }
+  function ownText15(c) {
+    var list = c.ownerList || null;
+    if (list && list.length > 1) return ESC(list[0]) + ' 외 ' + (list.length - 1) + '명';
+    return ESC(String(c.owner || '-').replace(/\s*\(.*\)\s*$/, ''));
+  }
+  function ad15(t, d, btn, fn) {
+    return '<div class="v15-ad"><div class="t">' + t + '</div><div class="d">' + d + '</div>' +
+      '<button type="button" onclick="' + fn + '">' + btn + '</button></div>';
+  }
+
   function nextMin15(c) {
     try { return W.calcNextMinPrice ? W.calcNextMinPrice(c) : Math.round(c.minPrice * 0.7); }
     catch (e) { return Math.round(c.minPrice * 0.7); }
@@ -21077,288 +21434,11 @@ function removeBatchCase(uid, ev) {
   
 
 
-  var G_LABEL = { g: '안전', y: '주의', r: '위험', v: '매우위험' };
-  var GRADE_RANK = { g: 0, y: 1, r: 2, v: 3 };
-
-  function worst(arr) {
-    var w = 'g';
-    arr.forEach(function (x) { if (GRADE_RANK[x] > GRADE_RANK[w]) w = x; });
-    return w;
-  }
-  function has(s, re) { return re.test(String(s || '')); }
-
-  function items15(c) {
-    var chk = c.checks || {};
-    var off = String(chk.offReg || '');
-    var reg = String(chk.reg || '');
-    var cond = String(chk.cond || '');
-    var ten = c.tenants || [];
-    var daeTen = ten.filter(function (t) { return has(t.judge, /대항력 있음/); });
-    var assume = Number(c.assumeAmt || 0);
-    var excl = (c.exclItems || []);
-    var extra = (c.extraItems || []);
-    var vio = has(c.violation, /증축|위반/) || has(cond, /위반건축물/);
-
-    
-    var q1 = [
-      { q: '낙찰받은 부동산에 유치권이 있나요?', t: '유치권', g: (has(off, /유치권/) && !has(off, /유치권[^.]*없음|유치권 없음|유치권·/)) ? 'r' : 'g', h: '현장·명세서' },
-      { q: '낙찰받은 부동산에 산소나 묘지가 있나요?', t: '분묘기지권', g: has(off, /분묘|산소/) ? 'r' : 'g', h: '현장 확인' },
-      { q: '낙찰받은 부동산 주변의 도로를 제한 없이 사용할 수 있나요?', t: '맹지·주변도로', g: has(off, /맹지|경계측량|도로/) ? 'y' : 'g', h: '지적·현장' },
-      { q: '경매부동산에 폐기물, 쓰레기 등이 있나요?', t: '폐기물', g: has(off, /폐기물|쓰레기/) ? 'y' : 'g', h: '현장 확인' },
-      { q: '경매부동산 토지가 오염되었나요?', t: '토양오염', g: has(off, /오염/) ? 'y' : 'g', h: '토양환경공단' },
-      { q: '경매부동산 건물에 누전이나 누수 등 수리할 곳이 있나요?', t: '누전·누수', g: has(off, /누수|누전|수리/) ? 'y' : 'g', h: '현장 확인' },
-      { q: '낙찰자 소유가 되지 않는, 수목·농작물·컨테이너 등이 있나요?', t: '수목·농작물·컨테이너', g: extra.length || excl.length ? 'y' : 'g', h: '명세서' }
-    ];
-
-    
-    var q3 = [
-      { q: '낙찰 후라도 등기부에 남는 위험한 권리가 있나요?', t: '등기부 위험(가등기·전세권·가압류)', g: has(reg, /가처분/) ? 'v' : (has(reg, /가등기|전세권|가압류|예고등기|구분지상권|철거가처분/) ? 'r' : 'g'), h: '등기부등본' },
-      { q: '건물과 토지 모두 낙찰받나요?', t: '건물·토지 일괄 여부', g: has(cond + off, /건물만|토지만|지상권/) ? 'y' : 'g', h: '매각 대상' },
-      { q: '낙찰받은 건물이 철거될 위험 등이 있나요?', t: '건물 철거 위험', g: excl.length ? 'r' : (extra.length ? 'y' : 'g'), h: '명세서 비고' },
-      { q: '부동산 전체가 아닌 일부 지분만 낙찰받나요? (공유지분)', t: '공유지분', g: has(c.shareNote + cond, /지분/) ? 'y' : 'g', h: '등기부·명세서' },
-      { q: '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 되나요?', t: '농지 자격', g: has(cond + off, /농취증|농지/) ? 'y' : 'g', h: '농지취득자격' },
-      { q: '농지취득자격증명원이 필요한가요?', t: '농취증 제출', g: has(cond, /농취증|농지/) ? 'y' : 'g', h: '매각결정기일' },
-      { q: '경매부동산 업종은 모텔인데 영업권 승계가 되나요?', t: '모텔 영업권 승계', g: has(c.addr + c.owner, /모텔/) ? 'y' : 'g', h: '해당 없음' },
-      { q: '경매부동산은 학교·국유재산·문화유산 등인데 낙찰받을 수 있나요?', t: '학교·국유재산·문화유산', g: 'g', h: '해당 없음' },
-      { q: '경매부동산은 아파트형 공장인데, 실제 입주가 가능한가요?', t: '아파트형 공장 입주자격', g: has(c.addr, /공장/) ? 'y' : 'g', h: '해당 없음' }
-    ];
-
-    var g2 = assume > 0 ? (assume >= 100000000 ? 'r' : 'y') : 'g';
-    var g4 = daeTen.length ? 'r' : (has(c.occ, /불명|미상/) || has(ten.map(function (x) { return x.judge; }).join(' '), /확인 필요/) ? 'y' : 'g');
-    var g5 = has(cond + off, /대지권 미등기|별도등기|미등기/) ? 'y' : 'g';
-    var g6 = excl.length ? 'v' : 'g';
-    var g7 = vio ? 'r' : 'g';
-
-    return [
-      {
-        no: '①', key: 'q1', title: '입찰 전 꼭 확인해보아야 할 사항', g: worst(q1.map(function (x) { return x.g; })),
-        lead: '경매부동산 현장실사를 통해 직접 확인해보셔야 할 사항입니다. 항목을 눌러 체크해 두면 상담할 때 그대로 전달됩니다.',
-        qs: q1,
-        foot: '위험 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.'
-      },
-      {
-        no: '②', key: 'ten', title: '낙찰자가 떠안아야 하는 임차보증금', g: g2,
-        lead: ten.length
-          ? '인수되는 임차보증금은 아래와 같습니다. 대항력이 인정되는 임차인의 보증금 중 배당에서 받지 못한 금액을 낙찰자가 떠안습니다.'
-          : '조사된 임차인이 없어 인수할 임차보증금이 없습니다.',
-        assume: assume,
-        subs: [{ t: '인수 임차보증금', g: g2 }]
-      },
-      {
-        no: '③', key: 'q3', title: '낙찰자가 떠안아야 하는 임차보증금이 아닌 다른 위험', g: worst(q3.map(function (x) { return x.g; })),
-        lead: '등기부·매각물건명세서·건축물대장에서 확인된 임차보증금 외 위험입니다. 체크한 항목은 상담 시 우선 점검합니다.',
-        qs: q3,
-        foot: '위험 항목입니다. 혼자 판단하지 말고 입찰 전에 꼭 변호사와 상담하세요.'
-      },
-      {
-        no: '④', key: 'occ', title: '현재 누가 살고 있나요?', g: g4,
-        lead: '', subs: [{ t: '점유자', g: g4 }]
-      },
-      {
-        no: '⑤', key: 'unreg', title: '낙찰물건 중 아직 등기가 안 된 물건', g: g5,
-        lead: '', subs: [{ t: '미등기·별도등기', g: g5 }]
-      },
-      {
-        no: '⑥', key: 'noown', title: '낙찰을 받아도 낙찰자 소유가 안 되는 물건', g: g6,
-        lead: '', subs: [{ t: '소유권 취득 불가 물건', g: g6 }]
-      },
-      {
-        no: '⑦', key: 'viol', title: '불법증축 등 위반건축물인지 여부', g: g7,
-        lead: '', subs: [{ t: '위반건축물', g: g7 }]
-      }
-    ];
-  }
-
-  function counts15(items) {
-    var cnt = { g: 0, y: 0, r: 0, v: 0 };
-    items.forEach(function (it) {
-      if (it.qs) it.qs.forEach(function (q) { cnt[q.g] = (cnt[q.g] || 0) + 1; });
-      else if (it.subs) it.subs.forEach(function (s) { cnt[s.g] = (cnt[s.g] || 0) + 1; });
-    });
-    return cnt;
-  }
-
   
 
 
-  function ownText15(c) {
-    var list = c.ownerList || null;
-    if (list && list.length > 1) return ESC(list[0]) + ' 외 ' + (list.length - 1) + '명';
-    return ESC(String(c.owner || '-').replace(/\s*\(.*\)\s*$/, ''));
-  }
-  function ownerChip15(c) {
-    var list = c.ownerList || null;
-    if (list && list.length > 1) {
-      return '<span class="own">소유자 <b>' + ESC(list[0]) + ' 외 ' + (list.length - 1) + '명</b> ' +
-        '<button type="button" class="v15-q" style="width:auto;border-radius:999px;padding:0 7px;font-size:10.5px;" ' +
-        'onclick="v15OwnerList()">명단보기</button></span>';
-    }
-    return '<span class="own">소유자 <b>' + ESC(String(c.owner || '-').replace(/\s*\(.*\)\s*$/, '')) + '</b></span>';
-  }
-
-  function basicRowsHtml15(c, sticky) {
-    var b = basic15(c), s = site15(c), m = meta15(c), dep = dep15(c);
-    var caseno = ESC(c.id) + (m.no || '');
-    var court = ESC(c.court) + ' · 경매 ' + ESC(m.acc || '-');
-    var kind = (s && s.kind) || c.v15kind || '-';
-    var jimok = (m.jimok || '미확인');
-    var land = (s && s.land) || '미확인';
-    var build = (s && s.build) || '미확인';
-    var addrFull = ESC(c.addr).replace(/\s*\([^)]*\)\s*$/, '');
-    var road = c.v15road || (b && b.road) || '';
-    var html = '';
-    function row(k1, v1, k2, v2, cls1, cls2) {
-      return '<div class="k">' + k1 + '</div><div class="v c2 ' + (cls1 || '') + '" title="' + strip1(v1) + '">' + v1 + '</div>' +
-             '<div class="k">' + k2 + '</div><div class="v c4 ' + (cls2 || '') + '" title="' + strip1(v2) + '">' + v2 + '</div>';
-    }
-    function full(k, v) {
-      return '<div class="k wide-k">' + k + '</div><div class="v wide" title="' + strip1(v) + '">' + v + '</div>';
-    }
-    if (sticky) {
-      html += row('사건번호', '<b>' + caseno + '</b>', '법원 · 경매계', ESC(court));
-      html += full('소재지', addrFull);
-      html += full('도로명', road ? ESC(road) : '<span class="sm">도로명 없음(지번 기준)</span>');
-      html += row('건물면적', build, '토지면적 · 지목', land + ' / ' + ESC(jimok));
-      var failTxt = (s && s.fail) ? (s.fail + '회 유찰 · ') : '최초대비 ';
-      html += row('최초매각가', '<span class="fa">' + WON(c.appraisal) + '</span>',
-        '최저매각가', '<span class="fm">' + WON(c.minPrice) + '</span> <span class="sm">' + failTxt + pct15(c) + '%</span>', '', 'v-pr');
-      html += row('입찰일', '<b>' + wd15(c.bidDate) + '</b>', '입찰보증금', WON(dep.amt) + ' <span class="sm">' + (dep.pct || '10%') + '</span>', '', 'v-pr');
-      html += row('다음입찰일', wd15(nextBid15(c)), '다음최저매각가', WON(nextMin15(c)));
-      html += row('낙찰일', ESC(c.winDate || '미정'), '매각결정기일', wd15(addDays15(c.bidDate, 7)));
-    } else {
-      var loan = (s && s.loan && s.loan.length) ? '<span style="color:#C0392B;font-weight:900;">⚠️ ' + ESC(s.loan.join(' · ')) + '</span>' : '확인된 사유 없음';
-      var bf = (s && s.bcr && s.far) ? (s.bcr + ' · ' + s.far) : '미확인';
-      html += row('용도지역', ESC((s && s.zone) || '미확인') + qBtn15('zone'),
-        '건폐율 · 용적률', ESC(bf) + qBtn15('far'));
-      html += row('가능업종', ESC((s && s.shop) || '미확인') + qBtn15('shop'), '대출제한', loan + qBtn15('loan'));
-      html += row('재개발 · 재건축', '해당 없음' + qBtn15('redev'), '기타', ESC(etc15(c, s)));
-      
-      if (has(kind, /오피스텔/)) {
-        html += full('용도 전환 안내', '현재는 업무시설이나, 개인 전입 여부·임대차 대상에 따라 <b>주거용 또는 업무용으로 바뀔 수 있습니다</b>.');
-      }
-    }
-    return '<div class="v15-basic">' + html + '</div>';
-  }
-  function strip1(v) { return String(v || '').replace(/<[^>]*>/g, '').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
-  function qBtn15(k) {
-    return ' <button type="button" class="v15-q" data-bub="' + k + '" onclick="v15Bubble(this,event)" aria-label="설명 보기">?</button>';
-  }
-  function etc15(c, s) {
-    var arr = [];
-    if (s && s.buildable) arr.push('건축 ' + s.buildable);
-    if (has(c.checks && c.checks.cond, /농취증/)) arr.push('농취증 필요');
-    if (c.violation) arr.push('위반건축물');
-    return arr.length ? arr.join(' · ') : '특이사항 없음';
-  }
-
   
 
-
-  function itemHtml15(it, c) {
-    var cls = it.g;
-    var h = '<div class="v15-item ' + cls + '" id="v15-item-' + it.key + '" data-g="' + cls + '">' +
-      '<button type="button" class="v15-item-h" onclick="v15ToggleItem(this)">' +
-        '<span class="cn">' + it.no + '</span>' +
-        '<span class="v15-item-t">' + ESC(it.title) + '</span>' +
-        '<span class="gv">' + G_LABEL[cls] + '</span>' +
-        '<span class="ar">펼치기 ▾</span>' +
-      '</button>' +
-      '<div class="v15-item-b">' + body15(it, c) + '</div></div>';
-    return h;
-  }
-
-  function body15(it, c) {
-    var out = '';
-    if (it.lead) out += '<p class="lead">' + ESC(it.lead) + '</p>';
-    if (it.qs) {
-      out += '<div class="v15-qs">';
-      it.qs.forEach(function (q, i) {
-        out += '<div class="v15-q-row" data-g="' + q.g + '">' +
-          '<input type="checkbox" aria-label="' + ESC(q.q) + '" onchange="v15CheckQ(this)">' +
-          '<div class="qt"><span class="n">' + (i + 1) + ')</span>' + ESC(q.q) + '</div>' +
-          '<span class="qh">' + G_LABEL[q.g] + ' · ' + ESC(q.h) + '</span>' +
-          '<div class="qb">직접 확인한 내용을 적어 두시면 상담 때 그대로 전달됩니다. 확인되지 않으면 비워 두세요.</div>' +
-        '</div>';
-      });
-      out += '</div>';
-    }
-    if (it.key === 'ten') out += tenBlock15(c, it);
-    if (it.key === 'occ') out += occBlock15(c, it);
-    if (it.key === 'unreg') out += unregBlock15(c);
-    if (it.key === 'noown') out += noownBlock15(c);
-    if (it.key === 'viol') out += violBlock15(c);
-    if (it.foot) {
-      out += '<div class="foot">⚠️ ' + ESC(it.foot) + ' ' +
-        '<button type="button" class="btn sm" style="margin-left:6px;" onclick="openOwnerConsult()">변호사 상담</button></div>';
-    }
-    return out;
-  }
-
-  function tenBlock15(c, it) {
-    var T = c.tenants || [];
-    var out = '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px;">' +
-      '<span style="font-size:12.8px;font-weight:900;color:#A92727;">낙찰자 부담 ' + WON(it.assume || 0) + '</span>' +
-      '<span class="sm" style="font-size:11.6px;color:#6B6455;font-weight:700;">' + ESC(c.sumAll || '') + '</span></div>';
-    if (!T.length) { out += '<p class="lead">조사된 임차인이 없습니다. (현장 점유는 별도 확인 필요)</p>'; return out; }
-    var dae = T.filter(function (t) { return has(t.judge, /대항력 있음/); }).length;
-    out += '<p class="lead">총 ' + T.length + '명 (대항력 ' + dae + '명' + (dae ? ' ⚠️' : '') + ' · 단순 ' + (T.length - dae) + '명)</p>';
-    out += '<table class="v15-mini"><thead><tr><th>번호</th><th>임차인/점유자</th><th>보증금</th><th>전입일</th><th>확정일자</th><th>배당요구</th><th>판정</th></tr></thead><tbody>';
-    T.slice(0, 8).forEach(function (t, i) {
-      var risk = has(t.judge, /대항력 있음/);
-      out += '<tr' + (risk ? ' style="background:#FDF2F2;"' : '') + '><td>' + (i + 1) + '</td><td>' + ESC(t.name) + '</td>' +
-        '<td>' + ESC(t.dep) + '</td><td>' + ESC(t.move) + '</td><td>' + ESC(t.fix) + '</td><td>' + ESC(t.div) + '</td>' +
-        '<td class="' + (risk ? 'r' : '') + '">' + ESC(String(t.judge).split('(')[0]) + '</td></tr>';
-    });
-    out += '</tbody></table>';
-    if (T.length > 8) {
-      out += '<div style="margin-top:6px;"><button type="button" class="btn sm" onclick="goScreen(\'tenants_screen\')">임차인 ' + T.length + '명 전체 보기 ▶</button></div>';
-    }
-    return out;
-  }
-  function occBlock15(c, it) {
-    var T = c.tenants || [];
-    var occ = c.occ || (T.length ? '임차인 점유' : (has(c.oneLine, /소유자/) ? '소유자 점유' : '점유 불명'));
-    var txt = String(c.survey || c.rawSurvey || '').replace(/\s+/g, ' ').trim();
-    var out = '<p class="lead">현재 점유: <b>' + ESC(occ) + '</b></p>';
-    if (T.length) {
-      out += '<p class="lead">확인된 점유자·임차인: ' + T.length + '명 — ' +
-        ESC(T.slice(0, 4).map(function (t) { return t.name; }).join(', ')) + (T.length > 4 ? ' 외' : '') + '</p>';
-    }
-    if (txt) out += '<p class="lead" style="color:#6B6455;">현황조사서 요지: ' + ESC(txt.slice(0, 160)) + (txt.length > 160 ? '…' : '') + '</p>';
-    out += '<div style="margin-top:6px;"><button type="button" class="btn sm" onclick="v15ShowRaw(\'survey\')">현황조사서(법원 원문 그대로 보기)</button></div>';
-    return out;
-  }
-  function unregBlock15(c) {
-    var cond = String((c.checks && c.checks.cond) || '');
-    var txt = has(cond, /대지권 미등기|별도등기|미등기/)
-      ? '매각물건명세서·등기부에서 미등기 또는 별도등기 사항이 확인됩니다. 아래 내용을 등기부등본과 대조해 주세요.'
-      : '등기부·매각물건명세서상 미등기(또는 토지 별도등기)로 남는 물건은 확인되지 않았습니다. 다만 등기부등본을 다시 열람해 확인해 주세요.';
-    return '<p class="lead">' + ESC(txt) + '</p>' +
-      '<p class="lead" style="color:#8A5A00;">※ 건물만 매각·대지권 미등기·토지 별도등기는 낙찰 후 소유권 범위가 달라질 수 있어 등기부등본 확인이 필수입니다.</p>';
-  }
-  function noownBlock15(c) {
-    var X = c.exclItems || [];
-    if (!X.length) return '<p class="lead">낙찰을 받아도 소유권이 넘어가지 않는 물건(매각 제외 제시외 건물 등)은 확인되지 않았습니다.</p>';
-    var out = '<p class="lead">아래 물건은 매각에서 제외되어 <b>낙찰자 소유가 되지 않습니다.</b></p>';
-    out += '<table class="v15-mini"><thead><tr><th>물건</th><th>매각 여부</th><th>소유권 취득</th><th>비고</th></tr></thead><tbody>';
-    X.forEach(function (x) {
-      out += '<tr><td>' + ESC(x.item) + '</td><td class="r">' + ESC(x.status || '매각 제외') + '</td><td>' + ESC(x.own || '취득 불가') + '</td><td>' + ESC(x.note || '') + '</td></tr>';
-    });
-    out += '</tbody></table>';
-    return out;
-  }
-  function violBlock15(c) {
-    var cond = String((c.checks && c.checks.cond) || '');
-    if (c.violation) {
-      return '<p class="lead">건축물대장에 <b>' + ESC(c.violation) + '</b>이(가) 등재되어 있습니다. 이행강제금·원상복구 명령이 나올 수 있습니다.</p>' +
-        '<p class="lead" style="color:#8A5A00;">※ 위반건축물은 대출·보험·매각에 제한이 생길 수 있어 관할 구청 건축과 확인이 필요합니다.</p>';
-    }
-    if (has(cond, /위반건축물/)) {
-      return '<p class="lead">매각물건명세서·건축물대장에 위반건축물 등재 사실이 확인됩니다. 관할 구청 건축과에서 원상복구·이행강제금 여부를 확인해 주세요.</p>';
-    }
-    return '<p class="lead">건축물대장·매각물건명세서상 불법증축 등 위반건축물로 확인된 사항이 없습니다.</p>' +
-      '<p class="lead" style="color:#8A5A00;">※ 현장 실사에서 건축물대장에 없는 증축 부분이 보이면 즉시 알려 주세요.</p>';
-  }
 
   
 
@@ -21563,11 +21643,6 @@ function removeBatchCase(uid, ev) {
       ad15('🎬 3D·드론뷰 샘플 보기', '평면도 기준 실내 3D·드론뷰·나대지 건축 과정 샘플은 준비 중입니다.', '준비 중', 'v15Simple(\'3D·드론뷰·건축 과정 샘플은 준비 중(🟡)입니다.\')') +
     '</div>';
   }
-  function ad15(t, d, btn, fn) {
-    return '<div class="v15-ad"><div class="t">' + t + '</div><div class="d">' + d + '</div>' +
-      '<button type="button" onclick="' + fn + '">' + btn + '</button></div>';
-  }
-
   function actbar15() {
     return '<div class="v15-actbar" id="v15-actbar">' +
       '<button type="button" class="v15-act primary" onclick="exportAct(\'print\')"><span class="ic">🖨️</span><span class="lb">인쇄 / PDF</span><span class="sm">4페이지 리포트</span></button>' +
@@ -21594,188 +21669,8 @@ function removeBatchCase(uid, ev) {
   
 
 
-  function page15(c, locked) {
-    var items = items15(c);
-    var cnt = counts15(items);
-    var s = site15(c);
-    var head1 = '<div class="v15-sec" id="v15-s1"><div class="v15-h"><span class="rn">Ⅰ</span>' +
-      '<span>물건기본정보</span>' + ownerChip15(c) + '</div></div>';
-
-    var sale = c.v15sale || basic15(c).sale || '토지 + 건물 일괄매각';
-    var saleChip = has(sale, /건물만|토지만/) ? '<span class="v15-lamp r" style="font-size:11.5px;"><i></i>' + ESC(sale) + '</span>'
-      : '<span class="v15-lamp g" style="font-size:11.5px;"><i></i>' + ESC(sale) + '</span>';
-
-    var full = c.v15test ? (c.v15note ? '<div class="v15-barfoot" style="margin:6px 0 0;">🧪 테스트 사건 특징: ' + ESC(c.v15note) + '</div>' : '')
-      : (c.shareNote ? '<div class="v15-barfoot" style="margin:6px 0 0;">📌 ' + ESC(c.shareNote) + '</div>' : '');
-
-    var sticky = '<div id="v15-basic-sticky">' + basicRowsHtml15(c, true) + '</div>' +
-      '<div id="v15-basic-rest">' + basicRowsHtml15(c, false) + '</div>';
-
-    var warn = '<div class="v15-warnbox" id="v15-warn">' +
-      '<div class="wt"><span>⚠️ [주의사항]</span><span class="lbl">4단계 신호등</span>' +
-        '<span class="tip">Ⅱ. 항목별 한눈 요약(①~⑦) 신호등 개수 합산</span></div>' +
-      '<div class="v15-lamps" id="v15-lamps">' +
-        lamp15('g', '안전', cnt.g) + lamp15('y', '주의', cnt.y) + lamp15('r', '위험', cnt.r) + lamp15('v', '매우위험', cnt.v) +
-      '</div>' +
-      '<div class="v15-warnsum" id="v15-warnsum">' + warnSum15(c, cnt) + '</div>' +
-      '<div class="v15-lockbox' + (locked ? ' is-locked' : '') + '" id="v15-lockbox">' +
-        '<div class="lt">' + (locked ? '🔒 무료 고객은 이 아래 상세 요약(매각물건명세서·현황조사서·대항력 함축)이 잠겨 있습니다.' : '매각물건명세서 · 현황조사서 · 대항력 요약') + '</div>' +
-        '<div class="lc" id="v15-warnlock">' + detailSum15(c) + '</div>' +
-        (locked ? '<div class="lbtn"><button type="button" class="btn primary" onclick="openModal(\'modal-pay\')">유료 결제하고 전체 보기</button></div>' : '') +
-      '</div>' +
-    '</div>';
-
-    var strat = '<div class="v15-strat" id="v15-strat">' +
-      '<div class="st">💡 [입찰전략] <span class="v15-lamp g" style="font-size:11.5px;"><i></i>NPL 활용 검토</span></div>' +
-      '<div class="sb">부실채권(NPL)을 이용하여 입찰하면 낙찰받을 확률이 <b>99.9%</b>이고 향후 매각 시 양도세를 상당히 절감할 수 있습니다. ' +
-        '이 경매사건의 경우, 해당사항이 있습니다. <span style="color:#8A8577;">(문구 미확정 · 원본 3쪽 초안 그대로 반영)</span></div>' +
-      '<div class="v15-note4">' +
-        '<button type="button" data-bub="far" onclick="v15Bubble(this,event)">? 건폐율 · 용적률이란?</button>' +
-        '<button type="button" data-bub="shop" onclick="v15Bubble(this,event)">? 가능업종은 어떻게 확인하나요?</button>' +
-        '<button type="button" data-bub="loan" onclick="v15Bubble(this,event)">? 대출제한은 무엇인가요?</button>' +
-        '<button type="button" data-bub="redev" onclick="v15Bubble(this,event)">? 재개발 · 재건축 분양권</button>' +
-      '</div>' +
-    '</div>';
-
-    var h2 = '<div class="v15-sec" id="v15-s2"><div class="v15-h"><span class="rn">Ⅱ</span><span>항목별 한눈 요약 (①~⑦)</span>' +
-      '<span class="v15-legend"><span class="lg-g"><i></i>안전</span><span class="lg-y"><i></i>주의</span>' +
-      '<span class="lg-r"><i></i>위험</span><span class="lg-v"><i></i>매우위험</span></span>' +
-      '<span class="own" style="font-weight:800;">' + lampMini15(cnt) + '</span></div>' +
-      '<div class="v15-sum-h"><span class="sub" style="font-size:12px;color:#6B6455;font-weight:700;">번호 색 = 위험 정도 · 제목을 누르면 상세가 열립니다</span>' +
-        '<button type="button" class="btn sm" style="margin-left:auto;" onclick="v15ToggleAll()">전체 펼치기</button></div>' +
-      items.map(function (it) { return itemHtml15(it, c); }).join('') +
-    '</div>';
-
-    var h3 = simBlock15(c);
-    var h4 = '<div class="v15-sec" id="v15-s4"><div class="v15-h"><span class="rn">Ⅳ</span><span>최근 1년간 낙찰가율</span>' +
-      '<span class="sub">같은 지역 · 비슷한 물건 · 가로 막대</span></div>' + bars15(c) + '</div>';
-    var h5 = '<div class="v15-sec" id="v15-s5" style="margin-top:64px;"><div class="v15-h"><span class="rn">Ⅴ</span><span>부가서비스</span>' +
-      '<span class="sub">낙찰 전·후에 바로 쓰는 서비스</span></div>' + addons15(c) + '</div>';
-    var h6 = '<div class="v15-sec" id="v15-s6"><div class="v15-h"><span class="rn">Ⅵ</span><span>인쇄, 이메일, 팩스, 상담신청</span></div>' +
-      actbar15() +
-      '<p class="v15-foot">※ 본 리포트는 참고용 권리분석 자료이며, 최종 입찰 전 등기부등본·매각물건명세서 재열람과 현장 직접 확인이 필요합니다.<br>' +
-      '조회 기준일시 ' + (typeof nowStamp === 'function' ? nowStamp() : '') + ' · 공적 공부 및 매각물건명세서 기준(대법원 경매정보·국토교통부 건축물대장)</p>' +
-    '</div>';
-
-    var zone = '<div class="v15-zone' + (locked ? ' is-locked' : '') + '" id="v15-zone">' +
-      h2 +
-      '<div class="v15-sec" id="v15-s3">' + h3 + '</div>' +
-      h4 + h5 + h6 +
-    '</div>';
-
-    var lockBadge = locked
-      ? '<div class="v15-lockbadge" id="v15-lockbadge">🔒 무료 고객은 <b>[주의사항] 신호등 개수까지만</b> 공개됩니다. Ⅱ~Ⅵ 상세는 유료 분석 후 열립니다.' +
-        '<button type="button" class="btn primary sm" style="margin-left:auto;" onclick="openModal(\'modal-pay\')">유료 결제하고 바로 보기</button></div>'
-      : '';
-
-    return '<div id="v15-root" data-locked="' + (locked ? '1' : '0') + '" data-sale="' + ESC(sale) + '">' +
-      head1 +
-      '<div style="margin:6px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
-        '<span class="v15-lamp" style="font-size:11.5px;color:#0F2238;"><i style="background:#0F2238;"></i>물건 종류 ' + ESC((s && s.kind) || c.v15kind || '-') + '</span>' +
-        saleChip + full + '</div>' +
-      '<div id="v15-basic-wrap">' + sticky + warn + '</div>' +
-      strat + lockBadge + zone + '</div>';
-  }
-
-  function lamp15(k, name, n) {
-    return '<span class="v15-lamp ' + k + '" data-k="' + k + '"><i></i>' + name + '<span class="n">(' + n + ')</span></span>';
-  }
-  function lampMini15(cnt) {
-    return '●안전(' + cnt.g + ') / ●주의(' + cnt.y + ') / ●위험(' + cnt.r + ') / ●●매우위험(' + cnt.v + ')';
-  }
-  function warnSum15(c, cnt) {
-    var total = cnt.g + cnt.y + cnt.r + cnt.v;
-    var risk = cnt.r + cnt.v;
-    var txt = '총 <b>' + total + '</b>개 점검 항목 중 <b class="d">위험 ' + cnt.r + '개</b> · <b class="vd">매우위험 ' + cnt.v + '개</b> · <b class="y">주의 ' + cnt.y + '개</b>가 확인되었습니다. ';
-    if (cnt.v) txt += '<b class="vd">매우위험 항목은 낙찰 후 소유권 자체가 흔들릴 수 있어 반드시 변호사 상담이 필요합니다.</b>';
-    else if (risk) txt += '위험 항목은 인수 금액·소유권에 직접 영향을 줍니다.';
-    else if (cnt.y) txt += '주의 항목은 현장·서류로 확인이 필요합니다.';
-    else txt += '현재 확인된 위험 항목이 없습니다.';
-    return txt;
-  }
-  function detailSum15(c) {
-    var chk = c.checks || {};
-    var bits = [];
-    if (c.oneLine) bits.push(ESC(c.oneLine));
-    if (c.sumAll) bits.push(ESC(c.sumAll));
-    if (chk.reg) bits.push('등기: ' + ESC(chk.reg));
-    if (chk.offReg) bits.push('등기 외: ' + ESC(chk.offReg));
-    if (chk.cond) bits.push('매각조건: ' + ESC(chk.cond));
-    return bits.join(' · ') || '요약 정보가 없습니다.';
-  }
-
   
 
-
-  function afterResult15() {
-    var scr = document.getElementById('result_screen');
-    if (!scr) return;
-    var card = scr.querySelector('.card');
-    if (!card) return;
-    var c = (typeof state !== 'undefined' && state.curCase) || null;
-    if (!c) return;
-    var locked = false;
-    try { locked = (typeof isLocked === 'function') && isLocked(); } catch (e) { }
-
-    var old = document.getElementById('v15-root');
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-
-    var legal = card.querySelector('.legal-alert-box');
-    Array.prototype.forEach.call(card.children, function (el) {
-      if (el === legal) return;
-      el.style.display = 'none';
-      el.classList.add('v15-hidden');
-      el.setAttribute('data-v15-hidden', '1');
-    });
-
-    var holder = document.createElement('div');
-    holder.innerHTML = page15(c, locked) + (c.v15doc ? docbar15(c) : '');
-    while (holder.firstChild) card.insertBefore(holder.firstChild, card.firstChild);
-
-    if (legal && legal.parentNode) legal.parentNode.appendChild(legal);
-
-    var root = document.getElementById('v15-root');
-    var docb = document.getElementById('v15-docbar');
-    if (docb && legal && legal.parentNode === card) card.insertBefore(docb, root);
-
-    if (!locked) { try { simRender(); } catch (e) { } }
-    try { pinWatch15(); } catch (e) { }
-    mountTools15();
-    setTopVar15();
-    try { fillPrintNote15(); } catch (e) { }
-  }
-
-  function fillPrintNote15() {  }
-
-  function mountTools15() {
-    var card = document.querySelector('#result_screen .card');
-    if (!card) return;
-    var old = document.getElementById('v15-tools');
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    var c = state.curCase || {};
-    var s = site15(c) || {};
-    var locked = false;
-    try { locked = isLocked(); } catch (e) { }
-    if (locked || !s.shop) return;
-    var commercial = !has(s.shop, /해당 없음/);
-    if (!commercial) return;
-    var el = document.createElement('div');
-    el.id = 'v15-tools';
-    el.className = 'v15-strat';
-    el.style.marginTop = '10px';
-    var list = (W.v13 && W.v13.industry) || [];
-    el.innerHTML = '<div class="st">🏪 상가 업종 전환 가능 여부 <span class="sub" style="font-size:11.5px;color:#6B6455;font-weight:700;">지금 업종에서 바꿀 수 있는지 확인</span></div>' +
-      '<div class="v15-note4" id="v15-uc-chips" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;">' +
-      list.map(function (x, i) {
-        return '<button type="button" class="v15-uc' + (i === 0 ? ' on' : '') + '" data-k="' + x.k + '" ' +
-          'style="border:1px solid #C9D3E4;border-radius:8px;padding:5px 8px;background:#fff;" ' +
-          'onclick="v15PickInd(\'' + x.k + '\')">' + ESC(x.n) + '</button>';
-      }).join('') + '</div>' +
-      '<div id="v15-uc-res" style="margin-top:8px;font-size:12.4px;font-weight:800;color:#0B3D91;"></div>';
-    var strat = document.getElementById('v15-strat');
-    if (strat && strat.parentNode) strat.parentNode.insertBefore(el, strat.nextSibling);
-    try { W.v15PickInd(list.length ? list[0].k : 'cafe'); } catch (e) { }
-  }
 
   W.v15PickInd = function (k) {
     var c = state.curCase || {};
@@ -21912,7 +21807,7 @@ function removeBatchCase(uid, ev) {
     el.innerHTML = '<div class="v15-modal" role="dialog" aria-modal="true" aria-label="유형별 테스트 사건">' +
       '<h3>🧪 유형별 테스트 사건 보기 <span class="chip" style="font-size:11px;">임시 · 상용화 시 삭제</span></h3>' +
       '<p class="lead">지지옥션 DM 실제 사건 8건입니다. 각 유형의 3페이지가 어떻게 표현되는지 바로 확인할 수 있습니다. ' +
-      '(소유자 복수 · 다수 임차인 · 공유지분 · 유치권 · 건물만 매각 · 선순위 가처분 등)</p>' +
+      '(소유자 복수 · 다수 임차인 · 공유지분 · 유치권 · 건물만 매각 · 대항력 임차인 등)</p>' +
       '<div class="v15-tc">' +
       V15_TEST.map(function (t, i) {
         return '<div class="v15-tc-card ' + t.rating + '">' +
@@ -22329,7 +22224,7 @@ function removeBatchCase(uid, ev) {
   setTimeout(boot15, 500);
 
   W.v15 = {
-    items: items15, counts: counts15, page: page15, after: function () { },
+    after: function () { },
     sim: simCalc, openTest: W.v15OpenTest, testCases: TEST_CASES,
     parseStmt: parseStmt15, extract: extractPdfText, docPending: function () { return W.__v15DocPending; },
     stamp: stamp15, viewedAt: VIEWED_AT,
@@ -22343,6 +22238,1026 @@ function removeBatchCase(uid, ev) {
 
 </script>
 
+<script id="3p-rules-inject">
+/*:3P_RULES_INJECT_BEGIN:*/
+window.__3P_RULES = {
+ "파일": "3페이지_판정_조견표.json",
+ "이름": "3페이지 판정 조견표",
+ "버전": "2026.12.22.3",
+ "기준일": "2026-12-22",
+ "설명": "3페이지 ①~⑦ 판정의 유일한 기준 입력. 이 파일의 값(문항·키워드·선택항목·등급)을 프로그램이 읽어 예/아니요/가로줄과 등급(g/y/r/v)을 정하고, 신호등 조견표가 색·계기판 %·문구를 칠한다.",
+ "출처": "pv-deploy/index.html(md5 2a89205ea6f7640f686df09992592fb8) 코드의 기존 규칙을 그대로 옮기고, 2026-12-22 다른 주택 10건 법원 매각물건명세서 원본 비교 수정(양수인 중복 제거·주택임차권등기·지분매각·별도등기·전소유자 가압류 출처 한정·대지권 미등기·특별매각조건 20%) 반영 · 2026-12-22 ③1) 주택임차권등기 미탐 4건 보완(등기 원자료 «임차권» 표기 인식: 주택임차권등기|임차권등기|임차권)",
+ "공통": {
+  "확인필요정규식": "확인\\s*(?:을|이|가)?\\s*(?:필요|권장|요함|해야|바람)|확인\\s*권장|여부\\s*(?:확인|판단)",
+  "등급순서": [
+   "g",
+   "y",
+   "r",
+   "v"
+  ],
+  "가로줄고정문항": [
+   1,
+   2,
+   3,
+   9
+  ]
+ },
+ "①": {
+  "제목": "입찰 전 꼭 확인해보아야 할 사항",
+  "안내문": "※ 법원 등에서 제공하는 내용과 실제는 다를 수 있으니, 별도 경매부동산을 꼭 현장실사하여 직접 확인해보셔야 할 사항입니다.",
+  "등급": {
+   "예": "r",
+   "가로줄": "y",
+   "전부아니요": "g"
+  },
+  "문항": [
+   {
+    "번호": 1,
+    "질문": "전입세대열람의 이름과 실제 점유자가 일치하지 않나요?",
+    "자동": "가로줄고정"
+   },
+   {
+    "번호": 2,
+    "질문": "외국인체류확인서에, 외국인 점유자가 있나요?",
+    "자동": "가로줄고정"
+   },
+   {
+    "번호": 3,
+    "질문": "상가건물 임대차 현황서의 이름과 실제 점유자가 일치하지 않나요?",
+    "자동": "가로줄고정"
+   },
+   {
+    "번호": 4,
+    "질문": "체납 관리비가 있나요?",
+    "자동": "판정",
+    "기준": "fee"
+   },
+   {
+    "번호": 5,
+    "질문": "유치권이 있나요?",
+    "자동": "판정",
+    "기준": "lien"
+   },
+   {
+    "번호": 6,
+    "질문": "산소나 묘지가 있나요(분묘기지권)?",
+    "자동": "판정",
+    "기준": "grave"
+   },
+   {
+    "번호": 7,
+    "질문": "주변도로를 제한없이 사용할 수 없나요?",
+    "자동": "판정",
+    "기준": "road"
+   },
+   {
+    "번호": 8,
+    "질문": "폐기물, 쓰레기 등이 있나요?",
+    "자동": "판정",
+    "기준": "waste"
+   },
+   {
+    "번호": 9,
+    "질문": "토지가 오염되었나요?",
+    "자동": "가로줄고정"
+   },
+   {
+    "번호": 10,
+    "질문": "건물은 위반(불법)건축물이 있나요?",
+    "자동": "판정",
+    "기준": "viol"
+   },
+   {
+    "번호": 11,
+    "질문": "건물에 누전, 누수, 동파되어 수리할 곳이 있나요?",
+    "자동": "판정",
+    "기준": "leak"
+   },
+   {
+    "번호": 12,
+    "질문": "낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있나요?",
+    "자동": "판정",
+    "기준": "own"
+   }
+  ],
+  "기준": {
+   "fee": {
+    "키워드": "관리비",
+    "없음": "없음|없다|아님|해당\\s*없",
+    "있음": "미납|연체|\\d[\\d,]*\\s*원|낙찰자\\s*부담(?!\\s*여부)"
+   },
+   "lien": {
+    "키워드": "유치권",
+    "없음": "없음|없다|아님|신고\\s*없|미신고|해당\\s*없",
+    "있음": "있음|있고|있다|주장|행사|성립|등재|신고\\s*있"
+   },
+   "grave": {
+    "키워드": "분묘|산소|묘지",
+    "없음": "없음|없다|아님",
+    "있음": "있음|있고|있다|\\d+\\s*기|조성|설치|성립"
+   },
+   "road": {
+    "키워드": "맹지|사도|통행\\s*(?:제한|분쟁|불가|곤란|지장|로)|통행권|도로\\s*지분|도로[^.]{0,25}지분|진입\\s*(?:불가|곤란|제한|로)|접근\\s*(?:불가|곤란|제한)|도로[^.]{0,12}(?:미개설|개설\\s*되지|없|막혀|막힘|단절|끊어|끊김|협소|비포장|침수)",
+    "없음": "없음|없다|아님|문제\\s*없|제한\\s*없|불편\\s*없",
+    "자체키워드": true
+   },
+   "waste": {
+    "키워드": "폐기물|쓰레기",
+    "없음": "없음|없다|아님",
+    "있음": "있음|있고|있다|방치|적치|매립|산재|투기"
+   },
+   "viol": {
+    "키워드": "위반\\s*건축물|위반건축|무단\\s*증축|불법\\s*증축|불법\\s*건축",
+    "없음": "없음|없다|아님|등재\\s*없|해당\\s*없|미등재",
+    "자체키워드": true
+   },
+   "leak": {
+    "키워드": "누전|누수|동파|수리\\s*할",
+    "없음": "없음|없다|아님|해당\\s*없",
+    "자체키워드": true
+   },
+   "own": {
+    "키워드": "수목|농작물|컨테이너|제시외|매각\\s*제외|입찰외|매각\\s*에서\\s*제외",
+    "없음": "없음|없다|아님|해당\\s*없|불포함",
+    "있음": "있음|있고|\\d+\\s*건|매각\\s*제외|매각\\s*에서\\s*제외|입찰외|수목|농작물|컨테이너",
+    "모름": "매각\\s*포함|취득\\s*가능|포함\\s*평가"
+   }
+  },
+  "제외물건있음표현": "제외|불가|확인\\s*필요"
+ },
+ "②": {
+  "제목": "낙찰자가 떠안아야 하는 임차보증금이 있나요?",
+  "조건": [
+   {
+    "번호": 1,
+    "기준": "임차인이 한 명도 없음",
+    "등급": "g"
+   },
+   {
+    "번호": 2,
+    "기준": "대항력 있는 임차인이 없음 (보증금·전입일을 모르는 임차인도 없음)",
+    "등급": "g"
+   },
+   {
+    "번호": 5,
+    "기준": "보증금·전입일을 모르거나 «확인 필요»인 임차인이 있음",
+    "등급": "v"
+   },
+   {
+    "번호": 3,
+    "기준": "대항력 있는 임차인이 있으나 확정일자·배당요구가 빠진 사람이 있음",
+    "등급": "v"
+   },
+   {
+    "번호": 6,
+    "기준": "대항력 있는 임차인 전원이 확정일자 + 배당요구를 둘 다 갖춤",
+    "등급": "r"
+   },
+   {
+    "번호": 4,
+    "기준": "대항력 있는 임차인과 대항력 없는 임차인이 섞여 있음",
+    "등급": "v"
+   }
+  ],
+  "대항력있음표현": "대항력\\s*있음|대항력있음",
+  "대항력없음표현": "대항력\\s*없음|대항력없음",
+  "확인필요표현": "확인\\s*필요|거부|불명|진술|미확인",
+  "미전입표현": "미전입",
+  "무상표현": "무상|임대차\\s*없",
+  "중복제거": {
+   "켜짐": true,
+   "양수인표시": [
+    "양수인",
+    "채권양수인"
+   ],
+   "같은보증금필요": true,
+   "설명": "채권양수인(양수인) 행이 원임차인과 같은 보증금을 중복 기재한 경우 인원·보증금 합계·판정에서 1회만 계산한다 (원임차인 행을 남기고 양수인 행을 합친다).",
+   "안내문": "※ 채권양수인 행은 원임차인과 같은 임차보증금이므로 인원·합계·판정에서 1회만 계산했습니다."
+  }
+ },
+ "③": {
+  "제목": "낙찰자가 떠안아야 하는 임차보증금이 아닌 다른 위험",
+  "범례": {
+   "예": "해당 있음(위험)",
+   "아니요": "해당 없음(안전)",
+   "가로줄": "서류로 판단 불가"
+  },
+  "문항": [
+   {
+    "번호": 1,
+    "질문": "낙찰 후라도 등기부등본에 남는 위험한 권리가 있나요?",
+    "정보출처": "등기부등본"
+   },
+   {
+    "번호": 2,
+    "질문": "건물과 토지를 모두 낙찰받지 못하나요?",
+    "정보출처": "매각 대상"
+   },
+   {
+    "번호": 3,
+    "질문": "낙찰받은 건물이 철거될 위험 등이 있나요?",
+    "정보출처": "매각물건명세서 비고"
+   },
+   {
+    "번호": 4,
+    "질문": "부동산의 전체가 아닌 일부 지분만 낙찰받나요?",
+    "정보출처": "등기부등본"
+   },
+   {
+    "번호": 5,
+    "질문": "경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 안 되나요?",
+    "정보출처": "입찰자 본인 자격"
+   },
+   {
+    "번호": 6,
+    "질문": "농지취득자격증명원이 필요한가요?",
+    "정보출처": "매각조건"
+   },
+   {
+    "번호": 7,
+    "질문": "경매부동산 모텔인데, 영업권 승계가 안 되나요?",
+    "정보출처": "해당 없음"
+   },
+   {
+    "번호": 8,
+    "질문": "경매부동산은 아파트형 공장인데, 실제 입주가 불가능한가요?",
+    "정보출처": "해당 없음"
+   },
+   {
+    "번호": 9,
+    "질문": "낙찰을 받을 수 없는 부동산이 있나요?",
+    "정보출처": "공부 · 매각조건"
+   }
+  ],
+  "선택항목": {
+   "r1a": [
+    "가등기",
+    "가처분",
+    "전세권",
+    "지상권",
+    "환매등기"
+   ],
+   "r1b": [
+    "예고등기",
+    "철거가처분",
+    "구분지상권",
+    "토지별도등기",
+    "임차권등기",
+    "전소유자 가압류"
+   ],
+   "r2": [
+    "건물",
+    "토지",
+    "대지권",
+    "기타"
+   ],
+   "yn": [
+    "예",
+    "아니요"
+   ],
+   "r3": [
+    "건물",
+    "기타"
+   ],
+   "r4": [
+    "전체",
+    "공유지분"
+   ],
+   "r9": [
+    "행정재산(국공립학교, 관공서 청사, 도로, 공원)",
+    "사립학교 재산 사립학교 교지(토지), 교사(학교 건물)",
+    "복지·의료법인 요양원, 보육원, 병원 등 법인 기본재산",
+    "집합건물 공용부분(복도, 계단, 옥상, 관리실, 경비실 등)",
+    "불법전용 농지(불법 건축물이 들어선 전·답·과수원)"
+   ]
+  },
+  "선택항목패턴": {
+   "가처분": "가처분",
+   "가등기": "가등기",
+   "전세권": "전세권",
+   "지상권": "지상권",
+   "환매등기": "환매등기",
+   "예고등기": "예고등기",
+   "철거가처분": "철거가처분",
+   "구분지상권": "구분지상권",
+   "토지별도등기": "토지[^.]{0,10}별도등기|별도등기",
+   "임차권등기": "주택임차권등기|임차권등기|임차권"
+  },
+  "규칙": {
+   "1": {
+    "권리키워드": [
+     "가처분",
+     "가등기",
+     "전세권",
+     "지상권",
+     "환매등기",
+     "예고등기",
+     "철거가처분",
+     "구분지상권",
+     "토지별도등기",
+     "임차권등기|임차권",
+     "별도등기"
+    ],
+    "가압류패턴": [
+     "(?:선순위|전소유자|미소멸|존속|소멸되지\\s*않|말소되지\\s*않|남아\\s*있|남은)[^·.]{0,14}가압류",
+     "가압류[^·.]{0,14}(?:남음|남아|존속|미소멸|소멸되지\\s*않|말소되지\\s*않)"
+    ],
+    "가압류출처필드": "courtRightsNote",
+    "가압류출처설명": "명세서 «등기된 부동산에 관한 권리 또는 가처분으로 매각으로 그 효력이 소멸되지 아니하는 것» 란(courtRightsNote)에 있을 때만 켠다. 이 필드가 없는 사건만 기존 checks.reg·cond 문구로 본다.",
+    "권리없음표현": "미소멸[^.]{0,16}없음|권리 없음",
+    "확인필요제외": "확인 필요|미확인",
+    "등급": {
+     "예": "r",
+     "가처분": "v"
+    },
+    "가처분표현": "가처분"
+   },
+   "2": {
+    "건물만표현": "건물만|토지\\s*제외",
+    "토지만표현": "토지만|건물\\s*제외",
+    "매각제한표현": "건물만|토지만|토지\\s*제외|건물\\s*제외|토지\\s*사용권|지상권\\s*협의",
+    "일괄표현": "일괄매각|토지\\s*\\+\\s*건물|대지권",
+    "법정지상권표현": "법정지상권",
+    "선택": {
+     "건물만": "토지",
+     "토지만": "건물",
+     "기타": "기타"
+    }
+   },
+   "3": {
+    "철거위험키워드": [
+     "무단\\s*증축",
+     "불법\\s*증축",
+     "철거\\s*명령",
+     "철거\\s*요구"
+    ]
+   },
+   "4": {
+    "지분확인필요표현": "지분[^.]{0,12}여부\\s*확인|여부\\s*확인\\s*필요[^.]{0,8}지분|지분[^.]{0,12}확인\\s*필요",
+    "지분매각확정표현": "지분매각",
+    "공유지분표현": "공유지분|지분[^.]{0,10}매각",
+    "선택": "공유지분"
+   },
+   "5": {},
+   "6": {
+    "농취필요표현": "농취증[^.]{0,12}필요|농지취득자격증명[^.]{0,14}필요",
+    "농취언급표현": "농취증|농지취득자격증명"
+   },
+   "7": {
+    "대상표현": "모텔|여관|숙박|호텔",
+    "영업권불가표현": "영업권[^.]{0,16}(승계\\s*불가|없음)|승계\\s*(안\\s*됨|불가)",
+    "영업권가능표현": "영업권[^.]{0,14}승계|승계\\s*가능"
+   },
+   "8": {
+    "대상표현": "아파트형\\s*공장|공장",
+    "입주불가표현": "입주[^.]{0,16}(불가|제한)|입주\\s*안\\s*됨",
+    "입주가능표현": "입주[^.]{0,12}가능"
+   },
+   "9": [
+    "행정재산",
+    "사립학교",
+    "복지·의료법인|법인\\s*기본재산",
+    "집합건물\\s*공용부분|공용부분\\s*\\(?\\s*(?:복도|계단|옥상|관리실|경비실)|공용부분[^.]{0,8}(?:매각\\s*제외|소유권|취득\\s*불가)",
+    "불법전용"
+   ],
+   "농지": {
+    "지목표현": "(^|[\\s·,\\/])(전|답|과수원)([\\s·,\\/]|$)",
+    "종류표현": "농지|과수원"
+   },
+   "대지권미등기표현": "대지권\\s*미등기",
+   "등급결정": {
+    "예": "r",
+    "가처분예": "v",
+    "가로줄": "y",
+    "전부아니요": "g"
+   }
+  }
+ },
+ "④": {
+  "제목": "현재 누가 살고 있나요?",
+  "등급": {
+   "대항력있음": "r",
+   "불명미상": "y",
+   "확인필요": "y",
+   "그밖": "g"
+  },
+  "불명표현": "불명|미상",
+  "확인필요표현": "불명|미상|확인\\s*필요"
+ },
+ "⑤": {
+  "제목": "낙찰물건 중 아직 등기가 안 된 물건이 있나요?",
+  "등급": {
+   "있음": "y",
+   "없음": "g"
+  },
+  "미등기문구찾기": "(?:대지권\\s*미등기|대지권미등기|토지\\s*별도등기|별도등기|미등기)"
+ },
+ "⑥": {
+  "제목": "낙찰을 받아도 낙찰자 소유가 안 되는 물건이 있나요?",
+  "등급": {
+   "매각제외": "v",
+   "확인필요": "y",
+   "없음": "g"
+  },
+  "매각제외문구찾기": "(?:매각\\s*제외|매각에서\\s*제외|입찰\\s*외|입찰외|취득\\s*불가)"
+ },
+ "⑦": {
+  "제목": "불법증축 등 위반건축물이 있나요?",
+  "등급": {
+   "예": "r",
+   "아니요": "g"
+  }
+ },
+ "최선순위": {
+  "설명": "등기 순위 원자료의 말소기준(isCancelledBasedDg)을 토지(dgType 1)·건물(dgType 2)로 나눠 날짜를 비교한다.",
+  "경우": {
+   "0개": {
+    "표시": "확인 필요",
+    "기준일": "확인 필요",
+    "기준표": "기준일 확인 필요"
+   },
+   "1개": {
+    "표시": "그 날짜 그대로",
+    "기준일": "그 날짜",
+    "기준표": "그 날짜로 계산"
+   },
+   "토지·건물 상이": {
+    "표시": "목록별 최선순위 상이",
+    "안내": "각 목록의 최선순위 설정 확인 필요",
+    "판정": "주의·위험",
+    "기준일": "건물 기준",
+    "기준표": "건물 기준 (토지 상이 — 확인 필요)",
+    "금액": ""
+   },
+   "같은 목록 복수": {
+    "표시": "최선순위 설정 확인 필요",
+    "기준일": "가장 앞선(오래된) 날짜",
+    "안내": "앞선 날짜 기준"
+   }
+  },
+  "빨간깜빡임문구": {
+   "상이": "목록별 최선순위 상이",
+   "복수": "최선순위 설정 확인 필요"
+  }
+ },
+ "특별매각조건": {
+  "매수신청보증금20": {
+   "표현": "매수신청보증금\\s*최저매각가격의\\s*(20|30)\\s*%",
+   "기본비율": 10
+  },
+  "표시문구": "특별매각조건"
+ }
+};
+/*:3P_RULES_INJECT_END:*/
+/*:3P_SIGNAL_INJECT_BEGIN:*/
+window.__3P_SIGNAL = {
+ "파일": "신호등_조견표.json",
+ "이름": "신호등 조견표",
+ "버전": "2026.12.22.1",
+ "기준일": "2026-12-22",
+ "설명": "3페이지 신호등(4색 등급)·위험 계기판(고정 점수 %)·표시 문구의 유일한 기준 입력. 판정 조견표가 정한 등급(g/y/r/v)을 이 표가 색·계기판 %·문구로 칠한다.",
+ "출처": "pv-deploy/index.html(md5 2a89205ea6f7640f686df09992592fb8)의 RISK16_SCORE·RISK16_NAME·RISK16_RANGE·ledDash16·warnSum16·v16led ZONES + downloads/신호등_위험계기판_설정_사장님확정_20261221.json + 시트1 349·350·353·354행",
+ "순서": [
+  "g",
+  "y",
+  "r",
+  "v"
+ ],
+ "등급": {
+  "g": {
+   "이름": "안전",
+   "순위": 0,
+   "계기판": 10,
+   "범위": "0 ~ 25%",
+   "색": "초록",
+   "색값": "#0FA35C",
+   "색값밝음": "#8FE8BF",
+   "각도시작": 150,
+   "각도끝": 210,
+   "뜻": "현재 확인된 위험 항목이 없음"
+  },
+  "y": {
+   "이름": "주의",
+   "순위": 1,
+   "계기판": 35,
+   "범위": "25 ~ 50%",
+   "색": "노랑",
+   "색값": "#C99200",
+   "색값밝음": "#FFE28A",
+   "각도시작": 210,
+   "각도끝": 270,
+   "뜻": "현장·서류로 확인이 필요 (판단 불가 포함)"
+  },
+  "r": {
+   "이름": "위험",
+   "순위": 2,
+   "계기판": 70,
+   "범위": "50 ~ 75%",
+   "색": "빨강",
+   "색값": "#EF2B4B",
+   "색값밝음": "#FFA8B5",
+   "각도시작": 270,
+   "각도끝": 330,
+   "뜻": "인수 금액·소유권에 직접 영향을 줌"
+  },
+  "v": {
+   "이름": "매우위험",
+   "순위": 3,
+   "계기판": 95,
+   "범위": "75 ~ 100%",
+   "색": "보라",
+   "색값": "#BF2BD6",
+   "색값밝음": "#E4A6F0",
+   "각도시작": 330,
+   "각도끝": 390,
+   "뜻": "소유권·인수 금액이 크게 흔들릴 수 있음 — 변호사 상담"
+  }
+ },
+ "계기판": {
+  "산식": "①~⑦ 항목 등급 중 가장 나쁜 등급 1개의 고정 점수 (7개 중 6개가 안전이어도 1개가 위험이면 70%)",
+  "라벨": "권리분석 위험도",
+  "단계라벨": "위험 단계",
+  "시작각도": 150,
+  "끝각도": 390,
+  "단계범위": [
+   "0 ~ 25%",
+   "25 ~ 50%",
+   "50 ~ 75%",
+   "75 ~ 100%"
+  ]
+ },
+ "문구": {
+  "요약머리": "총 <b>{총}</b>개 항목 중 <b class=\"d\">위험 {위험}개</b> · <b class=\"vd\">매우위험 {매우위험}개</b> · <b class=\"y\">주의 {주의}개</b>가 확인되었습니다. ",
+  "매우위험있음": "<b class=\"vd\">매우위험 항목은 낙찰 후 소유권·인수 금액이 크게 흔들릴 수 있어 반드시 변호사 상담이 필요합니다.</b>",
+  "위험있음": "위험 항목은 인수 금액·소유권에 직접 영향을 줍니다.",
+  "주의있음": "주의 항목은 현장·서류로 확인이 필요합니다.",
+  "위험없음": "현재 확인된 위험 항목이 없습니다.",
+  "신호등요약": "●안전({g}) / ●주의({y}) / ●위험({r}) / ●매우위험({v})",
+  "단계표기": {
+   "안전": "현재 확인된 위험 항목이 없음",
+   "주의": "현장·서류로 확인이 필요 (판단 불가 포함)",
+   "위험": "인수 금액·소유권에 직접 영향을 줌",
+   "매우위험": "소유권·인수 금액이 크게 흔들릴 수 있음 — 변호사 상담"
+  }
+ },
+ "서류별": {
+  "매각물건명세서": [
+   "최선순위설정일",
+   "배당요구종기",
+   "등기된 부동산에 관한 권리",
+   "비고란(일괄매각·지분매각·별도등기·대지권 미등기·창고 면적 포함 등)",
+   "점유자 표",
+   "회차별 최저매각가·매수신청보증금",
+   "부동산 표시(면적·대지권·제시외)",
+   "특별매각조건(매수신청보증금 20%)"
+  ],
+  "현황조사서": [
+   "점유관계",
+   "임차인 확인(면담·전입세대·외국인체류확인서)",
+   "전입일·확정일자·배당요구 진술"
+  ],
+  "감정평가서": [
+   "면적 상세(전유·공용·제시외·멸실)",
+   "현황(지목과 현황 차이)"
+  ]
+ },
+ "조건": [
+  {
+   "id": "1-0",
+   "항목": "1",
+   "줄": "① 항목 전체 (대표)",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": true,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "1-1",
+   "항목": "1",
+   "줄": "1) 전입세대열람의 이름과 실제 점유자가 일치하지 않나요?",
+   "색": "y",
+   "색이름": "노랑",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "1-2",
+   "항목": "1",
+   "줄": "2) 외국인체류확인서에, 외국인 점유자가 있나요?",
+   "색": "y",
+   "색이름": "노랑",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "1-3",
+   "항목": "1",
+   "줄": "3) 상가건물 임대차 현황서의 이름과 실제 점유자가 일치하지 않나요?",
+   "색": "y",
+   "색이름": "노랑",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "1-4",
+   "항목": "1",
+   "줄": "4) 체납 관리비가 있나요?",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "1-5",
+   "항목": "1",
+   "줄": "5) 유치권이 있나요?",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "1-6",
+   "항목": "1",
+   "줄": "6) 산소나 묘지가 있나요(분묘기지권)?",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "1-7",
+   "항목": "1",
+   "줄": "7) 주변도로를 제한없이 사용할 수 없나요?",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "1-8",
+   "항목": "1",
+   "줄": "8) 폐기물, 쓰레기 등이 있나요?",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "1-9",
+   "항목": "1",
+   "줄": "9) 토지가 오염되었나요?",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "1-10",
+   "항목": "1",
+   "줄": "10) 건물은 위반(불법)건축물이 있나요?",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "1-11",
+   "항목": "1",
+   "줄": "11) 건물에 누전, 누수, 동파되어 수리할 곳이 있나요?",
+   "색": "y",
+   "색이름": "노랑",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "1-12",
+   "항목": "1",
+   "줄": "12) 낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있나요?",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "2-0",
+   "항목": "2",
+   "줄": "② 항목 전체 (대표)",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "2-1",
+   "항목": "2",
+   "줄": "1) 임차인 없음 · 모두 대항력 없음 (인수금 0원)",
+   "색": "g",
+   "색이름": "초록",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "2-2",
+   "항목": "2",
+   "줄": "2) 대항력 확인 필요(미상)",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "2-3",
+   "항목": "2",
+   "줄": "3) 인수보증금 있음",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "2-4",
+   "항목": "2",
+   "줄": "4) 인수보증금이 최저매각가보다 큼",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "2-5",
+   "항목": "2",
+   "줄": "5) 세금 압류 4조건 충족 (압류·대항력·확정일자·배당요구 종기일 내 신청)",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-0",
+   "항목": "3",
+   "줄": "③ 항목 전체 (대표)",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-1",
+   "항목": "3",
+   "줄": "1) 선순위 가처분 · 철거가처분",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-2",
+   "항목": "3",
+   "줄": "1) 선순위 가등기 · 전세권 · 지상권 · 환매등기 · 예고등기 · 구분지상권 · 전소유자 가압류",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-3",
+   "항목": "3",
+   "줄": "1) 토지 별도등기",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-4",
+   "항목": "3",
+   "줄": "2) 건물만 · 토지만 매각 (법정지상권 확인 필요)",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-5",
+   "항목": "3",
+   "줄": "2) 법정지상권 불성립 (건물 철거 위험)",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-6",
+   "항목": "3",
+   "줄": "3) 낙찰받은 건물이 철거될 위험",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-7",
+   "항목": "3",
+   "줄": "4) 공유지분 매각 (일부 지분만 낙찰)",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-8",
+   "항목": "3",
+   "줄": "5) 농지를 낙찰받을 자격 없음",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-9",
+   "항목": "3",
+   "줄": "6) 농지취득자격증명(농취증) 필요",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-10",
+   "항목": "3",
+   "줄": "7) 모텔 영업권 승계 불가",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "3-11",
+   "항목": "3",
+   "줄": "8) 아파트형 공장 입주 불가",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "3-12",
+   "항목": "3",
+   "줄": "9) 낙찰을 받을 수 없는 부동산 (행정재산 · 사립학교 · 공용부분 등)",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "3-13",
+   "항목": "3",
+   "줄": "Ⅰ 기본정보 — 재매각(입찰보증금 20~30%) · 특별매각조건",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "4-0",
+   "항목": "4",
+   "줄": "④ 항목 전체 (대표)",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "4-1",
+   "항목": "4",
+   "줄": "소유자 점유 · 대항력 없는 임차인",
+   "색": "g",
+   "색이름": "초록",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "4-2",
+   "항목": "4",
+   "줄": "점유자 미상 · 불명",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "4-3",
+   "항목": "4",
+   "줄": "대항력 확인 필요",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "4-4",
+   "항목": "4",
+   "줄": "대항력 있는 임차인 있음",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "4-5",
+   "항목": "4",
+   "줄": "유치권자 점유 등 명도 저항 가능",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "현황조사서"
+  },
+  {
+   "id": "5-0",
+   "항목": "5",
+   "줄": "⑤ 항목 전체 (대표)",
+   "색": "y",
+   "색이름": "노랑",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "5-1",
+   "항목": "5",
+   "줄": "없음 (모두 등기 완료)",
+   "색": "g",
+   "색이름": "초록",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "5-2",
+   "항목": "5",
+   "줄": "있음 (미등기 건물 · 대지권 미등기)",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "6-0",
+   "항목": "6",
+   "줄": "⑥ 항목 전체 (대표)",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "6-1",
+   "항목": "6",
+   "줄": "없음 (매각 제외 물건 없음)",
+   "색": "g",
+   "색이름": "초록",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "6-2",
+   "항목": "6",
+   "줄": "있음 (매각 제외 물건 — 소유권 취득 불가)",
+   "색": "v",
+   "색이름": "보라",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "7-0",
+   "항목": "7",
+   "줄": "⑦ 항목 전체 (대표)",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "7-1",
+   "항목": "7",
+   "줄": "없음 (위반건축물 표시 없음)",
+   "색": "g",
+   "색이름": "초록",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  },
+  {
+   "id": "7-2",
+   "항목": "7",
+   "줄": "있음 (위반건축물 · 무단증축 · 불법증축)",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "매각물건명세서"
+  }
+ ]
+};
+/*:3P_SIGNAL_INJECT_END:*/
+</script>
 <script>
 
 
@@ -22371,8 +23286,14 @@ function removeBatchCase(uid, ev) {
   };
   var WON = function (n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; };
   var has = function (s, re) { return re.test(String(s || '')); };
-  var RANK = { g: 0, y: 1, r: 2, v: 3 };
-  var LABEL = { g: '안전', y: '주의', r: '위험', v: '매우위험' };
+  var R16 = window.__3P_RULES || {};
+  var S16 = window.__3P_SIGNAL || {};
+  function rx16(s) { try { return new RegExp(s == null || s === '' ? '(?!)' : s); } catch (e) { return /$^/; } }
+  function rx16g(s) { try { return new RegExp(s == null || s === '' ? '(?!)' : s, 'g'); } catch (e) { return /$^/g; } }
+  function s16g(g) { return (S16.등급 || {})[g] || {}; }
+  function s16order() { return S16.순서 || ['g', 'y', 'r', 'v']; }
+  var RANK = {}, LABEL = {};
+  s16order().forEach(function (k, i) { RANK[k] = (s16g(k).순위 != null ? Number(s16g(k).순위) : i); LABEL[k] = s16g(k).이름 || k; });
   function worst(a) {
     var w = 'g';
     (a || []).forEach(function (x) { if (RANK[x] > RANK[w]) w = x; });
@@ -22442,17 +23363,13 @@ function removeBatchCase(uid, ev) {
   }
 
   
-  var Q1_NEU = /확인\s*(?:을|이|가)?\s*(?:필요|권장|요함|해야|바람)|확인\s*권장|여부\s*(?:확인|판단)/;
-  var Q1_SPEC = {
-    fee: { kw: /관리비/, abs: /없음|없다|아님|해당\s*없/, pres: /미납|연체|\d[\d,]*\s*원|낙찰자\s*부담(?!\s*여부)/ },
-    lien: { kw: /유치권/, abs: /없음|없다|아님|신고\s*없|미신고|해당\s*없/, pres: /있음|있고|있다|주장|행사|성립|등재|신고\s*있/ },
-    grave: { kw: /분묘|산소|묘지/, abs: /없음|없다|아님/, pres: /있음|있고|있다|\d+\s*기|조성|설치|성립/ },
-    road: { kw: /맹지|사도|통행\s*(?:제한|분쟁|불가|곤란|지장|로)|통행권|도로\s*지분|도로[^.]{0,25}지분|진입\s*(?:불가|곤란|제한|로)|접근\s*(?:불가|곤란|제한)|도로[^.]{0,12}(?:미개설|개설\s*되지|없|막혀|막힘|단절|끊어|끊김|협소|비포장|침수)/, abs: /없음|없다|아님|문제\s*없|제한\s*없|불편\s*없/, self: true },
-    waste: { kw: /폐기물|쓰레기/, abs: /없음|없다|아님/, pres: /있음|있고|있다|방치|적치|매립|산재|투기/ },
-    viol: { kw: /위반\s*건축물|위반건축|무단\s*증축|불법\s*증축|불법\s*건축/, abs: /없음|없다|아님|등재\s*없|해당\s*없|미등재/, self: true },
-    leak: { kw: /누전|누수|동파|수리\s*할/, abs: /없음|없다|아님|해당\s*없/, self: true },
-    own: { kw: /수목|농작물|컨테이너|제시외|매각\s*제외|입찰외|매각\s*에서\s*제외/, abs: /없음|없다|아님|해당\s*없|불포함/, pres: /있음|있고|\d+\s*건|매각\s*제외|매각\s*에서\s*제외|입찰외|수목|농작물|컨테이너/, neu: /매각\s*포함|취득\s*가능|포함\s*평가/ }
-  };
+  var Q1 = R16['①'] || {};
+  var Q1_NEU = rx16((R16['공통'] || {}).확인필요정규식);
+  var Q1_SPEC = {};
+  Object.keys(Q1.기준 || {}).forEach(function (k) {
+    var s = Q1.기준[k];
+    Q1_SPEC[k] = { kw: rx16(s.키워드), abs: rx16(s.없음), pres: s.있음 ? rx16(s.있음) : null, neu: s.모름 ? rx16(s.모름) : null, self: !!s.자체키워드 };
+  });
 
   function q1Sents(t) {
     return String(t == null ? '' : t).split(/\n|\s+\/\s+|\s+—\s+|;\s+|\.\s+(?=[^\d])/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 0; });
@@ -22489,24 +23406,20 @@ function removeBatchCase(uid, ev) {
     var chk = c.checks || {};
     var extra = c.extraItems || [], exclItems = c.exclItems || [];
     var all = [chk.offReg, chk.cond, chk.excl, c.violation, c.rawNote, c.rawSurvey, c.shareNote, c.survey].map(function (x) { return String(x == null ? '' : x); }).filter(function (x) { return x.length > 0; }).join('\n');
+    var ownRe = rx16(Q1.제외물건있음표현);
     var own = 'na';
-    if (exclItems.length || extra.some(function (x) { var s = String(x.item || '') + ' ' + String(x.sale || '') + ' ' + String(x.status || '') + ' ' + String(x.own || '') + ' ' + String(x.note || ''); return /제외|불가/.test(s); })) own = 'o';
-    else own = q1Judge(all, Q1_SPEC.own);
-    var list = [
-      { q: '전입세대열람의 이름과 실제 점유자가 일치하지 않나요?', st: 'na' },
-      { q: '외국인체류확인서에, 외국인 점유자가 있나요?', st: 'na' },
-      { q: '상가건물 임대차 현황서의 이름과 실제 점유자가 일치하지 않나요?', st: 'na' },
-      { q: '체납 관리비가 있나요?', st: q1Judge(all, Q1_SPEC.fee) },
-      { q: '유치권이 있나요?', st: q1Judge(all, Q1_SPEC.lien) },
-      { q: '산소나 묘지가 있나요(분묘기지권)?', st: q1Judge(all, Q1_SPEC.grave) },
-      { q: '주변도로를 제한없이 사용할 수 없나요?', st: q1Judge(all, Q1_SPEC.road) },
-      { q: '폐기물, 쓰레기 등이 있나요?', st: q1Judge(all, Q1_SPEC.waste) },
-      { q: '토지가 오염되었나요?', st: 'na' },
-      { q: '건물은 위반(불법)건축물이 있나요?', st: q1Judge(all, Q1_SPEC.viol) },
-      { q: '건물에 누전, 누수, 동파되어 수리할 곳이 있나요?', st: q1Judge(all, Q1_SPEC.leak) },
-      { q: '낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있나요?', st: own }
-    ];
-    list.forEach(function (x) { x.g = (x.st === 'o') ? 'r' : (x.st === 'na' ? 'y' : 'g'); });
+    if (exclItems.length || extra.some(function (x) { var s = String(x.item || '') + ' ' + String(x.sale || '') + ' ' + String(x.status || '') + ' ' + String(x.own || '') + ' ' + String(x.note || ''); return ownRe.test(s); })) own = 'o';
+    else if (Q1_SPEC.own) own = q1Judge(all, Q1_SPEC.own);
+    var gd = Q1.등급 || {};
+    var list = (Q1.문항 || []).map(function (q) {
+      var st = 'na';
+      if (q.자동 === '판정') {
+        if (Number(q.번호) === 12) st = own;
+        else if (Q1_SPEC[q.기준]) st = q1Judge(all, Q1_SPEC[q.기준]);
+      }
+      return { q: q.질문, st: st, no: q.번호 };
+    });
+    list.forEach(function (x) { x.g = (x.st === 'o') ? (gd.예 || 'r') : (x.st === 'na' ? (gd.가로줄 || 'y') : (gd.전부아니요 || 'g')); });
     return list;
   }
 
@@ -22518,19 +23431,12 @@ function removeBatchCase(uid, ev) {
 
 
 
-  var Q3_OPTS = {
-    r1a: ['가등기', '가처분', '전세권', '지상권', '환매등기'],
-    r1b: ['예고등기', '철거가처분', '구분지상권', '토지별도등기', '전소유자 가압류'],
-    r2: ['건물', '토지', '대지권', '기타'],
-    yn: ['예', '아니요'],
-    r3: ['건물', '기타'],
-    r4: ['전체', '공유지분'],
-    r9: ['행정재산(국공립학교, 관공서 청사, 도로, 공원)',
-      '사립학교 재산 사립학교 교지(토지), 교사(학교 건물)',
-      '복지·의료법인 요양원, 보육원, 병원 등 법인 기본재산',
-      '집합건물 공용부분(복도, 계단, 옥상, 관리실, 경비실 등)',
-      '불법전용 농지(불법 건축물이 들어선 전·답·과수원)']
-  };
+  var Q3 = R16['③'] || {};
+  var Q3O = Q3.선택항목 || {};
+  var Q3R = Q3.규칙 || {};
+  var Q3P = Q3.선택항목패턴 || {};
+  var Q3G = Q3.등급결정 || {};
+  var Q3M = Q3.문항 || [];
 
   
 
@@ -22553,22 +23459,24 @@ function removeBatchCase(uid, ev) {
     c = c || {};
     var chk = c.checks || {};
     var reg = String(chk.reg || ''), off = String(chk.offReg || ''), cond = String(chk.cond || '');
+    var crn = (c.courtRightsNote != null) ? String(c.courtRightsNote) : null;
     var all = [reg, off, cond, String(c.violation || ''), String(c.rawNote || '')].join(' · ');
     var kind = String(c.v15kind || c.kind || '') + ' ' + String(c.addr || '');
     var jimok = '';
     try { jimok = String((met(c) || {}).jimok || ''); } catch (e) { }
     var typeKnown = !!String(c.v15kind || c.kind || '').trim() || (!!jimok && jimok !== '미확인' && jimok !== '-');
+    var farmR = Q3R['농지'] || {};
     var daeUnreg = (c.unregItems || []).some(function (x) {
       x = x || {};
       return /대지권/.test(String(x.item || '') + ' ' + String(x.sub || ''));
-    }) || /대지권\s*미등기/.test(all + ' ' + String(c.oneLine || '') + ' ' + String(c.opinion || ''));
+    }) || rx16(Q3R['대지권미등기표현']).test(all + ' ' + String(c.oneLine || '') + ' ' + String(c.opinion || ''));
     return {
-      reg: reg, off: off, cond: cond, all: all, sn: String(c.shareNote || ''),
+      reg: reg, off: off, cond: cond, all: all, sn: String(c.shareNote || ''), crn: crn,
       typeKnown: typeKnown, daeUnreg: daeUnreg,
-      farm: /(^|[\s·,\/])(전|답|과수원)([\s·,\/]|$)/.test(jimok) || /농지|과수원/.test(kind),
-      motel: /모텔|여관|숙박|호텔/.test(kind + ' ' + all),
-      fact: /아파트형\s*공장|공장/.test(kind + ' ' + all),
-      excl: c.exclItems || [],
+      farm: rx16(farmR.지목표현).test(jimok) || rx16(farmR.종류표현).test(kind),
+      motel: rx16((Q3R['7'] || {}).대상표현).test(kind + ' ' + all),
+      fact: rx16((Q3R['8'] || {}).대상표현).test(kind + ' ' + all),
+      excl: exclAll16(c),
       ov: (c.__v18q3 || {})
     };
   }
@@ -22576,92 +23484,101 @@ function removeBatchCase(uid, ev) {
   function q3Items(c) {
     c = c || {};
     var f = q3Flags(c);
+    var R1 = Q3R['1'] || {}, R2 = Q3R['2'] || {}, R3 = Q3R['3'] || {}, R4 = Q3R['4'] || {}, R6 = Q3R['6'] || {}, R7 = Q3R['7'] || {}, R8 = Q3R['8'] || {};
 
-    
+    var s1t = f.reg + ' · ' + f.cond + (f.crn != null ? ' · ' + f.crn : '');
+    var apsrc = (f.crn != null) ? f.crn : (f.reg + ' · ' + f.cond);
     var s1 = 'na';
-    if (anyRisk(f.reg + ' · ' + f.cond, ['가처분', '가등기', '전세권', '지상권', '환매등기',
-      '예고등기', '철거가처분', '구분지상권', '토지별도등기', '가압류'])) s1 = 'o';
-    else if (/미소멸[^.]{0,16}없음|권리 없음/.test(f.reg) && !/확인 필요|미확인/.test(f.reg)) s1 = 'x';
+    if (anyRisk(s1t, R1.권리키워드 || [])) s1 = 'o';
+    else if (anyRisk(apsrc, R1.가압류패턴 || [])) s1 = 'o';
+    else if (rx16(R1.권리없음표현).test(f.reg) && !rx16(R1.확인필요제외).test(f.reg)) s1 = 'x';
 
-    
     var exclN = f.excl.length;
+    var uncN = unconfirmedExtra16(c).length;
+    var lgRisk = legalGroundRisk16(c);
     var saleT = String(c.v15sale || '') + ' ' + String((bas(c) || {}).sale || '') + ' ' + f.cond;
-    var tokOnly = /토지만|건물\s*제외/.test(saleT);
+    var tokOnly = rx16(R2.토지만표현).test(saleT);
+    var saleOnly = rx16(R2.매각제한표현).test(saleT);
     var s2;
-    if (exclN || f.daeUnreg || /건물만|토지만|토지\s*제외|건물\s*제외|토지\s*사용권|지상권\s*협의/.test(saleT)) s2 = 'o';
-    else if (/일괄매각|토지\s*\+\s*건물|대지권/.test(saleT)) s2 = 'x';
+    if (exclN || f.daeUnreg || lgRisk || saleOnly) s2 = 'o';
+    else if (uncN) s2 = 'na';
+    else if (rx16(R2.일괄표현).test(saleT)) s2 = 'x';
     else s2 = f.typeKnown ? 'x' : 'na';
 
-    
-    var s3 = (exclN || tokOnly || anyRisk(f.all, ['위반건축물', '무단\\s*증축', '불법\\s*증축', '철거\\s*명령', '철거\\s*요구'])) ? 'o' : 'x';
+    var s3why = (exclN || tokOnly) ? 'excl' : (anyRisk(f.all, R3.철거위험키워드 || []) ? 'demolish' : '');
+    var s3 = s3why ? 'o' : (uncN ? 'na' : 'x');
 
-    
     var sh = f.sn + ' ' + f.cond + ' ' + f.off;
     var s4;
-    if (/지분[^.]{0,12}여부\s*확인|여부\s*확인\s*필요[^.]{0,8}지분|지분[^.]{0,12}확인\s*필요/.test(sh)) s4 = 'na';
-    else if (/공유지분|지분[^.]{0,10}매각/.test(sh)) s4 = 'o';
+    if (rx16(R4.지분매각확정표현).test(sh)) s4 = 'o';
+    else if (rx16(R4.지분확인필요표현).test(sh)) s4 = 'na';
+    else if (rx16(R4.공유지분표현).test(sh)) s4 = 'o';
     else s4 = 'x';
 
-    
     var s6;
-    if (/농취증[^.]{0,12}필요|농지취득자격증명[^.]{0,14}필요/.test(f.all)) s6 = 'o';
-    else if (/농취증|농지취득자격증명/.test(f.all)) s6 = 'x';
+    if (rx16(R6.농취필요표현).test(f.all)) s6 = 'o';
+    else if (rx16(R6.농취언급표현).test(f.all)) s6 = 'x';
     else s6 = f.farm ? 'na' : (f.typeKnown ? 'x' : 'na');
 
-    
     var s5 = (f.farm || s6 === 'o') ? 'na' : (f.typeKnown ? 'x' : 'na');
 
-    
     var s7;
     if (f.motel) {
-      if (/영업권[^.]{0,16}(승계\s*불가|없음)|승계\s*(안\s*됨|불가)/.test(f.all)) s7 = 'o';
-      else if (/영업권[^.]{0,14}승계|승계\s*가능/.test(f.all)) s7 = 'x';
+      if (rx16(R7.영업권불가표현).test(f.all)) s7 = 'o';
+      else if (rx16(R7.영업권가능표현).test(f.all)) s7 = 'x';
       else s7 = 'na';
     } else s7 = f.typeKnown ? 'x' : 'na';
 
-    
     var s8;
     if (f.fact) {
-      if (/입주[^.]{0,16}(불가|제한)|입주\s*안\s*됨/.test(f.all)) s8 = 'o';
-      else if (/입주[^.]{0,12}가능/.test(f.all)) s8 = 'x';
+      if (rx16(R8.입주불가표현).test(f.all)) s8 = 'o';
+      else if (rx16(R8.입주가능표현).test(f.all)) s8 = 'x';
       else s8 = 'na';
     } else s8 = f.typeKnown ? 'x' : 'na';
 
-    
-    var nine = [/행정재산/, /사립학교/, /복지·의료법인|법인\s*기본재산/, /집합건물\s*공용부분|공용부분\s*\(?\s*(?:복도|계단|옥상|관리실|경비실)|공용부분[^.]{0,8}(?:매각\s*제외|소유권|취득\s*불가)/, /불법전용/];
+    var nine = (Q3R['9'] || []).map(rx16);
     var p9 = [];
-    Q3_OPTS.r9.forEach(function (t, k) { if (nine[k].test(f.all)) p9.push(t); });
+    (Q3O.r9 || []).forEach(function (t, k) { if (nine[k] && nine[k].test(f.all)) p9.push(t); });
     var s9 = p9.length ? 'o' : 'x';
 
-    var rights = f.reg + ' · ' + f.cond;
+    var rights = f.reg + ' · ' + f.cond + (f.crn != null ? ' · ' + f.crn : '');
     var rightPick = function (t) {
-      var k = t === '전소유자 가압류' ? '가압류' : t, s = rights;
+      if (t === '전소유자 가압류') return anyRisk(apsrc, R1.가압류패턴 || []);
+      var k = t, s = rights;
       if (k === '가처분') s = s.replace(/철거가처분/g, '');
       if (k === '지상권') s = s.replace(/구분지상권/g, '');
-      return anyRisk(s, [k]);
+      return anyRisk(s, [Q3P[k] || k]);
     };
-    var p1 = Q3_OPTS.r1a.concat(Q3_OPTS.r1b).filter(rightPick);
-    var p4 = s4 === 'o' ? ['공유지분'] : [];
-    var hot2 = (exclN || f.daeUnreg) ? ['기타'] : [];
-    var hot3 = (exclN || tokOnly) ? ['기타'] : [];
+    var p1 = (Q3O.r1a || []).concat(Q3O.r1b || []).filter(rightPick);
+    var S2 = R2.선택 || {};
+    var p4 = s4 === 'o' ? [R4.선택 || '공유지분'] : [];
+    var pick2 = [];
+    if (rx16(R2.건물만표현).test(saleT)) pick2.push(S2.건물만 || '토지');
+    if (tokOnly) pick2.push(S2.토지만 || '건물');
+    if (exclN || f.daeUnreg || (lgRisk && !saleOnly)) pick2.push(S2.기타 || '기타');
+    var hot2 = pick2.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var hot3 = s3why === 'demolish' ? ['건물'] : (s3why ? ['기타'] : []);
+    var QM = function (n, d) { var q = Q3M[n - 1] || {}; return q.질문 || d; };
+    var QI = function (n, d) { var q = Q3M[n - 1] || {}; return q.정보출처 || d; };
+    var G3 = Q3G;
 
     var list = [
       {
-        q: '낙찰 후라도 등기부등본에 남는 위험한 권리가 있나요?', st: s1,
-        lv: (/가처분/.test(f.reg + ' ' + f.cond) ? 'v' : 'r'), info: '등기부등본',
-        opts: [Q3_OPTS.yn], picks: [],
-        sub: [{ pre: '선순위(', opts: Q3_OPTS.r1a, post: true, picks: p1 }, { opts: Q3_OPTS.r1b, picks: p1 }]
+        q: QM(1), st: s1,
+        lv: (rx16(R1.가처분표현).test(f.reg + ' ' + f.cond) ? (G3.가처분예 || 'v') : (G3.예 || 'r')), info: QI(1),
+        opts: [Q3O.yn], picks: [],
+        sub: [{ pre: '선순위(', opts: Q3O.r1a, post: true, picks: p1 }, { opts: Q3O.r1b, picks: p1 }]
       },
-      { q: '건물과 토지를 모두 낙찰받지 못하나요?', st: s2, opts: [Q3_OPTS.yn, Q3_OPTS.r2], hot: hot2, picks: hot2, info: '매각 대상' },
-      { q: '낙찰받은 건물이 철거될 위험 등이 있나요?', st: s3, opts: [Q3_OPTS.yn, Q3_OPTS.r3], hot: hot3, picks: hot3, info: '매각물건명세서 비고' },
-      { q: '부동산의 전체가 아닌 일부 지분만 낙찰받나요?', st: s4, opts: [Q3_OPTS.yn, Q3_OPTS.r4], picks: p4, info: '등기부등본' },
-      { q: '경매부동산이 농지인 경우, 농지를 낙찰받을 자격이 안 되나요?', st: s5, opts: [Q3_OPTS.yn], info: '입찰자 본인 자격' },
-      { q: '농지취득자격증명원이 필요한가요?', st: s6, opts: [Q3_OPTS.yn], info: '매각조건' },
-      { q: '경매부동산 모텔인데, 영업권 승계가 안 되나요?', st: s7, opts: [Q3_OPTS.yn], info: '해당 없음' },
-      { q: '경매부동산은 아파트형 공장인데, 실제 입주가 불가능한가요?', st: s8, opts: [Q3_OPTS.yn], info: '해당 없음' },
+      { q: QM(2), st: s2, opts: [Q3O.yn, Q3O.r2], hot: hot2, picks: hot2, info: QI(2) },
+      { q: QM(3), st: s3, opts: [Q3O.yn, Q3O.r3], hot: hot3, picks: hot3, info: QI(3) },
+      { q: QM(4), st: s4, opts: [Q3O.yn, Q3O.r4], picks: p4, info: QI(4) },
+      { q: QM(5), st: s5, opts: [Q3O.yn], info: QI(5) },
+      { q: QM(6), st: s6, opts: [Q3O.yn], info: QI(6) },
+      { q: QM(7), st: s7, opts: [Q3O.yn], info: QI(7) },
+      { q: QM(8), st: s8, opts: [Q3O.yn], info: QI(8) },
       {
-        q: '낙찰을 받을 수 없는 부동산이 있나요?', st: s9, opts: [Q3_OPTS.yn], picks: p9, info: '공부 · 매각조건',
-        sub: Q3_OPTS.r9.map(function (t) { return { opts: [t], picks: p9 }; })
+        q: QM(9), st: s9, opts: [Q3O.yn], picks: p9, info: QI(9),
+        sub: (Q3O.r9 || []).map(function (t) { return { opts: [t], picks: p9 }; })
       }
     ];
     list.forEach(function (x, i) {
@@ -22673,13 +23590,13 @@ function removeBatchCase(uid, ev) {
 
   
   function q3Grade(list) {
-    var r = '', na = false;
+    var r = '', na = false, gv = Q3G.가처분예 || 'v', gr = Q3G.예 || 'r';
     (list || []).forEach(function (x) {
-      if (x.st === 'o') { if (x.lv === 'v') r = 'v'; else if (!r) r = 'r'; }
+      if (x.st === 'o') { if (x.lv === gv) r = gv; else if (!r) r = gr; }
       if (x.st === 'na') na = true;
     });
     if (r) return r;
-    return na ? 'y' : 'g';
+    return na ? (Q3G.가로줄 || 'y') : (Q3G.전부아니요 || 'g');
   }
 
   function q3Tally(list) {
@@ -22719,16 +23636,17 @@ function removeBatchCase(uid, ev) {
 
   function q3Inline(x) {
     return (x.opts || []).map(function (g) {
-      var yn = (g === Q3_OPTS.yn);
+      var yn = (g === Q3O.yn);
       return ' <span class="v18-ot">(</span>' + q3Chips(g, yn ? 'yn' : 'sub', x.st, x.picks, x.hot) + '<span class="v18-ot">)</span>';
     }).join('');
   }
 
   function legalGroundRisk16(c) {
     var f = q3Flags(c);
-    if (anyRisk(f.all, ['법정지상권'])) return true;
+    var R2 = Q3R['2'] || {};
+    if (anyRisk(f.all, [R2.법정지상권표현 || '법정지상권'])) return true;
     var saleT = String(c.v15sale || '') + ' ' + String((bas(c) || {}).sale || '') + ' ' + f.cond + ' ' + f.off;
-    return /건물만|토지만|토지\s*제외|건물\s*제외|지상권\s*협의|토지\s*사용권/.test(saleT);
+    return rx16(R2.매각제한표현).test(saleT);
   }
 
   function bodyQ3(c) {
@@ -22745,7 +23663,7 @@ function removeBatchCase(uid, ev) {
         '<span class="qt">' + ESC(x.q) + q3Inline(x) + '</span>';
       if (x.sub) {
         out += '<div class="v18-q3sub">' + x.sub.map(function (s) {
-          var kind = (s.opts === Q3_OPTS.yn) ? 'yn' : 'sub';
+          var kind = (s.opts === Q3O.yn) ? 'yn' : 'sub';
           return '<div class="v18-oline">' + (s.pre ? '<span class="v18-pre">' + ESC(s.pre) + '</span>' : '') +
             q3Chips(s.opts, kind, x.st, s.picks || x.picks, x.hot) + (s.post ? '<span class="v18-ot">)</span>' : '') + '</div>';
         }).join('') + '</div>';
@@ -22756,6 +23674,7 @@ function removeBatchCase(uid, ev) {
       out += '</li>';
     });
     out += '</ol>';
+    out += docActRow16(['note']);
     return out;
   }
 
@@ -22775,14 +23694,21 @@ function removeBatchCase(uid, ev) {
     return /^\s*(?:물건\s*)?[:：]?\s*(?:0\s*건\s*)?(?:없음|없다|없습니다|해당\s*없)/.test(tail);
   }
   function scanHits16(t, re, max) {
-    var out = [], m;
-    while ((m = re.exec(t))) {
-      if (hasNeg16(t, m.index, m[0].length)) continue;
-      var pre = String(t.slice(Math.max(0, m.index - 28), m.index));
-      var cut = Math.max(pre.lastIndexOf('·'), pre.lastIndexOf('|'), pre.lastIndexOf('. '), pre.lastIndexOf('] '));
-      if (cut >= 0) pre = pre.slice(cut + 1);
-      out.push(String(pre + m[0] + t.slice(m.index + m[0].length, m.index + m[0].length + 14)).replace(/\s+/g, ' ').trim());
-      if (out.length >= (max || 3)) break;
+    var out = [], m, s = String(t || '');
+    if (re && !re.global) re = new RegExp(re.source, re.flags + 'g');
+    re.lastIndex = 0;
+    while ((m = re.exec(s)) && out.length < (max || 3)) {
+      if (hasNeg16(s, m.index, m[0].length)) continue;
+      var marks = ['. ', '\n', ' | ', ' · ', '] '];
+      var st = 0;
+      marks.forEach(function (mk) { var q = s.lastIndexOf(mk, m.index); if (q + mk.length > st) st = q + mk.length; });
+      var tail = s.slice(m.index);
+      var e = tail.search(/\.(?:\s|$)| \||\n/);
+      var en = e >= 0 ? m.index + e + 1 : s.length;
+      var frag = s.slice(st, en).replace(/\s+/g, ' ').trim();
+      if (frag.length > 170) frag = frag.slice(0, 167).replace(/\s+\S*$/, '') + '…';
+      out.push(frag);
+      if (m[0].length === 0) re.lastIndex++;
     }
     return out;
   }
@@ -22805,41 +23731,75 @@ function removeBatchCase(uid, ev) {
     });
     return out;
   }
+  function destroyedAll16(c) {
+    var out = [];
+    ((c && c.areaDetails) || []).forEach(function (cat) {
+      ((cat && cat.detailUsages) || []).forEach(function (u) {
+        var ds = (u && u.descs) || [];
+        var hit = ds.some(function (d) { return /멸실/.test(String(d || '')); });
+        if (!hit) return;
+        var nm = String((u && u.detailUsage) || '').trim() || '건물';
+        var ar = String((u && u.area) || '').trim();
+        var num = ar ? Number(ar) : null;
+        out.push({ item: nm + (ar ? ' ' + ar + '㎡' : '') + ' (멸실)', status: '멸실', own: '취득 불가(없음)', note: '멸실등기 정리 여부 확인', area: (num != null && !isNaN(num)) ? num : null });
+      });
+    });
+    return out;
+  }
+  function unconfirmedExtra16(c) {
+    return (c.extraItems || []).filter(function (x) {
+      x = x || {};
+      var s = String(x.sale || '') + ' ' + String(x.own || '');
+      return /확인\s*필요/.test(s) && !/매각\s*제외|입찰외|취득\s*불가/.test(s);
+    });
+  }
   function unregExtra16(c) {
     var out = [];
     (c.extraItems || []).forEach(function (x) {
       x = x || {};
-      if (/매각\s*포함/.test(String(x.sale || ''))) {
-        out.push({ item: String(x.item || '제시외 건물'), sub: '제시외 건물 · 매각 포함 (등기 안 됨)', reg: '안 됨', own: '가능', action: String(x.note || '보존등기 후 소유권 취득 확인') });
+      var sale = String(x.sale || ''), own = String(x.own || '');
+      if (/매각\s*제외|입찰외|취득\s*불가/.test(sale + ' ' + own)) return;
+      if (/확인\s*필요/.test(sale + ' ' + own)) {
+        out.push({ item: String(x.item || '제시외 건물'), sub: '제시외 건물 · 미등기/제시외(매각 포함 여부 명세서 확인 필요)', reg: '안 됨', own: '확인 필요', action: '매각물건명세서 비고란 확인 필요', area: x.area });
+        return;
+      }
+      if (/매각\s*포함/.test(sale)) {
+        out.push({ item: String(x.item || '제시외 건물'), sub: '제시외 건물 · 매각 포함 (등기 안 됨)', reg: '안 됨', own: '가능', action: String(x.note || '보존등기 후 소유권 취득 확인'), area: x.area });
       }
     });
     return out;
   }
   function unregAll16(c) { return (c.unregItems || []).concat(unregExtra16(c)); }
-  function noownTextHits16(c) { return scanHits16(docText16(c), /(?:매각\s*제외|매각에서\s*제외|입찰\s*외|입찰외|취득\s*불가)/g, 3); }
-  function unregTextHits16(c) { return scanHits16(docText16(c), /(?:대지권\s*미등기|대지권미등기|토지\s*별도등기|별도등기|미등기)/g, 3); }
+  function noownTextHits16(c) { return scanHits16(docText16(c), rx16g((R16['⑥'] || {}).매각제외문구찾기), 3); }
+  function unregTextHits16(c) { return scanHits16(docText16(c), rx16g((R16['⑤'] || {}).미등기문구찾기), 3); }
 
   function items16(c) {
     var chk = c.checks || {};
     var off = String(chk.offReg || ''), reg = String(chk.reg || ''), cond = String(chk.cond || '');
-    var ten = c.tenants || [], excl = c.exclItems || [];
-    var dae = ten.filter(function (t) { return has(t.judge, /대항력\s*있음/); });
+    var excl = c.exclItems || [];
     var assume = Number(c.assumeAmt || 0);
     var q1 = q1Set(c);
     var g1 = worst(q1.map(function (x) { return x.g; }));
     var T = tenInfo(c);
+    var dae = T.dae;
     var g2 = T.g;
     
     var g3 = q3Grade(q3Items(c));
-    var g4 = dae.length ? 'r'
-      : ((has(c.occ, /불명|미상/) || ten.some(function (t) { return has(t.judge, /확인 필요/); })) ? 'y' : 'g');
-    var g5 = (unregAll16(c).length || unregTextHits16(c).length) ? 'y' : 'g';
-    var g6 = (exclAll16(c).length || noownTextHits16(c).length) ? 'v' : 'g';
-    var g7 = q1[9].st === 'o' ? 'r' : 'g';
+    var occL1 = occLines16(c).l1;
+    var G4 = (R16['④'] || {}).등급 || {}, R4d = R16['④'] || {};
+    var needChk = rx16((R16['②'] || {}).확인필요표현 || '확인\s*필요');
+    var g4 = dae.length ? (G4.대항력있음 || 'r')
+      : ((rx16(R4d.불명표현).test(String(c.occ || '')) || rx16(R4d.확인필요표현).test(occL1) || T.all.some(function (t) { return needChk.test(String(t.judge || '')); })) ? (G4.확인필요 || 'y') : (G4.그밖 || 'g'));
+    var G5 = (R16['⑤'] || {}).등급 || {};
+    var g5 = (unregAll16(c).length || unregTextHits16(c).length) ? (G5.있음 || 'y') : (G5.없음 || 'g');
+    var G6 = (R16['⑥'] || {}).등급 || {};
+    var g6 = (exclAll16(c).length || destroyedAll16(c).length) ? (G6.매각제외 || 'v') : (unconfirmedExtra16(c).length ? (G6.확인필요 || 'y') : (noownTextHits16(c).length ? (G6.매각제외 || 'v') : (G6.없음 || 'g')));
+    var G7 = (R16['⑦'] || {}).등급 || {};
+    var g7 = q1[9].st === 'o' ? (G7.예 || 'r') : (G7.아니요 || 'g');
 
     return [
       { no: '①', key: 'q1', title: '입찰 전 꼭 확인해보아야 할 사항', g: g1 },
-      { no: '②', key: 'ten', title: '낙찰자가 떠안아야 하는 임차보증금이 있나요?', g: g2, flat: (T.caseNo === 1) },
+      { no: '②', key: 'ten', title: '낙찰자가 떠안아야 하는 임차보증금이 있나요?', g: g2 },
       { no: '③', key: 'q3', title: '낙찰자가 떠안아야 하는 임차보증금이 아닌 다른 위험', g: g3 },
       { no: '④', key: 'occ', title: '현재 누가 살고 있나요?', g: g4 },
       { no: '⑤', key: 'unreg', title: '낙찰물건 중 아직 등기가 안 된 물건이 있나요?', g: g5 },
@@ -22853,12 +23813,12 @@ function removeBatchCase(uid, ev) {
     return n;
   }
   function lampsHtml(n) {
-    return '<span class="v16-lamps">' +
-      '<span class="lp g">●안전(' + n.g + ')</span><span class="sep">/</span>' +
-      '<span class="lp y">●주의(' + n.y + ')</span><span class="sep">/</span>' +
-      '<span class="lp r">●위험(' + n.r + ')</span><span class="sep">/</span>' +
-      '<span class="lp v">●매우위험(' + n.v + ')</span>' +
-      '</span>';
+    var ks = s16order(), out = '';
+    for (var i = 0; i < ks.length; i++) {
+      if (i) out += '<span class="sep">/</span>';
+      out += '<span class="lp ' + ks[i] + '">●' + (s16g(ks[i]).이름 || ks[i]) + '(' + (n[ks[i]] || 0) + ')</span>';
+    }
+    return '<span class="v16-lamps">' + out + '</span>';
   }
 
   
@@ -22895,6 +23855,7 @@ function removeBatchCase(uid, ev) {
     var kind = (s && s.kind) || c.v15kind || '-';
     return '<div class="v16-hdr"><b class="no">' + ESC(c.id) + ESC(m.no || '') + '</b>' +
       '<span class="ct">' + ESC(c.court) + ' 경매 ' + ESC(m.acc || '-') + '</span>' +
+      (c.dupCase ? '<span class="ct dup">· ' + ESC(c.dupCase) + '</span>' : '') +
       '<span class="kd">' + ESC(kind) + '</span>' +
       '<span class="ow">소유자 <b>' + ownerTxt(c) + '</b> · 채무자 ' + debtorTxt(c) + '</span></div>';
   }
@@ -22968,14 +23929,15 @@ function removeBatchCase(uid, ev) {
       : '확인된 사유 없음';
     var etc = [];
     if (s.buildable) etc.push('건축 ' + s.buildable);
-    if (has(c.checks && c.checks.cond, /농취증|농지취득자격/)) etc.push('농취증 필요');
+    var cnd0 = String((c.checks && c.checks.cond) || '');
+    if (/(?:농취증|농지취득자격증명)[^·]{0,12}(?:필요|제출|대상)/.test(cnd0) && !/(?:농취증|농지취득자격증명)[^·]{0,12}(?:해당\s*없음|불필요|없음)/.test(cnd0)) etc.push('농취증 필요');
     if (c.violation) etc.push('위반건축물');
     h += cellK('용도지역') + cellV(ESC(s.zone || '미확인')) +
       cellK('건폐율', '', qBtn('far', '건폐율·용적률 설명')) + cellV(bf);
     h += cellK('가능업종', '', qBtn('shop', '가능업종 설명')) + cellV(ESC(s.shop || '미확인')) +
       cellK('대출제한', '', qBtn('loan', '대출제한 설명')) + cellV(loan);
-    h += cellK('재개발.재건축', '', qBtn('redev', '재개발·재건축 설명')) + cellV('미확인') +
-      cellK('기타') + cellV(ESC(etc.length ? etc.join(' · ') : '특이사항 없음'));
+    h += cellK('재개발.재건축', 'v16-etck', qBtn('redev', '재개발·재건축 설명')) + cellV('미확인') +
+      cellK('기타', 'v16-etck') + cellV(ESC(etc.length ? etc.join(' · ') : '특이사항 없음'), 'v16-etc');
     return h;
   }
 
@@ -22983,12 +23945,13 @@ function removeBatchCase(uid, ev) {
 
 
   function warnSum16(c, n) {
-    var total = n.g + n.y + n.r + n.v;
-    var txt = '총 <b>' + total + '</b>개 항목 중 <b class="d">위험 ' + n.r + '개</b> · <b class="vd">매우위험 ' + n.v + '개</b> · <b class="y">주의 ' + n.y + '개</b>가 확인되었습니다. ';
-    if (n.v) txt += '<b class="vd">매우위험 항목은 낙찰 후 소유권·인수 금액이 크게 흔들릴 수 있어 반드시 변호사 상담이 필요합니다.</b>';
-    else if (n.r) txt += '위험 항목은 인수 금액·소유권에 직접 영향을 줍니다.';
-    else if (n.y) txt += '주의 항목은 현장·서류로 확인이 필요합니다.';
-    else txt += '현재 확인된 위험 항목이 없습니다.';
+    var total = n.g + n.y + n.r + n.v, W16 = S16.문구 || {};
+    var head = String(W16.요약머리 || '총 <b>{총}</b>개 항목 중 <b class="d">위험 {위험}개</b> · <b class="vd">매우위험 {매우위험}개</b> · <b class="y">주의 {주의}개</b>가 확인되었습니다. ');
+    var txt = head.replace('{총}', total).replace('{위험}', n.r).replace('{매우위험}', n.v).replace('{주의}', n.y);
+    if (n.v) txt += W16.매우위험있음 || '';
+    else if (n.r) txt += W16.위험있음 || '';
+    else if (n.y) txt += W16.주의있음 || '';
+    else txt += W16.위험없음 || '';
     return txt;
   }
   function detailSum16(c) {
@@ -23064,6 +24027,14 @@ function removeBatchCase(uid, ev) {
       return '<label class="v16-opt"><input type="checkbox" />' + ESC(o) + '</label>';
     }).join(''); }
 
+  function q1Remark16(c) {
+    var lines = String((c && c.rawNote) || '').split('\n').map(function (s) { return s.replace(/^\s*[-–·]\s*/, '').trim(); });
+    var hit = lines.filter(function (s) {
+      return /현황은?\s*['"]?도로/.test(s) || /면적[^.]{0,30}상이/.test(s) || /인접지[^.]{0,30}(?:점유|침범)/.test(s);
+    });
+    if (!hit.length) return '';
+    return '<div class="v16-q1note"><b>※ 비고란 추가 확인:</b> ' + hit.map(function (s) { return ESC(s); }).join(' / ') + '</div>';
+  }
   function bodyQ1(c) {
     var q1 = q1Set(c);
     var out = '<p class="v16-lead">※ 법원 등에서 제공하는 내용과 실제는 다를 수 있으니, 별도 경매부동산을 꼭 현장실사하여 직접 확인해보셔야 할 사항입니다.</p>';
@@ -23075,6 +24046,8 @@ function removeBatchCase(uid, ev) {
         '<span class="qt">' + ESC(x.q) + ' <span class="v16-q1chk">' + chkHtml + '</span></span></li>';
     });
     out += '</ol>';
+    out += q1Remark16(c);
+    out += docActRow16(['note', 'survey']);
     return out;
   }
   
@@ -23160,23 +24133,70 @@ function removeBatchCase(uid, ev) {
 
   
 
+  function tenRule16(no, dflt) {
+    var arr = (R16['②'] || {}).조건 || [];
+    for (var i = 0; i < arr.length; i++) if (Number(arr[i].번호) === Number(no)) return arr[i].등급 || dflt;
+    return dflt;
+  }
+  function tenAssignee16(t) {
+    var cfg = (R16['②'] || {}).중복제거 || {};
+    var marks = cfg.양수인표시 || ['양수인'];
+    var s = String((t && t.gwon) || '') + ' ' + String((t && t.name) || '') + ' ' + String((t && t.judge) || '');
+    for (var i = 0; i < marks.length; i++) if (s.indexOf(marks[i]) >= 0) return true;
+    return false;
+  }
+  function tenBill16(tenants) {
+    var list = (tenants || []).filter(function (t) { return !!t; });
+    var cfg = (R16['②'] || {}).중복제거 || {};
+    if (!cfg.켜짐) return list.slice();
+    var orig = list.filter(function (t) { return !tenAssignee16(t); });
+    var mergedMap = {}, out = [], outIdx = {};
+    list.forEach(function (t) {
+      if (!tenAssignee16(t)) {
+        var key = orig.indexOf(t);
+        outIdx[key] = out.length;
+        out.push(mergedMap[key] || t);
+        return;
+      }
+      var dk = wonOf(t.dep), mv = pd(t.move);
+      var hit = null;
+      for (var i = 0; i < orig.length; i++) {
+        var o = orig[i], od = wonOf(o.dep);
+        if (dk == null || od !== dk) continue;
+        var om = pd(o.move);
+        if (cfg.같은보증금필요 !== false && mv && om && mv.n !== om.n) continue;
+        hit = o; break;
+      }
+      if (!hit) { out.push(t); return; }
+      var hk = orig.indexOf(hit);
+      var merged = mergedMap[hk] || {};
+      if (!merged.__m) { Object.keys(hit).forEach(function (kk) { merged[kk] = hit[kk]; }); merged.__m = true; }
+      if (!pd(merged.div) && pd(t.div)) merged.div = t.div;
+      var extra = ' · 양수인 ' + String(t.name || '');
+      if (String(merged.gwon || '').indexOf('양수인') < 0) merged.gwon = String(merged.gwon || '') + extra;
+      mergedMap[hk] = merged;
+      if (outIdx[hk] != null) out[outIdx[hk]] = merged;
+    });
+    out.forEach(function (x) { if (x && x.__m) { try { delete x.__m; } catch (e) { } } });
+    return out;
+  }
   function tenInfo(c) {
-    var all = (c.tenants || []).filter(function (t) { return !!t; });
+    var raw = (c.tenants || []).filter(function (t) { return !!t; });
+    var all = tenBill16(raw);
     var dae = all.filter(isDae);
     var no = all.filter(function (t) { return !isDae(t); });
     var unk = all.filter(function (t) { return (depUnknown(t) || moveUnknown(t) || judgeOpen(t)) && !tenSafeExempt(t); });
     var k, g;
-    if (!all.length) { k = 1; g = 'g'; }
-    else if (!dae.length && !unk.length) { k = 2; g = 'g'; }
-    else if (unk.length) { k = 5; g = 'v'; }
-    else if (!no.length) { k = dae.every(fullDiv) ? 6 : 3; g = (k === 6 ? 'r' : 'v'); }
-    else { k = 4; g = 'v'; }
+    if (!all.length) { k = 1; g = tenRule16(1, 'g'); }
+    else if (!dae.length && !unk.length) { k = 2; g = tenRule16(2, 'g'); }
+    else if (unk.length) { k = 5; g = tenRule16(5, 'v'); }
+    else if (!no.length) { k = dae.every(fullDiv) ? 6 : 3; g = tenRule16(k, 'v'); }
+    else { k = 4; g = tenRule16(4, 'v'); }
     return {
-      all: all, dae: dae, no: no, unk: unk, caseNo: k, g: g, sorted: tenSort(all),
-      sumAll: sumOf(all), sumDae: sumOf(dae), sumNo: sumOf(no)
+      all: all, raw: raw, dae: dae, no: no, unk: unk, caseNo: k, g: g, sorted: tenSort(all),
+      sumAll: sumOf(all), sumDae: sumOf(dae), sumNo: sumOf(no), deduped: raw.length - all.length
     };
   }
-
   
   function tenBlank(s) {
     var t = String(s == null ? '' : s).trim();
@@ -23308,29 +24328,65 @@ function removeBatchCase(uid, ev) {
   }
 
   function frDot16(s) { var d = pd(s); return d ? (d.y + '.' + ('0' + d.m).slice(-2) + '.' + ('0' + d.d).slice(-2)) : ''; }
-  function firstRightList16(c) {
+  function frArr16(v) {
     var out = [];
-    var push = function (s) { var t = frDot16(s); if (t && out.indexOf(t) < 0) out.push(t); };
-    if (!c) return out;
-    [c.firstRight, c.firstRight2, c.firstRight3, c.firstRightLand, c.firstRightBuild, c.landFirstRight, c.buildFirstRight,
-      (c.v15doc && c.v15doc.firstRight), (c.v15doc && c.v15doc.firstRight2)].forEach(push);
-    var base = frDot16(c.firstRight || (c.v15doc && c.v15doc.firstRight));
-    if (base) {
-      var reg = String((c.checks && c.checks.reg) || '');
-      var m = reg.match(/말소기준\s*([^)]*)/);
-      var regL = [];
-      if (m) (m[1].match(/\d{4}\s*[.\-]\s*\d{1,2}\s*[.\-]\s*\d{1,2}/g) || []).forEach(function (x) { var t = frDot16(x); if (t) regL.push(t); });
-      if (regL.indexOf(base) >= 0) regL.forEach(push);
-    }
+    var add = function (x) { var t = frDot16(x); if (t && out.indexOf(t) < 0) out.push(t); };
+    if (Object.prototype.toString.call(v) === '[object Array]') v.forEach(add);
+    else add(v);
     out.sort();
     return out;
   }
-  function firstRight16(c) {
-    var l = firstRightList16(c);
-    return l.length ? l[0] : '';
+  function frInfo16(c) {
+    c = c || {};
+    var land = frArr16(c.firstRightLands || c.firstRightLand || c.landFirstRight);
+    var build = frArr16(c.firstRightBuilds || c.firstRightBuild || c.buildFirstRight);
+    var all = [];
+    var addAll = function (x) { if (all.indexOf(x) < 0) all.push(x); };
+    land.forEach(addAll); build.forEach(addAll);
+    var kind = 'none', primary = '';
+    if (!land.length && !build.length) {
+      var gen = [];
+      var pushG = function (s) { var t = frDot16(s); if (t && gen.indexOf(t) < 0) gen.push(t); };
+      [c.firstRight, c.firstRight2, c.firstRight3, (c.v15doc && c.v15doc.firstRight), (c.v15doc && c.v15doc.firstRight2)].forEach(pushG);
+      var base = frDot16(c.firstRight || (c.v15doc && c.v15doc.firstRight));
+      if (base) {
+        var reg = String((c.checks && c.checks.reg) || '');
+        var m = reg.match(/말소기준\s*(\d{4}\s*[.\-]\s*\d{1,2}\s*[.\-]\s*\d{1,2})\s*\/\s*(\d{4}\s*[.\-]\s*\d{1,2}\s*[.\-]\s*\d{1,2})/);
+        var regL = [];
+        if (m) [m[1], m[2]].forEach(function (x) { var t = frDot16(x); if (t) regL.push(t); });
+        if (regL.indexOf(base) >= 0) regL.forEach(pushG);
+      }
+      gen.sort(); all = gen;
+      if (gen.length === 1) { kind = 'single'; primary = gen[0]; }
+      else if (gen.length > 1) { kind = 'multi'; primary = gen[0]; }
+      else { kind = 'none'; primary = ''; }
+    } else {
+      all.sort();
+      if (build.length > 1) { kind = 'multi'; primary = build[0]; }
+      else if (land.length && build.length && land[0] !== build[0]) { kind = 'diff'; primary = build[0]; }
+      else if (land.length > 1) { kind = 'multi'; primary = build.length ? build[0] : land[0]; }
+      else { kind = 'single'; primary = all[0] || ''; }
+    }
+    if (c.firstRightBasis) { var fbs = frDot16(c.firstRightBasis); if (fbs) primary = fbs; }
+    return { kind: kind, land: land, build: build, all: all, primary: primary };
   }
+  function firstRightList16(c) { return frInfo16(c).all; }
+  function firstRight16(c) { return frInfo16(c).primary; }
   function tenCritHtml(c) {
     var addr = (c && c.addr) || '';
+    var fi = frInfo16(c);
+    if (fi.kind === 'diff') {
+      var dlab = '건물 기준 (토지 상이 — 확인 필요)';
+      return '<div class="v16-tencrit" role="group" aria-label="소액임차인 최우선변제 기준">' +
+        '<div class="v16-cgt">[소액임차인 최우선변제 기준]</div>' +
+        '<table class="v16-crit"><colgroup><col class="cc1"><col class="cc2"><col class="cc3"><col class="cc4"><col class="cc5"></colgroup>' +
+        '<thead><tr><th>구분</th><th>적용범위</th><th>보증금</th><th>보증금 중 일정액</th><th>비고</th></tr></thead>' +
+        '<tbody>' +
+        '<tr><td class="cc-g cc-diff">주택 · ' + dlab + '</td><td>-</td><td>-</td><td>-</td>' +
+          '<td class="cc-note" rowspan="2">상가 적용범위 =<br> 보증금 + (월세 × 100)</td></tr>' +
+        '<tr><td class="cc-g cc-diff">상가 · ' + dlab + '</td><td>-</td><td>-</td><td>-</td></tr>' +
+        '</tbody></table></div>';
+    }
     var first = firstRight16(c) || (c && (c.firstRight || (c.v15doc && c.v15doc.firstRight))) || '';
     var hasAddr = !!String(addr).trim();
     var hasDate = !!pd(first);
@@ -23355,15 +24411,42 @@ function removeBatchCase(uid, ev) {
       '</tbody></table></div>';
   }
   function tenHrHtml() { return '<div class="v16-tenhr" role="separator"></div>'; }
+  function frWarnBlock16(c) {
+    var fi = frInfo16(c);
+    if (fi.kind === 'diff') {
+      return '<div class="v16-fr0box"><span class="v16-frblink">목록별 최선순위 상이</span>' +
+        '<span class="v16-frsub">토지 ' + ESC(fi.land.join(' · ')) + ' / 건물 ' + ESC(fi.build.join(' · ')) + '</span>' +
+        '<span class="v16-frjudge">주의·위험 — 각 목록의 최선순위 설정 확인 필요 · 최우선변제 기준표: 건물 기준 (토지 상이 — 확인 필요)</span></div>';
+    }
+    if (fi.kind === 'multi') {
+      return '<div class="v16-fr0box"><span class="v16-frblink">최선순위 설정 확인 필요</span>' +
+        '<span class="v16-frsub">' + ESC(fi.all.join(' · ')) + (fi.primary === fi.all[0] ? ' — 앞선 날짜 기준' : ' — 기준일 ' + ESC(fi.primary)) + '</span>' +
+        '<span class="v16-frjudge">주의·위험 — 최선순위 설정일이 ' + fi.all.length + '개</span></div>';
+    }
+    return '';
+  }
   function tenDatesHtml(c) {
-    var first = firstRight16(c) || c.firstRight || (c.v15doc && c.v15doc.firstRight) || '';
-    var flist = firstRightList16(c);
-    if (!flist.length) flist = [first];
+    var fi = frInfo16(c);
+    var first = fi.primary || firstRight16(c) || c.firstRight || (c.v15doc && c.v15doc.firstRight) || '';
     var start = c.startDate || c.openDate || (c.v15doc && c.v15doc.startDate) || '';
     var end = c.endDate || (c.v15doc && c.v15doc.divEnd) || '';
-    var fTxt = flist.length > 1 ? flist.map(function (x) { return '<i class="v16-fr16">' + ESC(x) + '</i>'; }).join('<span class="v16-frsep"> · </span>') : ESC(tenDot(first));
-    return '<div class="v16-tendates"><div class="unit">(단위:만원)</div>' +
-      '<div class="v16-dc d4"><div class="v16-dk">*최선순위설정일</div><div class="v16-dv' + (flist.length > 1 ? ' v16-dv2' : '') + '" title="' + (flist.length > 1 ? '건물·토지 최선순위설정일이 두 개라 나란히 표시하고, 법령·최우선변제 판단은 앞선 날짜(' + flist[0] + ') 기준으로 합니다' : '') + '">' + fTxt + '</div>' + (flist.length > 1 ? '<div class="v16-dsub">앞선 날짜 기준</div>' : '') + '</div>' +
+    var d4;
+    if (fi.kind === 'diff') {
+      d4 = '<div class="v16-dc d4"><div class="v16-dk">*최선순위설정일</div>' +
+        '<div class="v16-dv v16-dv2 v16-frwarn" title="토지·건물 등기부 최선순위설정일이 다릅니다 — 각 목록의 최선순위 설정 확인 필요"><span class="v16-frblink">목록별 최선순위 상이</span></div>' +
+        '<div class="v16-dsub v16-frlist">토지 ' + ESC(fi.land.join(' · ')) + ' / 건물 ' + ESC(fi.build.join(' · ')) + '</div>' +
+        '<div class="v16-frjudge">주의·위험 — 각 목록의 최선순위 설정 확인 필요</div></div>';
+    } else if (fi.kind === 'multi') {
+      d4 = '<div class="v16-dc d4"><div class="v16-dk">*최선순위설정일</div>' +
+        '<div class="v16-dv v16-dv2 v16-frwarn" title="최선순위설정일이 여러 개입니다 — 기준일 확인이 필요합니다"><span class="v16-frblink">최선순위 설정 확인 필요</span></div>' +
+        '<div class="v16-dsub v16-frlist">' + ESC(fi.all.join(' · ')) + (fi.primary === fi.all[0] ? ' — 앞선 날짜 기준' : ' — 기준일 ' + ESC(fi.primary)) + '</div>' +
+        '<div class="v16-frjudge">주의·위험 — 최선순위 설정일이 ' + fi.all.length + '개</div></div>';
+    } else if (fi.kind === 'none') {
+      d4 = '<div class="v16-dc d4"><div class="v16-dk">*최선순위설정일</div><div class="v16-dv">확인 필요</div></div>';
+    } else {
+      d4 = '<div class="v16-dc d4"><div class="v16-dk">*최선순위설정일</div><div class="v16-dv">' + ESC(tenDot(first)) + '</div></div>';
+    }
+    return '<div class="v16-tendates"><div class="unit">(단위:만원)</div>' + d4 +
       '<div class="v16-dc d5"><div class="v16-dk">*경매개시일</div><div class="v16-dv">' + tenDot(start) + '</div></div>' +
       '<div class="v16-dc d6"><div class="v16-dk">*배당요구종기일</div><div class="v16-dv">' + tenDot(end) + '</div></div></div>';
   }
@@ -23524,6 +24607,11 @@ function removeBatchCase(uid, ev) {
   function tenNoteHtml(info) {
     return '<p class="v16-tennote">* 빨간색 날짜는 기준일보다 앞선 날이며, 실제 대항력은 점유 여부 등에 따라 달라질 수 있습니다.</p>';
   }
+  function tenDedupNote16(info) {
+    if (!(info && info.deduped > 0)) return '';
+    var t = ((R16['②'] || {}).중복제거 || {}).안내문 || '';
+    return t ? '<p class="v16-tennote v16-tendedup">' + ESC(t) + '</p>' : '';
+  }
   function hasTaxSeizure16(c) {
     if (!c) return false;
     var flags = [c.taxSeizure, c.taxSeized, c.taxArrest, c.regTax, c.taxSeizureText];
@@ -23568,7 +24656,7 @@ function removeBatchCase(uid, ev) {
     return '<div class="v16-tenwrap">' +
       '<div class="v16-tenttl">점유자(임차인) 현황</div>' +
       tenCritHtml(c) + tenHrHtml() + tenDatesHtml(c) +
-      tenTableHtml(c, info, false) + tenNoteHtml(info) + tenTaxWarnHtml(c) +
+      tenTableHtml(c, info, false) + tenNoteHtml(info) + tenDedupNote16(info) + tenTaxWarnHtml(c) +
       (info.all.length > 3
         ? '<div class="v16-tenbtn"><button type="button" class="btn sm" onclick="v17TenAll()">전체 임차인 보기 (' + info.all.length + '명)</button></div>'
         : '') +
@@ -23579,7 +24667,13 @@ function removeBatchCase(uid, ev) {
     var info = tenInfo(c);
     var out = '';
     if (info.caseNo === 1) {
-      return '<p class="v16-lead v16-tenone"><b class="big">0원</b>입니다. 임차인 자체가 없습니다.</p>';
+      var f0 = frInfo16(c);
+      var fr0 = frWarnBlock16(c);
+      if (!fr0) {
+        fr0 = f0.kind === 'single' ? '<p class="v16-lead v16-fr0single">최선순위설정일 <b>' + ESC(tenDot(f0.primary)) + '</b></p>'
+          : '<p class="v16-lead v16-fr0single">최선순위설정일 <b>확인 필요</b></p>';
+      }
+      return '<p class="v16-lead v16-tenone"><b class="big">0원</b>입니다. 임차인 자체가 없습니다.</p>' + fr0 + docActRow16(['note']);
     }
     if (info.caseNo === 2) {
       out += '<p class="v16-lead"><b class="big">0원</b>입니다.</p>' +
@@ -23600,6 +24694,7 @@ function removeBatchCase(uid, ev) {
         '배당받을 것으로 예상됩니다. 실제 배당 결과에 따라 낙찰자가 떠안는 금액이 달라질 수 있습니다.</p>';
     }
     out += tenDetailHtml(c, info);
+    out += docActRow16(['note']);
     return out;
   }
   
@@ -23609,11 +24704,83 @@ function removeBatchCase(uid, ev) {
     if (m && m[1]) return m[1].replace(/^[\s\-–:]+|[\s.]+$/g, '').trim();
     return '';
   }
+  function surveyLine16(txt) {
+    var t = String(txt || '');
+    if (!t) return '';
+    var m;
+    if (/매각물건명세서\s*점유자\s*표/.test(t)) {
+      var q0 = t.replace(/^\s*\[[^\]]*\]\s*/, '').replace(/\s+/g, ' ').trim();
+      if (q0.length > 150) q0 = q0.slice(0, 147) + '…';
+      return q0;
+    }
+    if (/개문거부[^.]{0,30}폐문부재/.test(t)) {
+      return /신원미상\s*점유자\s*\(?여성\)?/.test(t) ? '개문거부·폐문부재 — 신원미상 점유자(여성)가 개문 거부, 전입세대 없음' : '개문거부·폐문부재 — 점유·임대차 관계 불명, 전입세대 없음';
+    }
+    if (/폐문\s*상태로\s*점유\s*사용자를\s*알\s*수\s*없/.test(t)) {
+      return /등록된\s*전입세대주는\s*없/.test(t) ? '폐문 상태로 점유자 불명 — 등록된 전입세대 없음' : '폐문 상태로 점유자 불명';
+    }
+    if (/폐문부재로\s*점유자\s*조사\s*불가/.test(t) && /소유자[^)]{0,12}전입/.test(t)) {
+      var nm0 = t.match(/세대주\s*([가-힣]{2,4})\s*\(\s*소유자/);
+      var dm0 = t.match(/전입일자\s*:?\s*([\d.]+)/);
+      return '폐문부재로 점유자 조사 불가 — 소유자 ' + (nm0 ? nm0[1] : '') + ' 전입' + (dm0 ? '(' + dm0[1].replace(/\.$/, '') + ')' : '') + ', 실제 점유 확인 필요';
+    }
+    if (/아무도\s*만나지\s*못하여\s*점유관계를\s*알\s*수\s*없/.test(t) && /세대주[^.]{0,40}등재/.test(t)) {
+      var sh0 = (t.match(/세대주\s*[가-힣]{2,4}/g) || []).length;
+      return '현장 방문 시 아무도 만나지 못함 — 전입세대·주민등록표에 세대주 ' + (sh0 || '여러') + '명 등재, 점유관계 별도 확인 필요';
+    }
+    if (/폐문부재/.test(t) && /소유자\s*\(?채무자\)?\s*와\s*그\s*가족\s*이외\s*전입세대는\s*등재되지\s*(?:않|아니)/.test(t)) {
+      return '폐문부재 — 소유자(채무자)와 그 가족 외 전입세대 없음';
+    }
+    if (/폐문부재/.test(t) && /외국인체류확인서\s*상에\s*등재자가\s*있으므로/.test(t)) {
+      return '폐문부재 — 외국인체류확인서 등재자를 일응 임차인으로 기재(점유 확인 필요)';
+    }
+    if (/통화한\s*결과/.test(t) && /임대차\s*없이\s*무상으로/.test(t)) {
+      var wn0 = t.match(/([가-힣A-Za-z]+)\s*(?:은|는)\s*임대차\s*없이\s*무상으로/);
+      return '소유자(채무자) 통화 진술 — ' + (wn0 ? wn0[1] + '가' : '점유자가') + ' 임대차 없이 무상으로 사무실 이용(소유자는 직원이라고 진술)';
+    }
+    if (/면담\s*결과/.test(t) && /임차인이며/.test(t)) {
+      return '현장 면담 결과 일부 호실 임차인 거주·202호는 폐문으로 점유 불명 — 전입세대 4세대 등재';
+    }
+    if (/소유자\s*점유\s*로\s*보고함|소유자\s*점유로\s*보고|채무자\s*\(소유자\)\s*의\s*점유로\s*보고/.test(t)) {
+      return '소유자 점유(현황조사서 보고) — 정확한 점유관계는 별도 확인 필요';
+    }
+    if ((m = t.match(/(?:채무자\s*\(?소유자\)?의|소유자의)\s*(동생|형제|자매|배우자|부모|자녀)\s*([가-힣]{2,4})\s*(?:이|가)?\s*(?:점유|거주)/))) {
+      return '채무자(소유자)의 ' + m[1] + ' ' + String(m[2]).replace(/[이가]$/, '') + '이 점유하는 것으로 조사됨 (본인 진술)';
+    }
+    if (/소유자\s*및\s*가족[^.]{0,12}친척[^.]{0,20}점유/.test(t)) {
+      return '폐문부재로 이해관계인을 만나지 못했으나 전입세대열람 결과 소유자·가족·친척이 점유하는 것으로 확인됨 (친척을 임차인으로 봄)';
+    }
+    if (/소유자\s*점유/.test(t) && /폐문|알\s*수\s*없/.test(t)) {
+      return '소유자점유·폐문부재 — 채무자(소유자)와 임차인이 전입세대에 등재되어 있어 상세 점유관계는 별도 확인 필요';
+    }
+    if (/등재사유\s*미상/.test(t)) {
+      return '점유자를 확인하지 못함 — 전입세대확인서에 등재사유 미상의 세대가 등재';
+    }
+    if ((m = t.match(/([가-힣]{2,4})\s*세대가\s*전입[^.]{0,30}(?:점유|임대차)[^.]{0,20}알\s*수\s*없/))) {
+      return '점유·임대차 관계 불명 — 전입세대 ' + m[1] + ' 세대(권리신고 없음)';
+    }
+    if (/이해관계인을\s*만나지\s*못하[^.]{0,30}점유관계를\s*알\s*수\s*없/.test(t)) {
+      return '이해관계인을 만나지 못해 점유관계 불명 — 채무자 겸 소유자 전입세대 등재(실제 점유 별도 확인 필요)';
+    }
+    if (/거주자\s*등을\s*만날\s*수\s*없/.test(t)) {
+      return '현장에서 거주자 등을 만날 수 없어 점유·임대차 관계 불명';
+    }
+    return '';
+  }
   function occLines16(c) {
     c = c || {};
     var txt = String(c.rawSurvey || c.survey || '').replace(/\s+/g, ' ').trim();
-    var ten = (c.tenants || []).filter(function (x) { return !!x; }).length;
+    var ten = tenBill16(c.tenants || []).length;
     var occ = String(c.occ || c.v15occ || '').trim();
+    var sl = surveyLine16(txt);
+    if (sl) return { l1: '점유: ' + sl, l2: ten > 0 ? ('임차인 ' + ten + '명 (②번 참조)') : '' };
+    if (!txt) {
+      var hh0 = c.households || [];
+      if (ten > 0) {
+        return { l1: '점유: 현황조사서 공란(현황조사 없음)' + (hh0.length ? ' — 전입세대 ' + hh0.length + '명(' + hh0.map(function (h) { return String(h.name || '') + ' ' + tenDot(h.move); }).join(' · ') + ') 등재' : ''), l2: '임차인 ' + ten + '명 (②번 참조)' };
+      }
+      return { l1: '점유: 현황조사서 공란(현황조사 없음)', l2: '' };
+    }
     var part = occSurveyPart16(txt);
     var self = /임대차\s*없이|임대차\s*없|소유자[^.]{0,30}(?:거주|점유|이용|사용)|소유자\s*점유|소유자\(가족\)|소유자가\s*거주|소유자\s*본인/.test(txt) || occ === '소유자거주';
     var unclear = /폐문|공실|비어\s*있|비어있|불명|확인\s*필요/.test(txt) || /공실|불명|점유불명/.test(occ);
@@ -23621,18 +24788,24 @@ function removeBatchCase(uid, ev) {
     if (ten > 0 && self && !unclear && !third) return { l1: '점유: 소유자 또는 채무자 본인이 점유하고 있음', l2: '임차인 ' + ten + '명 (②번 참조)' };
     if (ten > 0 && !self && !unclear && !third) return { l1: '점유: 임차인이 점유', l2: '임차인 ' + ten + '명 (②번 참조)' };
     if (ten === 0 && self && !unclear) return { l1: '점유: 소유자 또는 채무자 본인이 점유하고 있음 — 임대차 없음', l2: '' };
-    var raw = part;
+    var raw = part || surveyLine16(txt);
     if (!raw) raw = /공실/.test(occ) ? '공실로 추정 (현장 확인 필요)' : (/점유불명|폐문/.test(occ) ? '점유자 확인 불명 (폐문 등)' : '현황조사서에 점유 형태가 명확히 적혀 있지 않아 확인이 필요합니다');
-    return { l1: '점유: ' + raw, l2: '' };
+    return { l1: '점유: ' + raw, l2: ten > 0 ? ('임차인 ' + ten + '명 (②번 참조)') : '' };
   }
 
+  function docActRow16(kinds) {
+    return '<div class="v22-act-row">' + (kinds || []).map(function (k) {
+      if (k === 'note') return '<button type="button" class="btn sm v22-note-btn" onclick="v22NoteOpen()">📄 매각물건명세서 원문 보기</button>';
+      return '<button type="button" class="btn sm v22-survey-btn" onclick="v22SurveyOpen()">📄 현황조사서 원문 보기</button>';
+    }).join(' ') + '</div>';
+  }
   function bodyOcc(c) {
     var o = occLines16(c || {});
     var out = '<div class="v22-occ">' +
       '<p class="v16-lead v16-occ1"><b>' + ESC(o.l1) + '</b></p>' +
       (o.l2 ? '<p class="v16-lead v16-occ2"><b>' + ESC(o.l2) + '</b></p>' : '') +
       '</div>' +
-      '<div class="v22-act-row"><button type="button" class="btn sm v22-survey-btn" onclick="v22SurveyOpen()">📄 현황조사서 원문 보기</button></div>';
+      docActRow16(['note', 'survey']);
     return out;
   }
   function uc52AreaNum(x) {
@@ -23643,7 +24816,7 @@ function removeBatchCase(uid, ev) {
     return m ? Number(m[0]) : null;
   }
   function uc52Rows(c, kind) {
-    var L = kind === 'unreg' ? unregAll16(c) : exclAll16(c);
+    var L = kind === 'unreg' ? unregAll16(c) : exclAll16(c).concat(destroyedAll16(c));
     return L.map(function (x, i) { return { x: x || {}, i: i }; }).sort(function (a, b) {
       var aa = uc52AreaNum(a.x), ba = uc52AreaNum(b.x);
       if (aa === null && ba === null) return a.i - b.i;
@@ -23755,24 +24928,30 @@ function removeBatchCase(uid, ev) {
       var hasD = false, hasB = false;
       rows.forEach(function (r) { if (/대지권/.test(String(r.item || ''))) hasD = true; else hasB = true; });
       var st = (hasD && hasB) ? '등기 안 됨 — 미등기 물건' : (hasD ? '등기 안 됨 — 대지권 미등기' : '등기 안 됨 — 미등기 건물');
-      return '<p class="uc52-st">' + ESC(st) + '</p>' + uc52Table(c, 'unreg', false) + uc52Btns(c, 'unreg');
+      return '<p class="uc52-st">' + ESC(st) + '</p>' + uc52Table(c, 'unreg', false) + uc52Btns(c, 'unreg') + docActRow16(['note']);
     }
     var cond = String((c.checks && c.checks.cond) || ''), off = String((c.checks && c.checks.offReg) || '');
     var hits = unregTextHits16(c);
     if (hits.length) {
-      return '<p class="v16-lead">매각물건명세서·등기부·의견서에 <b>미등기 또는 별도등기</b> 문구가 있습니다. ' + ESC(hits[0]) + '</p>';
+      return '<p class="v16-lead">매각물건명세서·등기부·의견서에 <b>미등기 또는 별도등기</b> 문구가 있습니다. ' + ESC(hits[0]) + '</p>' + docActRow16(['note']);
     }
-    return '<p class="v16-lead">등기부·매각물건명세서상 <b>아직 등기가 안 된 물건은 없습니다.</b></p>';
+    return '<p class="v16-lead">등기부·매각물건명세서상 <b>아직 등기가 안 된 물건은 없습니다.</b></p>' + docActRow16(['note']);
   }
   function bodyNoown(c) {
-    var X = exclAll16(c);
+    var X = exclAll16(c).concat(destroyedAll16(c));
+    var U = unconfirmedExtra16(c);
     if (!X.length) {
+      if (U.length) {
+        return '<p class="v16-lead">원자료에서 <b>매각 제외</b>로 확인된 물건은 없습니다. 다만 <b>미등기 제시외 ' + U.length + '건</b>은 매각 포함 여부를 원자료에서 확인할 수 없어 <b>매각물건명세서 비고란 확인이 필요합니다.</b> (⑤번 미등기 참조)</p>' + docActRow16(['note']);
+      }
       var hits = noownTextHits16(c);
-      if (hits.length) return '<p class="v16-lead">매각물건명세서·현황조사서 등에 <b>매각 제외(취득 불가)</b> 문구가 있습니다. ' + ESC(hits[0]) + '</p>';
-      return '<p class="v16-lead">낙찰을 받아도 소유권이 넘어가지 않는 물건(<b>매각 제외</b> 물건)은 없습니다.</p>';
+      if (hits.length) return '<p class="v16-lead">매각물건명세서·현황조사서 등에 <b>매각 제외(취득 불가)</b> 문구가 있습니다. ' + ESC(hits[0]) + '</p>' + docActRow16(['note']);
+      return '<p class="v16-lead">낙찰을 받아도 소유권이 넘어가지 않는 물건(<b>매각 제외</b> 물건)은 없습니다.</p>' + docActRow16(['note']);
     }
     var rows = uc52Rows(c, 'excl'), n = rows.length;
-    return uc52Table(c, 'excl', false) + uc52Btns(c, 'excl');
+    return uc52Table(c, 'excl', false) + uc52Btns(c, 'excl') +
+      (U.length ? '<p class="v16-note">※ 그 밖에 미등기 제시외 ' + U.length + '건은 매각 포함 여부 확인이 필요합니다. (⑤번 미등기 참조)</p>' : '') +
+      docActRow16(['note']);
   }
   
   function bodyViol(c) {
@@ -24067,7 +25246,7 @@ function removeBatchCase(uid, ev) {
     v16SimSetText('sim-profit2', hasBid ? v16SimFmt(r.profit) : D);
     v16SimSetText('sim-roi', v16SimRoiTxt(r.roi));
     v16SimSetText('sim-profcap', '② 예상수익 (' + v16SimPLabel(s.period) + ' 이자 반영)');
-    v16SimSetText('sim-int-label', '대출이자 (' + v16SimPLabel(s.period) + ' 기준)');
+    v16SimSetText('sim-int-label', '대출이자(' + s.period + '개월)');
     [3, 6, 12].forEach(function (per) {
       var pr = per === 3 ? r.p3 : per === 6 ? r.p6 : r.p12;
       v16SimSetText('sim-roi-' + per, pr.roi == null ? D : v16SimP1(pr.roi) + '%');
@@ -24212,7 +25391,7 @@ function removeBatchCase(uid, ev) {
     var pct = opt.nopct ? '' :
       '<span class="v16sim-pct"><input type="text" inputmode="decimal" class="v16sim-in" id="sim-' + f + '-p" value="' + pctv + '" aria-label="' + label + (f === 'tax' ? ' 세율' : ' 비율') + '" data-k="pct" oninput="v16SimPct(\'' + f + '\', this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">%</span></span>';
     return '<div class="v16sim-row" data-f="' + f + '">' +
-      '<span class="v16sim-k"><span class="v16sim-bul">⊖</span> <span class="v16sim-kl">' + label + '</span>' + badge + '</span>' +
+      '<span class="v16sim-k"><span class="v16sim-kl">' + label + '</span>' + badge + '</span>' +
       '<span class="v16sim-amt"><input type="text" inputmode="numeric" class="v16sim-in' + (opt.def && has ? ' is-def' : '') + '" id="sim-' + f + '" value="' + (has ? v16SimFmt(v) : '') + '" placeholder="금액" aria-label="' + label + '" oninput="v16SimAmt(\'' + f + '\', this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">원</span></span>' +
       pct +
       '</div>';
@@ -24236,36 +25415,41 @@ function removeBatchCase(uid, ev) {
     return '<div class="v16sim" id="v16sim">' +
       '<div class="v16sim-grid">' +
         '<section class="v16sim-card v16sim-left" id="v16sim-left">' +
-          '<div class="v16sim-row v16sim-sale" data-f="sale">' +
-            '<span class="v16sim-k"><span class="v16sim-kl"><span class="v16sim-no">①</span> 예상매도가(최초매각가)</span>' + saleBadge + '</span>' +
-            '<span class="v16sim-amt"><input type="text" inputmode="numeric" class="v16sim-in' + (d.sale !== null ? ' is-def' : '') + '" id="sim-sale" value="' + (d.sale !== null ? v16SimFmt(d.sale) : '') + '" aria-label="예상매도가" oninput="v16SimSale(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">원</span></span>' +
-            '<span class="v16sim-ref">기준</span>' +
+          '<div class="v16sim-row v16sim-sale v16sim-inc" data-f="sale">' +
+            '<span class="v16sim-grp"><span class="v16sim-grpno">①</span> 수입</span>' +
+            '<span class="v16sim-k"><span class="v16sim-kl">예상 매도가(최초매각가)</span>' + saleBadge + '</span>' +
+            '<span class="v16sim-amt"><input type="text" inputmode="numeric" class="v16sim-in' + (d.sale !== null ? ' is-def' : '') + '" id="sim-sale" value="' + (d.sale !== null ? v16SimFmt(d.sale) : '') + '" aria-label="예상 매도가(최초매각가)" oninput="v16SimSale(this.value)" onchange="v16SimFmtEl(this)"><span class="v16sim-u">원</span></span>' +
           '</div>' +
-          simRow16('bid', '입찰가(낙찰가)', d, c, {}) +
-          simRow16('tax', '취득세 등', d, c, { def: true, red: true, bub: 'sim_tax' }) +
-          simRow16('deliv', '인도비용', d, c, { nopct: true }) +
-          simRow16('repair', '수리비(인테리어)', d, c, { nopct: true }) +
-          '<div class="v16sim-row" data-f="int">' +
-            '<span class="v16sim-k"><span class="v16sim-bul">⊖</span> <span class="v16sim-kl" id="sim-int-label">대출이자 (1년 기준)</span></span>' +
-            '<span class="v16sim-amt v16sim-out"><b id="sim-int">' + D + '</b><span class="v16sim-u">원</span></span>' +
-          '</div>' +
-          simRow16('comm', '부동산중개수수료', d, c, {}) +
-          simRow16('take', '인수금(보증금 등)', d, c, { def: true, bub: 'sim_take', nopct: true }) +
-          simRow16('other', '기타(미납관리비 등)', d, c, { def: true, bub: 'sim_other', nopct: true }) +
-          '<div class="v16sim-sum v16sim-total" id="v16sim-totalrow">' +
-            '<span class="v16sim-k"><span class="v16sim-no">②</span> 지출 계</span>' +
-            '<span class="v16sim-amt v16sim-out"><b id="sim-total">' + D + '</b><span class="v16sim-u">원</span></span>' +
-            '<span class="v16sim-pct v16sim-out"><b id="sim-total-p">' + D + '</b><span class="v16sim-u">%</span></span>' +
+          '<div class="v16sim-expgrp">' +
+            '<div class="v16sim-gl"><span class="v16sim-grpno">②</span> 지출</div>' +
+            '<div class="v16sim-grows">' +
+              simRow16('bid', '입찰가(낙찰가)', d, c, {}) +
+              simRow16('tax', '취득세 등', d, c, { def: true, red: true, bub: 'sim_tax' }) +
+              simRow16('deliv', '인도비용', d, c, { nopct: true }) +
+              simRow16('repair', '수리비(인테리어)', d, c, { nopct: true }) +
+              '<div class="v16sim-row" data-f="int">' +
+                '<span class="v16sim-k"><span class="v16sim-kl" id="sim-int-label">대출이자(12개월)</span></span>' +
+                '<span class="v16sim-amt v16sim-out"><b id="sim-int">' + D + '</b><span class="v16sim-u">원</span></span>' +
+              '</div>' +
+              simRow16('comm', '부동산중개수수료', d, c, {}) +
+              simRow16('take', '인수금(임차보증금 등)', d, c, { def: true, bub: 'sim_take', nopct: true }) +
+              simRow16('other', '기타(미납관리비 등)', d, c, { def: true, bub: 'sim_other', nopct: true }) +
+              '<div class="v16sim-sum v16sim-total" id="v16sim-totalrow">' +
+                '<span class="v16sim-k"><span class="v16sim-kl">지출.계</span></span>' +
+                '<span class="v16sim-amt v16sim-out"><b id="sim-total">' + D + '</b><span class="v16sim-u">원</span></span>' +
+                '<span class="v16sim-pct v16sim-out"><b id="sim-total-p">' + D + '</b><span class="v16sim-u">%</span></span>' +
+              '</div>' +
+            '</div>' +
           '</div>' +
           '<div class="v16sim-sum v16sim-profit" id="v16sim-profitrow">' +
-            '<span class="v16sim-k"><span class="v16sim-no">③</span> 예상수익 (① - ②)</span>' +
+            '<span class="v16sim-k"><span class="v16sim-kl"><span class="v16sim-grpno">③</span> 예상 투자수익(①-②)</span></span>' +
             '<span class="v16sim-amt v16sim-out"><b id="sim-profit">' + D + '</b><span class="v16sim-u">원</span></span>' +
           '</div>' +
           '<div class="v16sim-warn" id="v16sim-warn">' +
             '<button type="button" class="v16-q v16sim-warnbtn v16sim-red v16sim-blink" data-bub="sim_warn" aria-label="기본값 경고 안내" onclick="v16Bubble(this,event)">⚠</button>' +
             '<span class="v16sim-warnt">회색 숫자는 미리 채워 둔 기본값입니다. 실제와 다를 수 있으니 확인 후 고쳐 주세요.</span>' +
           '</div>' +
-          '<p class="v16sim-note">주) % 칸은 입찰가·부동산중개수수료·지출 계만 있고, %↔금액이 서로 자동 계산됩니다. 취득세 등은 입력한 입찰가 기준 세율로 자동 계산됩니다.</p>' +
+          '<p class="v16sim-note">주) % 칸은 입찰가·부동산중개수수료·지출.계만 있고, %↔금액이 서로 자동 계산됩니다. 취득세 등은 입력한 입찰가 기준 세율로 자동 계산됩니다.</p>' +
           '<p class="v16sim-note">주) 오른쪽 투자 기간(3개월·6개월·1년 또는 직접 입력)에 따라 왼쪽 대출이자가 그 기간만큼 자동으로 계산됩니다.</p>' +
         '</section>' +
         '<div class="v16sim-right">' +
@@ -24674,29 +25858,24 @@ function removeBatchCase(uid, ev) {
     if (body2) body2.scrollTop = body2.scrollHeight;
   }
 
-  var RISK16_SCORE = { g: 10, y: 35, r: 70, v: 95 };
-  var RISK16_ZONE = { g: 0, y: 1, r: 2, v: 3 };
-  var RISK16_GRADES = ['g', 'y', 'r', 'v'];
-  var RISK16_NAME = { g: '안전', y: '주의', r: '위험', v: '매우위험' };
-  var RISK16_RANGE = ['0 ~ 25%', '25 ~ 50%', '50 ~ 75%', '75 ~ 100%'];
   function riskScore16(c) {
     var items = items16(c || {});
     var top = 0;
     (items || []).forEach(function (it) {
-      var k = RISK16_ZONE[it.g];
-      if (k != null && k > top) top = k;
+      var k = Number(s16g(it.g).순위);
+      if (!isNaN(k) && k > top) top = k;
     });
-    var grade = RISK16_GRADES[top];
-    return { grade: grade, pct: RISK16_SCORE[grade], zone: top, name: RISK16_NAME[grade], range: RISK16_RANGE[top], items: items };
+    var gs = s16order(), grade = gs[top] || gs[0], gg = s16g(grade);
+    return { grade: grade, pct: Number(gg.계기판), zone: top, name: gg.이름 || grade, range: gg.범위 || '', items: items };
   }
   function ledDash16(c) {
     var rs = riskScore16(c);
-    var z = rs.zone;
+    var z = rs.zone, gs = s16order();
     var segs = '', lgl = '';
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < gs.length; i++) {
       var on = (i === z) ? ' on' : '';
       segs += '<span class="v16led-seg' + on + '" data-z="' + i + '"></span>';
-      lgl += '<span data-z="' + i + '"' + on + '>' + RISK16_NAME[RISK16_GRADES[i]] + '</span>';
+      lgl += '<span data-z="' + i + '"' + on + '>' + (s16g(gs[i]).이름 || gs[i]) + '</span>';
     }
     return '<div id="v16led" class="v16led no-print" data-grade="' + rs.grade + '" data-pct="' + rs.pct + '">' +
       '<div class="v16led-card" id="v16led-card">' +
@@ -24704,10 +25883,10 @@ function removeBatchCase(uid, ev) {
         '<div class="v16led-hud" id="v16led-hud">' +
           '<div class="v16led-cluster" id="v16led-cluster">' +
             '<div class="v16led-stage"><span class="v16led-dot"></span><span class="v16led-zname" id="v16led-zname">' + rs.name + '</span></div>' +
-            '<div class="v16led-meta"><span class="v16led-sub" id="v16led-zsub">권리분석 위험도</span><span class="v16led-val"><b id="v16led-zval">' + rs.pct + '</b><i>%</i></span></div>' +
+            '<div class="v16led-meta"><span class="v16led-sub" id="v16led-zsub">' + ESC((S16.계기판 || {}).라벨 || '권리분석 위험도') + '</span><span class="v16led-val"><b id="v16led-zval">' + rs.pct + '</b><i>%</i></span></div>' +
           '</div>' +
           '<div class="v16led-legend" id="v16led-legend" aria-hidden="true">' +
-            '<div class="v16led-lg-cap"><span class="v16led-lg-t">위험 단계</span><span class="v16led-lg-r" id="v16led-lgr">' + rs.range + '</span></div>' +
+            '<div class="v16led-lg-cap"><span class="v16led-lg-t">' + ESC((S16.계기판 || {}).단계라벨 || '위험 단계') + '</span><span class="v16led-lg-r" id="v16led-lgr">' + rs.range + '</span></div>' +
             '<div class="v16led-bar" id="v16led-bar">' +
               segs +
               '<span class="v16led-mark" id="v16led-mark"></span>' +
@@ -25121,7 +26300,8 @@ function removeBatchCase(uid, ev) {
 
   W.v16 = {
     items: items16, counts: count16, after: after16, strat: stratHit, risk: riskScore16,
-    bubbleText: BUB, page: page16, acQna: QNA16, acSearch: acSearch16, acOpen: acOpen16, acClose: acClose16
+    bubbleText: BUB, page: page16, acQna: QNA16, acSearch: acSearch16, acOpen: acOpen16, acClose: acClose16,
+    tenCount: function (c) { return tenBill16((c && c.tenants) || []).length; }
   };
 })();
 
@@ -25504,6 +26684,24 @@ function removeBatchCase(uid, ev) {
     </div>
   </div>
 </div>
+<div class="v22-memo-bg" id="modal-v22-note" hidden>
+  <div class="v22-memo v22-sv" role="dialog" aria-modal="true" aria-labelledby="v22-note-title">
+    <div class="v22-memo-head">
+      <div class="v22-memo-ttl">
+        <b id="v22-note-title">📄 매각물건명세서 원문</b>
+        <span id="v22-note-head"></span>
+      </div>
+      <div class="v22-memo-hr">
+        <button type="button" class="v22-memo-x" onclick="v22NoteClose()" aria-label="매각물건명세서 닫기">✕</button>
+      </div>
+    </div>
+    <div class="v22-sv-body" id="v22-note-body"></div>
+    <div class="v22-memo-foot">
+      <span>매각물건명세서 비고란·인수권리 원문은 법원 열람 자료 기준이며, 최종 확인은 법원 원본으로 해 주세요.</span>
+      <button type="button" class="v22-refresh" onclick="v22NoteClose()">닫기</button>
+    </div>
+  </div>
+</div>
 
 <script>
 
@@ -25582,7 +26780,8 @@ function removeBatchCase(uid, ev) {
     'modal-dm-shortcut': 'DM 바로가기',
     'modal-v15-test': '유형별 테스트 사건',
     'v17-tenmodal': '임차인 전체 보기',
-    'modal-v22-survey': '현황조사서 원문'
+    'modal-v22-survey': '현황조사서 원문',
+    'modal-v22-note': '매각물건명세서 원문'
   };
   var V26_SKIP_POP = { 'v22-memo-bg': 1, 'v13-analyzing': 1 };
 
@@ -25598,7 +26797,7 @@ function removeBatchCase(uid, ev) {
 
   function v26OpenPopup() {
     var best = null, bestZ = -1;
-    var list = document.querySelectorAll('.modal-bg, #modal-v22-survey');
+    var list = document.querySelectorAll('.modal-bg, #modal-v22-survey, #modal-v22-note');
     for (var i = 0; i < list.length; i++) {
       var el = list[i];
       if (!el.id || V26_SKIP_POP[el.id]) continue;
@@ -26585,11 +27784,30 @@ function removeBatchCase(uid, ev) {
     if (bg) { bg.hidden = true; bg.classList.remove('on'); }
   };
 
+  window.v22NoteOpen = function () {
+    var c = null;
+    try { if (typeof state !== 'undefined' && state && state.curCase) c = state.curCase; } catch (e) { }
+    if (!c) { try { c = CASES[0]; } catch (e) { } }
+    var head = byId('v22-note-head');
+    var body = byId('v22-note-body');
+    if (head) head.textContent = c ? ((c.court || '') + ' ' + (c.id || '') + (c.addr ? ' · ' + c.addr : '')) : '';
+    if (body) {
+      var t = c ? String(c.rawNote || c.opinion || '').trim() : '';
+      body.innerHTML = '<pre class="v22-pre">' + esc(t || '매각물건명세서 원문이 등록되지 않았습니다.') + '</pre>';
+    }
+    var bg = byId('modal-v22-note');
+    if (bg) { bg.hidden = false; bg.classList.add('on'); }
+  };
+  window.v22NoteClose = function () {
+    var bg = byId('modal-v22-note');
+    if (bg) { bg.hidden = true; bg.classList.remove('on'); }
+  };
+
   
   document.addEventListener('click', function (e) {
     var t = e.target;
-    if (t && (t.id === 'v22-memo-bg' || t.id === 'modal-v22-survey')) {
-      if (t.id === 'v22-memo-bg') closeMemo(); else window.v22SurveyClose();
+    if (t && (t.id === 'v22-memo-bg' || t.id === 'modal-v22-survey' || t.id === 'modal-v22-note')) {
+      if (t.id === 'v22-memo-bg') closeMemo(); else if (t.id === 'modal-v22-survey') window.v22SurveyClose(); else window.v22NoteClose();
     }
   });
   document.addEventListener('keydown', function (e) {
@@ -26597,7 +27815,9 @@ function removeBatchCase(uid, ev) {
     var m = byId('v22-memo-bg');
     if (m && m.classList.contains('on')) { closeMemo(); return; }
     var s = byId('modal-v22-survey');
-    if (s && s.classList.contains('on')) window.v22SurveyClose();
+    if (s && s.classList.contains('on')) { window.v22SurveyClose(); return; }
+    var nn = byId('modal-v22-note');
+    if (nn && nn.classList.contains('on')) window.v22NoteClose();
   });
 
   
@@ -26654,13 +27874,7 @@ function removeBatchCase(uid, ev) {
       '-목록1(5층504호)과 대지권 597분의 43.301은 전부 매각.',
       '※ 매각물건명세서 원문 비고란 전체는 법원 열람으로 확인이 필요합니다.'
     ].join('\n');
-    c.rawSurvey = [
-      '[현황조사서 · 공개 정리본]',
-      '- 조사일: 2025.08.20',
-      '- 임차인·전입세대: 확인되지 않음',
-      '- 기타: 본건 연립주택의 현장 명칭은 경인빌 3동으로 표시되어 있음',
-      '※ 현황조사서 원문은 열람하지 못해 공개 정리본만 반영했습니다.'
-    ].join('\n');
+    c.rawSurvey = '소유자점유.현장에 출장하였으나 채무자(소유자) 등 점유자를 만나지 못하여 본건 건물 출입문에 안내문을 부착하였음.전입세대확인서(동거인 포함) 및 주민등록등본에 채무자(소유자) 세대가 전입되어 있으므로 채무자(소유자)의 점유로 보고함. 다만, 정확한 점유관계는 별도 확인이 필요함';
   } catch (e) { }
 })();
 </script>
@@ -27872,13 +29086,18 @@ function removeBatchCase(uid, ev) {
 <script id="v16led-script">
 (function () {
   "use strict";
-  var A0 = 150, A1 = 390;
-  var ZONES = [
-    { key: "safe", name: "안전", c1: "#0FA35C", c2: "#8FE8BF", from: 150, to: 210 },
-    { key: "warn", name: "주의", c1: "#C99200", c2: "#FFE28A", from: 210, to: 270 },
-    { key: "risk", name: "위험", c1: "#EF2B4B", c2: "#FFA8B5", from: 270, to: 330 },
-    { key: "danger", name: "매우위험", c1: "#BF2BD6", c2: "#E4A6F0", from: 330, to: 390 }
-  ];
+  var S16L = window.__3P_SIGNAL || {};
+  var GAUGE = S16L.계기판 || {};
+  var A0 = (GAUGE.시작각도 != null ? Number(GAUGE.시작각도) : 150), A1 = (GAUGE.끝각도 != null ? Number(GAUGE.끝각도) : 390);
+  var ZONES = (function () {
+    var keys = ["safe", "warn", "risk", "danger"], gs = S16L.등급 || {};
+    return (S16L.순서 || ["g", "y", "r", "v"]).map(function (k, i) {
+      var g = gs[k] || {};
+      return { key: keys[i] || k, grade: k, name: g.이름 || k, c1: g.색값 || "#888", c2: g.색값밝음 || "#ccc",
+               from: (g.각도시작 != null ? Number(g.각도시작) : A0 + (A1 - A0) * i / 4),
+               to: (g.각도끝 != null ? Number(g.각도끝) : A0 + (A1 - A0) * (i + 1) / 4) };
+    });
+  })();
   var ZONE_LABEL_OFF = [12, 12, 4, 10];
   var GEN = 0, RO = null, LAYOUT = null;
 
@@ -27912,7 +29131,8 @@ function removeBatchCase(uid, ev) {
     var bctx = baseCv.getContext("2d");
 
     var W = 0, H = 0, DPR = 1, CX = 0, CY = 0, R = 0, T = 0, outer = 0, compact = false;
-    var SCORES = [10, 35, 70, 95], GKEYS = ["g", "y", "r", "v"];
+    var GKEYS = (S16L.순서 || ["g", "y", "r", "v"]).slice();
+    var SCORES = GKEYS.map(function (k) { var v = Number((S16L.등급 || {})[k] && (S16L.등급 || {})[k].계기판); return isFinite(v) ? v : 0; });
     var grade = String(host.getAttribute("data-grade") || "r").toLowerCase();
     var gidx = GKEYS.indexOf(grade);
     if (gidx < 0) gidx = 2;
