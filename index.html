@@ -4257,7 +4257,10 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v16-v.v16-rebidcell { height: auto; min-height: 36.4px; flex-wrap: wrap; align-items: center; white-space: normal; padding-top: 4px; padding-bottom: 4px; row-gap: 2px; }
 #v16-root .v16-v .v16-rebidline { display: block; flex: 1 0 100%; font-size: 12.2px; font-weight: 800; color: #C0392B; line-height: 1.35; white-space: normal; word-break: keep-all; }
 #v16-root .v18-lgwarn { grid-column: 2 / 3; margin: 5px 0 0; padding: 5px 10px; border: 1px solid #E5B5AE; border-radius: 7px; background: #FFF6F5; color: #C0392B; font-size: 13px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+#v16-root .v18-q3why { grid-column: 2 / 3; margin: 5px 0 0; padding: 4px 10px; border: 1px solid #E5B5AE; border-radius: 7px; background: #FFF6F5; color: #C0392B; font-size: 12.8px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
 :is(#v16-root, #v17-tenmodal) .v16-taxwarn { margin: 6px 0 0; font-size: 12.8px; font-weight: 800; line-height: 1.5; color: #C0392B; word-break: keep-all; }
+:is(#v16-root, #v17-tenmodal) .v16-taxnote, :is(#v16-root, #v17-tenmodal) .v16-regwarn { margin: 3px 0 0; font-size: 12.8px; font-weight: 800; line-height: 1.5; color: #C0392B; word-break: keep-all; }
+#v16-root .v16-lead.v16-reglead { color: #C0392B; font-weight: 800; }
 
 #v16-root .v16-hdr {
   grid-column: 1 / -1;
@@ -4955,6 +4958,7 @@ body.hide-qa .v10-mark { outline: none !important; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who .sub::before { content: "점유의 권원 "; font-weight: 800; font-size: 9.8px; color: #5b6474; letter-spacing: -0.01em; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who .src { display: inline-block; margin-top: 0; font-size: 10.4px; font-weight: 800; color: #2b4a8a; background: #EEF3FD; border: 1px solid #C9D6EF; border-radius: 5px; padding: 0 5px; line-height: 1.5; white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who .src::before { content: "정보출처 구분 "; font-weight: 800; font-size: 9.6px; color: #2b4a8a; letter-spacing: -0.01em; }
+:is(#v16-root, #v17-tenmodal) .v16-ten td.who .regflag { display: inline-block; margin: 2px 0 0; font-size: 10.2px; font-weight: 800; color: #C0392B; background: #FFF3F1; border: 1px solid #E5B5AE; border-radius: 5px; padding: 0 5px; line-height: 1.5; white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .vl { display: inline-block; text-align: center; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .ml { display: block; line-height: 1.32; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .ml + .ml { margin-top: 1px; }
@@ -22243,10 +22247,10 @@ function removeBatchCase(uid, ev) {
 window.__3P_RULES = {
  "파일": "3페이지_판정_조견표.json",
  "이름": "3페이지 판정 조견표",
- "버전": "2026.12.22.3",
+ "버전": "2026.12.22.4",
  "기준일": "2026-12-22",
  "설명": "3페이지 ①~⑦ 판정의 유일한 기준 입력. 이 파일의 값(문항·키워드·선택항목·등급)을 프로그램이 읽어 예/아니요/가로줄과 등급(g/y/r/v)을 정하고, 신호등 조견표가 색·계기판 %·문구를 칠한다.",
- "출처": "pv-deploy/index.html(md5 2a89205ea6f7640f686df09992592fb8) 코드의 기존 규칙을 그대로 옮기고, 2026-12-22 다른 주택 10건 법원 매각물건명세서 원본 비교 수정(양수인 중복 제거·주택임차권등기·지분매각·별도등기·전소유자 가압류 출처 한정·대지권 미등기·특별매각조건 20%) 반영 · 2026-12-22 ③1) 주택임차권등기 미탐 4건 보완(등기 원자료 «임차권» 표기 인식: 주택임차권등기|임차권등기|임차권)",
+ "출처": "pv-deploy/index.html(md5 2a89205ea6f7640f686df09992592fb8) 코드의 기존 규칙을 그대로 옮기고, 2026-12-22 다른 주택 10건 법원 매각물건명세서 원본 비교 수정(양수인 중복 제거·주택임차권등기·지분매각·별도등기·전소유자 가압류 출처 한정·대지권 미등기·특별매각조건 20%) 반영 · 2026-12-22 ③1) 주택임차권등기 미탐 4건 보완(등기 원자료 «임차권» 표기 인식: 주택임차권등기|임차권등기|임차권) · 2026-12-22 밤 사장님 #102221(③ 1) 임차권등기 «말소 안 됨» 사유 표기·② 조세(당해세 등)+대항력+확정일자+배당요구 4대 조건 규칙 조세조건 추가) · #102251(③ 2) «대지권 미등기» → «대지권» 체크)",
  "공통": {
   "확인필요정규식": "확인\\s*(?:을|이|가)?\\s*(?:필요|권장|요함|해야|바람)|확인\\s*권장|여부\\s*(?:확인|판단)",
   "등급순서": [
@@ -22433,6 +22437,42 @@ window.__3P_RULES = {
    "같은보증금필요": true,
    "설명": "채권양수인(양수인) 행이 원임차인과 같은 보증금을 중복 기재한 경우 인원·보증금 합계·판정에서 1회만 계산한다 (원임차인 행을 남기고 양수인 행을 합친다).",
    "안내문": "※ 채권양수인 행은 원임차인과 같은 임차보증금이므로 인원·합계·판정에서 1회만 계산했습니다."
+  },
+  "조세조건": {
+   "설명": "조세(당해세·국세·지방세 압류·체납세금)가 있고 그 임차인이 대항력·확정일자·배당요구종기일 내 배당요구를 모두 갖춘 경우에만 ②번에 표시한다. 조세는 등기부에 남는 권리가 아니므로 ③번 1)에는 넣지 않는다. 조세 금액·법정기일이 확인되면 예상 미배당 잔액을 ②번 인수 보증금 안내에 반영하고, 확인되지 않으면 확인 필요 경고 한 줄을 표시한다.",
+   "켜짐": true,
+   "조세있음표현": "(?:국세|지방세|당해세|세금|체납세금)[^·.\\n]{0,16}?(?:압류|체납|미납)|(?:압류)[^·.\\n]{0,10}?(?:국세|지방세|당해세|세금)",
+   "금액표현": "(?:체납액|조세|당해세|국세|지방세)[^·.\\n]{0,8}?([\\d,]+(?:\\.\\d+)?\\s*(?:억|만)?\\s*원)",
+   "법정기일표현": "법정기일\\s*[:：]?\\s*(\\d{4}\\s*[.\\-/]\\s*\\d{1,2}\\s*[.\\-/]\\s*\\d{1,2})",
+   "가압류제외표현": "가압류",
+   "없음표현": "없음|아님|해당\\s*없",
+   "조건": [
+    "조세 있음 (국세·지방세·당해세 압류·체납세금)",
+    "대항력 있음",
+    "확정일자 있음",
+    "배당요구종기일 내 배당요구"
+   ],
+   "금액필드": [
+    "taxAmt",
+    "taxAmount",
+    "taxSeizureAmt",
+    "taxDueAmt",
+    "taxArrearsAmt"
+   ],
+   "법정기일필드": [
+    "taxLegalDate",
+    "taxBaseDate",
+    "taxDueDate",
+    "taxLawDate"
+   ],
+   "경고문구": "*세금 압류로 임차인에 대한 배당금이 전부 지급되지 않으면, 낙찰자가 임차인의 보증금 전부 또는 일부를 인수할 수 있습니다.",
+   "확인필요문구": "조세(당해세 등) 우선 배당으로 미배당 잔액 인수 가능성 — 확인 필요",
+   "미배당잔액문구": "조세(당해세 등) {조세액}(법정기일 {법정기일}) 우선 배당 후 예상 미배당 잔액 {잔액} — 낙찰자가 임차인의 보증금 전부 또는 일부를 인수할 수 있습니다.",
+   "전액배당문구": "조세(당해세 등) {조세액}(법정기일 {법정기일}) 우선 배당 후 임차보증금은 전액 배당 예상 — 낙찰자 인수 0원",
+   "등급": {
+    "확인": "r",
+    "미확인": "v"
+   }
   }
  },
  "③": {
@@ -22570,7 +22610,18 @@ window.__3P_RULES = {
      "예": "r",
      "가처분": "v"
     },
-    "가처분표현": "가처분"
+    "가처분표현": "가처분",
+    "임차권등기말소": {
+     "설명": "③ 1) «임차권등기» 옆에 말소 불가 사유 한 줄을 붙이는 조건. 임차권등기가 있고 그 임차인이 대항력 있는 선순위이면서 배당요구를 하지 않았거나 배당 후 미배당 잔액이 남는 경우(또는 확인 불가)에만 붙인다. 확정일자와 배당요구를 모두 갖춰 전액 배당이 예상되는 경우(②번 사례 6)에는 붙이지 않고 기존처럼 ②번 인수 0원을 유지한다.",
+     "임차권등기표현": "주택임차권등기|임차권등기|임차권",
+     "권원표현": "임차권",
+     "출처표현": "등기",
+     "말소사유문구": "선순위·미배당 → 말소 안 됨, 인수 확인 필요",
+     "표시문구": "임차권등기 — {사유}",
+     "②표식": "임차권등기 · 인수 확인",
+     "②문구": "※ 임차권등기({이름}) — {사유}",
+     "확정배당사례번호": 6
+    }
    },
    "2": {
     "건물만표현": "건물만|토지\\s*제외",
@@ -22582,7 +22633,9 @@ window.__3P_RULES = {
      "건물만": "토지",
      "토지만": "건물",
      "기타": "기타"
-    }
+    },
+    "대지권미등기표현": "대지권\\s*미등기|대지권\\s*유무\\s*(?:를\\s*)?알\\s*수\\s*없",
+    "대지권선택": "대지권"
    },
    "3": {
     "철거위험키워드": [
@@ -23438,6 +23491,47 @@ window.__3P_SIGNAL = {
   var Q3G = Q3.등급결정 || {};
   var Q3M = Q3.문항 || [];
 
+  function regLeaseCfg16() { return (Q3R['1'] || {}).임차권등기말소 || {}; }
+  function regLeaseHit16(c) {
+    c = c || {};
+    var cfg = regLeaseCfg16();
+    if (cfg.켜짐 === false) return null;
+    var chk = c.checks || {};
+    var text = String(chk.reg || '') + ' · ' + String(chk.cond || '') + ((c.courtRightsNote != null) ? ' · ' + String(c.courtRightsNote) : '');
+    var pat = cfg.임차권등기표현 || Q3P['임차권등기'] || '임차권등기';
+    if (!anyRisk(text, [pat])) return null;
+    var reGwon = rx16(cfg.권원표현 || '임차권');
+    var reSrc = rx16(cfg.출처표현 || '등기');
+    var list = tenBill16((c.tenants || []).filter(function (t) { return !!t; }));
+    var names = [];
+    list.forEach(function (t) {
+      if (!isDae(t)) return;
+      var nm = String(t.name || '').trim();
+      var core = nm.replace(/^(?:중국인|외국인)/, '');
+      var byName = (nm.length >= 2 && text.indexOf(nm) >= 0) || (core.length >= 2 && core !== nm && text.indexOf(core) >= 0);
+      var byKind = reGwon.test(String(t.gwon || '')) || reSrc.test(String(t.src || ''));
+      if ((byName || byKind) && names.indexOf(nm) < 0) names.push(nm);
+    });
+    if (!names.length) return null;
+    var info = null;
+    try { info = tenInfo(c); } catch (e) { info = null; }
+    var skipNo = Number(cfg.확정배당사례번호 || 0);
+    if (info && skipNo && Number(info.caseNo) === skipNo) return null;
+    return { names: names, reason: String(cfg.말소사유문구 || '선순위·미배당 → 말소 안 됨, 인수 확인 필요') };
+  }
+  function regLeaseWhyTxt16(c) {
+    var h = regLeaseHit16(c);
+    if (!h) return '';
+    var cfg = regLeaseCfg16();
+    return String(cfg.표시문구 || '임차권등기 — {사유}').replace('{사유}', h.reason).replace('{이름}', h.names.join(' · '));
+  }
+  function regLeaseWarn16(c) {
+    var h = regLeaseHit16(c);
+    if (!h) return '';
+    var cfg = regLeaseCfg16();
+    return String(cfg['②문구'] || '※ 임차권등기({이름}) — {사유}').replace('{이름}', h.names.join(' · ')).replace('{사유}', h.reason);
+  }
+
   
 
   function anyRisk(t, words) {
@@ -23469,7 +23563,7 @@ window.__3P_SIGNAL = {
     var daeUnreg = (c.unregItems || []).some(function (x) {
       x = x || {};
       return /대지권/.test(String(x.item || '') + ' ' + String(x.sub || ''));
-    }) || rx16(Q3R['대지권미등기표현']).test(all + ' ' + String(c.oneLine || '') + ' ' + String(c.opinion || ''));
+    }) || rx16(((Q3R['2'] || {}).대지권미등기표현 || Q3R['대지권미등기표현'])).test(all + ' ' + String(c.oneLine || '') + ' ' + String(c.opinion || ''));
     return {
       reg: reg, off: off, cond: cond, all: all, sn: String(c.shareNote || ''), crn: crn,
       typeKnown: typeKnown, daeUnreg: daeUnreg,
@@ -23555,7 +23649,8 @@ window.__3P_SIGNAL = {
     var pick2 = [];
     if (rx16(R2.건물만표현).test(saleT)) pick2.push(S2.건물만 || '토지');
     if (tokOnly) pick2.push(S2.토지만 || '건물');
-    if (exclN || f.daeUnreg || (lgRisk && !saleOnly)) pick2.push(S2.기타 || '기타');
+    if (exclN || (lgRisk && !saleOnly)) pick2.push(S2.기타 || '기타');
+    if (f.daeUnreg) pick2.push(R2.대지권선택 || '대지권');
     var hot2 = pick2.filter(function (v, i, a) { return a.indexOf(v) === i; });
     var hot3 = s3why === 'demolish' ? ['건물'] : (s3why ? ['기타'] : []);
     var QM = function (n, d) { var q = Q3M[n - 1] || {}; return q.질문 || d; };
@@ -23567,7 +23662,8 @@ window.__3P_SIGNAL = {
         q: QM(1), st: s1,
         lv: (rx16(R1.가처분표현).test(f.reg + ' ' + f.cond) ? (G3.가처분예 || 'v') : (G3.예 || 'r')), info: QI(1),
         opts: [Q3O.yn], picks: [],
-        sub: [{ pre: '선순위(', opts: Q3O.r1a, post: true, picks: p1 }, { opts: Q3O.r1b, picks: p1 }]
+        sub: [{ pre: '선순위(', opts: Q3O.r1a, post: true, picks: p1 }, { opts: Q3O.r1b, picks: p1 }],
+        why: regLeaseWhyTxt16(c)
       },
       { q: QM(2), st: s2, opts: [Q3O.yn, Q3O.r2], hot: hot2, picks: hot2, info: QI(2) },
       { q: QM(3), st: s3, opts: [Q3O.yn, Q3O.r3], hot: hot3, picks: hot3, info: QI(3) },
@@ -23667,6 +23763,9 @@ window.__3P_SIGNAL = {
           return '<div class="v18-oline">' + (s.pre ? '<span class="v18-pre">' + ESC(s.pre) + '</span>' : '') +
             q3Chips(s.opts, kind, x.st, s.picks || x.picks, x.hot) + (s.post ? '<span class="v18-ot">)</span>' : '') + '</div>';
         }).join('') + '</div>';
+      }
+      if (x.why) {
+        out += '<div class="v18-q3why">' + ESC(x.why) + '</div>';
       }
       if (i === 1 && legalGroundRisk16(c)) {
         out += '<div class="v18-lgwarn">※ 법정지상권이 성립하지 않으면 건물 철거·토지 사용료 청구 위험이 있습니다</div>';
@@ -23889,27 +23988,35 @@ window.__3P_SIGNAL = {
     h += fullRow('소재지', addr, '', strip(addr));
     h += cellK('건물면적') + cellV(ESC(s.build || '미확인')) +
       cellK('토지면적') + cellV(ESC(s.land || '미확인') + ' / ' + ESC(m.jimok || '미확인'));
+    var bid3p = !!c.__bid3p;
     h += cellK('최초매각가') + cellV('<span class="fa">' + WON(c.appraisal) + '</span>') +
-      cellK('최저매각가') + cellV('<span class="fm">' + WON(c.minPrice) + '</span>' +
-        '<span class="sm">(' + (s.fail || 0) + '회 유찰 / ' + pctOf(c) + '%)</span>');
+      (bid3p
+        ? cellK('낙찰가') + cellV('<span class="fm">' + WON(c.bid || 0) + '</span>')
+        : cellK('최저매각가') + cellV('<span class="fm">' + WON(c.minPrice) + '</span>' +
+            '<span class="sm">(' + (s.fail || 0) + '회 유찰 / ' + pctOf(c) + '%)</span>'));
     var rb = rebidInfo16(c).hit;
     var bt = bidTime16(c);
     var bcls = 'v16-bidred' + (rb ? ' v16-rebidrow' : '');
     h += cellK('입찰일', bcls) +
       cellV(wd(c.bidDate) + (bt ? '<span class="v16-bidtime"><span>' + ESC(bt.start) + ' 시작</span><span>' + ESC(bt.end) + ' 마감</span></span>' : ''), bcls) +
       cellK('입찰보증금', bcls) +
-      cellV(WON(d.amt) + '<span class="sm">(최저매각가의 ' + ESC(d.pct || '10%') + ')</span>' +
-        (rb ? '<span class="v16-rebidline">재매각 사건으로 입찰보증금이 최저매각가의 20%(또는 30%)일 수 있습니다</span>' : ''),
-        'v16-bidred' + (rb ? ' v16-rebidcell' : ''));
+      (bid3p ? cellV('미확인', bcls)
+        : cellV(WON(d.amt) + '<span class="sm">(최저매각가의 ' + ESC(d.pct || '10%') + ')</span>' +
+            (rb ? '<span class="v16-rebidline">재매각 사건으로 입찰보증금이 최저매각가의 20%(또는 30%)일 수 있습니다</span>' : ''),
+            'v16-bidred' + (rb ? ' v16-rebidcell' : '')));
     return h;
   }
 
   function restRows(c) {
     var s = sit(c);
     var h = '';
-    h += cellK('다음입찰일') + cellV(wd(nextBid(c))) +
-      cellK('다음최저매각가') + cellV(WON(nextMin(c)) +
-        '<span class="sm">(최초대비 ' + Math.round((Number(nextMin(c)) / Number(c.appraisal || 1)) * 100) + '%)</span>');
+    if (c.__bid3p) {
+      h += cellK('다음입찰일') + cellV('-') + cellK('다음최저매각가') + cellV('-');
+    } else {
+      h += cellK('다음입찰일') + cellV(wd(nextBid(c))) +
+        cellK('다음최저매각가') + cellV(WON(nextMin(c)) +
+          '<span class="sm">(최초대비 ' + Math.round((Number(nextMin(c)) / Number(c.appraisal || 1)) * 100) + '%)</span>');
+    }
     var dec = '';
     try {
       var p = String(c.bidDate || '').split('-');
@@ -24192,6 +24299,8 @@ window.__3P_SIGNAL = {
     else if (unk.length) { k = 5; g = tenRule16(5, 'v'); }
     else if (!no.length) { k = dae.every(fullDiv) ? 6 : 3; g = tenRule16(k, 'v'); }
     else { k = 4; g = tenRule16(4, 'v'); }
+    var tx = taxHit16(c);
+    if (tx.hit) g = worst([g, tx.grade]);
     return {
       all: all, raw: raw, dae: dae, no: no, unk: unk, caseNo: k, g: g, sorted: tenSort(all),
       sumAll: sumOf(all), sumDae: sumOf(dae), sumNo: sumOf(no), deduped: raw.length - all.length
@@ -24552,7 +24661,8 @@ window.__3P_SIGNAL = {
   function tenWhoTd(p) {
     return '<td class="who" data-l="점유자(임차인)"><span class="nm">' + ESC(p.name) + '</span>' +
       (p.sub ? '<span class="sub">' + tenWbr(p.sub) + '</span>' : '') +
-      (p.src ? '<span class="src">' + ESC(p.src) + '</span>' : '') + '</td>';
+      (p.src ? '<span class="src">' + ESC(p.src) + '</span>' : '') +
+      (p.regflag ? '<span class="regflag">' + ESC(p.regflag) + '</span>' : '') + '</td>';
   }
   function tenRowHtml(p) {
     return '<tr class="data">' + tenWhoTd(p) + tenLinesCell(p.depLines, '보증금', 'num') +
@@ -24587,7 +24697,14 @@ window.__3P_SIGNAL = {
   function tenTableHtml(c, info, all) {
     var fr = pd(firstRight16(c) || c.firstRight || (c.v15doc && c.v15doc.firstRight));
     var end = pd(c.endDate || (c.v15doc && c.v15doc.divEnd));
-    var ppl = (info.sorted || []).map(function (t) { return tenPerson(t, fr, end); });
+    var rh = null;
+    try { rh = regLeaseHit16(c); } catch (e) { rh = null; }
+    var rflag = rh ? String(regLeaseCfg16()['②표식'] || '임차권등기 · 인수 확인') : '';
+    var ppl = (info.sorted || []).map(function (t) {
+      var p = tenPerson(t, fr, end);
+      if (rh && rh.names.indexOf(String(t.name || '').trim()) >= 0) p.regflag = rflag;
+      return p;
+    });
     var rows = all ? ppl : ppl.slice(0, 3);
     var h = '<div class="v16-tenscroll"><table class="v16-ten"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup><thead><tr>' +
       '<th class="who">점유자(임차인)</th><th class="num">보증금</th><th class="num">월세</th>' +
@@ -24612,51 +24729,115 @@ window.__3P_SIGNAL = {
     var t = ((R16['②'] || {}).중복제거 || {}).안내문 || '';
     return t ? '<p class="v16-tennote v16-tendedup">' + ESC(t) + '</p>' : '';
   }
+  function taxCfg16() { return (R16['②'] || {}).조세조건 || {}; }
   function hasTaxSeizure16(c) {
     if (!c) return false;
+    var cfg = taxCfg16();
+    if (cfg.켜짐 === false) return false;
+    var noRe = rx16(cfg.없음표현 || '없음|아님|해당\\s*없');
+    var yesRe = rx16(cfg.조세있음표현 || '(?:국세|지방세|당해세|세금)[^·.\\n]{0,16}?(?:압류|체납|미납)|(?:압류)[^·.\\n]{0,10}?(?:국세|지방세|당해세|세금)');
     var flags = [c.taxSeizure, c.taxSeized, c.taxArrest, c.regTax, c.taxSeizureText];
     for (var i = 0; i < flags.length; i++) {
       var v = flags[i];
       if (v === true) return true;
-      if (typeof v === 'string' && v.trim() && !/없음|아님|해당\s*없/.test(v) && /(국세|지방세|당해세|세금|압류)/.test(v)) return true;
+      if (typeof v === 'string' && v.trim() && !noRe.test(v) && yesRe.test(v)) return true;
     }
     if (Object.prototype.toString.call(c.taxSeizures) === '[object Array]' && c.taxSeizures.length) return true;
     var chk = c.checks || {};
     var txt = [String(chk.reg || ''), String(chk.offReg || ''), String(c.registry || ''), String(c.regText || ''), String(c.regNote || ''), String(c.rawNote || ''), String(c.opinion || ''), String(c.oneLine || '')].join(' · ');
-    var re = /(?:국세|지방세|당해세|세금)[^·.\n]{0,16}?(?:압류)|(?:압류)[^·.\n]{0,10}?(?:국세|지방세|당해세)/g;
+    var re = rx16g(cfg.조세있음표현 || '(?:국세|지방세|당해세|세금)[^·.\\n]{0,16}?(?:압류|체납|미납)|(?:압류)[^·.\\n]{0,10}?(?:국세|지방세|당해세|세금)');
+    var skipRe = rx16(cfg.가압류제외표현 || '가압류');
     var m;
     while ((m = re.exec(txt)) !== null) {
-      if (/가압류/.test(m[0])) continue;
+      if (m[0].length === 0) re.lastIndex++;
+      if (skipRe.test(m[0])) continue;
       var tail = txt.slice(m.index + m[0].length);
       var stop = tail.search(/·|\.|\n/);
       var clause = stop >= 0 ? tail.slice(0, stop) : tail;
       var head = txt.slice(0, m.index);
       var hs = head.search(/[·\n]/);
       var hcl = hs >= 0 ? head.slice(hs + 1) : head;
-      if (!/없음|아님/.test(clause) && !/없음\s*$/.test(hcl.trim().slice(-12))) return true;
+      if (!noRe.test(clause) && !noRe.test(hcl.trim().slice(-12))) return true;
     }
     return false;
   }
-  function taxWarn16(c) {
-    if (!hasTaxSeizure16(c)) return false;
+  function taxAmtDate16(c) {
+    var cfg = taxCfg16();
+    var amt = null, law = '';
+    var af = cfg.금액필드 || [];
+    for (var i = 0; i < af.length; i++) {
+      var v = c ? c[af[i]] : null;
+      if (v != null && String(v).trim() !== '') { var w = wonOf(v); if (w != null) { amt = w; break; } }
+    }
+    var df = cfg.법정기일필드 || [];
+    for (var j = 0; j < df.length; j++) {
+      var dv = c ? c[df[j]] : null;
+      if (dv && pd(dv)) { law = String(dv); break; }
+    }
+    if (Object.prototype.toString.call(c && c.taxSeizures) === '[object Array]') {
+      (c.taxSeizures || []).forEach(function (x) {
+        if (x == null || typeof x !== 'object') return;
+        if (amt == null) { var wa = wonOf(x.amt != null ? x.amt : (x.amount != null ? x.amount : x.금액)); if (wa != null) amt = wa; }
+        if (!law) { var dx = x.lawDate || x.legalDate || x.법정기일 || x.date || ''; if (pd(dx)) law = String(dx); }
+      });
+    }
+    var chk = (c && c.checks) || {};
+    var txt = [String(chk.reg || ''), String(chk.offReg || ''), String(chk.cond || ''), String((c && c.rawNote) || ''), String((c && c.opinion) || ''), String((c && c.oneLine) || '')].join(' · ');
+    if (!law && cfg.법정기일표현) { var md = txt.match(rx16(cfg.법정기일표현)); if (md && md[1]) law = md[1]; }
+    if (amt == null && cfg.금액표현) { var ma = txt.match(rx16(cfg.금액표현)); if (ma && ma[1]) { var wa2 = wonOf(ma[1]); if (wa2 != null) amt = wa2; } }
+    return { amt: amt, law: law };
+  }
+  function taxHit16(c) {
+    if (!hasTaxSeizure16(c)) return { hit: false };
+    var cfg = taxCfg16();
     var end = pd(c.endDate || (c.v15doc && c.v15doc.divEnd));
-    if (!end) return false;
-    return (c.tenants || []).some(function (t) {
+    if (!end) return { hit: false };
+    var list = tenBill16((c.tenants || []).filter(function (t) { return !!t; }));
+    var okT = list.filter(function (t) {
       if (!t || !isDae(t)) return false;
       if (!pd(t.fix) && !pd(t.fix2)) return false;
       var d1 = pd(t.div), d2 = pd(t.div2);
       return !!((d1 && d1.n <= end.n) || (d2 && d2.n <= end.n));
     });
+    if (!okT.length) return { hit: false };
+    var ad = taxAmtDate16(c);
+    var known = (ad.amt != null && ad.law !== '');
+    var grades = cfg.등급 || {};
+    var grade = known ? (grades.확인 || 'r') : (grades.미확인 || 'v');
+    var out = { hit: true, amt: ad.amt, law: ad.law, known: known, grade: grade, remain: null, text: '' };
+    if (known) {
+      var depSum = 0, depUnk = 0;
+      okT.forEach(function (t) { var d = wonOf(t.dep); if (d == null) depUnk++; else depSum += d; });
+      if (!depUnk) {
+        out.remain = Math.max(0, depSum - ad.amt);
+        out.depSum = depSum;
+        var lawTxt = frDot16(ad.law) || ad.law;
+        var tpl = out.remain > 0 ? String(cfg.미배당잔액문구 || '') : String(cfg.전액배당문구 || '');
+        if (tpl) out.text = tpl.replace('{조세액}', money(ad.amt)).replace('{법정기일}', lawTxt).replace('{잔액}', money(out.remain));
+      }
+    }
+    if (!out.text) out.text = String(cfg.확인필요문구 || '조세(당해세 등) 우선 배당으로 미배당 잔액 인수 가능성 — 확인 필요');
+    return out;
   }
+  function taxWarn16(c) { return !!taxHit16(c).hit; }
   function tenTaxWarnHtml(c) {
-    if (!taxWarn16(c)) return '';
-    return '<p class="v16-taxwarn">*세금 압류로 임차인에 대한 배당금이 전부 지급되지 않으면, 낙찰자가 임차인의 보증금 전부 또는 일부를 인수할 수 있습니다.</p>';
+    var tx = taxHit16(c);
+    if (!tx.hit) return '';
+    var base = String(taxCfg16().경고문구 || '');
+    var h = '';
+    if (base) h += '<p class="v16-taxwarn">' + ESC(base) + '</p>';
+    h += '<p class="' + (base ? 'v16-taxnote' : 'v16-taxwarn') + '">' + ESC(tx.text) + '</p>';
+    return h;
+  }
+  function tenRegWarnHtml(c) {
+    var t = regLeaseWarn16(c);
+    return t ? '<p class="v16-regwarn">' + ESC(t) + '</p>' : '';
   }
   function tenDetailHtml(c, info) {
     return '<div class="v16-tenwrap">' +
       '<div class="v16-tenttl">점유자(임차인) 현황</div>' +
       tenCritHtml(c) + tenHrHtml() + tenDatesHtml(c) +
-      tenTableHtml(c, info, false) + tenNoteHtml(info) + tenDedupNote16(info) + tenTaxWarnHtml(c) +
+      tenTableHtml(c, info, false) + tenNoteHtml(info) + tenDedupNote16(info) + tenRegWarnHtml(c) + tenTaxWarnHtml(c) +
       (info.all.length > 3
         ? '<div class="v16-tenbtn"><button type="button" class="btn sm" onclick="v17TenAll()">전체 임차인 보기 (' + info.all.length + '명)</button></div>'
         : '') +
@@ -24693,6 +24874,8 @@ window.__3P_SIGNAL = {
       out += '<p class="v16-lead">대항력 있는 임차인이지만 확정일자와 배당요구가 있어, 경매 배당에서 임차보증금 전액을 ' +
         '배당받을 것으로 예상됩니다. 실제 배당 결과에 따라 낙찰자가 떠안는 금액이 달라질 수 있습니다.</p>';
     }
+    var rw = regLeaseWarn16(c);
+    if (rw) out += '<p class="v16-lead v16-reglead">' + ESC(rw) + '</p>';
     out += tenDetailHtml(c, info);
     out += docActRow16(['note']);
     return out;
@@ -26081,7 +26264,7 @@ window.__3P_SIGNAL = {
     box.innerHTML = '<div class="v17-tenmodal-hd"><h2 id="v17-tenmodal-t">점유자(임차인) 현황 — 전체 ' + info.all.length + '명</h2>' +
       '<button type="button" class="v17-x" aria-label="닫기" onclick="v17TenAllClose()">✕</button></div>' +
       '<p class="v17-tenmodal-lead">대항력 있는 임차인부터 보증금 내림차순입니다.</p>' +
-      '<div class="v16-tenwrap">' + tenCritHtml(c) + tenHrHtml() + tenDatesHtml(c) + tenTableHtml(c, info, true) + tenNoteHtml(info) + tenTaxWarnHtml(c) + '</div>' +
+      '<div class="v16-tenwrap">' + tenCritHtml(c) + tenHrHtml() + tenDatesHtml(c) + tenTableHtml(c, info, true) + tenNoteHtml(info) + tenRegWarnHtml(c) + tenTaxWarnHtml(c) + '</div>' +
       '<div class="v17-tenmodal-foot"><button type="button" class="btn" onclick="v17TenAllClose()">닫기</button></div>';
     el.style.display = 'flex';
     fitTenNow(box);
@@ -29561,6 +29744,203 @@ window.__3P_SIGNAL = {
   window.addEventListener("resize", function () {
     if (typeof LAYOUT === "function") { try { LAYOUT(); } catch (e) { } }
   });
+})();
+</script>
+
+<style>
+/* 2026-12-22 3페이지 상단 [사건번호 복사 + 메모장] · 낙찰 데이터(#bid=…) 브리지 */
+.v54-memobar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.v54-memo-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1.4px solid #1B5696;background:#EEF4FF;color:#123a6b;border-radius:8px;font-size:13.5px;font-weight:800;cursor:pointer;line-height:1.3;font-family:inherit}
+.v54-memo-btn:hover{background:#DCE8FF}
+.v54-memo-case{font-size:12.5px;font-weight:700;color:#4a5568}
+.v54-bidbadge{font-size:11.5px;font-weight:800;color:#7a4a00;background:#FFF4E5;border:1px solid #e0a865;border-radius:999px;padding:2px 9px}
+@media print{.v54-memobar{display:none !important}}
+</style>
+<script id="v54-memobar-bridge">
+/* 2026-12-22 3페이지 상단 [사건번호 복사 + 메모장] 단추 · 낙찰 데이터(#bid=…) 브리지 */
+(function () {
+  'use strict';
+  var W = window;
+  var MEMO_URL = 'https://docs.google.com/spreadsheets/d/1z7Ge9aqD1otz-SxxJiqPAvGedm2gN9JObrNEc8vNAUE/edit';
+  var MEMO_WIN = 'pickle_memo';
+  var MEMO_TOAST = '사건번호 복사 완료 — 구글 메모장에 Ctrl+V 하세요';
+  var COURT_FULL = {"000210":"서울중앙지방법원","000211":"서울동부지방법원","000212":"서울남부지방법원","000213":"서울북부지방법원","000214":"의정부지방법원","000215":"서울서부지방법원","000240":"인천지방법원","000241":"인천지방법원 부천지원","000250":"수원지방법원","000251":"수원지방법원 성남지원","000252":"수원지방법원 여주지원","000253":"수원지방법원 평택지원","000254":"수원지방법원 안양지원","000260":"춘천지방법원","000261":"춘천지방법원 강릉지원","000262":"춘천지방법원 원주지원","000263":"춘천지방법원 속초지원","000264":"춘천지방법원 영월지원","000270":"청주지방법원","000271":"청주지방법원 충주지원","000272":"청주지방법원 제천지원","000273":"청주지방법원 영동지원","000280":"대전지방법원","000281":"대전지방법원 홍성지원","000282":"대전지방법원 논산지원","000283":"대전지방법원 천안지원","000284":"대전지방법원 공주지원","000285":"대전지방법원 서산지원","000310":"대구지방법원","000311":"대구지방법원 안동지원","000312":"대구지방법원 경주지원","000313":"대구지방법원 김천지원","000314":"대구지방법원 상주지원","000315":"대구지방법원 의성지원","000316":"대구지방법원 영덕지원","000317":"대구지방법원 포항지원","000320":"대구지방법원 서부지원","000410":"부산지방법원","000411":"울산지방법원","000412":"부산지방법원 동부지원","000414":"부산지방법원 서부지원","000420":"창원지방법원","000421":"창원지방법원 진주지원","000422":"창원지방법원 통영지원","000423":"창원지방법원 밀양지원","000424":"창원지방법원 거창지원","000431":"창원지방법원 마산지원","000510":"광주지방법원","000511":"광주지방법원 목포지원","000512":"광주지방법원 장흥지원","000513":"광주지방법원 순천지원","000514":"광주지방법원 해남지원","000520":"전주지방법원","000521":"전주지방법원 군산지원","000522":"전주지방법원 정읍지원","000523":"전주지방법원 남원지원","000530":"제주지방법원","214804":"의정부지방법원 남양주지원","214807":"의정부지방법원 고양지원","250826":"수원지방법원 안산지원"};
+
+  function curCase() {
+    try { return (typeof state !== 'undefined' && state && state.curCase) ? state.curCase : null; } catch (e) { return null; }
+  }
+  function curCaseNo() {
+    var c = curCase();
+    if (!c) return '';
+    var court = String(c.court || '').trim();
+    var id = String(c.id || '').trim();
+    return (court ? court + ' ' : '') + id;
+  }
+  function legacyCopy(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, t.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function putClipboard(t) {
+    return new Promise(function (res) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(t).then(function () { res(true); }, function () { res(legacyCopy(t)); });
+          return;
+        }
+      } catch (e) { }
+      res(legacyCopy(t));
+    });
+  }
+  W.v54CopyMemo = function () {
+    var no = curCaseNo();
+    if (!no) return;
+    var p = putClipboard(no);
+    try { window.open(MEMO_URL, MEMO_WIN); } catch (e) { }
+    p.then(function (ok) {
+      try {
+        if (typeof W.v5Toast === 'function') W.v5Toast(ok ? MEMO_TOAST : ('사건번호 복사에 실패했습니다 — ' + no));
+      } catch (e) { }
+    });
+  };
+
+  function ensureBar() {
+    var root = document.getElementById('v16-root');
+    if (!root) return;
+    var bar = document.getElementById('v54-memobar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'v54-memobar';
+      bar.className = 'v54-memobar no-print';
+      bar.innerHTML = '<button type="button" class="v54-memo-btn" id="v54-memo-btn" onclick="v54CopyMemo()" title="지금 보고 있는 사건번호(법원 + 연도타경 + 원문 물건번호)를 복사하고 구글 메모장을 엽니다 — 메모장 창은 하나(pickle_memo)만 다시 씁니다"><span class="i">📋</span><span class="t">사건번호 복사 + 메모장</span></button><span class="v54-memo-case" id="v54-memo-case"></span>';
+    }
+    if (bar.parentNode !== root || root.firstChild !== bar) root.insertBefore(bar, root.firstChild);
+    var cn = document.getElementById('v54-memo-case');
+    if (cn) cn.textContent = curCaseNo();
+    var c = curCase();
+    var badge = document.getElementById('v54-bidbadge');
+    if (c && c.__bid3p) {
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.id = 'v54-bidbadge';
+        badge.className = 'v54-bidbadge';
+        badge.textContent = '낙찰 데이터 기준';
+        badge.title = '지지옥션 낙찰 데이터로 계산한 3페이지입니다. 매각물건명세서·등기부 요약은 들어 있지 않아, 그 자료가 있어야 아는 항목은 가로줄(확인 필요)로 표시됩니다.';
+        bar.appendChild(badge);
+      }
+    } else if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
+  }
+
+  function b64dec(s) {
+    s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), pct = '';
+    for (var i = 0; i < bin.length; i++) pct += '%' + ('0' + bin.charCodeAt(i).toString(16)).slice(-2);
+    return decodeURIComponent(pct);
+  }
+  function isoOf(s) {
+    var m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : '';
+  }
+  function bidCaseId(it) {
+    var c = String(it.case || '');
+    if (/\[\s*\d+\s*\]\s*$/.test(c)) return c.replace(/\s*\[\s*(\d+)\s*\]\s*$/, '($1)').replace(/\s+/g, '');
+    if (/\(\s*\d+\s*\)\s*$/.test(c)) return c.replace(/\s+/g, '');
+    c = c.replace(/\s+/g, '');
+    var n = 1, mm = /-(\d+)(?:[|@][^|@]*)?$/.exec(String(it.key || ''));
+    if (mm) n = +mm[1];
+    var has = (it.br === 1 || it.br === true) || (it.br == null && n > 1);
+    if (has) c += '(' + n + ')';
+    return c;
+  }
+  function bidCourt(it) {
+    var k = String(it.courtBubCd || '');
+    if (COURT_FULL[k]) return COURT_FULL[k];
+    return String(it.courtName || it.court || '-');
+  }
+  function bidToCase(it) {
+    var id = bidCaseId(it);
+    var court = bidCourt(it);
+    var uid = court + '|' + id;
+    var acc = '';
+    var am = /(\d+)\s*계$/.exec(String(it.court || ''));
+    if (am) acc = am[1] + '계';
+    var tens = (it.ten || []).map(function (t) {
+      var gv = ({ '주거': '주거임차인', '점포': '점포임차인', '주택': '주거임차인' })[t.usage] || (t.usage ? t.usage + '임차인' : '');
+      return { name: t.name || '', dep: t.dep || '', rent: t.rent || '', move: t.move || '', fix: t.fix || '',
+        div: t.div || '', resist: t.resist || '', usage: t.usage || '', gwon: gv, src: '현황조사' };
+    });
+    return {
+      id: id, court: court, uid: uid,
+      owner: it.parties || '-', addr: it.addr || '',
+      appraisal: Number(it.first) || 0, bid: Number(it.bid) || 0, minPrice: 0,
+      bidDate: isoOf(it.sellDate), winDate: isoOf(it.sellDate), endDate: '',
+      startDate: isoOf(it.gaesi), firstRight: isoOf(it.choi),
+      kind: it.usage || '', v15kind: it.usageRaw || it.usage || '',
+      v15test: true, v15acc: acc || '-',
+      tenants: tens, survey: it.survey || '', rawSurvey: it.survey || '', occ: it.occ || '',
+      sumAll: '총 ' + tens.length + '명 · 총 임차보증금 ' + (Number(it.totDep || 0)).toLocaleString('ko-KR') + '원 · 총 월세 ' + (Number(it.totRent || 0)).toLocaleString('ko-KR') + '원',
+      rawNote: '', checks: {},
+      __bid3p: true, __bid: it
+    };
+  }
+  function openFromHash() {
+    var h = String(location.hash || '');
+    if (h.indexOf('#bid=') !== 0) return false;
+    var it = null;
+    try { it = JSON.parse(b64dec(h.slice(5))); } catch (e) { return false; }
+    if (!it || !it.case || typeof CASES === 'undefined') return false;
+    var c = bidToCase(it);
+    var found = null;
+    for (var i = 0; i < CASES.length; i++) if (CASES[i].uid === c.uid) { found = CASES[i]; break; }
+    if (found) { found.__bid3p = true; found.__bid = it; }
+    else { CASES.push(c); found = c; }
+    try {
+      if (typeof state !== 'undefined') state.v13SkipStage = true;
+      if (typeof window.v13OpenNow === 'function') window.v13OpenNow(found.uid);
+      else if (typeof proceedOpenCase === 'function') proceedOpenCase(found.uid);
+    } catch (e) { }
+    finally { try { if (typeof state !== 'undefined') state.v13SkipStage = false; } catch (e) { } }
+    return true;
+  }
+  W.v54BidCaseFromHash = function () { try { return openFromHash(); } catch (e) { return false; } };
+
+  function hookRender() {
+    if (W.__v54Hooked) return;
+    W.__v54Hooked = true;
+    var pr = W.renderResult;
+    if (typeof pr === 'function') {
+      W.renderResult = function () {
+        var r = pr.apply(this, arguments);
+        try { ensureBar(); } catch (e) { }
+        return r;
+      };
+    }
+    var pg = W.goScreen;
+    if (typeof pg === 'function') {
+      W.goScreen = function (id) {
+        var r = pg.apply(this, arguments);
+        if (id === 'result_screen') setTimeout(function () { try { ensureBar(); } catch (e) { } }, 80);
+        return r;
+      };
+    }
+  }
+  hookRender();
+  W.addEventListener('hashchange', function () { try { openFromHash(); } catch (e) { } });
+  function boot() { try { ensureBar(); } catch (e) { } try { openFromHash(); } catch (e) { } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else setTimeout(boot, 0);
 })();
 </script>
 </body>

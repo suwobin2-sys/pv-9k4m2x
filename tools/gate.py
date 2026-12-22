@@ -6787,16 +6787,16 @@ _Q3_SUB_EXP = {1: _Q3_R1, 9: _Q3_R9}
 _Q3_GRADE_LABEL = {'g': '안전', 'y': '주의', 'r': '위험', 'v': '매우위험'}
 _Q3_EXP = {
     '2025타경22180': ('xoox-oxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
-    '2025타경514170': ('-oxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
-    '2025타경5912(1)': ('-oxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
-    '2025타경4212': ('-oxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
-    '2024타경41234': ('oooo-oxxx', 'r', {2: ['기타'], 3: ['건물']}, {4: ['공유지분'], 2: ['기타'], 3: ['건물']}),
+    '2025타경514170': ('-oxxxxxxx', 'r', {2: ['대지권']}, {2: ['대지권']}),
+    '2025타경5912(1)': ('-oxxxxxxx', 'r', {2: ['대지권']}, {2: ['대지권']}),
+    '2025타경4212': ('-oxxxxxxx', 'r', {2: ['대지권']}, {2: ['대지권']}),
+    '2024타경41234': ('oooo-oxxx', 'r', {2: ['대지권'], 3: ['건물']}, {4: ['공유지분'], 2: ['대지권'], 3: ['건물']}),
     '2025타경41795': ('oxxxxxxxx', 'r', {}, {}),
     '2025타경12296': ('o--xxxxxx', 'r', {}, {}),
     '2025타경13083': ('oxxxxxxxx', 'r', {}, {}),
     '2025타경1970': ('xooxxxxxx', 'r', {2: ['기타'], 3: ['기타']}, {2: ['기타'], 3: ['기타']}),
     '2025타경102711': ('xxxxxxxxx', 'g', {}, {}),
-    '2025타경1422': ('xoxxxxxxx', 'r', {2: ['기타']}, {2: ['기타']}),
+    '2025타경1422': ('xoxxxxxxx', 'r', {2: ['대지권']}, {2: ['대지권']}),
     '2025타경22080': ('oxxxxxxxx', 'v', {}, {}),
     '2025타경8528': ('ooxxxxxxx', 'r', {2: ['토지']}, {2: ['토지']}),
     '2025타경65139': ('oxxxxxxxx', 'r', {}, {}),
@@ -15342,6 +15342,656 @@ def search_3pRulesInject261222(ctx):
 
 
 
+_R3P_RT_OPEN_JS = """(cid) => {
+  try {
+    if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b');
+    var c = CASES.find(function (x) { return x.id === cid; });
+    if (!c) return 'case_not_found';
+    state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+    return 'ok';
+  } catch (e) { return 'err:' + String(e).slice(0, 140); }
+}"""
+
+_R3P_RT_READ_JS = r"""() => {
+  const qa = s => Array.from(document.querySelectorAll(s));
+  const norm = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const out = {};
+  try {
+    const q3 = document.getElementById('v16-item-q3');
+    const ten = document.getElementById('v16-item-ten');
+    if (!q3 || !ten) return {err: 'no_items'};
+    if (!q3.classList.contains('open')) q3.querySelector('.v16-item-h').click();
+    if (!ten.classList.contains('open')) ten.querySelector('.v16-item-h').click();
+    const whyEls = Array.from(q3.querySelectorAll('.v18-q3 > li .v18-q3why'));
+    out.whyCount = whyEls.length;
+    out.why = whyEls[0] ? norm(whyEls[0].textContent) : '';
+    out.whyIn1 = !!(whyEls[0] && whyEls[0].closest('li') && whyEls[0].closest('li').getAttribute('data-n') === '1');
+    const li2 = q3.querySelectorAll('.v18-q3 > li')[1];
+    out.opt2 = li2 ? Array.from(li2.querySelectorAll('.qt .v18-opt')).map(function (lb) {
+      const inp = lb.querySelector('input');
+      return {t: norm(lb.textContent), ck: !!(inp && inp.checked), on: /(^|\s)on(\s|$)/.test(lb.className)};
+    }) : [];
+    out.tenG = ten.getAttribute('data-g');
+    out.regwarn = qa('#v16-root .v16-tenwrap .v16-regwarn').map(e => norm(e.textContent));
+    out.reglead = qa('#v16-root .v16-reglead').map(e => norm(e.textContent));
+    out.regflag = qa('#v16-root .v16-tenwrap td.who .regflag').map(e => norm(e.textContent));
+    out.taxwarn = qa('#v16-root .v16-tenwrap .v16-taxwarn').map(e => norm(e.textContent));
+    out.taxnote = qa('#v16-root .v16-tenwrap .v16-taxnote').map(e => norm(e.textContent));
+    out.tenTxt = norm(ten.querySelector('.v16-body') ? ten.querySelector('.v16-body').innerText : '');
+    const un = document.getElementById('v16-item-unreg');
+    if (un) {
+      if (!un.classList.contains('open')) un.querySelector('.v16-item-h').click();
+      out.unregG = un.getAttribute('data-g');
+      out.unregTxt = norm(un.querySelector('.v16-body') ? un.querySelector('.v16-body').innerText : '');
+    }
+    out.sw = document.documentElement.scrollWidth; out.cw = document.documentElement.clientWidth;
+  } catch (e) { out.err = String(e).slice(0, 200); }
+  return out;
+}"""
+
+_R3P_RT_SWEEP_JS = r"""() => {
+  const out = {why: [], dae: [], otherGita: [], anyDaeWithGita: false, anyOtherDae: []};
+  try {
+    out.n = CASES.length;
+    CASES.forEach(function (c) {
+      let q = null, it = null;
+      try { q = window.v18.q3(c); it = window.v16.items(c); } catch (e) { return; }
+      if (q && q[0] && q[0].why) out.why.push({id: c.id, why: q[0].why});
+      const picks = (q && q[1] && q[1].picks) || [];
+      const isDae = picks.indexOf('대지권') >= 0;
+      if (isDae) {
+        out.dae.push(c.id);
+        if (picks.indexOf('기타') >= 0) out.anyDaeWithGita = true;
+        out['g5_' + c.id] = it && it[4] ? it[4].g : null;
+      } else {
+        if (picks.indexOf('기타') >= 0) out.otherGita.push(c.id);
+        if ((c.unregItems || []).some(function (x) { return /대지권/.test(String((x && x.item) || '') + ' ' + String((x && x.sub) || '')); })) out.anyOtherDae.push(c.id);
+      }
+    });
+    return out;
+  } catch (e) { return {err: String(e).slice(0, 200)}; }
+}"""
+
+_R3P_RT_SYNTH_JS = r"""() => {
+  const norm = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const out = {};
+  const base = () => JSON.parse(JSON.stringify(CASES.find(x => x.id === '2025타경1422' && x.court === '인천지방법원')));
+  const mk = (id, patch) => {
+    const c = base();
+    c.id = id; c.uid = '테스트법원|' + id; c.court = '테스트법원'; c.v15test = false;
+    c.endDate = '2026-01-21';
+    Object.assign(c, patch);
+    const box = document.createElement('div');
+    box.style.cssText = 'width:890px;margin:0 auto;background:#fff;';
+    box.innerHTML = window.v17.page(c, false);
+    document.body.appendChild(box);
+    const ten = box.querySelector('#v16-item-ten');
+    return {
+      tenG: ten ? ten.getAttribute('data-g') : null,
+      taxwarn: Array.from(box.querySelectorAll('.v16-taxwarn')).map(e => norm(e.textContent)),
+      taxnote: Array.from(box.querySelectorAll('.v16-taxnote')).map(e => norm(e.textContent)),
+      regwarn: Array.from(box.querySelectorAll('.v16-regwarn')).map(e => norm(e.textContent)),
+      regflag: Array.from(box.querySelectorAll('.regflag')).map(e => norm(e.textContent))
+    };
+  };
+  const okT = [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '2020-01-05', div: '2026-01-10', judge: '대항력 있음 · 일부 인수'}];
+  const A = mk('T-TAX-UNK', {taxSeizure: true, tenants: okT});
+  out.unkWarn = A.taxwarn; out.unkNote = A.taxnote; out.unkG = A.tenG; out.unkRegWarn = A.regwarn;
+  const B = mk('T-TAX-KNOWN', {taxSeizure: true, tenants: okT, taxAmt: 10000000, taxLegalDate: '2026-01-05'});
+  out.knownNote = B.taxnote; out.knownWarn = B.taxwarn; out.knownG = B.tenG;
+  const C = mk('T-TAX-FULL', {taxSeizure: true, tenants: okT, taxAmt: 40000000, taxLegalDate: '2026-01-05'});
+  out.fullNote = C.taxnote; out.fullG = C.tenG;
+  const D = mk('T-TAX-NONE', {tenants: okT});
+  out.noneN = D.taxwarn.length + D.taxnote.length; out.noneG = D.tenG;
+  const E = mk('T-TAX-NODAE', {taxSeizure: true, tenants: [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '2020-01-05', div: '2026-01-10', judge: '대항력 없음 · 소멸'}]});
+  out.noDaeN = E.taxwarn.length + E.taxnote.length;
+  const F = mk('T-TAX-NOFIX', {taxSeizure: true, tenants: [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '-', div: '2026-01-10', judge: '대항력 있음'}]});
+  out.noFixN = F.taxwarn.length + F.taxnote.length;
+  const G = mk('T-TAX-LATE', {taxSeizure: true, tenants: [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '2020-01-05', div: '2026-01-22', judge: '대항력 있음'}]});
+  out.lateN = G.taxwarn.length + G.taxnote.length;
+  return out;
+}"""
+
+_R3P_RT_MUT_JS = r"""() => {
+  const out = {};
+  try {
+    const R = window.__3P_RULES;
+    const c5339 = CASES.find(x => x.id === '2025타경5339' && x.court === '서울북부지방법원');
+    const c1422 = CASES.find(x => x.id === '2025타경1422' && x.court === '인천지방법원');
+    const rc = R['③']['규칙']['1']['임차권등기말소'];
+    const old = rc['말소사유문구'];
+    out.base = window.v18.q3(c5339)[0].why || '';
+    rc['말소사유문구'] = '시험 사유 문구';
+    out.mut = window.v18.q3(c5339)[0].why || '';
+    rc['말소사유문구'] = old;
+    out.rest = window.v18.q3(c5339)[0].why || '';
+    const r2 = R['③']['규칙']['2'];
+    const osel = r2['대지권선택'];
+    out.pickBase = (window.v18.q3(c1422)[1].picks || []).join(',');
+    r2['대지권선택'] = '기타';
+    out.pickMut = (window.v18.q3(c1422)[1].picks || []).join(',');
+    r2['대지권선택'] = osel;
+    out.pickRest = (window.v18.q3(c1422)[1].picks || []).join(',');
+    const tc = R['②']['조세조건'];
+    const omsg = tc['확인필요문구'];
+    tc['확인필요문구'] = '시험 세금 문구';
+    const c = JSON.parse(JSON.stringify(c1422));
+    c.id = 'T-MUT'; c.uid = '테스트법원|T-MUT'; c.court = '테스트법원'; c.endDate = '2026-01-21';
+    c.taxSeizure = true;
+    c.tenants = [{name: '김임차', dep: '3,000만', rent: '-', move: '2020-01-01', fix: '2020-01-05', div: '2026-01-10', judge: '대항력 있음'}];
+    const box = document.createElement('div'); box.innerHTML = window.v17.page(c, false);
+    out.taxMut = ((box.querySelector('.v16-taxnote') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+    tc['확인필요문구'] = omsg;
+    const box2 = document.createElement('div'); box2.innerHTML = window.v17.page(c, false);
+    out.taxRest = ((box2.querySelector('.v16-taxnote') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+    return out;
+  } catch (e) { return {err: String(e).slice(0, 200)}; }
+}"""
+
+
+def search_3pRulesLeaseTax261222(ctx):
+    """3페이지 판정 조견표 2026.12.22.4 — #102221(③ 1) 임차권등기 «말소 안 됨» 사유 한 줄·② 연동, ② 조세 4대 조건) · #102251(③ 2) «대지권 미등기» → «대지권» 체크. ① 조견표 JSON 버전·조세조건·임차권등기말소·대지권미등기표현/대지권선택 · ② 실제 3건(5339 구서연·8582 김상향·13083 중국인남미란) ③1 사유·② 경고·표식 + 126956(전액 배당 예상) 표시 없음·② 0원 유지 + 65139·12296·41795 표시 없음 · ③ 41건 전수 대지권 5건만 «대지권» 체크(«기타» 아님)·⑤ 주의 유지 · ④ 합성 조세 시험(미확인 경고·금액·법정기일 확인 시 미배당 잔액·전액 배당·4조건 미충족 0) · ⑤ 변이 시험(말소사유문구·대지권선택·확인필요문구 바꾸면 화면이 따라 바뀌고 복원) · 콘솔 오류 0."""
+    out = []
+    path = ctx["path"]
+    url = "file://" + os.path.abspath(path)
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    rules = _inj_json(raw, _INJ_RB, _INJ_RE, "__3P_RULES") or {}
+    REASON = "선순위·미배당 → 말소 안 됨, 인수 확인 필요"
+    TAXMSG = "조세(당해세 등) 우선 배당으로 미배당 잔액 인수 가능성 — 확인 필요"
+    TW = "*세금 압류로 임차인에 대한 배당금이 전부 지급되지 않으면, 낙찰자가 임차인의 보증금 전부 또는 일부를 인수할 수 있습니다."
+    if str(rules.get("버전")) != "2026.12.22.4":
+        out.append(("조견표", "판정 조견표 버전이 «%s»입니다(«2026.12.22.4» 기대)" % rules.get("버전")))
+    if "#102221" not in str(rules.get("출처") or "") or "#102251" not in str(rules.get("출처") or ""):
+        out.append(("조견표", "출처에 #102221·#102251 이력이 없습니다"))
+    tc = (rules.get("②") or {}).get("조세조건") or {}
+    if not tc:
+        out.append(("조건", "② 조세조건 항목이 없습니다"))
+    else:
+        if str(tc.get("확인필요문구")) != TAXMSG:
+            out.append(("조건", "조세조건 확인필요문구가 «%s»입니다" % (tc.get("확인필요문구") or "")[:60]))
+        if str(tc.get("경고문구")) != TW:
+            out.append(("조건", "조세조건 경고문구가 2026-12-21 승인 문구와 다릅니다"))
+        for k in ("조세있음표현", "금액필드", "법정기일필드", "미배당잔액문구", "전액배당문구"):
+            if not tc.get(k):
+                out.append(("조건", "조세조건에 «%s»가 없습니다" % k))
+        if len(tc.get("조건") or []) != 4:
+            out.append(("조건", "조세조건 4대 조건이 %d개입니다(4개 기대)" % len(tc.get("조건") or [])))
+        gd = tc.get("등급") or {}
+        if gd.get("확인") != "r" or gd.get("미확인") != "v":
+            out.append(("조건", "조세조건 등급이 확인 r·미확인 v가 아닙니다(%s)" % (gd,)))
+    rl = (((rules.get("③") or {}).get("규칙") or {}).get("1") or {}).get("임차권등기말소") or {}
+    if not rl:
+        out.append(("조건", "③ 1) 임차권등기말소 규칙이 없습니다"))
+    elif str(rl.get("말소사유문구")) != REASON:
+        out.append(("조건", "임차권등기말소 말소사유문구가 «%s»입니다" % (rl.get("말소사유문구") or "")[:60]))
+    r2 = ((rules.get("③") or {}).get("규칙") or {}).get("2") or {}
+    if not r2.get("대지권미등기표현") or r2.get("대지권선택") != "대지권":
+        out.append(("조건", "③ 규칙 2에 대지권미등기표현·대지권선택(대지권)이 없습니다"))
+    for tok in ("regLeaseHit16", "taxHit16", "v18-q3why", "v16-regwarn", "v16-taxnote", "regflag"):
+        if tok not in raw:
+            out.append(("파일", "«%s»가 파일에 없습니다" % tok))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("임차권등기말소·조세", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(300)
+        pg.evaluate("() => { try { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); } catch (e) { } }")
+        pg.wait_for_timeout(80)
+        # ② 실제 사건: 임차권등기 «말소 안 됨» 표시 3건 + 전액 배당 예상 1건 + 대항력 없음 3건
+        for cid, nm, want in (("2025타경5339", "구서연", True), ("2025타경8582", "김상향", True), ("2025타경13083", "중국인남미란", True),
+                             ("2023타경126956", "박미라", False), ("2025타경65139", "", False), ("2025타경12296", "", False), ("2025타경41795", "", False)):
+            ok = pg.evaluate(_R3P_RT_OPEN_JS, cid)
+            if ok != "ok":
+                out.append((cid, "사건을 열지 못했습니다(%s)" % ok))
+                continue
+            pg.wait_for_timeout(150)
+            r = pg.evaluate(_R3P_RT_READ_JS)
+            if r.get("err"):
+                out.append((cid, "화면을 읽지 못했습니다(%s)" % r.get("err")))
+                continue
+            say = "③·② " + cid
+            if want:
+                if r.get("whyCount") != 1 or r.get("why") != ("임차권등기 — " + REASON):
+                    out.append((say, "③ 1) 임차권등기 말소 사유 한 줄이 «%s»(개수 %s)입니다(«임차권등기 — %s» 1개 기대)" % (r.get("why"), r.get("whyCount"), REASON)))
+                if not r.get("whyIn1"):
+                    out.append((say, "③ 1) 말소 사유가 1) 줄이 아닙니다"))
+                wantw = "※ 임차권등기(" + nm + ") — " + REASON
+                if r.get("regwarn") != [wantw]:
+                    out.append((say, "② 임차권등기 경고가 «%s»입니다(«%s» 기대)" % (r.get("regwarn"), wantw)))
+                if r.get("reglead") != [wantw]:
+                    out.append((say, "② 요약 줄(lead)이 «%s»입니다(«%s» 기대)" % (r.get("reglead"), wantw)))
+                if r.get("regflag") != ["임차권등기 · 인수 확인"]:
+                    out.append((say, "② 임차인 표 표식이 «%s»입니다(«임차권등기 · 인수 확인» 1개 기대)" % (r.get("regflag"),)))
+                if r.get("tenG") != "v":
+                    out.append((say, "② 등급이 «%s»입니다(«v» 기대)" % r.get("tenG")))
+            else:
+                if r.get("whyCount"):
+                    out.append((say, "임차권등기 말소 사유가 없어야 하는데 %s개 보입니다(«%s»)" % (r.get("whyCount"), r.get("why"))))
+                if r.get("regwarn") or r.get("reglead") or r.get("regflag"):
+                    out.append((say, "② 임차권등기 경고·표식이 없어야 하는데 보입니다(%s / %s / %s)" % (r.get("regwarn"), r.get("reglead"), r.get("regflag"))))
+                if cid == "2023타경126956":
+                    if r.get("tenG") != "r":
+                        out.append((say, "전액 배당 예상 사건의 ② 등급이 «%s»입니다(«r» 기대)" % r.get("tenG")))
+                    if "배당받을 것으로 예상" not in (r.get("tenTxt") or ""):
+                        out.append((say, "전액 배당 예상(② 0원) 기존 안내가 사라졌습니다"))
+            # ③ 2) 대지권 미등기 → «대지권» 체크 (1422가 대표, 나머지 4건은 전수 시험)
+            if cid == "2025타경1422":
+                m = {o["t"]: o for o in (r.get("opt2") or [])}
+                dz = m.get("대지권"); gt = m.get("기타")
+                if not (dz and dz.get("ck") and dz.get("on")):
+                    out.append((cid, "③ 2) «대지권»이 체크된 빨간 글씨가 아닙니다(%s)" % (dz,)))
+                if gt and (gt.get("ck") or gt.get("on")):
+                    out.append((cid, "③ 2) «기타»가 아직 체크되어 있습니다(%s)" % (gt,)))
+                if r.get("unregG") != "y" or "대지권" not in (r.get("unregTxt") or ""):
+                    out.append((cid, "⑤ «대지권 미등기» 주의 표시가 사라졌습니다(등급 %s)" % r.get("unregG")))
+            if (r.get("sw") or 0) > (r.get("cw") or 0) + 1:
+                out.append((cid, "가로로 넘칩니다(문서 %s > 창 %s)" % (r.get("sw"), r.get("cw"))))
+        # 41건 전수: why 3건 · 대지권 5건
+        sw = pg.evaluate(_R3P_RT_SWEEP_JS)
+        if sw.get("err"):
+            out.append(("전수", "읽지 못했습니다(%s)" % sw.get("err")))
+        else:
+            wid = sorted(x.get("id") for x in (sw.get("why") or []))
+            if wid != sorted(["2025타경5339", "2025타경8582", "2025타경13083"]):
+                out.append(("전수", "③1) 말소 사유가 붙은 사건이 %s입니다(5339·8582·13083 3건 기대)" % (wid,)))
+            dae = sorted(sw.get("dae") or [])
+            wantd = sorted(["2025타경1422", "2024타경41234", "2025타경514170", "2025타경5912(1)", "2025타경4212"])
+            if dae != wantd:
+                out.append(("전수", "③2) «대지권» 체크 사건이 %s입니다(%s 기대)" % (dae, wantd)))
+            if sw.get("anyDaeWithGita"):
+                out.append(("전수", "«대지권» 체크와 «기타»가 함께 켜진 사건이 있습니다"))
+            if sw.get("anyOtherDae"):
+                out.append(("전수", "대지권 미등기인데 «대지권»이 체크되지 않은 사건: %s" % (sw.get("anyOtherDae"),)))
+            for k, v in sw.items():
+                if k.startswith("g5_") and v != "y":
+                    out.append(("전수", "%s ⑤ 등급이 «%s»입니다(«y» 주의 유지 기대)" % (k[3:], v)))
+            og = sorted(sw.get("otherGita") or [])
+            if len(og) != 6 or "2025타경22180" not in og or "2025타경1970" not in og:
+                out.append(("전수", "대지권 미등기 외 «기타» 체크 사건이 %s입니다(기존 6건 유지 기대)" % (og,)))
+            _note(ctx, "전수 41건: ③1) 임차권등기 말소 사유 3건(5339·8582·13083) · ③2) 대지권 미등기 5건 «대지권» 체크(기타 0·⑤ 주의 y 유지) · 기타 6건 유지")
+        # 합성 조세 시험
+        syn = pg.evaluate(_R3P_RT_SYNTH_JS)
+        if syn.get("err"):
+            out.append(("조세 합성", "시험 사건을 만들지 못했습니다: %s" % syn.get("err")))
+        else:
+            ua = syn.get("unkWarn") or []
+            un = syn.get("unkNote") or []
+            if ua != [TW]:
+                out.append(("조세 합성", "4대 조건 미확인 경고문(«%s»)이 기존 문구와 다릅니다(%s)" % (TW[:24], ua)))
+            if un != [TAXMSG]:
+                out.append(("조세 합성", "미확인 확인 필요 줄이 «%s»입니다(«%s» 기대)" % (un[:1], TAXMSG)))
+            if syn.get("unkG") != "v":
+                out.append(("조세 합성", "미확인 조세 조건의 ② 등급이 «%s»입니다(«v» 기대)" % syn.get("unkG")))
+            if syn.get("unkRegWarn"):
+                out.append(("조세 합성", "임차권등기 없는 사건에 ② 임차권등기 경고가 보입니다"))
+            kn = (syn.get("knownNote") or [""])[0]
+            for tok in ("예상 미배당 잔액", "20,000,000원", "10,000,000원", "2026.01.05"):
+                if tok not in kn:
+                    out.append(("조세 합성", "금액·법정기일 확인 시 «%s»가 없습니다(«%s»)" % (tok, kn[:120])))
+            if syn.get("knownG") != "r":
+                out.append(("조세 합성", "확인된 조세 조건의 ② 등급이 «%s»입니다(«r» 기대)" % syn.get("knownG")))
+            fn = (syn.get("fullNote") or [""])[0]
+            if "전액 배당 예상" not in fn or "인수 0원" not in fn:
+                out.append(("조세 합성", "조세가 보증금보다 클 때 «전액 배당 예상 — 인수 0원» 줄이 없습니다(«%s»)" % fn[:120]))
+            if syn.get("noneN") or syn.get("noDaeN") or syn.get("noFixN") or syn.get("lateN"):
+                out.append(("조세 합성", "4대 조건 미충족인데 경고가 보입니다(세금 없음 %s · 대항력 없음 %s · 확정일자 없음 %s · 종기일 뒤 %s)" % (
+                    syn.get("noneN"), syn.get("noDaeN"), syn.get("noFixN"), syn.get("lateN"))))
+            if syn.get("noneG") != "r":
+                out.append(("조세 합성", "세금 없는 4대 조건 충족 사건의 ② 등급이 «%s»입니다(«r» 기대)" % syn.get("noneG")))
+            _note(ctx, "조세 합성: 미확인 — «%s»·② v · 확인 — «%s»·② r · 전액 배당 — «%s»" % (TAXMSG[:20], kn[:48], fn[:40]))
+        # 변이 시험
+        mt = pg.evaluate(_R3P_RT_MUT_JS)
+        if mt.get("err"):
+            out.append(("변이 시험", "돌리지 못했습니다: %s" % mt.get("err")))
+        else:
+            base_why = "임차권등기 — " + REASON
+            if not (mt.get("base") == base_why and mt.get("mut") == "임차권등기 — 시험 사유 문구" and mt.get("rest") == base_why):
+                out.append(("변이 시험", "말소사유문구를 바꾸면 ③1) 사유가 따라 바뀌지 않았습니다: %s → %s → %s" % (mt.get("base"), mt.get("mut"), mt.get("rest"))))
+            if not (mt.get("pickBase") == "대지권" and mt.get("pickMut") == "기타" and mt.get("pickRest") == "대지권"):
+                out.append(("변이 시험", "대지권선택을 바꾸면 ③2) 체크가 따라 바뀌지 않았습니다: %s → %s → %s" % (mt.get("pickBase"), mt.get("pickMut"), mt.get("pickRest"))))
+            if not (mt.get("taxMut") == "시험 세금 문구" and mt.get("taxRest") == TAXMSG):
+                out.append(("변이 시험", "확인필요문구를 바꾸면 ② 조세 경고가 따라 바뀌지 않았습니다: «%s» → «%s»" % (mt.get("taxMut"), mt.get("taxRest"))))
+            _note(ctx, "변이 시험: 말소사유문구·대지권선택·확인필요문구 교체 시 화면 즉시 반영·복원 확인")
+        if errs:
+            out.append(("콘솔", "브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:100])))
+    except Exception as e:
+        out.append(("임차권등기말소·조세", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        if pg is not None:
+            try:
+                pg.close()
+            except Exception:
+                pass
+    return out
+
+
+# ── 2026-12-22 낙찰 [3페이지+명세서] 단추 · 3페이지 [사건번호 복사 + 메모장] 단추 · 낙찰 데이터 브리지 ──
+def dm_bid3pBtn261222(ctx):
+    """낙찰 [3페이지+명세서] 단추(2026-12-22) — 2026-12-22 낙찰 건부터 전건(오늘 232건)·URL 복사 칸(usg) 아래·옆 · 화면 전용(인쇄면 0·print 숨김) · 지난 날짜 0 · 클릭 1번에 3페이지(해시 낙찰 데이터)·지지옥션 매각물건명세서 2창 · «항상 허용» 안내."""
+    out = []
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok in ("v54-bid3p-btn", "v54Btn", "3페이지+명세서", "항상 허용", "suwobin2-sys.github.io/pv-9k4m2x/index.html", "#bid=", "detail/km/viewer?tab="):
+        if tok not in raw:
+            out.append(("파일", "«%s»가 파일에 없습니다" % tok))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("단추", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    pg = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto("file://" + os.path.abspath(path), wait_until="load")
+        pg.wait_for_timeout(1500)
+        info = pg.evaluate("""() => {
+          const btns = Array.from(document.querySelectorAll('tbody .rb.p3'));
+          const keys = new Set(btns.map(b => b.getAttribute('data-key')));
+          const missing = [], extra = [];
+          (typeof ORDER !== 'undefined' ? ORDER : []).forEach(it => {
+            const want = String(it.sellDate || '') >= '2026-12-22';
+            const has = keys.has(it.key);
+            if (want && !has) missing.push(it.key);
+            if (!want && has) extra.push(it.key);
+          });
+          const badLoc = btns.filter(b => !(b.parentElement && b.parentElement.classList.contains('usg') && b.closest('td') && b.closest('td').classList.contains('moneycell'))).length;
+          const afterCopy = btns.filter(b => { const p = b.previousElementSibling; return !(p && p.classList.contains('u')); }).length;
+          const b0 = btns[0];
+          return { n: btns.length,
+                   today: (typeof ORDER !== 'undefined' ? ORDER.filter(it => String(it.sellDate || '') >= '2026-12-22').length : -1),
+                   missing: missing.slice(0, 4), missingN: missing.length, extra: extra.slice(0, 4), extraN: extra.length,
+                   badLoc, afterCopy,
+                   text: b0 ? (b0.innerText || '').replace(/\\s+/g, ' ').trim() : '',
+                   title: b0 ? (b0.getAttribute('title') || '') : '',
+                   tip: b0 ? (b0.getAttribute('data-tip') || '') : '',
+                   printAreaN: document.querySelectorAll('#printArea .rb.p3').length };
+        }""")
+        if info["n"] != info["today"] or info["missingN"] or info["extraN"]:
+            out.append(("단추 수", "2026-12-22 낙찰 %d건 중 단추 %d개 (빠짐 %d·지난 날짜 %d): %s"
+                        % (info["today"], info["n"], info["missingN"], info["extraN"], (info["missing"] + info["extra"])[:4])))
+        if info["badLoc"] or info["afterCopy"]:
+            out.append(("자리", "URL 복사 칸(usg) 안·URL 복사 단추 바로 뒤가 아닌 단추 %d개·%d개" % (info["badLoc"], info["afterCopy"])))
+        if "3페이지+명세서" not in info["text"]:
+            out.append(("이름", "단추 글씨가 «%s»입니다" % info["text"][:40]))
+        if "항상 허용" not in ((info["title"] or "") + (info["tip"] or "")):
+            out.append(("안내", "«항상 허용» 안내가 말풍선·title에 없습니다"))
+        if info["printAreaN"]:
+            out.append(("인쇄면", "인쇄면(#printArea)에 단추가 %d개 들어 있습니다" % info["printAreaN"]))
+        try:
+            pg.emulate_media(media="print")
+            pg.wait_for_timeout(100)
+            hid = pg.evaluate("""() => { const b = document.querySelector('tbody .rb.p3'); return b ? getComputedStyle(b).display : 'none'; }""")
+            pg.emulate_media(media="screen")
+            if hid != "none":
+                out.append(("인쇄면", "인쇄(print) 화면에서 단추가 숨지 않습니다(display %s)" % hid))
+        except Exception as e:
+            out.append(("인쇄면", "인쇄 화면 시험 실패: %s" % str(e)[:100]))
+        got = pg.evaluate("""() => {
+          window.__v54opens = [];
+          window.open = function (u, n) { window.__v54opens.push([String(u), String(n)]); return null; };
+          const b = document.querySelector('tbody .rb.p3');
+          if (!b) return { err: 'no button' };
+          const key = b.getAttribute('data-key');
+          b.click();
+          return { opens: window.__v54opens, key: key, idcode: (typeof byKey === 'function' && byKey(key)) ? (byKey(key).idcode || '') : '' };
+        }""")
+        ops = got.get("opens") or []
+        if len(ops) != 2:
+            out.append(("클릭", "단추를 눌렀을 때 창이 %d개 열립니다(2개 기대)" % len(ops)))
+        else:
+            u1, n1 = ops[0]
+            u2, n2 = ops[1]
+            if not u1.startswith("https://suwobin2-sys.github.io/pv-9k4m2x/index.html#bid="):
+                out.append(("클릭", "3페이지 주소가 다릅니다: %s" % u1[:90]))
+            if not u2.startswith("https://www.ggi.co.kr/detail/km/viewer?") or ("idcode=" + str(got.get("idcode") or "@@")) not in u2:
+                out.append(("클릭", "지지옥션 매각물건명세서 주소가 다릅니다: %s" % u2[:110]))
+            if n1 != "pv3p_case" or n2 != "ggi_viewer":
+                out.append(("클릭", "창 이름이 «%s»·«%s»입니다" % (n1, n2)))
+            try:
+                import base64 as _b64
+                frag = u1.split("#bid=")[1]
+                pad = frag + "=" * (-len(frag) % 4)
+                obj = json.loads(_b64.urlsafe_b64decode(pad.replace("-", "+").replace("_", "/")).decode("utf-8"))
+                if not obj.get("case") or obj.get("key") != got.get("key"):
+                    out.append(("클릭", "해시에 담긴 낙찰 데이터가 이 건과 다릅니다(key %s)" % obj.get("key")))
+            except Exception as e:
+                out.append(("클릭", "해시의 낙찰 데이터를 읽지 못했습니다: %s" % str(e)[:90]))
+        if errs:
+            out.append(("콘솔", "콘솔 오류 %d건: %s" % (len(errs), " / ".join(errs[:2])[:160])))
+        _note(ctx, "낙찰 [3페이지+명세서] 단추: 2026-12-22 %d건 전건 · URL 복사 칸(usg) 바로 아래 · 인쇄면 0 · print 숨김 · 클릭 1번에 2창(3페이지 해시 + 지지옥션 viewer) · 콘솔 오류 0" % info["n"])
+    except Exception as e:
+        out.append(("검사", "검사를 마치지 못했습니다: %s" % str(e)[:160]))
+    finally:
+        try:
+            if pg is not None:
+                pg.close()
+        except Exception:
+            pass
+    return out
+
+
+_V54_SYNTH_BID = {
+    "key": "2025-10570-1", "case": "2025 타경 10570", "court": "경주4계", "courtBubCd": "000312", "courtName": "경주지원",
+    "br": 1, "first": 290000000, "bid": 12129000,
+    "addr": "경북 경주시 현곡면 하구리 1285 테스트아파트 110동 4층 403호", "road": "경북 경주시 현곡면 용담로 548",
+    "zip": "38048", "parties": "홍길동", "occ": "", "survey": "본건 현장 방문하였으나 점유자를 만나지 못함",
+    "usage": "아파트", "usageRaw": "아파트", "choi": "2025. 06. 18", "choiAmt": 320000000, "choiAmtKind": "청구금액",
+    "choiKind": "강제", "gaesi": "2025. 06. 18", "sellDate": "2026-12-22", "code": "12001-22232",
+    "idcode": "A140433D413E3D40423D3E3E3F41463D3E3E3C6", "totDep": 320000000, "totRent": 0,
+    "ten": [{"name": "김임차", "move": "2022. 05. 20", "dep": "320,000,000", "rent": "", "fix": "2022. 04. 19",
+             "div": "", "usage": "주거", "daeHang": "有", "insu": "일부인수", "law": "주택", "cap": 75000000,
+             "amt": 25000000, "resist": "대항력있음", "suspTxt": ["배당요구 없음"], "star": False, "sameName": False}],
+}
+
+
+def _v54_bid_hash(item):
+    import base64 as _b64
+    s = json.dumps(item, ensure_ascii=False, separators=(",", ":"))
+    return _b64.urlsafe_b64encode(s.encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def search_3pMemoBtn261222(ctx):
+    """3페이지 상단 [사건번호 복사 + 메모장] 단추(2026-12-22) · 낙찰 데이터(#bid=…) 브리지 — 단추 1개가 사건번호(법원 + 연도타경 + 원문 (N))를 복사하고 구글 메모장을 pickle_memo 고정 창으로 열기 · 토스트 · 낙찰 데이터로 3페이지 자동 열기(기존 41건 무변경)."""
+    out = []
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok in ("v54-memobar-bridge", "사건번호 복사 + 메모장", "pickle_memo",
+                "docs.google.com/spreadsheets/d/1z7Ge9aqD1otz-SxxJiqPAvGedm2gN9JObrNEc8vNAUE/edit",
+                "사건번호 복사 완료 — 구글 메모장에 Ctrl+V 하세요", "#bid=", "v54-memobar"):
+        if tok not in raw:
+            out.append(("파일", "«%s»가 파일에 없습니다" % tok))
+    try:
+        _get_page(path)
+    except Exception as e:
+        return out + [("단추", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    abs_p = os.path.abspath(path)
+    pg = None
+    try:
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs = []
+        pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
+        pg.goto("file://" + abs_p, wait_until="load")
+        pg.wait_for_timeout(350)
+        base = pg.evaluate("""() => ({ n: (typeof CASES !== 'undefined') ? CASES.length : -1,
+            bar: !!document.getElementById('v54-memobar'),
+            bidCases: (typeof CASES !== 'undefined') ? CASES.filter(c => c.__bid3p).length : -1 })""")
+        if base.get("n") != 41:
+            out.append(("기존 41건", "해시 없는 첫 화면의 CASES가 %s건입니다(41건 기대)" % base.get("n")))
+        if base.get("bar"):
+            out.append(("첫 화면", "검색 화면인데 상단 단추(#v54-memobar)가 보입니다"))
+        if base.get("bidCases") not in (0, -1):
+            out.append(("첫 화면", "해시 없이 낙찰 브리지 사건이 섞여 있습니다(%s건)" % base.get("bidCases")))
+        pg.evaluate("""() => { try { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); } catch (e) { } }""")
+        pg.wait_for_timeout(120)
+        for cid, want in (("2025타경5339", "서울북부지방법원 2025타경5339"),
+                          ("2025타경5912(1)", "부산지방법원 동부지원 2025타경5912(1)")):
+            opened = pg.evaluate("""(cid) => {
+              try {
+                document.querySelectorAll('.modal-bg').forEach(function (m) { m.style.display = 'none'; });
+                var c = CASES.find(function (x) { return x.id === cid; });
+                if (!c) return 'case_not_found';
+                state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false;
+                return 'ok';
+              } catch (e) { return 'err:' + String(e).slice(0, 120); }
+            }""", cid)
+            if opened != "ok":
+                out.append((cid, "사건을 열지 못했습니다(%s)" % opened))
+                continue
+            pg.wait_for_timeout(500)
+            r = pg.evaluate("""() => {
+              const root = document.getElementById('v16-root');
+              const bar = document.getElementById('v54-memobar');
+              const btn = document.getElementById('v54-memo-btn');
+              return { root: !!root, bar: !!bar, first: !!(root && bar && root.firstChild === bar),
+                       inRoot: !!(bar && root && root.contains(bar)),
+                       btn: btn ? (btn.innerText || '').replace(/\\s+/g, ' ').trim() : '',
+                       caseNo: (document.getElementById('v54-memo-case') || {}).textContent || '',
+                       badge: !!document.getElementById('v54-bidbadge'),
+                       printArea: !!bar ? (getComputedStyle(bar).display) : 'none' };
+            }""")
+            if not (r.get("root") and r.get("bar") and r.get("inRoot") and r.get("first")):
+                out.append((cid, "3페이지 상단에 [사건번호 복사 + 메모장] 단추가 없습니다(%s)" % r))
+                continue
+            if "사건번호 복사" not in r.get("btn", "") or "메모장" not in r.get("btn", ""):
+                out.append((cid, "단추 글씨가 «%s»입니다" % r.get("btn")))
+            if r.get("caseNo") != want:
+                out.append((cid, "단추 옆 사건번호가 «%s»입니다(«%s» 기대)" % (r.get("caseNo"), want)))
+            if r.get("badge"):
+                out.append((cid, "41건 사건인데 «낙찰 데이터 기준» 딱지가 붙습니다"))
+            clk = pg.evaluate("""() => {
+              window.__v54opens = []; window.__v54copied = '';
+              window.open = function (u, n) { window.__v54opens.push([String(u), String(n)]); return null; };
+              try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: function (t) { window.__v54copied = String(t); return Promise.resolve(); } } }); }
+              catch (e) { try { navigator.clipboard.writeText = function (t) { window.__v54copied = String(t); return Promise.resolve(); }; } catch (e2) { } }
+              const b = document.getElementById('v54-memo-btn');
+              if (!b) return { err: 'no button' };
+              b.click();
+              return { ok: true };
+            }""")
+            if clk.get("err"):
+                out.append((cid, "단추를 누르지 못했습니다"))
+                continue
+            pg.wait_for_timeout(180)
+            after = pg.evaluate("""() => ({ copied: window.__v54copied, opens: window.__v54opens,
+                toast: (document.getElementById('v5-toast') || {}).textContent || '',
+                toastShow: (document.getElementById('v5-toast') || {}).style ? document.getElementById('v5-toast').style.display : '' })""")
+            if after.get("copied") != want:
+                out.append((cid, "복사된 사건번호가 «%s»입니다(«%s» 기대)" % (after.get("copied"), want)))
+            ops = after.get("opens") or []
+            if len(ops) != 1 or ops[0][0] != "https://docs.google.com/spreadsheets/d/1z7Ge9aqD1otz-SxxJiqPAvGedm2gN9JObrNEc8vNAUE/edit" or ops[0][1] != "pickle_memo":
+                out.append((cid, "구글 메모장 창 호출이 «%s»입니다(«…/edit» · 창 이름 pickle_memo 1개 기대)" % (ops[:2],)))
+            if after.get("toast") != "사건번호 복사 완료 — 구글 메모장에 Ctrl+V 하세요":
+                out.append((cid, "토스트가 «%s»입니다" % after.get("toast")[:60]))
+            if cid == "2025타경5339":
+                try:
+                    pg.emulate_media(media="print")
+                    pg.wait_for_timeout(80)
+                    d = pg.evaluate("""() => { const b = document.getElementById('v54-memobar'); return b ? getComputedStyle(b).display : 'none'; }""")
+                    pg.emulate_media(media="screen")
+                    if d != "none":
+                        out.append((cid, "인쇄(print) 화면에서 상단 단추가 숨지 않습니다(%s)" % d))
+                except Exception as e:
+                    out.append((cid, "인쇄 화면 시험 실패: %s" % str(e)[:80]))
+        if errs:
+            out.append(("콘솔", "41건 화면 콘솔 오류 %d건: %s" % (len(errs), " / ".join(errs[:2])[:160])))
+        pg.close()
+        pg = None
+
+        # ---- 낙찰 데이터 브리지: #bid=… 로 새 낙찰 건 3페이지 자동 열기 ----
+        hash_url = "file://" + abs_p + "#bid=" + _v54_bid_hash(_V54_SYNTH_BID)
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        errs2 = []
+        pg.on("console", lambda m, e=errs2: e.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda ex, e=errs2: e.append("pageerror: " + str(ex)))
+        pg.goto(hash_url, wait_until="load")
+        pg.wait_for_timeout(800)
+        b = pg.evaluate("""() => {
+          const g = (id) => { const e = document.getElementById('v16-item-' + id); return e ? e.getAttribute('data-g') : null; };
+          const root = document.getElementById('v16-root');
+          const pin = (document.getElementById('v16-tbl-pin') || {}).innerText || '';
+          const hdr = (document.querySelector('#v16-root .v16-hdr') || {}).innerText || '';
+          const bar = document.getElementById('v54-memobar');
+          return { n: (typeof CASES !== 'undefined') ? CASES.length : -1,
+                   bidN: (typeof CASES !== 'undefined') ? CASES.filter(c => c.__bid3p).length : -1,
+                   root: !!root, hdr: hdr.replace(/\\s+/g, ' ').trim(),
+                   caseNo: (document.getElementById('v54-memo-case') || {}).textContent || '',
+                   badge: (document.getElementById('v54-bidbadge') || {}).textContent || '',
+                   first: !!(root && bar && root.firstChild === bar),
+                   grades: { q1: g('q1'), ten: g('ten'), q3: g('q3'), occ: g('occ') },
+                   pin: pin.replace(/\\s+/g, ' '),
+                   zero: /(^|[^0-9,])0원/.test(pin) };
+        }""")
+        if b.get("n") != 42 or b.get("bidN") != 1:
+            out.append(("브리지", "낙찰 데이터로 연 화면의 CASES가 %s건(낙찰 사건 %s건)입니다(41+1 기대)" % (b.get("n"), b.get("bidN"))))
+        if not b.get("root"):
+            out.append(("브리지", "낙찰 데이터로 3페이지가 열리지 않았습니다"))
+        else:
+            if "2025타경10570(1)" not in b.get("hdr", "") or "대구지방법원 경주지원" not in b.get("hdr", "") or "4계" not in b.get("hdr", ""):
+                out.append(("브리지", "머리줄이 «%s»입니다(«2025타경10570(1) · 대구지방법원 경주지원 경매 4계» 기대)" % b.get("hdr")[:80]))
+            if b.get("caseNo") != "대구지방법원 경주지원 2025타경10570(1)":
+                out.append(("브리지", "복사될 사건번호가 «%s»입니다" % b.get("caseNo")))
+            if b.get("badge") != "낙찰 데이터 기준":
+                out.append(("브리지", "«낙찰 데이터 기준» 딱지가 없습니다(«%s»)" % b.get("badge")))
+            gr = b.get("grades") or {}
+            if gr.get("ten") != "v":
+                out.append(("브리지", "② 등급이 «%s»입니다(대항력 있음·배당요구 없음 → v 기대)" % gr.get("ten")))
+            if gr.get("occ") != "r":
+                out.append(("브리지", "④ 등급이 «%s»입니다(대항력 있는 임차인 → r 기대)" % gr.get("occ")))
+            if "290,000,000원" not in b.get("pin", "") or "12,129,000원" not in b.get("pin", ""):
+                out.append(("브리지", "기본정보에 최초매각가·낙찰가가 없습니다"))
+            if b.get("zero"):
+                out.append(("브리지", "기본정보에 «0원»이 남아 있습니다"))
+            if not b.get("first"):
+                out.append(("브리지", "낙찰 데이터 화면에서도 상단 단추가 맨 위가 아닙니다"))
+        # 해시가 바뀌면 그 사건으로 갈아탄다
+        second = dict(_V54_SYNTH_BID)
+        second = {k: v for k, v in second.items()}
+        second["key"] = "2025-10570-2"; second["case"] = "2025 타경 10570"; second["br"] = 1
+        second["ten"] = []
+        try:
+            pg.evaluate("""(u) => { location.hash = '#bid=' + u; }""", _v54_bid_hash(second))
+            pg.wait_for_timeout(500)
+            h2 = pg.evaluate("""() => ({ n: CASES.length, hdr: (document.querySelector('#v16-root .v16-hdr') || {}).innerText } )""")
+            if "2025타경10570(2)" not in (h2.get("hdr") or ""):
+                out.append(("브리지", "해시를 바꿔도 3페이지가 새 사건으로 바뀌지 않습니다(«%s»)" % (h2.get("hdr") or "").replace("\\n", " ")[:60]))
+            if h2.get("n") != 43:
+                out.append(("브리지", "해시를 바꾼 뒤 CASES가 %s건입니다(42+1 기대)" % h2.get("n")))
+        except Exception as e:
+            out.append(("브리지", "해시 변경 시험 실패: %s" % str(e)[:90]))
+        if errs2:
+            out.append(("콘솔", "낙찰 데이터 화면 콘솔 오류 %d건: %s" % (len(errs2), " / ".join(errs2[:2])[:160])))
+        _note(ctx, "3페이지 상단 [사건번호 복사 + 메모장]: 단추 1개·사건번호(법원+연도타경+(N)) 복사·구글 메모장 pickle_memo 고정 창·토스트 · 낙찰 데이터(#bid=…) 브리지 자동 3페이지(2025타경10570(1) → ② v·④ r) · 기존 41건 무변경 · 콘솔 오류 0")
+    except Exception as e:
+        out.append(("검사", "검사를 마치지 못했습니다: %s" % str(e)[:160]))
+    finally:
+        try:
+            if pg is not None:
+                pg.close()
+        except Exception:
+            pass
+    return out
+
+
 FUNCS = {
     "search_tenCritDynamic": (search_tenCritDynamic, True),
     "o56_preview_required": (o56_preview_required, True),
@@ -15516,6 +16166,7 @@ FUNCS = {
     "search_3pPriorityMulti261222": (search_3pPriorityMulti261222, True),
     "search_3pRulesNoDup261222": (search_3pRulesNoDup261222, True),
     "search_3pRulesInject261222": (search_3pRulesInject261222, True),
+    "search_3pRulesLeaseTax261222": (search_3pRulesLeaseTax261222, True),
     "reg_hasCards": (reg_hasCards, True),
     "reg_hasRows": (reg_hasRows, True),
     "reg_verdictMatch": (reg_verdictMatch, True),
@@ -15592,6 +16243,8 @@ FUNCS = {
     "pa_fields": (pa_fields, True),
     "pa_noDupCode": (pa_noDupCode, True),
     "pa_printHook": (pa_printHook, True),
+    "dm_bid3pBtn261222": (dm_bid3pBtn261222, True),
+    "search_3pMemoBtn261222": (search_3pMemoBtn261222, True),
 }
 
 
