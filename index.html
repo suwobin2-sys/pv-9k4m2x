@@ -24222,7 +24222,9 @@ window.__3P_SIGNAL = {
     }
     if (!body) return [];
     return body.split('\n').map(function (s) {
-      return s.replace(/^\s*[-–·]\s*/, '').replace(/\s+$/, '').trim();
+      /* 2026-12-24 (시트1 379행 고정 원칙): #bid= 매각물건명세서 원문은 줄머리 기호(«- »)까지 그대로 보존한다 */
+      if (!(c && c.__bidSpec)) s = s.replace(/^\s*[-–·]\s*/, '');
+      return s.replace(/\s+$/, '').trim();
     }).filter(function (s) { return s.length > 0 && !/^\[(?:비고|비고란)\]$/.test(s); });
   }
 
@@ -25138,6 +25140,7 @@ window.__3P_SIGNAL = {
     var sl = surveyLine16(txt);
     if (sl) return { l1: '점유: ' + sl, l2: ten > 0 ? ('임차인 ' + ten + '명 (②번 참조)') : '' };
     if (!txt) {
+      if (c.__bidSpec) return { l1: '점유: 미확인 — 현황조사 내용 없음', l2: ten > 0 ? ('임차인 ' + ten + '명 (②번 참조)') : '' };
       var hh0 = c.households || [];
       if (ten > 0) {
         return { l1: '점유: 현황조사서 공란(현황조사 없음)' + (hh0.length ? ' — 전입세대 ' + hh0.length + '명(' + hh0.map(function (h) { return String(h.name || '') + ' ' + tenDot(h.move); }).join(' · ') + ') 등재' : ''), l2: '임차인 ' + ten + '명 (②번 참조)' };
@@ -28149,7 +28152,8 @@ window.__3P_SIGNAL = {
     if (head) head.textContent = c ? ((c.court || '') + ' ' + (c.id || '') + (c.addr ? ' · ' + c.addr : '')) : '';
     if (body) {
       var t = c ? String(c.rawSurvey || c.survey || '').trim() : '';
-      body.innerHTML = '<pre class="v22-pre">' + esc(t || '현황조사서 원문이 등록되지 않았습니다.') + '</pre>';
+      var emptyTxt = (c && c.__bidSpec) ? '미확인 — 현황조사서 원문과 지지옥션 상세 화면의 현황조사 내용이 모두 비어 있습니다.' : '현황조사서 원문이 등록되지 않았습니다.';
+      body.innerHTML = '<pre class="v22-pre">' + esc(t || emptyTxt) + '</pre>';
     }
     var bg = byId('modal-v22-survey');
     if (bg) { bg.hidden = false; bg.classList.add('on'); }
@@ -30087,9 +30091,44 @@ window.__3P_SIGNAL = {
     }
     return out;
   }
+  function bidPdfTenants(sp) {
+    /* 2026-12-24 (시트1 379행 고정 원칙) — 매각물건명세서 PDF «점유자(임차인) 표» 원문(SPEC_BY_IDCODE[id].tn)을
+       3페이지 ② 임차인 현황 모양으로 옮긴다. 값은 전부 법원 PDF 파싱값(손 입력 없음). */
+    var out = [], arr = (sp && sp.tn) || [];
+    for (var i = 0; i < arr.length; i++) {
+      var x = arr[i] || {};
+      var fx = x.fx || [], dv = x.dv || [];
+      out.push({
+        name: x.n || '', room: x.rm || '',
+        dep: (x.dp != null ? String(x.dp) : ''), dep2: (x.d2 != null ? String(x.d2) : ''),
+        rent: (x.rt != null ? String(x.rt) : ''),
+        move: x.mv || '',
+        fix: fx[0] || '', fix2: fx[1] || '',
+        div: dv.length ? dv[dv.length - 1] : '', div2: (dv.length > 1 ? dv[dv.length - 2] : ''),
+        usage: '', gwon: x.gw || '', src: x.sv || '', resist: x.rs || '대항력없음'
+      });
+    }
+    return out;
+  }
+  function bidApplyPdfTenants(c, sp) {
+    /* sp.tn 이 있는 #bid= 주소만 — 지지옥션 RAW.ten 대신 법원 매각물건명세서 PDF 점유자 표를 1순위로 쓴다.
+       (sp.tn 이 없는 예전 #bid= 주소 · CASES 41건은 아무것도 바뀌지 않는다) */
+    if (!c || !sp || !Object.prototype.hasOwnProperty.call(sp, 'tn')) return;
+    var tn = bidPdfTenants(sp);
+    c.tenants = tn;
+    var dep = 0, rent = 0;
+    for (var i = 0; i < tn.length; i++) {
+      var v1 = Number(String(tn[i].dep || '').replace(/[^0-9]/g, '')) || 0;
+      var v2 = Number(String(tn[i].dep2 || '').replace(/[^0-9]/g, '')) || 0;
+      dep += Math.max(v1, v2);
+      rent += Number(String(tn[i].rent || '').replace(/[^0-9]/g, '')) || 0;
+    }
+    c.sumAll = '총 ' + tn.length + '명 · 총 임차보증금 ' + dep.toLocaleString('ko-KR') + '원 · 총 월세 ' + rent.toLocaleString('ko-KR') + '원';
+  }
   function bidApplySpec(c, sp) {
     if (!c || !sp) return c;
     c.__bidSpec = sp;
+    bidApplyPdfTenants(c, sp);
     if (sp.de) c.endDate = String(sp.de);
     if (sp.w) c.specDate = String(sp.w);
     var fd = (sp.fd || []).filter(function (x) { return !!x; });
