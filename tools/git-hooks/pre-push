@@ -104,6 +104,19 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         fi
     done
 
+    # 조견표 검사(31·32번)가 읽는 파일 — 커밋에서 검사 폴더로 함께 꺼낸다 (2026-12-22)
+    #   창고 전체 검사는 HTML만 꺼내므로, index.html 옆 items/ 조견표 2개와 build_3p_rules.py를
+    #   함께 꺼내야 «파일이 없다»는 거짓 차단이 나지 않는다(커밋 내용 그대로 검사).
+    for cf in "items/3페이지_판정_조견표.json" "items/신호등_조견표.json" "tools/build_3p_rules.py"; do
+        if git cat-file -e "$local_sha:$cf" 2>/dev/null; then
+            mkdir -p "$work/$(dirname "$cf")" 2>/dev/null || true
+            git show "$local_sha:$cf" > "$work/$cf" || {
+                echo "🔴 pre-push: 커밋에서 $cf 를 꺼내지 못했습니다 — push 를 막습니다."
+                fail=1
+            }
+        fi
+    done
+
     # 검사기는 커밋 안의 정본을 쓴다(올릴 내용과 같은 검사기로 검사). 없으면 작업 폴더 정본.
     if git cat-file -e "$local_sha:tools/check_urls.py" 2>/dev/null; then
         git show "$local_sha:tools/check_urls.py" > "$work/tools/check_urls.py"

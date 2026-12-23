@@ -4262,6 +4262,7 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v16-v .v16-rebidline { display: block; flex: 1 0 100%; font-size: 12.2px; font-weight: 800; color: #C0392B; line-height: 1.35; white-space: normal; word-break: keep-all; }
 #v16-root .v18-lgwarn { grid-column: 2 / 3; margin: 5px 0 0; padding: 5px 10px; border: 1px solid #E5B5AE; border-radius: 7px; background: #FFF6F5; color: #C0392B; font-size: 13px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
 #v16-root .v18-q3why { grid-column: 2 / 3; margin: 5px 0 0; padding: 4px 10px; border: 1px solid #E5B5AE; border-radius: 7px; background: #FFF6F5; color: #C0392B; font-size: 12.8px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+#v16-root .v18-q3raw { grid-column: 2 / 3; margin: 5px 0 0; padding: 4px 10px; border: 1px solid var(--v16-line); border-radius: 7px; background: #F7F5EF; color: #2E3440; font-size: 12.6px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
 :is(#v16-root, #v17-tenmodal) .v16-taxwarn { margin: 6px 0 0; font-size: 12.8px; font-weight: 800; line-height: 1.5; color: #C0392B; word-break: keep-all; }
 :is(#v16-root, #v17-tenmodal) .v16-taxnote, :is(#v16-root, #v17-tenmodal) .v16-regwarn { margin: 3px 0 0; font-size: 12.8px; font-weight: 800; line-height: 1.5; color: #C0392B; word-break: keep-all; }
 #v16-root .v16-lead.v16-reglead { color: #C0392B; font-weight: 800; }
@@ -23790,7 +23791,8 @@ window.__3P_SIGNAL = {
         lv: (rx16(R1.가처분표현).test(f.reg + ' ' + f.cond) ? (G3.가처분예 || 'v') : (G3.예 || 'r')), info: QI(1),
         opts: [Q3O.yn], picks: [],
         sub: [{ pre: '선순위(', opts: Q3O.r1a, post: true, picks: p1 }, { opts: Q3O.r1b, picks: p1 }],
-        why: regLeaseWhyTxt16(c)
+        why: regLeaseWhyTxt16(c),
+        raw: (c.__bidSpec && c.courtRightsNote) ? String(c.courtRightsNote) : ''
       },
       { q: QM(2), st: s2, opts: [Q3O.yn, Q3O.r2], hot: hot2, picks: hot2, info: QI(2) },
       { q: QM(3), st: s3, opts: [Q3O.yn, Q3O.r3], hot: hot3, picks: hot3, info: QI(3) },
@@ -23893,6 +23895,9 @@ window.__3P_SIGNAL = {
       }
       if (x.why) {
         out += '<div class="v18-q3why">' + ESC(x.why) + '</div>';
+      }
+      if (x.raw) {
+        out += '<div class="v18-q3raw"><b>매각물건명세서 등기된 부동산에 관한 권리:</b> ' + ESC(x.raw) + '</div>';
       }
       if (i === 1 && legalGroundRisk16(c)) {
         out += '<div class="v18-lgwarn">※ 법정지상권이 성립하지 않으면 건물 철거·토지 사용료 청구 위험이 있습니다</div>';
@@ -24131,6 +24136,8 @@ window.__3P_SIGNAL = {
         : cellV(WON(d.amt) + '<span class="sm">(최저매각가의 ' + ESC(d.pct || '10%') + ')</span>' +
             (rb ? '<span class="v16-rebidline">재매각 사건으로 입찰보증금이 최저매각가의 20%(또는 30%)일 수 있습니다</span>' : ''),
             'v16-bidred' + (rb ? ' v16-rebidcell' : '')));
+    /* 2026-12-24 · 매각물건명세서(#bid= spec) 연결 사건만 — 명세서 작성일을 기본 정보에 표시 */
+    if (c.specDate) h += fullRow('매각물건명세서 작성일', ESC(wd(c.specDate)));
     return h;
   }
 
@@ -25018,11 +25025,16 @@ window.__3P_SIGNAL = {
     if (info.caseNo === 1) {
       var f0 = frInfo16(c);
       var fr0 = frWarnBlock16(c);
-      if (!fr0) {
+      var dates0 = '';
+      if (c.__bidSpec) {
+        /* 2026-12-24 · 매각물건명세서(#bid= spec) 연결 사건 — 임차인이 없어도 최선순위설정일·배당요구종기일 날짜칸을 보여준다 */
+        fr0 = '';
+        dates0 = tenDatesHtml(c);
+      } else if (!fr0) {
         fr0 = f0.kind === 'single' ? '<p class="v16-lead v16-fr0single">최선순위설정일 <b>' + ESC(tenDot(f0.primary)) + '</b></p>'
           : '<p class="v16-lead v16-fr0single">최선순위설정일 <b>확인 필요</b></p>';
       }
-      return '<p class="v16-lead v16-tenone"><b class="big">0원</b>입니다. 임차인 자체가 없습니다.</p>' + fr0 + docActRow16(['note']);
+      return '<p class="v16-lead v16-tenone"><b class="big">0원</b>입니다. 임차인 자체가 없습니다.</p>' + fr0 + dates0 + docActRow16(['note']);
     }
     if (info.caseNo === 2) {
       out += '<p class="v16-lead"><b class="big">0원</b>입니다.</p>' +
@@ -30049,6 +30061,76 @@ window.__3P_SIGNAL = {
     if (COURT_FULL[k]) return COURT_FULL[k];
     return String(it.courtName || it.court || '-');
   }
+  /* 2026-12-24 · #bid= 페이로드의 spec(매각물건명세서 원문 파싱값)을 3페이지 사건에 연결한다.
+     spec 이 없는 기존 #bid= 주소·CASES 41건은 아무것도 바뀌지 않는다. */
+  function bidDot(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? m[1] + '.' + m[2] + '.' + m[3] + '.' : '';
+  }
+  /* PDF 글자 추출의 줄바꿈(«그 성\n립여부는»)을 이어 붙인다 — 공백을 뺀 글자는 원문 그대로.
+     항목 번호(«2.», «- »)로 시작하는 줄, 문장이 끝난 줄은 줄을 나눠 둔다. */
+  function bidUnwrapLines(text) {
+    var src = String(text || '').replace(/\r/g, '').split('\n');
+    var out = [];
+    for (var i = 0; i < src.length; i++) {
+      var s = src[i].replace(/\s+$/, '');
+      if (!s.trim()) continue;
+      var prev = out.length ? out[out.length - 1] : '';
+      var newItem = /^\s*(?:\d+\s*[.)]|[-–·•]|\(\d+)/.test(s);
+      var prevEnd = !prev || /[.．。:：;；)\]」』"”']\s*$/.test(prev) || /(?:다|요|까|임|음|함|됨|매각|포함|평가)\s*$/.test(prev);
+      if (out.length && !newItem && !prevEnd) {
+        /* 줄이 바뀔 때 조사(«는·가·이…»)로 끝나고 다음 줄이 조사로 시작하지 않으면 띄어쓰기를 살린다(«라는 내용의», «계약과는») */
+        var last = prev.slice(-1), first = s.replace(/^\s+/, '').charAt(0);
+        var par = /[는은가이를을에로와과도만의]/;
+        out[out.length - 1] = (par.test(last) && !par.test(first)) ? (prev + ' ' + s.replace(/^\s+/, '')) : (prev + s.replace(/^\s+/, ''));
+      } else out.push(s);
+    }
+    return out;
+  }
+  function bidApplySpec(c, sp) {
+    if (!c || !sp) return c;
+    c.__bidSpec = sp;
+    if (sp.de) c.endDate = String(sp.de);
+    if (sp.w) c.specDate = String(sp.w);
+    var fd = (sp.fd || []).filter(function (x) { return !!x; });
+    if (fd.length > 1) { c.firstRightLands = fd.slice(); c.firstRight = fd[0]; }
+    else if (fd.length === 1) { c.firstRight = fd[0]; }
+    c.checks = c.checks || {};
+    var rr = String(sp.rr == null ? '' : sp.rr).replace(/\s+/g, ' ').trim();
+    var noRights = !rr || /^(?:해당사항없음|기재\s*없음|없음)$/.test(rr);
+    if (!noRights) {
+      c.courtRightsNote = rr;
+      c.checks.reg = '등기된 부동산에 관한 권리란: ' + rr;
+    } else {
+      c.checks.reg = '등기된 부동산에 관한 권리란 기재 없음(미소멸 등기 권리 없음)';
+    }
+    var bg = String(sp.bg || '').replace(/\r/g, '').trim();
+    var ba = String(sp.ba || '').replace(/\r/g, '').trim();
+    var lines = [];
+    if (bg || ba) {
+      lines.push('<비고>');
+      if (bg) {
+        lines.push('[비고란]');
+        bidUnwrapLines(bg).forEach(function (s) { if (s.trim()) lines.push(s); });
+      }
+      if (ba) {
+        lines.push('[<비고> 절]');
+        bidUnwrapLines(ba).forEach(function (s) { if (s.trim()) lines.push(s); });
+      }
+      lines.push('');
+    }
+    var mItem = /\((\d+)\)$/.exec(String(c.id || ''));
+    var itemNo = mItem ? mItem[1] : '1';
+    lines.push('[사건] ' + (c.id || '') + ' · 물건 ' + itemNo);
+    var frTxt = String(sp.fr || '').replace(/\s+/g, ' ').trim();
+    var deDot = bidDot(sp.de);
+    lines.push('[최선순위 설정] ' + (frTxt || '서류 미기재') + (deDot ? ' · 배당요구종기 ' + deDot : ''));
+    lines.push('[등기된 부동산에 관한 권리] ' + (noRights ? '기재 없음' : rr));
+    lines.push('[점유자 표] ' + ((c.tenants || []).length ? '임차인 ' + c.tenants.length + '명 (아래 ② 임차인 현황)' : '조사된 임차내역없음'));
+    lines.push('※ 법원 매각물건명세서 원문(' + (bidDot(sp.w) ? bidDot(sp.w) + ' 작성' : '작성일 미상') + ') 기준.');
+    c.rawNote = lines.join('\n');
+    return c;
+  }
   function bidToCase(it) {
     var id = bidCaseId(it);
     var court = bidCourt(it);
@@ -30061,7 +30143,7 @@ window.__3P_SIGNAL = {
       return { name: t.name || '', dep: t.dep || '', rent: t.rent || '', move: t.move || '', fix: t.fix || '',
         div: t.div || '', resist: t.resist || '', usage: t.usage || '', gwon: gv, src: '현황조사' };
     });
-    return {
+    var obj = {
       id: id, court: court, uid: uid,
       owner: it.parties || '-', addr: it.addr || '',
       appraisal: Number(it.first) || 0, bid: Number(it.bid) || 0, minPrice: 0,
@@ -30074,6 +30156,8 @@ window.__3P_SIGNAL = {
       rawNote: '', checks: {},
       __bid3p: true, __bid: it
     };
+    bidApplySpec(obj, it.spec);
+    return obj;
   }
   function openFromHash() {
     var h = String(location.hash || '');
@@ -30084,7 +30168,7 @@ window.__3P_SIGNAL = {
     var c = bidToCase(it);
     var found = null;
     for (var i = 0; i < CASES.length; i++) if (CASES[i].uid === c.uid) { found = CASES[i]; break; }
-    if (found) { found.__bid3p = true; found.__bid = it; }
+    if (found) { found.__bid3p = true; found.__bid = it; bidApplySpec(found, it.spec); }
     else { CASES.push(c); found = c; }
     try {
       if (typeof state !== 'undefined') state.v13SkipStage = true;
