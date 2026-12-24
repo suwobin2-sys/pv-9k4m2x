@@ -15710,7 +15710,9 @@ def dm_bid3pBtn261222(ctx):
         pg.on("console", lambda m, e=errs: e.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda ex, e=errs: e.append("pageerror: " + str(ex)))
         pg.goto("file://" + os.path.abspath(path), wait_until="load")
-        pg.wait_for_timeout(750)
+        # 2026-12-24 조상길 님 승인 — 이 검사(낙찰 [3페이지+명세서] 단추)의 고정 대기만 750ms→1500ms로 되돌림
+        #   (6ea1f5a «고정 대기 단축» 전 값). 화면이 목록을 20줄+160줄씩 나눠 그려서 750ms에는 앞 340줄까지만 그려진다.
+        pg.wait_for_timeout(1500)
         info = pg.evaluate("""() => {
           const btns = Array.from(document.querySelectorAll('tbody .rb.p3'));
           const keys = new Set(btns.map(b => b.getAttribute('data-key')));
