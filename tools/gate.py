@@ -3185,6 +3185,7 @@ def owner_objectionBlink(ctx):
       }
       out.scrollW = document.documentElement.scrollWidth;
       out.clientW = document.documentElement.clientWidth;
+      out.cur = (function () { var e = document.querySelector('.stn.cur'); var v = e ? parseInt(e.getAttribute('data-k'), 10) : NaN; return (v >= 1) ? v : null; })();
       return out;
     }"""
 
@@ -3195,31 +3196,73 @@ def owner_objectionBlink(ctx):
         r_, g_, b_ = map(int, m.groups())
         return r_ > 180 and g_ < 140 and b_ < 140
 
-    def _pick(date):
-        for r in ctx["cases"]:
-            if r[13] == date and (r[12] or 0) > 0:
-                return r
-        return None
+    def _cur_of(pg):
+        # 현재 역은 페이지 안의 «cur» 표시(지금 단계인 역)에서 읽는다 — 스크립트 안의 CUR 변수는 전역이 아니다.
+        try:
+            v = pg.evaluate("() => { var e = document.querySelector('.stn.cur'); var v = e ? parseInt(e.getAttribute('data-k'), 10) : NaN; return (v >= 1) ? v : null; }")
+            return v if isinstance(v, int) else None
+        except Exception:
+            return None
 
     pre = None
     for r in ctx["cases"]:
         if not r[13]:
             pre = r
             break
-    samples = []
-    r4 = _pick("2026-12-17")
-    r5 = _pick("2026-12-10")
-    if r4 is None or r5 is None:
-        return [("노선도", "12-17·12-10 낙찰 사건이 DB에 없어 이의신청 괄호 깜빡임을 확인할 수 없음")]
-    samples.append(("12-17 낙찰(4번 역)", r4, 4))
-    samples.append(("12-10 낙찰(5번 역)", r5, 5))
-    if pre is not None:
-        samples.append(("경매개시(4·5번 역 아님)", pre, 0))
-
     out = []
     seen = []
     abs_p = os.path.abspath(ctx["path"])
     _get_page(ctx["path"])
+
+    def _open(r):
+        bub = ctx["courts"][r[0]][2]
+        qs = "court=%s&case=%s&item=%s" % (bub, r[1], r[2])
+        if r[15]:
+            qs += "&code=%s" % r[15]
+        pg = _BROWSER.new_page(viewport={"width": 1400, "height": 1000})
+        pg.goto("file://" + abs_p + "?" + qs, wait_until="load")
+        pg.wait_for_timeout(160)
+        return pg
+
+    # 표본 고르기 — «4번 역·5번 역»은 날짜가 넘어가면 바뀐다.
+    #   (2026-12-24에는 12-17 낙찰이 4번 역·12-10 낙찰이 5번 역이었으나, 12-25 0시를 넘기자 12-10 낙찰은 6번 역이 됐다.
+    #    날짜를 박아 두면 매일 0시마다 이 검사가 거짓으로 막힌다.)
+    #   그래서 오늘 날짜로 페이지가 스스로 계산하는 현재 역(CUR)을 페이지에서 직접 읽어, 4번 역·5번 역에
+    #   걸리는 낙찰 사건을 오늘의 DB에서 고른다.
+    samples = []
+    seen_dates = set()
+    want_cur = {4: None, 5: None}
+    pool = []
+    for r in sorted(ctx["cases"], key=lambda r: (r[13] or ""), reverse=True):
+        if r[13] and (r[12] or 0) > 0 and r[13] not in seen_dates:
+            seen_dates.add(r[13])
+            pool.append(r)
+            if len(pool) >= 14:
+                break
+    if not pool:
+        return [("노선도", "낙찰 사건이 DB에 없어 이의신청 괄호 깜빡임을 확인할 수 없음")]
+    for r in pool:
+        if want_cur[4] is not None and want_cur[5] is not None:
+            break
+        try:
+            pg0 = _open(r)
+            try:
+                c0 = _cur_of(pg0)
+            finally:
+                pg0.close()
+        except Exception:
+            c0 = None
+        if c0 in (4, 5) and want_cur[c0] is None:
+            want_cur[c0] = r
+    for c in (4, 5):
+        if want_cur[c] is not None:
+            samples.append(("%s 낙찰(%d번 역)" % (want_cur[c][13], c), want_cur[c], c))
+        else:
+            _note(ctx, "이의신청 괄호 깜빡임: 오늘 %d번 역에 걸리는 낙찰 사건이 DB에 없어 %d번 역 깜빡임은 못 봄" % (c, c))
+    if pre is not None:
+        samples.append(("경매개시(4·5번 역 아님)", pre, 0))
+    if not samples:
+        return [("노선도", "표본 사건이 없어 이의신청 괄호 깜빡임을 확인할 수 없음")]
     for name, r, cur_k in samples:
         bub = ctx["courts"][r[0]][2]
         qs = "court=%s&case=%s&item=%s" % (bub, r[1], r[2])
@@ -3235,6 +3278,8 @@ def owner_objectionBlink(ctx):
                 got = pg.evaluate(probe_js)
                 if got.get("scrollW", 0) > got.get("clientW", 0):
                     out.append(("노선도", "%s %dpx에서 가로 넘침" % (name, w)))
+                if cur_k and got.get("cur") is not None and got["cur"] != cur_k:
+                    out.append(("노선도", "%s %dpx 페이지가 계산한 현재 역(%s)이 기대(%d)와 다름" % (name, w, got["cur"], cur_k)))
                 for k in (4, 5):
                     g = got.get(str(k))
                     if not g:
