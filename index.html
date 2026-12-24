@@ -4958,6 +4958,13 @@ body.hide-qa .v10-mark { outline: none !important; }
 :is(#v16-root, #v17-tenmodal) .v16-ten col.c5 { width: 14.00%; }
 :is(#v16-root, #v17-tenmodal) .v16-ten col.c6 { width: 18.00%; }
 :is(#v16-root, #v17-tenmodal) .v16-ten col.c7 { width: 12.00%; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c1 { width: 18.00%; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c2 { width: 10.00%; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c3 { width: 5.00%; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c4 { width: 13.00%; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c5 { width: 26.00%; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c6 { width: 14.00%; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c7 { width: 14.00%; }
 :is(#v16-root, #v17-tenmodal) .v16-ten th { background: #DFE6F7; font-size: 13.6px; font-weight: 700; color: #141414; padding: 8px 3px; border-top: 1.8px solid #111; border-bottom: 1.2px solid #111; border-left: 0; border-right: 0; text-align: center; line-height: 1.3; word-break: keep-all; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td { border: 0; border-bottom: 1px dotted #5a5a5a; padding: 7px 4px; text-align: center; font-size: 14px; line-height: 1.32; vertical-align: middle; word-break: keep-all; color: #141414; }
 :is(#v16-root, #v17-tenmodal) .v16-ten th.who { text-align: center; }
@@ -22290,7 +22297,7 @@ window.__3P_RULES = {
  "이름": "3페이지 판정 조견표",
  "버전": "2026.12.22.4",
  "기준일": "2026-12-24",
- "설명": "3페이지 ①~⑦ 판정의 유일한 기준 입력. 이 파일의 값(문항·키워드·선택항목·등급)을 프로그램이 읽어 예/아니요/가로줄과 등급(g/y/r/v)을 정하고, 신호등 조견표가 색·계기판 %·문구를 칠한다. · 2026-12-24 5건 보완(③ 4) 비고란 «지분경매» 인식 + «토지 분필» 오탐 차단 · ① 12) «포함하여 평가» 모름 처리 · ⑤⑥ «제시외» 매각 포함/제외 문구 · «특별매각조건 20%·재매각» 입찰보증금 조건 문구)",
+ "설명": "3페이지 ①~⑦ 판정의 유일한 기준 입력. 이 파일의 값(문항·키워드·선택항목·등급)을 프로그램이 읽어 예/아니요/가로줄과 등급(g/y/r/v)을 정하고, 신호등 조견표가 색·계기판 %·문구를 칠한다. · 2026-12-24 5건 보완(③ 4) 비고란 «지분경매» 인식 + «토지 분필» 오탐 차단 · ① 12) «포함하여 평가» 모름 처리 · ⑤⑥ «제시외» 매각 포함/제외 문구 · «특별매각조건 20%·재매각» 입찰보증금 조건 문구) · 2026-12-24 2건 보완(⑤ «제시외 … 있음»을 현황조사서까지 읽어 미등기 물건 처리 · ① 12) «제시외 … 있음»은 가로줄(모름) — 미등기 ⑤와 중복 과탐 방지)",
  "출처": "pv-deploy/index.html(md5 2a89205ea6f7640f686df09992592fb8) 코드의 기존 규칙을 그대로 옮기고, 2026-12-22 다른 주택 10건 법원 매각물건명세서 원본 비교 수정(양수인 중복 제거·주택임차권등기·지분매각·별도등기·전소유자 가압류 출처 한정·대지권 미등기·특별매각조건 20%) 반영 · 2026-12-22 ③1) 주택임차권등기 미탐 4건 보완(등기 원자료 «임차권» 표기 인식: 주택임차권등기|임차권등기|임차권) · 2026-12-22 밤 사장님 #102221(③ 1) 임차권등기 «말소 안 됨» 사유 표기·② 조세(당해세 등)+대항력+확정일자+배당요구 4대 조건 규칙 조세조건 추가) · #102251(③ 2) «대지권 미등기» → «대지권» 체크)",
  "공통": {
   "확인필요정규식": "확인\\s*(?:을|이|가)?\\s*(?:필요|권장|요함|해야|바람)|확인\\s*권장|여부\\s*(?:확인|판단)",
@@ -22425,7 +22432,7 @@ window.__3P_RULES = {
     "키워드": "수목|농작물|컨테이너|제시외|매각\\s*제외|입찰외|매각\\s*에서\\s*제외",
     "없음": "없음|없다|아님|해당\\s*없|불포함",
     "있음": "있음|있고|\\d+\\s*건|매각\\s*제외|매각\\s*에서\\s*제외|입찰외|수목|농작물|컨테이너",
-    "모름": "매각\\s*포함|취득\\s*가능|포함(?:하여|해|된)?\\s*(?:평가|감정)|평가에\\s*포함"
+    "모름": "매각\\s*포함|취득\\s*가능|포함(?:하여|해|된)?\\s*(?:평가|감정)|평가에\\s*포함|제시외(?![^\\n]{0,80}?(?:매각\\s*에서\\s*제외|매각\\s*제외|입찰\\s*외|입찰외|취득\\s*불가))[^\\n]{0,80}?(?:있음|있고|있다|소재)"
    }
   },
   "제외물건있음표현": "제외|불가|확인\\s*필요"
@@ -22748,8 +22755,8 @@ window.__3P_RULES = {
    "있음": "y",
    "없음": "g"
   },
-  "미등기문구찾기": "(?:대지권\\s*미등기|대지권미등기|토지\\s*별도등기|별도등기|미등기|제시외[^\\n]{0,120}?(?:매각\\s*(?:에\\s*)?포함|포함)(?!\\s*(?:하지|되지|한\\s*바\\s*없|된\\s*바\\s*없)))",
-  "제시외포함설명": "비고란에 «제시외 건물 포함»·«제시외 … 매각에 포함»처럼 매각 포함 제시외(미등기 건물 등)가 있으면 ⑤ 주의(y). 부정문(«없음»)은 잡지 않는다."
+  "미등기문구찾기": "(?:대지권\\s*미등기|대지권미등기|토지\\s*별도등기|별도등기|미등기|제시외[^\\n]{0,120}?(?:매각\\s*(?:에\\s*)?포함|포함)(?!\\s*(?:하지|되지|한\\s*바\\s*없|된\\s*바\\s*없))|제시외(?![^\\n]{0,80}?(?:매각\\s*에서\\s*제외|매각\\s*제외|입찰\\s*외|입찰외|취득\\s*불가))[^\\n]{0,80}?(?:있음|있고|있다|소재))",
+  "제시외포함설명": "비고란에 «제시외 건물 포함»·«제시외 … 매각에 포함»처럼 매각 포함 제시외(미등기 건물 등)가 있으면 ⑤ 주의(y). 부정문(«없음»)은 잡지 않는다. 현황조사서·매각물건명세서 어디에든 «제시외 … 있음(있다·있고·소재)»으로 적혀 있어도 미등기 물건으로 본다(매각 제외·입찰외 문구가 같은 문장에 있으면 ⑥으로 다룬다)."
  },
  "⑥": {
   "제목": "낙찰을 받아도 낙찰자 소유가 안 되는 물건이 있나요?",
@@ -24857,15 +24864,25 @@ window.__3P_SIGNAL = {
       if (/미전입|미등록|사업자등록\s*없/.test(rawMv)) moveLine.t = rawMv;
     }
 
-    var f1 = pd(t && t.fix), f2 = pd(t && t.fix2);
     var fixLines = [];
-    if (f1 && f2 && f1.n !== f2.n) {
-      var fa = f1.n >= f2.n ? f1 : f2, fb = f1.n >= f2.n ? f2 : f1;
-      fixLines.push({ t: tenDot(fa.y + '.' + ('0' + fa.m).slice(-2) + '.' + ('0' + fa.d).slice(-2)), src: (fa === f1 ? (t.fixSrc || '') : (t.fix2Src || '')) });
-      fixLines.push({ t: tenDot(fb.y + '.' + ('0' + fb.m).slice(-2) + '.' + ('0' + fb.d).slice(-2)), src: (fb === f1 ? (t.fixSrc || '') : (t.fix2Src || '')) });
-    } else if (f1) fixLines.push({ t: tenDot(t.fix), src: t.fixSrc || '' });
-    else if (f2) fixLines.push({ t: tenDot(t.fix2), src: t.fix2Src || '' });
-    else fixLines.push({ t: '-' });
+    var flPdf = (t && t.fixLines) || [];
+    if (flPdf.length) {
+      fixLines = flPdf.map(function (s) { return { t: String(s) }; });
+    } else {
+      var f1 = pd(t && t.fix), f2 = pd(t && t.fix2), f3 = pd(t && t.fix3);
+      var fixSets = [];
+      [[f1, 0], [f2, 1], [f3, 2]].forEach(function (q) {
+        if (!q[0]) return;
+        if (fixSets.some(function (z) { return z.n === q[0].n; })) return;
+        fixSets.push({ y: q[0].y, m: q[0].m, d: q[0].d, n: q[0].n,
+          src: (q[1] === 0 ? (t.fixSrc || '') : (q[1] === 1 ? (t.fix2Src || '') : (t.fix3Src || ''))) });
+      });
+      fixSets.sort(function (a, b) { return b.n - a.n; });
+      fixLines = fixSets.map(function (z) {
+        return { t: z.y + '.' + ('0' + z.m).slice(-2) + '.' + ('0' + z.d).slice(-2), src: z.src };
+      });
+      if (!fixLines.length) fixLines.push({ t: '-' });
+    }
 
     var v1 = pd(t && t.div), v2 = pd(t && t.div2);
     var divLines = [];
@@ -24943,7 +24960,8 @@ window.__3P_SIGNAL = {
       return p;
     });
     var rows = all ? ppl : ppl.slice(0, 3);
-    var h = '<div class="v16-tenscroll"><table class="v16-ten"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"></colgroup><thead><tr>' +
+    var longFix = ppl.some(function (p) { return (p.fixLines || []).some(function (l) { return String(l.t || '').length > 14; }); });
+    var h = '<div class="v16-tenscroll"><table class="v16-ten' + (longFix ? ' v16-ten-longfix' : '') + '"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"></colgroup><thead><tr>' +
       '<th class="who">점유자(임차인)</th><th class="num">보증금</th><th class="num">월세</th>' +
       '<th class="dt">전입일/<wbr>사업자등록일</th><th class="dt">확정일자</th><th class="dt">배당요구신청일</th><th class="dt">임차권등기일</th></tr></thead><tbody>';
     rows.forEach(function (p, i) { h += tenRowHtml(p, all ? (i + 1) : null); });
@@ -25032,7 +25050,7 @@ window.__3P_SIGNAL = {
     var list = tenBill16((c.tenants || []).filter(function (t) { return !!t; }));
     var okT = list.filter(function (t) {
       if (!t || !isDae(t)) return false;
-      if (!pd(t.fix) && !pd(t.fix2)) return false;
+      if (!pd(t.fix) && !pd(t.fix2) && !pd(t.fix3)) return false;
       var d1 = pd(t.div), d2 = pd(t.div2);
       return !!((d1 && d1.n <= end.n) || (d2 && d2.n <= end.n));
     });
@@ -25359,7 +25377,7 @@ window.__3P_SIGNAL = {
     var cond = String((c.checks && c.checks.cond) || ''), off = String((c.checks && c.checks.offReg) || '');
     var hits = unregTextHits16(c);
     if (hits.length) {
-      return '<p class="v16-lead">매각물건명세서·등기부·의견서에 <b>미등기·별도등기 또는 매각 포함 제시외</b> 문구가 있습니다. ' + ESC(hits[0]) + '</p>' + docActRow16(['note']);
+      return '<p class="v16-lead">매각물건명세서·현황조사서·등기부·의견서에 <b>미등기·별도등기 또는 제시외</b> 문구가 있습니다. ' + ESC(hits[0]) + '</p>' + docActRow16(['note']);
     }
     return '<p class="v16-lead">등기부·매각물건명세서상 <b>아직 등기가 안 된 물건은 없습니다.</b></p>' + docActRow16(['note']);
   }
@@ -30163,7 +30181,7 @@ window.__3P_SIGNAL = {
         dep: (x.dp != null ? String(x.dp) : ''), dep2: (x.d2 != null ? String(x.d2) : ''),
         rent: (x.rt != null ? String(x.rt) : ''),
         move: x.mv || '',
-        fix: fx[0] || '', fix2: fx[1] || '',
+        fix: fx[0] || '', fix2: fx[1] || '', fix3: fx[2] || '', fixLines: x.fl || [],
         div: dv.length ? dv[dv.length - 1] : '', div2: (dv.length > 1 ? dv[dv.length - 2] : ''),
         usage: '', gwon: x.gw || '', src: x.sv || '', resist: x.rs || '대항력없음'
       });
