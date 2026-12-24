@@ -3375,8 +3375,13 @@ def owner_srcSplit(ctx):
     ok = {"pickle", "boss", "rehab", "court", "living"}
     _i0 = txt.find("QA = [")
     _i1 = txt.find("var QA_PAGE")
-    _seg = txt[_i0:_i1] if (_i0 >= 0 and _i1 > _i0) else txt
+    _seg = txt[_i0:_i1] if (_i0 >= 0 and _i1 > _i0) else ""
     used = set(re.findall(r"src:\s*['\"]([a-z]+)['\"]", _seg))
+    if not used:
+        # 2026-12-24 faq-data.js 공통 통합 — 질문 데이터를 옮긴 뒤에는 그 파일의 출처 값으로 잰다
+        _faqjs = os.path.join(os.path.dirname(os.path.abspath(ctx["path"])), "faq-data.js")
+        if os.path.exists(_faqjs):
+            used = set(re.findall(r'"src":\s*"([a-z]+)"', open(_faqjs, encoding="utf-8").read()))
     bad = used - ok
     if bad:
         return [("Ⅴ 자주 묻는 질문", "모르는 출처 값: " + ", ".join(sorted(bad)))]
@@ -11250,6 +11255,13 @@ def load_qna(path):
             val = _eval_js_var(pg, html, k)
             if isinstance(val, list):
                 items.extend(val)
+        if not items:
+            try:
+                val = pg.evaluate("() => (window.FAQ_DATA && Array.isArray(window.FAQ_DATA.items)) ? window.FAQ_DATA.items : null")
+                if isinstance(val, list):
+                    items.extend(val)
+            except Exception:
+                pass
     return {"groups": {"질의응답": items}, "items": items, "path": path}
 
 

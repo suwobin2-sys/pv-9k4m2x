@@ -117,6 +117,15 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         fi
     done
 
+    # 자주 묻는 질문 공통 데이터 — owner-sample.html·faq.html 이 함께 읽는다 (2026-12-24 통합).
+    #   창고 전체 검사는 html 만 꺼내므로, 이 파일도 함께 꺼내야 «데이터 파일이 없다»는 거짓 차단이 나지 않는다.
+    if git cat-file -e "$local_sha:faq-data.js" 2>/dev/null; then
+        git show "$local_sha:faq-data.js" > "$work/faq-data.js" || {
+            echo "🔴 pre-push: 커밋에서 faq-data.js 를 꺼내지 못했습니다 — push 를 막습니다."
+            fail=1
+        }
+    fi
+
     # 검사기는 커밋 안의 정본을 쓴다(올릴 내용과 같은 검사기로 검사). 없으면 작업 폴더 정본.
     if git cat-file -e "$local_sha:tools/check_urls.py" 2>/dev/null; then
         git show "$local_sha:tools/check_urls.py" > "$work/tools/check_urls.py"
