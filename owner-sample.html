@@ -6077,6 +6077,7 @@ function showList(rows, kind) {
 
 
 
+var FAQ_HASH = (function () { var h = String(location.hash || '').toLowerCase(); return (h === '#sec4' || h === '#faq2' || h === '#q2155') ? h : ''; })();
 function caseUrlOf(r) {
   var u = location.pathname + '?court=' + encodeURIComponent(r.court_code) +
           '&case=' + encodeURIComponent(r.case_no) + '&item=' + encodeURIComponent(r.item_no);
@@ -6105,6 +6106,10 @@ function openCase(r, opts) {
   if (!(opts && opts.fromUrl)) syncCaseUrl(r);
   window.scrollTo(0, 0);
   window.dispatchEvent(new Event('resize'));
+  if (FAQ_HASH) {
+    FAQ_HASH = '';
+    setTimeout(function () { if (document.getElementById('qa-list')) goQATab(5); }, 80);
+  }
 }
 
 
