@@ -17650,13 +17650,80 @@ def sweep(paths):
     return 1 if bad else 0
 
 
+def ci_full_sweep(skip=None):
+    """GitHub Actions «창고 전체 검사» (사장님 결정 2026-12-24 23:49).
+
+    pre-push 는 이제 «바뀐 파일+연결 파일»만 잰다. 화면·문서가 26개가 되면서 전부 순차 검사는
+    300초를 넘어 push 자체가 끝나지 않았기 때문이다. 그래서 전체 26개 검사는 GitHub 서버에서
+    도는 gate-check.yml 이 맡는다 — 그 워크플로는 7개 화면만 부르므로, GITHUB_ACTIONS 안에서
+    gate.py 가 돌 때 첫 화면(index.html) 차례에 나가는 화면·문서 전부를 이어서 잰다.
+    거르는 규칙은 pre-push 와 똑같다: tools·.github 와 옛 판(-before-, -vNN.html)만 뺀다.
+    """
+    names = []
+    try:
+        out = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "HEAD"], text=True)
+        names = [x for x in out.splitlines() if x.strip()]
+    except Exception as e:
+        print("ci_full_sweep: git 목록을 읽지 못했습니다 — %s" % e)
+    files = []
+    for f in names:
+        if not f.lower().endswith(DELIVER_EXT):
+            continue
+        if f.startswith("tools/") or f.startswith(".github/"):
+            continue
+        b = os.path.basename(f)
+        if "-before-" in b or re.search(r"-v\d+\.html$", b):
+            continue
+        files.append(f)
+    if not files:
+        print("ci_full_sweep: 검사할 화면·문서가 없습니다 — 차단")
+        return 1
+    bad = []
+    n = 0
+    for f in sorted(files):
+        if skip and f == skip:
+            continue
+        n += 1
+        if not os.path.exists(f):
+            print("🔴 없음: %s" % f)
+            bad.append((f, 2))
+            continue
+        rc = auto_check(f)
+        if rc != 0:
+            bad.append((f, rc))
+    print("\n" + "=" * 70)
+    print("GitHub 창고 전체 검사 — %d개 중 막힘 %d개 (전체 목록 %d개 · 앞 화면 %s 는 워크플로가 직접 잼)" % (n, len(bad), len(files), skip or "-"))
+    for f, rc in bad:
+        print("  ✗ %s (종료 %d)" % (f, rc))
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         sys.exit(2)
     if args[0] == "--auto":
-        sys.exit(auto_check(args[1]))
+        rc = auto_check(args[1])
+        if rc != 0:
+            sys.exit(rc)
+        # GitHub Actions — 워크플로(gate-check.yml)가 7개 화면만 부르므로, 첫 화면 차례에 전체 26개를 잇달아 잰다.
+        if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("GATE_CI_SWEEP") != "1":
+            marker = os.path.join(tempfile.gettempdir(), "pv_gate_ci_sweep_done")
+            first = ["index.html", "owner-sample.html", "policy-fund-b2b.html", "registry-sample.html", "4p-sample.html", "dm-bid.html", "dm-pre.html"]
+            me = os.path.basename(args[1])
+            if os.path.exists(marker):
+                sys.exit(0)
+            if me == first[0]:
+                os.environ["GATE_CI_SWEEP"] = "1"
+                rc2 = ci_full_sweep(skip=me)
+                if rc2 != 0:
+                    sys.exit(rc2)
+                try:
+                    open(marker, "w").write("done")
+                except Exception:
+                    pass
+        sys.exit(0)
     if args[0] == "--sweep":
         sys.exit(sweep(args[1:]))
     if len(args) < 2:

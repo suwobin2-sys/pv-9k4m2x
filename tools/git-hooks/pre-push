@@ -8,6 +8,10 @@
 #    작업 폴더만 고쳐 두고 깨진 커밋을 올리는 구멍을 막기 위해서다.
 #  · 2026-12-16 «창고 전체 검사»로 고침 — 이번에 바뀐 파일만이 아니라 올라갈 커밋의 화면·문서 전부를
 #    tools/gate.py --auto 로 잰다(옛 판 -before-, -vNN 은 뺀다). 지난번부터 깨져 있던 화면이 그대로 나가는 것을 막는다.
+#  · 2026-12-24 23:49 사장님 결정 — 홈페이지 16장이 들어와 화면·문서가 26개가 되자 전부 순차 검사가 300초를 넘어
+#    push 자체가 끝나지 않았다. 그래서 로컬 훅은 **바뀐 화면·문서 + 연결된 화면만** 잰다(빠르다).
+#    **전체 26개 검사는 GitHub Actions(.github/workflows/gate-check.yml)가 서버에서 온전히 잰다**
+#    (서버 검사는 우회할 수 없다 — 검사 겹은 줄지 않고 GitHub로 옮겨진 것이다).
 #  · 인터넷을 쓰지 않는다(tools/check_urls.py --local). 푸시 시점의 라이브는 아직 옛 버전이라 의미가 없기 때문이다.
 #  · 통과하지 못하면 이유를 한 줄씩 찍는다. 우회는 «git push --no-verify» 로만 가능하다(사람이 직접 쳐야만 지나간다).
 #  · --no-verify 로 우회해도 GitHub Actions(.github/workflows/check-urls.yml)가 배포 뒤 60초 뒤에 같은 검사를 한다.
@@ -165,10 +169,13 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 
     PF_GATE="${PF_GATE:-/workspace/tools/gate.py}"
     if [ -f "$PF_GATE" ]; then
-        # ── «창고 전체 검사» (사장님 지시 2026-12-16 · 규칙 32번)
-        #   «이번에 바뀐 파일만» 재면, 지난번부터 깨져 있던 화면이 그대로 나간다.
-        #   올라갈 커밋에 들어 있는 나가는 화면·문서를 «전부» 잰다.
-        #   빼는 것: 도구 폴더(tools·.github)와 옛 판(-before-, -vNN.html) — 지금 쓰지 않는 파일.
+        # ── «바뀐 파일 + 연결 파일 검사» (사장님 결정 2026-12-24 23:49)
+        #   2026-12-16 «창고 전체 검사»를 이렇게 바꿨다: 홈페이지 16장이 들어와 화면·문서가 26개가 되자
+        #   전부 순차 검사하면 300초를 넘어 push 자체가 끝나지 않았다.
+        #   · 여기서는 **이번에 바뀐 화면·문서 + 그 바뀐 공통 파일을 읽는 연결 화면**만 잰다(빠르다).
+        #   · 전체(26개) 검사는 **GitHub Actions(.github/workflows/gate-check.yml)**가 서버에서 온전히 잰다.
+        #     (서버 검사는 우회할 수 없는 두 번째 자물쇠다 — 겹이 줄어드는 것이 아니라 뒤로 옮겨진 것이다.)
+        #   · 빼는 것: 도구 폴더(tools·.github)와 옛 판(-before-, -vNN.html) — 지금 쓰지 않는 파일.
         ALL=$(git ls-tree -r --name-only "$local_sha")
         DELIV=$(printf '%s\n' "$ALL" \
             | grep -E '\.(html|docx|hwpx|hwp|pdf)$' \
@@ -176,8 +183,54 @@ while read -r local_ref local_sha remote_ref remote_sha; do
             | grep -Ev -- '-before-|-v[0-9]+\.html$' || true)
         nfile=$(printf '%s\n' "$DELIV" | grep -c '[^[:space:]]' 2>/dev/null)
         nfile=${nfile:-0}
-        echo "  · 창고 전체 검사 — 이 커밋의 화면·문서 ${nfile}개"
-        for pf in $DELIV; do
+
+        BASE="$remote_sha"
+        if [ "$BASE" = "$ZERO" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE=$(git rev-parse "$local_sha^" 2>/dev/null || true)
+        fi
+        CHANGED=""
+        if [ -n "$BASE" ]; then
+            CHANGED=$(git diff --name-only "$BASE" "$local_sha" 2>/dev/null || true)
+        fi
+
+        if [ -z "$CHANGED" ]; then
+            # 무엇이 바뀐 지 모를 때만 전부 잰다(모르면 안 올린다)
+            TARGET="$DELIV"
+            echo "  · 바뀐 파일을 알 수 없어 전체 검사 — 화면·문서 ${nfile}개"
+        else
+            TARGET=$(printf '%s\n' "$CHANGED" \
+                | grep -E '\.(html|docx|hwpx|hwp|pdf)$' \
+                | grep -Ev '^(tools|\.github)/' \
+                | grep -Ev -- '-before-|-v[0-9]+\.html$' || true)
+            # 연결 파일 — 바뀐 공통 파일을 읽는 화면도 함께 잰다
+            #   faq-data.js → faq.html · owner-sample.html (2026-12-24 통합)
+            if printf '%s\n' "$CHANGED" | grep -qE '^faq-data\.js$'; then
+                TARGET=$(printf '%s\n%s\n' "$TARGET" "faq.html" "owner-sample.html")
+            fi
+            #   assets/home/* → 홈페이지 16장(assets/home 을 읽는 화면 전부)
+            if printf '%s\n' "$CHANGED" | grep -qE '^assets/home/'; then
+                for hf in $( (cd "$TOP" && grep -l 'assets/home' ./*.html 2>/dev/null | sed 's|^\./||') || true ); do
+                    TARGET=$(printf '%s\n%s\n' "$TARGET" "$hf")
+                done
+            fi
+            #   items/* · tools/build_3p_rules.py · tools/gate.py → index.html (조견표·채점기 기준 화면)
+            if printf '%s\n' "$CHANGED" | grep -qE '^(items/|tools/build_3p_rules\.py$|tools/gate\.py$)'; then
+                TARGET=$(printf '%s\n%s\n' "$TARGET" "index.html")
+            fi
+            #   비어 있는 줄 · 겹침 제거, 커밋에 실제로 있는 나가는 파일만 남긴다
+            TARGET=$(printf '%s\n' "$TARGET" | grep '[^[:space:]]' | sort -u | while IFS= read -r t; do
+                printf '%s\n' "$DELIV" | grep -Fxq "$t" && printf '%s\n' "$t"
+            done || true)
+            nt=$(printf '%s\n' "$TARGET" | grep -c '[^[:space:]]' 2>/dev/null || true)
+            nt=${nt:-0}
+            if [ "$nt" -eq 0 ]; then
+                echo "  · 바뀐 화면·문서 없음 — 로컬 검사 생략 (전체 ${nfile}개는 GitHub Actions가 잰다)"
+            else
+                echo "  · 바뀐 파일+연결 파일 검사 — ${nt}개 (전체 ${nfile}개는 GitHub Actions가 잰다)"
+            fi
+        fi
+
+        for pf in $TARGET; do
             mkdir -p "$work/$(dirname "$pf")" 2>/dev/null || true
             if ! git show "$local_sha:$pf" > "$work/$pf" 2>/dev/null; then
                 echo "🔴 pre-push: 커밋에서 $pf 를 꺼내지 못했습니다 — push 를 막습니다."
