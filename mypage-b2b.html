@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마이페이지 (B2B) · 법률사무소 문곡</title>
+<link rel="stylesheet" href="assets/home/home.css">
+</head>
+<body data-page="mypage" data-b2b="1" data-screen="19 · 마이페이지 (B2B) · 사무실 출력 정보">
+<div data-topbar="mypage"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>마이페이지</h1>
+        <div class="gold-line"></div>
+      </div>
+      <span class="pill" data-pill>B2B 사무실 전용</span>
+    </div>
+
+    <div class="my-grid">
+      <nav class="side" id="side" data-active="office"></nav>
+
+      <section>
+        <!-- 19 사무실 출력 정보 -->
+        <div data-panel="office">
+          <div class="mcard">
+            <div class="mcard-head" style="display:block">
+              <h2>4페이지 리포트 출력 정보</h2>
+              <div style="font-size:13.5px;color:var(--muted);margin-top:4px">입력하지 않은 항목은 기본값 「법률사무소 문곡」 정보로 자동 출력됩니다.</div>
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label>회사 · 사무실 이름</label>
+                <input class="field" type="text" placeholder="예: ○○법무사사무소 (미입력 시 법률사무소 문곡)">
+              </div>
+              <div>
+                <label>로고 이미지 <span style="font-weight:400;color:#8B8272">PNG · 투명 배경 권장</span></label>
+                <div class="filerow">
+                  <input class="field" type="text" readonly value="선택된 파일 없음 (기본 PKH 로고)">
+                  <button type="button" class="btn btn-outline" data-pick-file style="height:44px;padding:0 14px;font-size:13.5px">파일 선택</button>
+                </div>
+              </div>
+              <div>
+                <label>대표 전화번호</label>
+                <input class="field" type="text" placeholder="예: 02-0000-0000">
+              </div>
+              <div>
+                <label>팩스 번호</label>
+                <input class="field" type="text" placeholder="예: 02-0000-0001">
+              </div>
+              <div>
+                <label>담당자명</label>
+                <input class="field" type="text" placeholder="예: 홍길동 팀장">
+              </div>
+              <div>
+                <label>담당자 연락처</label>
+                <input class="field" type="text" placeholder="예: 010-0000-0000">
+              </div>
+              <div class="full">
+                <label>사무실 주소</label>
+                <input class="field" type="text" placeholder="예: 서울특별시 ○○구 ○○로 000, 0층">
+              </div>
+            </div>
+
+            <div class="note-box">※ 4페이지 권리분석 출력 리포트의 머리글 · 하단 연락처에만 반영됩니다. (미입력 시 기본값 자동 사용)</div>
+
+            <div class="form-foot">
+              <button type="button" class="link" data-reset-office>기본값(법률사무소 문곡)으로 되돌리기</button>
+              <button type="button" class="btn btn-navy" data-save-office>저장하기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 20 내 초대 현황 (B2B) -->
+        <div data-panel="invite" style="display:none">
+          <div class="mcard">
+            <div class="mcard-head">
+              <h2>내 초대 현황</h2>
+              <span class="sub">초대한 회원 5명 · 가입 완료 3명</span>
+              <a class="push" href="#" data-copy-link>초대 링크 보내기 &gt;</a>
+            </div>
+
+            <div class="codebox wide" style="margin-top:14px">
+              <div>
+                <div class="k">사무실 전용 추천인 코드</div>
+                <div class="code" data-code-val>OFFICE01</div>
+                <div class="note" style="margin-top:4px">이 링크 · 코드로 의뢰 고객이 가입하면 가입한 고객에게 무료 이용권 1장 지급 (링크 없이 코드만 입력해도 적용)<br>
+                  · 가입한 고객의 4페이지 리포트에 사무실 로고 · 연락처가 표시됩니다</div>
+              </div>
+              <div class="acts">
+                <button type="button" class="btn btn-line btn-xs" data-copy-code>코드 복사</button>
+                <button type="button" class="btn btn-line btn-xs" data-copy-link>링크 복사</button>
+              </div>
+            </div>
+
+            <table class="table">
+              <thead>
+                <tr><th>초대한 회원(구분)</th><th>초대일</th><th>가입일</th><th>사용 여부</th><th>무료 이용권 지급</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>감○○ (의뢰 고객)</td><td>2026-12-08</td><td>2026-12-09</td><td><span class="tag tag-green">● 사용함</span></td><td>지급 완료 · 상대 1장</td></tr>
+                <tr><td>이○○ (의뢰 고객)</td><td>2026-12-11</td><td>2026-12-11</td><td><span class="tag tag-green">● 사용함</span></td><td>지급 완료 · 상대 1장</td></tr>
+                <tr><td>박○○ (의뢰 고객)</td><td>2026-12-14</td><td>2026-12-15</td><td><span class="tag tag-orange">● 미사용</span></td><td>지급 완료 · 상대 1장</td></tr>
+                <tr><td>법무사○○ (동료 사무실)</td><td>2026-12-19</td><td>—</td><td>— (아직 가입 전)</td><td>—</td></tr>
+                <tr><td>최○○ (의뢰 고객)</td><td>2026-12-21</td><td>—</td><td>— (아직 가입 전)</td><td>—</td></tr>
+              </tbody>
+            </table>
+            <p class="mnote">
+              ※ «사용함»은 가입 후 최초 1회 이상 권리분석(3페이지)을 열람한 경우입니다. · B2B는 현재 무료 이용 중이라 초대 보상(나 1장)은 지급되지 않습니다.<br>
+              · B2B가 초대해 가입한 고객의 4페이지 리포트에는 사무실 로고 · 연락처가 표시됩니다.
+            </p>
+          </div>
+          <div class="sum3">
+            <div class="sumcard">
+              <div class="k">초대한 회원</div>
+              <div class="s">가입 완료 3명 · 아직 가입 전 2명</div>
+              <div class="v"><b>5명</b><a href="#" data-copy-link>초대하기 &gt;</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">고객 지급 완료</div>
+              <div class="s">초대 가입 고객에게 지급된 장수</div>
+              <div class="v"><b>3장</b><a href="mypage-b2c.html?tab=ledger">이용권 보기 &gt;</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">사무실 전용 코드</div>
+              <div class="s">4페이지 리포트 로고 · 연락처 표시</div>
+              <div class="v"><b style="font-size:24px;letter-spacing:1px">OFFICE01</b><a href="#" data-copy-code>복사 &gt;</a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="foot" data-footer></footer>
+<script src="assets/home/data.js"></script>
+<script src="assets/home/app.js"></script>
+</body>
+</html>

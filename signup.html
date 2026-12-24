@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회원가입 · 법률사무소 문곡</title>
+<link rel="stylesheet" href="assets/home/home.css">
+</head>
+<body data-page="auth" data-screen="04 · 회원가입">
+<div data-topbar="auth-login"></div>
+
+<main class="page">
+  <section class="auth" style="padding-top:20px">
+    <div class="card auth-card tall" style="width:470px">
+      <h1 class="auth-title">회원가입</h1>
+      <div class="gold-line"></div>
+
+      <div class="auth-body">
+        <div class="divider" style="margin-top:16px">간편 가입</div>
+        <div class="social3">
+          <button type="button" class="sbtn sbtn-kakao" data-social>카카오로 시작하기</button>
+          <button type="button" class="sbtn sbtn-naver" data-social>네이버로 시작하기</button>
+          <button type="button" class="sbtn sbtn-google" data-social>구글로 시작하기</button>
+        </div>
+
+        <div class="divider">또는 이메일 · 휴대폰으로 가입</div>
+
+        <form id="signupForm" autocomplete="off">
+          <input class="field" id="suName" type="text" aria-label="이름" placeholder="이름">
+          <input class="field" type="tel" aria-label="휴대폰 번호" placeholder="휴대폰 번호">
+          <input class="field" type="email" aria-label="이메일 (아이디)" placeholder="이메일 (아이디)">
+          <input class="field" type="password" aria-label="비밀번호" placeholder="비밀번호">
+          <input class="field" type="password" aria-label="비밀번호 확인" placeholder="비밀번호 확인">
+          <input class="field" type="text" aria-label="추천인 · 사무실 코드 (선택)" placeholder="추천인 · 사무실 코드 (선택)">
+          <p class="auth-sub" style="margin-top:10px;font-size:12px;color:#8B8272">
+            ※ 초대 링크로 들어오면 자동 입력됩니다.<br>(코드만 직접 입력해도 무료 이용권 1장 지급)
+          </p>
+          <button class="btn btn-navy btn-wide" type="submit" style="margin-top:12px">다음 · 약관 동의</button>
+        </form>
+
+        <div class="row-links">이미 계정이 있으신가요? <a href="login.html">로그인</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-footer></footer>
+<script src="assets/home/data.js"></script>
+<script src="assets/home/app.js"></script>
+</body>
+</html>

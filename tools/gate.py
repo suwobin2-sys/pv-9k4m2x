@@ -17156,6 +17156,256 @@ FUNCS = {
 }
 
 
+# ── 홈페이지 31장 HTML 16장 (2026-12-24 pv-deploy/ 맨 위 배치 · 사장님 #108653 «올려» 승인) ──
+#   파일 하나하나를 같은 표(items/home.json)로 잰다.
+#   창고 전체 검사(pre-push)는 커밋에서 html만 꺼내 임시 폴더에서 재므로 그곳에 assets/home/ 이 없으면
+#   브라우저 항목(콘솔·넘침·실데이터·검색 연결)은 건너뛴다 — 실제 자리(pv-deploy/)에서 gate --auto 로 잰다.
+HOME_PAGES = ["home.html", "search-result.html", "login.html", "signup.html", "terms-agree.html",
+              "signup-complete.html", "find-id.html", "find-pw.html", "reset-pw.html",
+              "reset-pw-complete.html", "legal.html", "checkout.html", "checkout-complete.html",
+              "mypage-b2c.html", "mypage-b2b.html", "leave-complete.html"]
+HOME_LINK_OK = set(HOME_PAGES) | {"index.html", "owner-sample.html"}
+HOME_BADGE_RE = re.compile(r"^\s*\d{2}\s*·\s", re.M)
+HOME_BAD_WORDS = ("undefined", "NaN", "[object Object]", "X0X")
+
+
+def load_home(path):
+    """홈페이지 31장 HTML 한 장 읽기 — 2026-12-24 신설 (사장님 #108653 «올려»)."""
+    html = open(path, encoding="utf-8").read()
+    d = os.path.dirname(os.path.abspath(path))
+    has_assets = os.path.exists(os.path.join(d, "assets", "home", "app.js"))
+    info = {
+        "html": html, "name": os.path.basename(path), "assets": has_assets,
+        "title": "", "dataPage": "", "body": "", "txtlen": 0, "badges": 0, "overflow": None,
+        "console": [], "pageerror": [], "cases": None, "casesH": None,
+    }
+    m = re.search(r"<title>(.*?)</title>", html, re.S | re.I)
+    info["title"] = (m.group(1).strip() if m else "")
+    m = re.search(r"<body\b[^>]*\bdata-page\s*=\s*[\"']([^\"']+)[\"']", html, re.I)
+    info["dataPage"] = (m.group(1).strip() if m else "")
+    plain = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    plain = re.sub(r"<[^>]+>", " ", plain)
+    info["txtlen"] = len(re.sub(r"\s+", " ", plain).strip())
+    if has_assets:
+        pg = _get_page(path)
+        pg.on("console", lambda m: info["console"].append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: info["pageerror"].append(str(e)))
+        pg.goto("file://" + os.path.abspath(path), wait_until="load")
+        pg.wait_for_timeout(300)
+        dom = pg.evaluate("""() => ({
+            title: document.title || '', dataPage: document.body.getAttribute('data-page') || '',
+            body: document.body.innerText || '',
+            badges: document.querySelectorAll('[data-badge], .badge').length,
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            cases: Array.isArray(window.PKH_CASES) ? window.PKH_CASES.length : -1,
+            casesH: Array.isArray(window.PKH_CASES) ? window.PKH_CASES.filter(function (c) { return c && String(c.h || '').indexOf('#bid=') === 0; }).length : -1
+        })""")
+        info.update(dom)
+        info["txtlen"] = len(re.sub(r"\s+", " ", info["body"]).strip())
+    return {"groups": {"화면": [1]}, "info": info, "html": html, "path": path}
+
+
+def home_doc(ctx):
+    i = ctx["info"]
+    html = ctx["html"]
+    out = []
+    if "법률사무소 문곡" not in i["title"]:
+        out.append(("머리", "제목에 «법률사무소 문곡»이 없음: %s" % (i["title"] or "(빈 제목)")[:60]))
+    if not i["dataPage"]:
+        out.append(("뼈대", "body 에 data-page 속성이 없음"))
+    if i["txtlen"] < 40:
+        out.append(("본문", "본문 글씨가 너무 적음 (%d자)" % i["txtlen"]))
+    for need in ("assets/home/home.css", "assets/home/data.js", "assets/home/app.js"):
+        if need not in html:
+            out.append(("공통 파일", "%s 를 불러오지 않음" % need))
+    if i["assets"]:
+        bad = [w for w in HOME_BAD_WORDS if w in i["body"]]
+        if bad:
+            out.append(("본문", "깨진 값 글씨가 보임: " + ", ".join(bad)))
+    return out
+
+
+def home_noBadge(ctx):
+    i = ctx["info"]
+    html = ctx["html"]
+    out = []
+    if "data-badge" in html:
+        out.append(("배지", "HTML 에 data-badge 가 남아 있음"))
+    if re.search(r"class\s*=\s*[\"'][^\"']*\bbadge\b", html):
+        out.append(("배지", "HTML 에 class=\"badge\" 가 남아 있음"))
+    if i["assets"]:
+        if i["badges"] > 0:
+            out.append(("배지", "화면에 배지 요소가 %d개 있음" % i["badges"]))
+        m = HOME_BADGE_RE.search(i["body"])
+        if m:
+            out.append(("배지", "본문에 시안 번호 표식이 보임: %s" % m.group(0).strip()))
+    return out
+
+
+def home_links(ctx):
+    i = ctx["info"]
+    html = ctx["html"]
+    out = []
+    if "../" in html or "pv-deploy/" in html or "home_v2_staging" in html:
+        out.append(("링크", "HTML 에 ../ 또는 pv-deploy/·home_v2_staging 주소가 남아 있음"))
+    bad = []
+    for href in re.findall(r"<a\b[^>]*\bhref\s*=\s*[\"']([^\"']+)[\"']", html, re.I):
+        h = href.strip()
+        if (not h) or h.startswith("#") or h.startswith("http://") or h.startswith("https://") \
+                or h.startswith("mailto:") or h.startswith("javascript:"):
+            continue
+        p = h.split("#")[0].split("?")[0]
+        if p not in HOME_LINK_OK:
+            bad.append(href)
+    if bad:
+        out.append(("링크", "허용 목록 밖의 상대 링크 %d개: %s" % (len(bad), ", ".join(bad[:5]))))
+    if i["assets"]:
+        aj = os.path.join(os.path.dirname(os.path.abspath(ctx["path"])), "assets", "home", "app.js")
+        try:
+            js = open(aj, encoding="utf-8").read()
+        except Exception as e:
+            out.append(("3페이지 연결", "app.js 를 읽지 못함: %s" % e))
+            return out
+        if "home_v2_staging" in js:
+            out.append(("3페이지 연결", "app.js 에 home_v2_staging 경로가 남아 있음"))
+        if "'index.html' + (c && c.h" not in js:
+            out.append(("3페이지 연결", "app.js 의 threePageHref 가 같은 폴더 index.html 을 열지 않음"))
+        if "'owner-sample.html'" not in js:
+            out.append(("3페이지 연결", "app.js 의 ownerPageHref 가 owner-sample.html 을 열지 않음"))
+    return out
+
+
+def home_noExternal(ctx):
+    html = ctx["html"]
+    out = []
+    for src in re.findall(r"<script\b[^>]*\bsrc\s*=\s*[\"']([^\"']+)[\"']", html, re.I):
+        if not src.startswith("assets/home/"):
+            out.append(("스크립트", "우리 공통 파일 밖의 스크립트를 불러옴: %s" % src[:80]))
+    for href in re.findall(r"<link\b[^>]*\bhref\s*=\s*[\"']([^\"']+)[\"']", html, re.I):
+        if href.startswith("http://") or href.startswith("https://") or href.startswith("//"):
+            out.append(("CSS·글꼴", "바깥 CSS·글꼴을 불러옴: %s" % href[:80]))
+        elif not href.startswith("assets/home/"):
+            out.append(("CSS", "우리 공통 CSS 밖의 파일을 불러옴: %s" % href[:80]))
+    if re.search(r"<iframe\b", html, re.I):
+        out.append(("전체", "iframe 이 들어 있음"))
+    if re.search(r"<img\b[^>]*\bsrc\s*=\s*[\"']https?://", html, re.I):
+        out.append(("이미지", "바깥 이미지를 불러옴"))
+    if "@import" in html:
+        out.append(("전체", "CSS @import 가 있음"))
+    return out
+
+
+def home_console(ctx):
+    i = ctx["info"]
+    if not i["assets"]:
+        return []
+    out = []
+    if i["console"]:
+        out.append(("콘솔", "콘솔 오류 %d건: %s" % (len(i["console"]), i["console"][0][:120])))
+    if i["pageerror"]:
+        out.append(("페이지 오류", "pageerror %d건: %s" % (len(i["pageerror"]), i["pageerror"][0][:120])))
+    return out
+
+
+def home_overflow(ctx):
+    i = ctx["info"]
+    if (not i["assets"]) or i["overflow"] is None:
+        return []
+    if i["overflow"] > 2:
+        return [("PC 1400", "화면이 가로로 %dpx 넘침" % i["overflow"])]
+    return []
+
+
+def home_data86(ctx):
+    i = ctx["info"]
+    if not i["assets"]:
+        return []
+    out = []
+    if i["cases"] != 86:
+        out.append(("실데이터", "2026-12-23 낙찰 건수가 86건이 아님 (%s건)" % i["cases"]))
+    if i["casesH"] != 86:
+        out.append(("3페이지 해시", "#bid= 해시가 붙은 건수가 86건이 아님 (%s건)" % i["casesH"]))
+    return out
+
+
+def home_search(ctx):
+    i = ctx["info"]
+    if i["name"] != "home.html":
+        return []
+    out = []
+    if 'href="search-result.html?sample=1"' not in ctx["html"]:
+        out.append(("샘플 보기", "«샘플 보기» 링크가 search-result.html?sample=1 이 아님"))
+    if not i["assets"]:
+        return out
+    pg = _get_page(ctx["path"])
+    base = "file://" + os.path.abspath(ctx["path"])
+    try:
+        pg.goto(base, wait_until="load")
+        pg.wait_for_timeout(200)
+        with pg.expect_navigation(timeout=10000):
+            pg.click("#btnSearch")
+        url = pg.url
+        if "search-result.html?q=" not in url:
+            out.append(("검색", "«검색»을 누르면 search-result.html?q=… 로 가지 않음: %s" % url[-80:]))
+    except Exception as e:
+        out.append(("검색", "검색 동작을 확인하지 못함: %s" % str(e)[:120]))
+    finally:
+        try:
+            pg.goto(base, wait_until="load")
+        except Exception:
+            pass
+    return out
+
+
+def home_result3p(ctx):
+    i = ctx["info"]
+    if i["name"] != "search-result.html":
+        return []
+    if not i["assets"]:
+        return []
+    out = []
+    pg = _get_page(ctx["path"])
+    base = "file://" + os.path.abspath(ctx["path"])
+    try:
+        pg.goto(base + "?sample=1", wait_until="load")
+        pg.wait_for_timeout(300)
+        pg.evaluate("window.PKH && window.PKH.login && window.PKH.login('b2c')")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(300)
+        rows = pg.evaluate("document.querySelectorAll('.res-row').length")
+        if rows != 3:
+            out.append(("샘플 3건", "«샘플 보기» 결과가 3건이 아님 (%d건)" % rows))
+        if pg.evaluate("document.querySelectorAll('[data-open]').length") == 0:
+            out.append(("분석 보기", "«분석 보기» 단추가 없음"))
+        else:
+            with pg.expect_navigation(timeout=15000):
+                pg.click("[data-open]")
+            url = pg.url
+            if "/index.html#bid=" not in url:
+                out.append(("3페이지 연결", "«분석 보기»가 index.html#bid=… 로 가지 않음: %s" % url[-80:]))
+    except Exception as e:
+        out.append(("3페이지 연결", "이동을 확인하지 못함: %s" % str(e)[:120]))
+    finally:
+        try:
+            pg.goto(base, wait_until="load")
+        except Exception:
+            pass
+    return out
+
+
+FUNCS.update({
+    "home_doc": (home_doc, True),
+    "home_noBadge": (home_noBadge, True),
+    "home_links": (home_links, True),
+    "home_noExternal": (home_noExternal, True),
+    "home_console": (home_console, True),
+    "home_overflow": (home_overflow, True),
+    "home_data86": (home_data86, True),
+    "home_search": (home_search, True),
+    "home_result3p": (home_result3p, True),
+})
+
+
 def run(items_path, target):
     spec = json.load(open(items_path, encoding="utf-8"))
     if not os.path.exists(target):
@@ -17201,6 +17451,8 @@ def run(items_path, target):
         ctx = load_reauction(target)
     elif spec.get("대상") == "led_dash_html":
         ctx = load_led(target)
+    elif spec.get("대상") == "home_html":
+        ctx = load_home(target)
     elif spec.get("대상") == "print_archive":
         ctx = load_print_archive(target)
     else:
@@ -17299,6 +17551,23 @@ TABLES = [
     ("질의응답", "items/qna.json"),
     ("재경매색인", "items/reauction_index.json"),
     ("영구색인", "items/print_archive.json"),
+    #  홈페이지 31장 HTML 16장 (2026-12-24 pv-deploy/ 맨 위 배치 · 사장님 #108653 «올려» 승인)
+    ("home.html", "items/home.json"),
+    ("search-result.html", "items/home.json"),
+    ("login.html", "items/home.json"),
+    ("signup.html", "items/home.json"),
+    ("terms-agree.html", "items/home.json"),
+    ("signup-complete.html", "items/home.json"),
+    ("find-id.html", "items/home.json"),
+    ("find-pw.html", "items/home.json"),
+    ("reset-pw.html", "items/home.json"),
+    ("reset-pw-complete.html", "items/home.json"),
+    ("legal.html", "items/home.json"),
+    ("checkout.html", "items/home.json"),
+    ("checkout-complete.html", "items/home.json"),
+    ("mypage-b2c.html", "items/home.json"),
+    ("mypage-b2b.html", "items/home.json"),
+    ("leave-complete.html", "items/home.json"),
 ]
 
 #  검사 대상으로 보는 확장자 — 이것이면 반드시 표가 있어야 한다(표 없으면 금지)

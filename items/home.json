@@ -1,0 +1,60 @@
+{
+ "작업": "홈페이지 31장 HTML 16장 (pv-deploy/ 맨 위 배치 · 2026-12-24 사장님 #108653 «올려» 승인)",
+ "대상": "home_html",
+ "항목": [
+  {
+   "번호": 1,
+   "이름": "파일 열기·제목 «법률사무소 문곡»·data-page·본문 글씨 · 공통 파일(assets/home/home.css·data.js·app.js)을 상대 주소로 불러옴",
+   "검사": "home_doc",
+   "차단": true
+  },
+  {
+   "번호": 2,
+   "이름": "시안 번호 배지(«01 · 첫 화면» 류) 없음 — data-badge·badge 요소 0 · 본문에 «NN · » 표식 0 (사장님 «배지 지우고 올린다»)",
+   "검사": "home_noBadge",
+   "차단": true
+  },
+  {
+   "번호": 3,
+   "이름": "상대 링크 정상 — 모든 a href 가 홈페이지 16장·index.html·owner-sample.html 안 · ../pv-deploy/·home_v2_staging 잔존 0 · app.js 3페이지(index.html)·소유자 화면(owner-sample.html) 연결",
+   "검사": "home_links",
+   "차단": true
+  },
+  {
+   "번호": 4,
+   "이름": "바깥 스크립트·iframe·바깥 이미지/CSS 0 — assets/home/ 안의 우리 파일만 (인터넷 없이 열림)",
+   "검사": "home_noExternal",
+   "차단": true
+  },
+  {
+   "번호": 5,
+   "이름": "콘솔 오류 0 · pageerror 0 (실제 자리에 assets/home/ 이 있을 때 잼 · 창고 전체 검사 임시 폴더에서는 건너뜀)",
+   "검사": "home_console",
+   "차단": true
+  },
+  {
+   "번호": 6,
+   "이름": "가로 넘침 0 — PC 1400px (실제 자리에 assets/home/ 이 있을 때 잼)",
+   "검사": "home_overflow",
+   "차단": true
+  },
+  {
+   "번호": 7,
+   "이름": "2026-12-23 낙찰 실데이터 86건 · 86건 모두 3페이지 #bid= 해시 (assets/home/data.js · 실제 자리)",
+   "검사": "home_data86",
+   "차단": true
+  },
+  {
+   "번호": 8,
+   "이름": "첫 화면(home.html) — «검색» 누르면 search-result.html?q=… 로 이동 · «샘플 보기» href search-result.html?sample=1 (실제 자리)",
+   "검사": "home_search",
+   "차단": true
+  },
+  {
+   "번호": 9,
+   "이름": "검색 결과(search-result.html) — «샘플 보기» 3건 · 로그인 상태 «분석 보기» 누르면 index.html#bid=… 로 실제 이동 (실제 자리)",
+   "검사": "home_result3p",
+   "차단": true
+  }
+ ]
+}

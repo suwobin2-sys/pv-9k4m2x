@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>검색 결과 · 법률사무소 문곡</title>
+<link rel="stylesheet" href="assets/home/home.css">
+</head>
+<body data-page="result" data-screen="10 · 검색 결과 (로그아웃)">
+<div data-topbar="result"></div>
+
+<main class="page">
+  <section class="res-hero wrap">
+    <a href="home.html"><img class="logo" src="assets/home/logo-pkh.png" alt="법률사무소 문곡 PKH"></a>
+    <h1>변호사 박근하와 함께하는 경매 권리분석</h1>
+
+    <form class="search" id="searchForm" autocomplete="off" novalidate>
+      <div class="searchbox">
+        <svg class="ico" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="8.6" cy="8.6" r="5.6" stroke="#B79456" stroke-width="1.7"></circle>
+          <path d="M12.9 12.9L17 17" stroke="#B79456" stroke-width="1.7" stroke-linecap="round"></path>
+        </svg>
+        <input id="q" type="text" name="q" aria-label="사건번호"
+               placeholder="사건번호 입력 (예: 2025타경5339 또는 서울북부지방법원 2025타경5339)">
+        <button type="submit" class="btn btn-navy" style="height:43px;min-width:94px">검색</button>
+      </div>
+    </form>
+
+    <div class="res-panel" id="resPanel" style="display:none">
+      <div class="res-head" id="resHead"></div>
+      <div id="resList"></div>
+      <div class="res-note" id="resNote"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 32 이용 목적 분기 팝업 (11번 검색 결과 위 · 결제하기 직후) -->
+<div class="modal-bg" id="purposeModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="purposeQ">
+    <button type="button" class="close-x" data-close-modal aria-label="닫기">✕</button>
+    <div class="selcase">
+      <div>
+        <div style="font-size:11.5px;color:var(--muted)">선택한 사건</div>
+        <div class="val" data-selcase>대전지방법원 2024타경11092</div>
+      </div>
+      <span class="tag" data-seltag>근린주택</span>
+    </div>
+    <h2 id="purposeQ">이 경매 부동산의 안전한 입찰을 위해<br>권리분석 등이 필요한 고객이십니까?</h2>
+    <div class="gold-line"></div>
+    <div class="ops">
+      <button type="button" class="btn btn-navy" data-go-bid>입찰자 · 낙찰자입니다</button>
+      <a class="btn btn-outline" data-ownerpage href="owner-sample.html" target="_blank" rel="noopener">소유자 · 채무자입니다</a>
+    </div>
+    <p class="modal-note">소유자·채무자이시면 사건번호와 성명 확인 뒤 무료로 사건 진행을 보실 수 있습니다.</p>
+    <button type="button" class="close-txt" data-close-modal>닫기</button>
+  </div>
+</div>
+
+<footer class="foot" data-footer></footer>
+<script src="assets/home/data.js"></script>
+<script src="assets/home/app.js"></script>
+</body>
+</html>

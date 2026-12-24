@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>약관 동의 · 법률사무소 문곡</title>
+<link rel="stylesheet" href="assets/home/home.css">
+</head>
+<body data-page="auth" data-screen="07 · 약관 동의">
+<div data-topbar="auth-signup"></div>
+
+<main class="page">
+  <section class="auth" style="padding-top:22px">
+    <div class="card auth-card tall" style="width:470px">
+      <h1 class="auth-title">약관 동의</h1>
+      <div class="gold-line"></div>
+      <p class="auth-sub">최초 1회 동의 후 서비스를 이용하실 수 있습니다.</p>
+
+      <form class="auth-body" id="termsForm">
+        <label class="check gold" style="display:flex;width:100%;border:1.4px solid var(--gold-l);background:#FBF4E6;border-radius:8px;padding:13px 16px;font-size:15px;font-weight:700;color:var(--navy)">
+          <input type="checkbox" checked><span class="bx"></span>전체 동의하기
+        </label>
+
+        <div style="border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:12px;text-align:left">
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-soft)">
+            <label class="check"><input type="checkbox" checked><span class="bx"></span></label>
+            <span style="font-size:14px">[필수] 서비스 이용약관 동의</span>
+            <a href="legal.html#terms" style="margin-left:auto;font-size:12.5px;color:#8B8272">보기 &gt;</a>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-soft)">
+            <label class="check"><input type="checkbox" checked><span class="bx"></span></label>
+            <span style="font-size:14px">[필수] 개인정보 수집 및 이용 동의</span>
+            <a href="legal.html#privacy" style="margin-left:auto;font-size:12.5px;color:#8B8272">보기 &gt;</a>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 16px">
+            <label class="check"><input type="checkbox"><span class="bx"></span></label>
+            <span style="font-size:14px">[선택] 경매 사건 알림 · 혜택 안내 수신</span>
+            <a href="legal.html#privacy" style="margin-left:auto;font-size:12.5px;color:#8B8272">보기 &gt;</a>
+          </div>
+        </div>
+
+        <input class="field" type="text" aria-label="추천인 · 사무실 코드 (선택)" placeholder="추천인 · 사무실 코드 (선택)" style="margin-top:12px">
+        <p class="auth-sub" style="margin-top:8px;font-size:12px;color:#8B8272">
+          ※ 간편 가입(카카오·네이버·구글)으로 들어오신 분도<br>여기서 코드를 입력할 수 있습니다.
+        </p>
+        <button class="btn btn-navy btn-wide" type="submit" style="margin-top:12px">동의하고 시작하기</button>
+      </form>
+
+      <p class="auth-sub" style="margin-top:12px;font-size:12px;color:#A9A29A">(표준 약관 문구는 추후 연결 예정)</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-footer></footer>
+<script src="assets/home/data.js"></script>
+<script src="assets/home/app.js"></script>
+</body>
+</html>

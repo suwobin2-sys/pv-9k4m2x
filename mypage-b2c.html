@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마이페이지 · 법률사무소 문곡</title>
+<link rel="stylesheet" href="assets/home/home.css">
+</head>
+<body data-page="mypage" data-screen="15 · 마이페이지 · 장바구니">
+<div data-topbar="mypage"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>마이페이지</h1>
+        <div class="gold-line"></div>
+      </div>
+      <span class="pill">일반 회원 (B2C)</span>
+    </div>
+
+    <div class="my-grid">
+      <nav class="side" id="side" data-active="cart"></nav>
+
+      <section>
+        <!-- 15 장바구니 -->
+        <div data-panel="cart">
+          <div class="mcard">
+            <div class="mcard-head">
+              <h2>장바구니</h2>
+              <span class="sub">결제 전 · <span id="cartCount">2건</span></span>
+              <a class="push" href="home.html">사건번호 검색하기 &gt;</a>
+            </div>
+            <div id="cartList"></div>
+            <p class="mnote">
+              ※ 결제 전에는 신호등 자리에 «결제 전»이 표시됩니다. 금액은 경매 결과와 같은 공고 금액 그대로로 보입니다.<br>
+              ※ 결제하면 «안전 · 주의 · 위험» 신호등과 3페이지 권리분석 · 인쇄 PDF · URL 복사가 열립니다.
+            </p>
+          </div>
+          <div class="sum3">
+            <div class="sumcard">
+              <div class="k">남은 이용권</div>
+              <div class="s">보유 잔여 건수</div>
+              <div class="v"><b>0건</b><a href="mypage-b2c.html?tab=charge">충전하기 &gt;</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">장바구니</div>
+              <div class="s">결제 전 · 담아 둔 사건</div>
+              <div class="v"><b id="cartSumCount">2건</b><a href="mypage-b2c.html?tab=cart">보기 &gt;</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">결제 · 이용 내역</div>
+              <div class="s">열람 · 출력한 리포트</div>
+              <div class="v"><b>0건</b><a href="mypage-b2c.html?tab=ledger">보기 &gt;</a></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 16 내 저장 사건 -->
+        <div data-panel="saved" style="display:none">
+          <div class="mcard">
+            <div class="mcard-head">
+              <h2>내 저장 사건</h2>
+              <span class="sub">결제 후 · <span id="savedCount">2건</span></span>
+              <a class="push" href="home.html">사건번호 검색하기 &gt;</a>
+            </div>
+            <div id="savedList"></div>
+            <p class="mnote">
+              ※ 결제 후에는 «안전 · 주의 · 위험» 신호등과 «분석 보기, 인쇄 PDF, URL 복사»가 열립니다.<br>
+              ※ «삭제»는 결제 전(장바구니) · 결제 후(내 저장 사건) 화면 모두에 있습니다.
+            </p>
+          </div>
+          <div class="sum3">
+            <div class="sumcard">
+              <div class="k">남은 이용권</div>
+              <div class="s">보유 잔여 건수</div>
+              <div class="v"><b>0건</b><a href="mypage-b2c.html?tab=charge">충전하기 &gt;</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">장바구니</div>
+              <div class="s">결제 전 · 담아 둔 사건</div>
+              <div class="v"><b>0건</b><a href="mypage-b2c.html?tab=cart">보기 &gt;</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">결제 · 이용 내역</div>
+              <div class="s">열람 · 출력한 리포트</div>
+              <div class="v"><b id="savedSumCount">2건</b><a href="mypage-b2c.html?tab=ledger">보기 &gt;</a></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 17 내 초대 현황 -->
+        <div data-panel="invite" style="display:none">
+          <div class="mcard">
+            <div class="mcard-head">
+              <h2>내 초대 현황</h2>
+              <span class="sub">초대한 회원 5명 · 가입 완료 3명</span>
+              <a class="push" href="#" data-copy-link>초대 링크 보내기 &gt;</a>
+            </div>
+
+            <div class="codebox" style="margin-top:14px">
+              <div>
+                <div class="k">내 추천인 코드</div>
+                <div class="code" data-code-val>ABCD1234</div>
+              </div>
+              <div class="note">평생 고정 · 조달할 때마다 같은 코드</div>
+              <div class="acts">
+                <button type="button" class="btn btn-line btn-xs" data-copy-code>코드 복사</button>
+                <button type="button" class="btn btn-line btn-xs" data-copy-link>링크 복사</button>
+              </div>
+            </div>
+
+            <table class="table">
+              <thead>
+                <tr><th>초대한 회원</th><th>초대일</th><th>가입일</th><th>사용 여부</th><th>무료 이용권 지급</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>감○○</td><td>2026-12-10</td><td>2026-12-11</td><td><span class="tag tag-green">● 사용함</span></td><td>지급 완료 · 나 1장 / 상대 1장</td></tr>
+                <tr><td>이○○</td><td>2026-12-12</td><td>2026-12-13</td><td><span class="tag tag-orange">● 미사용</span></td><td>지급 완료 · 나 1장 / 상대 1장</td></tr>
+                <tr><td>박○○</td><td>2026-12-15</td><td>2026-12-15</td><td><span class="tag tag-green">● 사용함</span></td><td>지급 완료 · 나 1장 / 상대 1장</td></tr>
+                <tr><td>최○○</td><td>2026-12-18</td><td>—</td><td>— (아직 가입 전)</td><td>—</td></tr>
+                <tr><td>정○○</td><td>2026-12-20</td><td>—</td><td>— (아직 가입 전)</td><td>—</td></tr>
+              </tbody>
+            </table>
+            <p class="mnote">
+              ※ «사용함»은 가입 후 최초 1회 이상 권리분석(3페이지)을 열람한 경우입니다. (단순 로그인만 한 경우 «미사용»)<br>
+              · 초대 링크 또는 추천인 코드 가입 시 양쪽 각 1장 지급
+            </p>
+          </div>
+          <div class="sum3">
+            <div class="sumcard">
+              <div class="k">초대한 회원</div>
+              <div class="s">가입 완료 3명 · 아직 가입 전 2명</div>
+              <div class="v"><b>5명</b><a href="#" data-copy-link>초대하기 &gt;</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">받은 무료 이용권</div>
+              <div class="s">초대 성공으로 충전된 장수</div>
+              <div class="v"><b>3장</b><a href="mypage-b2c.html?tab=ledger">이용권 보기 &gt;</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">내 추천인 코드</div>
+              <div class="s">평생 고정 코드</div>
+              <div class="v"><b style="font-size:24px;letter-spacing:1px">ABCD1234</b><a href="#" data-copy-code>복사 &gt;</a></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 18 결제 · 이용 내역 -->
+        <div data-panel="ledger" style="display:none">
+          <div class="sum3 top">
+            <div class="sumcard">
+              <div class="k">남은 무료 이용권</div>
+              <div class="s">초대지급 3장 중 1장 사용 · 2장 남음</div>
+              <div class="v"><b>2장</b><a href="#">소진시 «무료 사용함» 표시</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">이번 달 유료 결제</div>
+              <div class="s">단건 2건 · 정액권 0건</div>
+              <div class="v"><b class="big-money">19,800원</b><a href="#" data-receipt>영수증 보기 &gt;</a></div>
+            </div>
+            <div class="sumcard">
+              <div class="k">유료 전환 상태</div>
+              <div class="s">무료 이용권 2장 남아 있음</div>
+              <div class="v"><b style="font-size:22px">결제 필요 없음</b></div>
+            </div>
+          </div>
+
+          <div class="mcard" style="margin-top:18px">
+            <div class="mcard-head">
+              <h2>결제 · 이용 내역</h2>
+              <span class="sub">전체 5건 · 무료 3건 · 유료 2건</span>
+            </div>
+            <div class="filters">
+              <button type="button" class="chip on" data-filter="all">전체</button>
+              <button type="button" class="chip" data-filter="free">무료 이용</button>
+              <button type="button" class="chip" data-filter="paid">유료 결제</button>
+              <span class="r">※ 칩을 누르면 해당 내역만 골라 볼 수 있습니다.</span>
+            </div>
+            <table class="table">
+              <thead>
+                <tr><th>일시</th><th>구분</th><th>내용 (사건 · 상품)</th><th>금액</th><th>잔여 · 상태</th><th>영수증</th></tr>
+              </thead>
+              <tbody>
+                <tr data-ledger-row data-kind="free"><td>2026-12-23</td><td><span class="tag tag-green">무료 사용</span></td><td>권리분석 열람 (초대 무료권 1장)</td><td>0원</td><td>무료권 2장 남음</td><td>—</td></tr>
+                <tr data-ledger-row data-kind="free"><td>2026-12-20</td><td><span class="tag tag-blue">무료 지급</span></td><td>친구 초대 보상 (감○○ 가입)</td><td style="color:#205C38;font-weight:700">+1장</td><td>무료권 3장</td><td>—</td></tr>
+                <tr data-ledger-row data-kind="paid"><td>2026-12-18</td><td><span class="tag tag-navy">유료 결제</span></td><td>단건 권리분석 열람 (1건)</td><td style="font-weight:700">9,900원</td><td>결제 완료</td><td><button type="button" class="btn btn-line btn-xs" data-receipt>영수증</button></td></tr>
+                <tr data-ledger-row data-kind="paid"><td>2026-12-12</td><td><span class="tag tag-navy">유료 결제</span></td><td>단건 권리분석 열람 (1건)</td><td style="font-weight:700">9,900원</td><td>결제 완료</td><td><button type="button" class="btn btn-line btn-xs" data-receipt>영수증</button></td></tr>
+                <tr data-ledger-row data-kind="free"><td>2026-12-05</td><td><span class="tag tag-blue">무료 지급</span></td><td>회원가입 축하 무료 이용권</td><td style="color:#205C38;font-weight:700">+1장</td><td>무료권 1장</td><td>—</td></tr>
+              </tbody>
+            </table>
+            <p class="mnote">
+              ※ 무료 이용권이 남아 있으면 유료 결제 전에 무료 이용권부터 먼저 차감됩니다.<br>
+              · 모든 유료 결제는 [영수증] 버튼으로 카드 매출전표를 확인할 수 있습니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 22 내 정보 -->
+        <div data-panel="info" style="display:none">
+          <div class="mcard">
+            <div class="mcard-head">
+              <h2>내 정보</h2>
+              <span class="sub">휴대폰 번호만 변경하실 수 있습니다</span>
+            </div>
+            <div class="info-list">
+              <div class="r"><span class="k">이름</span><span class="v" data-user-name>홍길동</span></div>
+              <div class="r"><span class="k">이메일 (아이디)</span><span class="v" data-user-email>honggildong@naver.com</span></div>
+              <div class="r"><span class="k">휴대폰 번호</span><span class="v" data-user-phone>010-1234-5678</span>
+                <a class="btn btn-outline btn-xs" href="mypage-b2c.html?tab=phone" style="margin-left:auto">변경</a></div>
+              <div class="r"><span class="k">가입일</span><span class="v" data-user-join>2026-12-05</span></div>
+            </div>
+            <p class="mnote">
+              ※ 이름과 이메일(아이디)은 변경하실 수 없습니다.<br>
+              ※ 휴대폰 번호는 «변경»을 누르시면 새 번호로 문자 인증을 거쳐 바꾸실 수 있습니다.<br>
+              ※ 비밀번호는 왼쪽 메뉴 «비밀번호 변경»에서 바꾸실 수 있습니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 23 비밀번호 변경 -->
+        <div data-panel="pw" style="display:none">
+          <div class="mcard" style="min-height:360px">
+            <div class="mcard-head"><h2>비밀번호 변경</h2></div>
+            <p class="auth-sub" style="margin:18px auto 0;text-align:center">현재 비밀번호로 본인 확인 후 새 비밀번호를 설정합니다.</p>
+            <form class="center-block" style="margin-top:14px" onsubmit="return false">
+              <input class="field" type="password" aria-label="현재 비밀번호" placeholder="현재 비밀번호">
+              <input class="field" type="password" aria-label="새 비밀번호" placeholder="새 비밀번호 (영문·숫자·특수문자 8자 이상)">
+              <input class="field" type="password" aria-label="새 비밀번호 확인" placeholder="새 비밀번호 확인">
+              <button type="button" class="btn btn-navy btn-wide" data-account-change style="margin-top:14px">비밀번호 변경</button>
+            </form>
+            <p class="mnote" style="text-align:center;margin-top:14px">※ 현재 비밀번호가 기억나지 않으시면 로그아웃 후 «비밀번호 찾기»에서 다시 설정하실 수 있습니다.</p>
+          </div>
+        </div>
+
+        <!-- 24 회원 탈퇴 -->
+        <div data-panel="leave" style="display:none">
+          <div class="mcard">
+            <div class="mcard-head">
+              <h2>회원 탈퇴</h2>
+              <span class="sub">탈퇴 전에 아래 내용을 꼭 확인해 주세요</span>
+            </div>
+            <div class="danger-box" style="margin-top:18px">
+              <h3>탈퇴하시면 아래 내용이 모두 사라지며, 되돌릴 수 없습니다.</h3>
+              <ul>
+                <li>남은 무료 이용권 2장 (초대 지급 포함)</li>
+                <li>내 저장 사건 2건 · 장바구니 0건</li>
+                <li>권리분석 열람 권한 (3페이지 열람 · 인쇄 PDF · URL 복사)</li>
+                <li>회원 정보 (이름 · 이메일 (아이디) · 휴대폰 번호) 및 로그인 정보</li>
+              </ul>
+            </div>
+            <p class="mnote">※ 결제 · 이용 내역 5건은 관련 법령에 따라 일정 기간 보관된 뒤 파기됩니다.</p>
+            <label class="check consent" style="margin-top:12px"><input type="checkbox" checked><span class="bx"></span>위 내용을 모두 확인했으며, 회원 탈퇴에 동의합니다.</label>
+            <div style="display:flex;justify-content:center;margin-top:18px">
+              <button type="button" class="btn btn-red" data-leave style="min-width:380px">탈퇴하기</button>
+            </div>
+            <p class="auth-sub" style="text-align:center;color:#A35555;font-size:12.5px;margin-top:12px">※ «탈퇴하기»를 누르시면 즉시 탈퇴 처리되며, 되돌릴 수 없습니다.</p>
+          </div>
+        </div>
+
+        <!-- 29 이용권 충전 -->
+        <div data-panel="charge" style="display:none">
+          <div class="mcard">
+            <div class="mcard-head">
+              <h2>이용권 충전</h2>
+              <span class="sub">물건을 고르지 않고 이용권만 충전할 수 있습니다</span>
+            </div>
+            <div style="width:518px;max-width:100%;margin:24px auto 0">
+              <div class="info-list" style="margin-top:0">
+                <div class="r" style="background:#FCFBF8">
+                  <span class="k" style="width:auto">남은 무료 이용권</span>
+                  <span class="v" style="font-size:20px;font-weight:800">0건</span>
+                  <span style="margin-left:auto;font-size:12.5px;color:#8B8272">초대지급 3장 모두 사용</span>
+                </div>
+              </div>
+              <p class="auth-sub" style="text-align:center;margin:18px 0 12px">충전하실 이용권을 선택해 주세요.</p>
+              <div class="radio-row on" data-price="추후 확정"><span class="dot"></span><span class="nm">10건 묶음 이용권</span><span class="pr">· 추후 확정</span><span class="right">선택됨</span></div>
+              <div class="radio-row" data-price="추후 확정"><span class="dot"></span><span class="nm">30건 묶음 이용권</span><span class="pr">· 추후 확정</span><span class="right"></span></div>
+              <div class="radio-row" data-price="추후 확정"><span class="dot"></span><span class="nm">월 정액 이용권</span><span class="pr">· 추후 확정</span><span class="right"></span></div>
+              <a class="btn btn-navy btn-wide" href="checkout-complete.html" style="margin-top:14px">선택한 이용권 구매</a>
+              <p class="pay-note" style="text-align:center">※ 실제 가격 · 환불 규정은 추후 확정 후 반영됩니다. (디자인 시안)<br>
+                ※ 이용권이 남아 있으면 유료 결제 전에 이용권부터 먼저 차감됩니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 30 휴대폰 번호 변경 -->
+        <div data-panel="phone" style="display:none">
+          <div class="mcard" style="min-height:360px">
+            <div class="mcard-head"><h2>휴대폰 번호 변경</h2></div>
+            <div class="phone-box">
+              <div class="k">현재 휴대폰 번호</div>
+              <div class="v" data-user-phone>010-1234-5678</div>
+            </div>
+            <p class="auth-sub" style="text-align:center;margin-top:14px">새 휴대폰 번호로 인증번호를 받은 뒤 입력하시면 변경됩니다.</p>
+            <div class="center-block" style="margin-top:10px">
+              <div class="field-row">
+                <input class="field" type="tel" aria-label="새 휴대폰 번호" placeholder="새 휴대폰 번호" style="margin-top:0;flex:1">
+                <button type="button" class="btn btn-outline" data-code-send style="height:46px;flex:0 0 114px;padding:0 8px;font-size:13.5px">인증번호 받기</button>
+              </div>
+              <input class="field" type="text" aria-label="인증번호 6자리 입력" placeholder="인증번호 6자리 입력">
+              <button type="button" class="btn btn-navy btn-wide" data-account-change style="margin-top:14px">변경하기</button>
+            </div>
+            <p class="mnote" style="text-align:center;margin-top:12px">※ 휴대폰 번호는 아이디 찾기 · 비밀번호 찾기에서 본인 확인(문자 인증)에 쓰는 번호입니다.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="foot" data-footer></footer>
+<script src="assets/home/data.js"></script>
+<script src="assets/home/app.js"></script>
+</body>
+</html>

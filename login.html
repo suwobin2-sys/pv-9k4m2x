@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로그인 · 법률사무소 문곡</title>
+<link rel="stylesheet" href="assets/home/home.css">
+</head>
+<body data-page="auth" data-screen="02 · 로그인">
+<div data-topbar="auth-home"></div>
+
+<main class="page">
+  <section class="auth">
+    <div class="card auth-card">
+      <h1 class="auth-title">로그인</h1>
+      <div class="gold-line"></div>
+
+      <div class="auth-body">
+        <div class="social">
+          <button type="button" class="sbtn sbtn-kakao" data-social><span class="ico">●</span>카카오로 계속하기</button>
+          <button type="button" class="sbtn sbtn-naver" data-social><span class="ico">N</span>네이버로 계속하기</button>
+          <button type="button" class="sbtn sbtn-google" data-social><span class="ico">G</span>구글로 계속하기</button>
+        </div>
+
+        <div class="divider">또는 이메일 · 휴대폰으로 로그인</div>
+
+        <form id="loginForm" autocomplete="off">
+          <input class="field" type="text" aria-label="이메일 또는 휴대폰 번호" placeholder="이메일 또는 휴대폰 번호" value="honggildong@naver.com">
+          <input class="field" type="password" aria-label="비밀번호" placeholder="비밀번호" value="12345678">
+          <div class="checkrow">
+            <label class="check"><input type="checkbox" checked><span class="bx"></span>아이디 저장</label>
+            <label class="check"><input type="checkbox"><span class="bx"></span>로그인 상태 유지</label>
+          </div>
+          <button class="btn btn-navy btn-wide" type="submit" style="margin-top:14px">로그인</button>
+        </form>
+
+        <div class="row-links">
+          <a href="find-id.html">아이디 찾기</a><span class="sep">|</span>
+          <a href="find-pw.html">비밀번호 찾기</a><span class="sep">|</span>
+          <a href="signup.html">회원가입</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-footer></footer>
+<script src="assets/home/data.js"></script>
+<script src="assets/home/app.js"></script>
+</body>
+</html>

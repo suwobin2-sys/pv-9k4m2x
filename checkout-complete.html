@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>결제 완료 · 법률사무소 문곡</title>
+<link rel="stylesheet" href="assets/home/home.css">
+</head>
+<body data-page="complete" data-screen="14 · 결제 완료">
+<div data-topbar="result"></div>
+
+<main class="page">
+  <section class="auth" style="padding-top:38px">
+    <div class="card done-card" style="width:520px">
+      <div class="done-icon" aria-hidden="true">✓</div>
+      <h1 class="done-title">결제가 완료되었습니다</h1>
+      <div class="gold-line"></div>
+      <p class="done-sub">지금 바로 권리분석 3페이지를 열람하실 수 있습니다.</p>
+
+      <div class="sum">
+        <div class="r"><span class="k">결제 상품</span><span class="v">단건 권리분석 열람 (1건)</span></div>
+        <div class="r"><span class="k">결제 금액</span><span class="v" style="font-weight:800">9,900원</span></div>
+        <div class="r"><span class="k">결제 수단</span><span class="v">신용카드 (일시불)</span></div>
+        <div class="r"><span class="k">결제 일시</span><span class="v" id="paidAt">2026-12-24 00:05</span></div>
+      </div>
+
+      <div class="done-actions">
+        <a class="btn btn-navy btn-wide" id="go3p" href="index.html">바로 권리분석 3페이지 보기</a>
+        <a class="btn btn-outline btn-wide" href="mypage-b2c.html?tab=ledger">결제 · 이용 내역 보기</a>
+      </div>
+
+      <p class="done-note">※ 영수증은 마이페이지 &gt; 결제 · 이용 내역에서 언제든 다시 확인할 수 있습니다.<br>
+        <span style="color:#A08A5E">테스트 결제 — 실제 청구 없음 · 열람 사건: <b id="completedFor" style="font-weight:700">대전지방법원 2024타경11092</b></span>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-footer></footer>
+<script src="assets/home/data.js"></script>
+<script src="assets/home/app.js"></script>
+</body>
+</html>

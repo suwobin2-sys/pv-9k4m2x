@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비밀번호 찾기 · 법률사무소 문곡</title>
+<link rel="stylesheet" href="assets/home/home.css">
+</head>
+<body data-page="auth" data-screen="06 · 비밀번호 찾기">
+<div data-topbar="auth-login"></div>
+
+<main class="page">
+  <section class="auth">
+    <!-- 06 비밀번호 찾기 -->
+    <div class="card auth-card" data-step="form">
+      <h1 class="auth-title">비밀번호 찾기</h1>
+      <div class="gold-line"></div>
+      <p class="auth-sub">가입한 이메일(아이디)과 휴대폰 본인 확인 후 새 비밀번호를<br>설정합니다.</p>
+
+      <form class="auth-body" id="findPwForm" autocomplete="off">
+        <input class="field" type="email" aria-label="이메일 (아이디)" placeholder="이메일 (아이디)">
+        <div class="field-row" style="margin-top:10px">
+          <input class="field" type="tel" aria-label="휴대폰 번호" placeholder="휴대폰 번호" style="margin-top:0">
+          <button class="btn btn-outline" type="button" data-code-send style="height:46px;flex:0 0 118px;padding:0 10px;font-size:13.5px">인증번호 받기</button>
+        </div>
+        <input class="field" type="text" aria-label="인증번호 6자리 입력" placeholder="인증번호 6자리 입력">
+        <button class="btn btn-navy btn-wide" type="submit" style="margin-top:14px">본인 확인 · 다음</button>
+      </form>
+
+      <div class="row-links">
+        <a href="find-id.html">아이디 찾기</a><span class="sep">|</span>
+        <a href="login.html"><b>로그인으로 돌아가기</b></a>
+      </div>
+    </div>
+
+    <!-- 26 비밀번호 찾기 결과 -->
+    <div class="card auth-card" data-step="result" style="display:none">
+      <div class="done-icon" aria-hidden="true">✓</div>
+      <h1 class="done-title">재설정 링크를 보냈습니다</h1>
+      <div class="gold-line"></div>
+      <p class="done-sub">입력하신 이메일(아이디)로 새 비밀번호를 설정할 수 있는<br>링크를 보냈습니다.</p>
+      <div class="info-box">
+        <div class="k">이메일 (아이디)</div>
+        <div class="v">hong****@naver.com</div>
+      </div>
+      <p class="done-note" style="margin-top:10px">※ 보안을 위해 일부를 가렸습니다.</p>
+      <p class="done-note" style="margin-top:6px;text-align:center">
+        · 메일함에 링크가 보이지 않으면 스팸함을 확인해 주세요.<br>
+        · 링크는 1회만 사용할 수 있으며, 일정 시간이 지나면 만료됩니다.
+      </p>
+      <div class="done-actions"><a class="btn btn-navy btn-wide" href="login.html">로그인하기</a></div>
+      <p style="margin:14px 0 0;font-size:12px;color:#A08A5E">
+        테스트 화면: <a href="reset-pw.html" style="color:#8A6A32;text-decoration:underline">메일의 재설정 링크 열기 →</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-footer></footer>
+<script src="assets/home/data.js"></script>
+<script src="assets/home/app.js"></script>
+</body>
+</html>

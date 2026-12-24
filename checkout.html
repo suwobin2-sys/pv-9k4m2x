@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>열람 결제 · 이용권 선택 · 법률사무소 문곡</title>
+<link rel="stylesheet" href="assets/home/home.css">
+</head>
+<body data-page="checkout" data-screen="13 · 열람 결제 · 이용권 선택">
+<div data-topbar="checkout"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>열람 결제 · 이용권 선택</h1>
+        <div class="gold-line"></div>
+      </div>
+    </div>
+
+    <div class="pay-block">
+      <div class="plainbox">
+        <span class="lb">선택 물건:</span>
+        <span class="val" data-selcase>대전지방법원 2024타경11092</span>
+        <span style="color:#B3ACA2">·</span>
+        <span class="lb">3페이지 권리분석 열람</span>
+      </div>
+
+      <div class="ticketbar">
+        <div>
+          <div class="lb">보유 이용권으로 바로 열기</div>
+          <div class="sub">남은 이용권 0건 (충전 후 1건 차감으로 즉시 열람 가능)</div>
+        </div>
+        <button type="button" class="btn btn-sm" disabled>이용권 1건 사용</button>
+      </div>
+
+      <div class="paygrid">
+        <div class="paycard">
+          <h3>단건 열람 결제</h3>
+          <hr>
+          <div class="k">결제 금액</div>
+          <div class="big">추후 확정</div>
+          <div class="k" style="margin-top:18px">포함 내용</div>
+          <div class="desc">3페이지 권리분석 · 4페이지 리포트 출력</div>
+          <button type="button" class="btn btn-navy btn-wide" data-paydone style="margin-top:26px">단건 결제하기</button>
+        </div>
+
+        <div class="paycard gold">
+          <h3>묶음 이용권 · 정액권</h3>
+          <div class="cap">여러 건을 묶어 충전하거나 월 정액으로 이용</div>
+          <hr>
+          <div class="radio-row on" data-price="추후 확정">
+            <span class="dot"></span><span class="nm">10건 묶음 이용권</span><span class="pr">· 추후 확정</span>
+            <span class="right">선택됨</span>
+          </div>
+          <div class="radio-row" data-price="추후 확정">
+            <span class="dot"></span><span class="nm">30건 묶음 이용권</span><span class="pr">· 추후 확정</span>
+            <span class="right"></span>
+          </div>
+          <div class="radio-row" data-price="추후 확정">
+            <span class="dot"></span><span class="nm">월 정액 이용권</span><span class="pr">· 추후 확정</span>
+            <span class="right"></span>
+          </div>
+          <button type="button" class="btn btn-gold btn-wide" data-paydone style="margin-top:12px">선택한 이용권 구매</button>
+        </div>
+      </div>
+
+      <p class="pay-note">※ 실제 가격 · 환불 규정은 추후 확정 후 반영됩니다. (디자인 시안)<br>
+        <span style="color:#A08A5E">테스트 결제 — 실제 청구 없음 (실제 PG 연결 전 화면 확인용)</span>
+      </p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot" data-footer></footer>
+<script src="assets/home/data.js"></script>
+<script src="assets/home/app.js"></script>
+</body>
+</html>
