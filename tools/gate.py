@@ -3227,7 +3227,7 @@ def owner_objectionBlink(ctx):
     # 표본 고르기 — «4번 역·5번 역»은 날짜가 넘어가면 바뀐다.
     #   (2026-12-24에는 12-17 낙찰이 4번 역·12-10 낙찰이 5번 역이었으나, 12-25 0시를 넘기자 12-10 낙찰은 6번 역이 됐다.
     #    날짜를 박아 두면 매일 0시마다 이 검사가 거짓으로 막힌다.)
-    #   그래서 오늘 날짜로 페이지가 스스로 계산하는 현재 역(CUR)을 페이지에서 직접 읽어, 4번 역·5번 역에
+    #   그래서 오늘 날짜로 페이지가 스스로 계산하는 현재 역(cur 표시)을 화면에서 직접 읽어, 4번 역·5번 역에
     #   걸리는 낙찰 사건을 오늘의 DB에서 고른다.
     samples = []
     seen_dates = set()
@@ -3423,7 +3423,6 @@ def owner_srcSplit(ctx):
     _seg = txt[_i0:_i1] if (_i0 >= 0 and _i1 > _i0) else ""
     used = set(re.findall(r"src:\s*['\"]([a-z]+)['\"]", _seg))
     if not used:
-        # 2026-12-24 faq-data.js 공통 통합 — 질문 데이터를 옮긴 뒤에는 그 파일의 출처 값으로 잰다
         _faqjs = os.path.join(os.path.dirname(os.path.abspath(ctx["path"])), "faq-data.js")
         if os.path.exists(_faqjs):
             used = set(re.findall(r'"src":\s*"([a-z]+)"', open(_faqjs, encoding="utf-8").read()))
@@ -11301,6 +11300,7 @@ def load_qna(path):
             if isinstance(val, list):
                 items.extend(val)
         if not items:
+            # 2026-12-24 faq-data.js 공통 통합 — 화면이 실제로 읽어 쓴 질문 목록으로 잰다
             try:
                 val = pg.evaluate("() => (window.FAQ_DATA && Array.isArray(window.FAQ_DATA.items)) ? window.FAQ_DATA.items : null")
                 if isinstance(val, list):
@@ -17203,6 +17203,318 @@ FUNCS = {
 }
 
 
+def load_faq(path):
+    """자주 묻는 질문 공개 페이지(faq.html) 읽기 — 2026-12-24 신설 (사장님 #107140·#107164)."""
+    html = open(path, encoding="utf-8").read()
+    pg = _get_page(path)
+    info = pg.evaluate("""() => {
+        const cards = Array.from(document.querySelectorAll('.qa-item'));
+        const tabs = {};
+        document.querySelectorAll('.tab').forEach(b => { tabs[b.getAttribute('data-tab')] = ((b.querySelector('.cnt') || {}).textContent || '').trim(); });
+        const subs = {};
+        document.querySelectorAll('.sub [data-sub]').forEach(b => { subs[b.getAttribute('data-sub')] = ((b.querySelector('.c') || {}).textContent || '').trim(); });
+        return {
+            cards: cards.length,
+            ids: cards.map(c => c.id),
+            nums: cards.map(c => Number(c.getAttribute('data-num'))),
+            tags: cards.map(c => [c.getAttribute('data-t'), c.getAttribute('data-sub') || '']),
+            tabs: tabs,
+            subs: subs,
+            title: document.title || '',
+            h1: (document.querySelector('h1') || {}).textContent || '',
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            body: document.body.innerText || ''
+        };
+    }""")
+    return {"groups": {"질문": [1] * info["cards"]}, "info": info, "html": html, "path": path}
+
+
+def faq_has246(ctx):
+    i = ctx["info"]
+    out = []
+    if i["cards"] != 246:
+        out.append(("질문", "질문 카드가 246개가 아님 (%d개)" % i["cards"]))
+    want = ["Q%d" % k for k in range(1, 247)]
+    if i["ids"] != want:
+        first = next((k + 1 for k, (a, b) in enumerate(zip(i["ids"], want)) if a != b), -1)
+        out.append(("질문", "질문 번호(Q1~Q246)가 순서대로 있지 않음 — 처음 어긋난 자리 %s" % (("Q%d" % first) if first > 0 else "개수")))
+    if i["nums"] != list(range(1, 247)):
+        out.append(("질문", "data-num 이 1~246 연속이 아님"))
+    if ("자주 묻는 질문" not in i["title"]) or ("법률사무소 문곡" not in i["title"]):
+        out.append(("머리", "제목에 «자주 묻는 질문»·«법률사무소 문곡»이 없음: %s" % i["title"][:60]))
+    return out
+
+
+def _faq_counts(tags):
+    c = {"all": len(tags), "1": 0, "2": 0, "r": 0, "C": 0, "P": 0, "N": 0}
+    for t, sub in tags:
+        if t in ("1", "f"):
+            c["1"] += 1
+        if t in ("2", "f"):
+            c["2"] += 1
+        if t == "r":
+            c["r"] += 1
+        if t == "2":
+            c[sub or "C"] = c.get(sub or "C", 0) + 1
+        if t == "f":
+            c["C"] += 1
+    return c
+
+
+def faq_tabs(ctx):
+    i = ctx["info"]
+    c = _faq_counts(i["tags"])
+    out = []
+    want = {"all": c["all"], "1": c["1"], "2": c["2"], "r": c["r"]}
+    for k, v in want.items():
+        got = i["tabs"].get(k)
+        if got != str(v):
+            out.append(("탭", "탭 %s 개수 표시가 %s인데 실제 %d개" % (k, got, v)))
+    for k in ("C", "P", "N"):
+        got = i["subs"].get(k)
+        if got != str(c[k]):
+            out.append(("2차 하위 탭", "하위 탭 %s 개수 표시가 %s인데 실제 %d개" % (k, got, c[k])))
+    return out
+
+
+def faq_works(ctx):
+    pg = _get_page(ctx["path"])
+    out = []
+    try:
+        def shown():
+            return pg.evaluate("() => Array.from(document.querySelectorAll('.qa-item')).filter(c => !c.hidden).length")
+
+        pg.fill("#q", "Q217")
+        pg.wait_for_timeout(120)
+        n = shown()
+        one = pg.evaluate("() => Array.from(document.querySelectorAll('.qa-item')).filter(c => !c.hidden).map(c => c.id)")
+        if n != 1 or one[:1] != ["Q217"]:
+            out.append(("검색", "«Q217» 검색 결과가 Q217 1건이 아님 (%d건 %s)" % (n, one[:3])))
+        pg.fill("#q", "즉시항고")
+        pg.wait_for_timeout(120)
+        if shown() < 1:
+            out.append(("검색", "«즉시항고» 낱말 검색 결과가 0건"))
+        pg.fill("#q", "")
+        pg.wait_for_timeout(120)
+        if shown() != 246:
+            out.append(("검색", "검색어를 지우면 246개가 보여야 하는데 %d개" % shown()))
+
+        exp = [("all", None, 246), ("1", None, 15), ("2", "C", 119), ("2", "P", 20), ("2", "N", 27), ("r", None, 27), ("all", None, 246)]
+        for tab, sub, want in exp:
+            pg.click('.tab[data-tab="%s"]' % tab)
+            pg.wait_for_timeout(90)
+            if sub:
+                pg.click('.sub [data-sub="%s"]' % sub)
+                pg.wait_for_timeout(90)
+            got = shown()
+            if got != want:
+                out.append(("탭", "탭 %s/%s 를 눌렀을 때 %d개가 보여야 하는데 %d개" % (tab, sub or "-", want, got)))
+        subwrap = pg.evaluate("() => !document.getElementById('subwrap').hidden")
+        if subwrap:
+            out.append(("탭", "«전체» 탭으로 돌아왔는데 2차 하위 탭 줄이 남아 있음"))
+    except Exception as e:
+        out.append(("전체", "화면 조작 실패: %s" % e))
+    return out
+
+
+def faq_hash(ctx):
+    pg = _get_page(ctx["path"])
+    out = []
+    try:
+        url = "file://" + os.path.abspath(ctx["path"]) + "#Q217"
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(500)
+        try:
+            pg.wait_for_function("() => { const im = Array.from(document.querySelectorAll('#Q217 .qa-fig img')); return im.length === 2 && im.every(i => i.complete && i.naturalWidth > 0); }", timeout=8000)
+        except Exception:
+            pass
+        r = pg.evaluate("""() => {
+            const c = document.getElementById('Q217');
+            if (!c) return { missing: true };
+            const rect = c.getBoundingClientRect();
+            const bar = document.getElementById('bar').getBoundingClientRect();
+            const btn = c.querySelector('.qa-q');
+            const im = Array.from(c.querySelectorAll('.qa-fig img')).map(i => ({ src: i.getAttribute('src'), nw: i.naturalWidth, ok: i.complete }));
+            return { missing: false, open: c.classList.contains('open'), target: c.classList.contains('target'),
+                     expanded: btn ? btn.getAttribute('aria-expanded') : null,
+                     top: Math.round(rect.top), barBottom: Math.round(bar.bottom),
+                     scrollY: Math.round(window.scrollY), imgs: im };
+        }""")
+        if r.get("missing"):
+            out.append(("Q217", "#Q217 질문 카드가 없음"))
+            return out
+        if not r["open"] or r["expanded"] != "true":
+            out.append(("Q217", "#Q217 로 열었는데 질문이 자동으로 펼쳐지지 않음 (open=%s aria=%s)" % (r["open"], r["expanded"])))
+        if not r["target"]:
+            out.append(("Q217", "#Q217 로 열었는데 강조 테두리(.target)가 없음"))
+        if r["scrollY"] <= 0 or r["top"] < r["barBottom"] - 2:
+            out.append(("Q217", "#Q217 로 열었을 때 화면 위쪽으로 스크롤되지 않았거나 고정 머리에 가림 (top=%s bar=%s scrollY=%s)" % (r["top"], r["barBottom"], r["scrollY"])))
+        imgs = r["imgs"]
+        want_src = ["assets/faq/faq_appeal_step1_casenumber.png", "assets/faq/faq_appeal_step2_mycase_progress.png"]
+        if len(imgs) != 2:
+            out.append(("Q217", "안내 이미지가 2장이 아님 (%d장)" % len(imgs)))
+        else:
+            if [g["src"] for g in imgs] != want_src:
+                out.append(("Q217", "안내 이미지 경로가 다름: %s" % ", ".join(str(g["src"]) for g in imgs)))
+            #  푸시 전 «창고 전체 검사»는 커밋에서 html 한 장만 꺼내 임시 폴더에서 잰다(그림 파일 없음).
+            #  그림 파일이 이 html 옆에 실제로 있을 때만 naturalWidth 1440 까지 잰다.
+            base = os.path.dirname(os.path.abspath(ctx["path"]))
+            for g in imgs:
+                if not g["ok"]:
+                    out.append(("Q217", "이미지 %s 가 로드되지 않음" % g["src"]))
+                elif os.path.isfile(os.path.join(base, g["src"])) and g["nw"] != 1440:
+                    out.append(("Q217", "이미지 %s 가 정상 로드되지 않음 (naturalWidth=%s)" % (g["src"], g["nw"])))
+        # 해시 변경(hashchange)으로도 이동하는가
+        pg.evaluate("() => { location.hash = '#Q29'; }")
+        pg.wait_for_timeout(500)
+        r2 = pg.evaluate("() => { const c = document.getElementById('Q29'); return { open: c.classList.contains('open'), target: c.classList.contains('target') }; }")
+        if not (r2["open"] and r2["target"]):
+            out.append(("해시 이동", "주소의 해시를 #Q29 로 바꿨을 때 Q29 가 펼쳐지고 강조되지 않음"))
+        pg.evaluate("() => { location.hash = '#q29'; }")
+        pg.wait_for_timeout(400)
+        r3 = pg.evaluate("() => document.getElementById('Q29').classList.contains('open')")
+        if not r3:
+            out.append(("해시 이동", "소문자 #q29 로는 열리지 않음"))
+    except Exception as e:
+        out.append(("전체", "해시 이동 검사 실패: %s" % e))
+    return out
+
+
+def faq_copy(ctx):
+    pg = _get_page(ctx["path"])
+    out = []
+    try:
+        url = "file://" + os.path.abspath(ctx["path"]) + "#Q217"
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(450)
+        base_ok = "https://suwobin2-sys.github.io/pv-9k4m2x/faq.html" in ctx["html"]
+        if not base_ok:
+            out.append(("주소 복사", "복사할 공개 주소(https://suwobin2-sys.github.io/pv-9k4m2x/faq.html)가 코드에 없음"))
+        dcopy = pg.evaluate("() => { const b = document.querySelector('#Q217 .copy-btn'); return b ? b.getAttribute('data-copy') : null; }")
+        if dcopy != "217":
+            out.append(("주소 복사", "Q217 의 [주소 복사] 버튼이 없거나 data-copy 가 217 이 아님 (%s)" % dcopy))
+        pg.click("#Q217 .copy-btn")
+        pg.wait_for_timeout(350)
+        r = pg.evaluate("""() => {
+            const b = document.querySelector('#Q217 .copy-btn');
+            const c = document.getElementById('Q217');
+            const t = document.getElementById('toast');
+            return { btn: b ? b.textContent : '', toast: t ? t.textContent : '',
+                     open: c.classList.contains('open') };
+        }""")
+        good = ("복사됨" in r["btn"]) or ("#Q217" in r["toast"] and "faq.html" in r["toast"])
+        if not good:
+            out.append(("주소 복사", "[주소 복사] 를 눌렀는데 «복사됨» 표시가 없음 (btn=%s toast=%s)" % (r["btn"], r["toast"][:60])))
+        if not r["open"]:
+            out.append(("주소 복사", "[주소 복사] 클릭이 펼침 상태를 바꿔 버림(이벤트 분리 안 됨)"))
+    except Exception as e:
+        out.append(("전체", "주소 복사 검사 실패: %s" % e))
+    return out
+
+
+def faq_privacy(ctx):
+    body = ctx["info"]["body"]
+    out = []
+    if re.search(r"\d{4}\s*타경\s*\d+", body):
+        out.append(("개인정보", "실제 사건번호(연도+타경+번호) 형태가 들어 있음"))
+    if re.search(r"\b\d{6}-\d{7}\b", body):
+        out.append(("개인정보", "주민등록번호 형태가 들어 있음"))
+    if re.search(r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}", body):
+        out.append(("개인정보", "이메일 주소가 들어 있음"))
+    if re.search(r"\b\d{4,5}-\d{4,6}-\d{3}\b", body):
+        out.append(("개인정보", "우편물 고유번호 형태가 들어 있음"))
+    phones = re.findall(r"0\d{1,2}-\d{3,4}-\d{4}", body)
+    allow = "010-3480-5723"
+    extra = [p for p in phones if p != allow]
+    if extra:
+        out.append(("개인정보", "허용되지 않은 전화번호 형태 %d건: %s" % (len(extra), ", ".join(sorted(set(extra))[:3]))))
+    if phones.count(allow) > 2:
+        out.append(("개인정보", "사무실 직원 안내 번호가 원문 2곳을 넘어 %d곳" % phones.count(allow)))
+    return out
+
+
+def faq_noBroken(ctx):
+    body = ctx["info"]["body"]
+    html = ctx["html"]
+    bad = []
+    for w in ("undefined", "NaN", "[object Object]", "X0X", "__N_ALL__", "__CARDS__"):
+        if w in body or w in html:
+            bad.append(w)
+    return [("전체", "깨진 값·치환 실패 글씨가 남음: " + ", ".join(bad))] if bad else []
+
+
+def faq_noExternal(ctx):
+    html = ctx["html"]
+    out = []
+    # 2026-12-24 faq-data.js 공통 통합: 같은 폴더에 함께 배포하는 우리 데이터 파일 1개(상대 주소)만 허용.
+    #  바깥 주소(http/https//)나 다른 파일을 부르는 script src 는 지금처럼 차단한다.
+    _same = re.sub(r"<script\b[^>]*\bsrc\s*=\s*[\"']faq-data\.js[\"'][^>]*>", "", html, flags=re.I)
+    if re.search(r"<script[^>]+\bsrc\s*=", _same, re.I):
+        out.append(("전체", "바깥 스크립트를 불러옴(script src)"))
+    if re.search(r"<iframe\b", html, re.I):
+        out.append(("전체", "iframe 이 들어 있음"))
+    if re.search(r"<link[^>]+\bhref\s*=\s*[\"']https?://", html, re.I):
+        out.append(("전체", "바깥 CSS/글꼴을 불러옴(link href http)"))
+    if re.search(r"<img[^>]+\bsrc\s*=\s*[\"']https?://", html, re.I):
+        out.append(("전체", "바깥 이미지를 불러옴(img src http)"))
+    if "@import" in html:
+        out.append(("전체", "CSS @import 가 있음"))
+    return out
+
+
+def faq_linksSafe(ctx):
+    html = ctx["html"]
+    bad = [a for a in re.findall(r"<a\b[^>]*>", html) if "target=\"_blank\"" in a and "rel=\"noopener noreferrer\"" not in a]
+    return [("링크", "새 창 링크에 rel=\"noopener noreferrer\" 가 빠진 곳 %d개" % len(bad))] if bad else []
+
+
+def faq_overflow(ctx):
+    out = []
+    o = ctx["info"]["overflow"]
+    if o > 2:
+        out.append(("PC 1400", "화면이 가로로 %dpx 넘침" % o))
+    pg = _get_page(ctx["path"])
+    try:
+        pg.set_viewport_size({"width": 390, "height": 844})
+        pg.goto("file://" + os.path.abspath(ctx["path"]), wait_until="load")
+        pg.wait_for_timeout(300)
+        m = pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        if m > 2:
+            out.append(("모바일 390", "화면이 가로로 %dpx 넘침" % m))
+    except Exception as e:
+        out.append(("모바일 390", "모바일 폭 검사 실패: %s" % e))
+    finally:
+        try:
+            pg.set_viewport_size({"width": 1400, "height": 1000})
+            pg.goto("file://" + os.path.abspath(ctx["path"]), wait_until="load")
+        except Exception:
+            pass
+    return out
+
+
+def faq_notice(ctx):
+    body = ctx["info"]["body"]
+    want = "우편물의 사건번호·고유번호로 조회한 내 사건 화면에서 노선도를 보실 수 있습니다"
+    if want not in body:
+        return [("머리", "노선도 한 줄 안내가 화면 위에 없음: «%s»" % want)]
+    return []
+
+
+FUNCS.update({
+    "faq_has246": (faq_has246, True),
+    "faq_tabs": (faq_tabs, True),
+    "faq_works": (faq_works, True),
+    "faq_hash": (faq_hash, True),
+    "faq_copy": (faq_copy, True),
+    "faq_privacy": (faq_privacy, True),
+    "faq_noBroken": (faq_noBroken, True),
+    "faq_noExternal": (faq_noExternal, True),
+    "faq_linksSafe": (faq_linksSafe, True),
+    "faq_overflow": (faq_overflow, True),
+    "faq_notice": (faq_notice, True),
+})
+
+
 # ── 홈페이지 31장 HTML 16장 (2026-12-24 pv-deploy/ 맨 위 배치 · 사장님 #108653 «올려» 승인) ──
 #   파일 하나하나를 같은 표(items/home.json)로 잰다.
 #   창고 전체 검사(pre-push)는 커밋에서 html만 꺼내 임시 폴더에서 재므로 그곳에 assets/home/ 이 없으면
@@ -17494,12 +17806,14 @@ def run(items_path, target):
         ctx = load_contact_list(target)
     elif spec.get("대상") == "qna_html":
         ctx = load_qna(target)
+    elif spec.get("대상") == "faq_html":
+        ctx = load_faq(target)
+    elif spec.get("대상") == "home_html":
+        ctx = load_home(target)
     elif spec.get("대상") == "reauction_index":
         ctx = load_reauction(target)
     elif spec.get("대상") == "led_dash_html":
         ctx = load_led(target)
-    elif spec.get("대상") == "home_html":
-        ctx = load_home(target)
     elif spec.get("대상") == "print_archive":
         ctx = load_print_archive(target)
     else:
@@ -17596,8 +17910,7 @@ TABLES = [
     ("연락처추출_20", "items/contact_list.json"),
     ("연락처추출_6-", "items/contact_list.json"),
     ("질의응답", "items/qna.json"),
-    ("재경매색인", "items/reauction_index.json"),
-    ("영구색인", "items/print_archive.json"),
+    ("faq.html", "items/faq.json"),
     #  홈페이지 31장 HTML 16장 (2026-12-24 pv-deploy/ 맨 위 배치 · 사장님 #108653 «올려» 승인)
     ("home.html", "items/home.json"),
     ("search-result.html", "items/home.json"),
@@ -17615,6 +17928,8 @@ TABLES = [
     ("mypage-b2c.html", "items/home.json"),
     ("mypage-b2b.html", "items/home.json"),
     ("leave-complete.html", "items/home.json"),
+    ("재경매색인", "items/reauction_index.json"),
+    ("영구색인", "items/print_archive.json"),
 ]
 
 #  검사 대상으로 보는 확장자 — 이것이면 반드시 표가 있어야 한다(표 없으면 금지)
