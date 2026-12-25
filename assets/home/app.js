@@ -23,14 +23,29 @@
   function doLogin(type) {
     var u = { loggedIn: true, name: '홍길동', email: 'honggildong@naver.com', phone: '010-1234-5678', join: '2026-12-05', type: type || 'b2c' };
     LS.set('pkh_user', u);
+    clearOldSampleSeed();
     if (!LS.get('pkh_seeded', false)) {
-      /* 시안(15·16·18)의 홍길동 계정 상태를 그대로 재현하는 «예시 계정» 값 — 실제 결제·청구 없음 */
-      LS.set('pkh_paid', ['2024-11092-1']);
-      LS.set('pkh_saved', ['2024-11092-1', '2026-600689-1']);
+      /* 2026-12-25 사장님 지시 — 샘플을 «이미 결제된 것»으로 처리하지 않는다.
+         결제됨(pkh_paid)·저장(pkh_saved)은 빈 목록으로 시작한다 → 로그인 후 샘플 3건은 모두
+         «장바구니 / 결제하기»로 보이고, 결제하기를 누르면 32번 분기 팝업을 거친다.
+         장바구니(pkh_cart) 시드만 결제 전 상태(마이페이지 15 시안) 재현용으로 남긴다 — 결제됨 표시가 아니다. */
+      LS.set('pkh_paid', []);
+      LS.set('pkh_saved', []);
       LS.set('pkh_cart', ['2025-58652-1', '2025-63957-1']);
       LS.set('pkh_seeded', true);
     }
     return u;
+  }
+  /* 2026-12-25 이전 시드(로그인만 해도 샘플을 결제됨·저장으로 넣던 것)가 남은 브라우저는 한 번만 정리한다.
+     바뀐 값이 예전 시드 그대로이고 실제 테스트 결제 기록(pkh_lastpay)이 없을 때만 비운다. */
+  function clearOldSampleSeed() {
+    if (LS.get('pkh_seeded_v2', false)) return;
+    LS.set('pkh_seeded_v2', true);
+    if (!LS.get('pkh_seeded', false) || LS.get('pkh_lastpay', null)) return;
+    var paid = LS.get('pkh_paid', []);
+    if (Array.isArray(paid) && paid.length === 1 && paid[0] === '2024-11092-1') LS.set('pkh_paid', []);
+    var saved = LS.get('pkh_saved', []);
+    if (Array.isArray(saved) && saved.length === 2 && saved[0] === '2024-11092-1' && saved[1] === '2026-600689-1') LS.set('pkh_saved', []);
   }
   function doLogout() { var u = LS.get('pkh_user', null); if (u) { u.loggedIn = false; LS.set('pkh_user', u); } }
 

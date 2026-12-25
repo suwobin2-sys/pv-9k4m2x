@@ -52,8 +52,14 @@
   },
   {
    "번호": 9,
-   "이름": "검색 결과(search-result.html) — «샘플 보기» 3건 · 로그인 상태 «분석 보기» 누르면 index.html#bid=… 로 실제 이동 (실제 자리)",
+   "이름": "검색 결과(search-result.html) — 2026-12-25 샘플 결제 시드 제거: 로그인 직후 «샘플 보기» 3건 모두 결제 전(«장바구니»·«결제하기» 3/3 · «분석 보기» 0건 · pkh_paid·pkh_saved 빈 목록) → «결제하기»→32번 분기 팝업→«닫기»→다시 열고 «입찰자·낙찰자»→checkout.html?k=…→테스트 결제→checkout-complete.html→3페이지 보기→index.html#bid=… 도착 → 돌아오면 결제한 1건만 «분석 보기» (실제 자리)",
    "검사": "home_result3p",
+   "차단": true
+  },
+  {
+   "번호": 10,
+   "이름": "검색 결과(search-result.html) 분기 팝업 두 단추 깜빡임(2026-12-25) — home.css @keyframes purposeBlink · #purposeModal .ops .btn 두 단추(«입찰자·낙찰자»·«소유자·채무자») animationName purposeBlink 1.6초 무한 · prefers-reduced-motion: reduce 에선 none · «소유자·채무자» 새 탭 owner-sample.html 도착 (실제 자리)",
+   "검사": "home_purposeBlink",
    "차단": true
   }
  ]

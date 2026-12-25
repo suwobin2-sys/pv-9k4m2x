@@ -4768,6 +4768,41 @@ def load_search(path):
     return {"groups": {"전체": info["cases"]}, "info": info, "path": path}
 
 
+
+def search_3pPinFrozen_261225(ctx):
+    """3페이지 Ⅰ. 물건기본 정보 구역(pinRows·restRows)이 지시 없이 바뀌지 않았는지 지문으로 잰다.
+    2026-12-25 사장님 지시: «물건 기본 정보는 손대지 말라 — 프로그램이 막게 넣어라».
+    구역(index.html function pinRows(c) { ~ function warnSum16 앞)의 해시가 items/3p_물건기본정보_지문.json 의
+    «해시»와 다르면 차단. 허락을 받아 바꿀 때만 그 «해시»를 새 값으로 갱신한다."""
+    import hashlib
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception as e:
+        return [("파일", "파일을 읽지 못했습니다: %s" % str(e)[:80])]
+    a = raw.find("function pinRows(c) {")
+    b = raw.find("function warnSum16(c, n) {", a + 1) if a >= 0 else -1
+    if a < 0 or b < 0:
+        return [("파일", "Ⅰ. 물건기본 정보 구역(pinRows·restRows)을 찾지 못했습니다 — 구역 표시가 사라졌습니다")]
+    seg = raw[a:b].replace("\r\n", "\n").strip("\n")
+    cur = hashlib.sha256(seg.encode("utf-8")).hexdigest()[:16]
+    cands = [os.path.join(os.path.dirname(os.path.abspath(path)), "items", "3p_물건기본정보_지문.json"),
+             os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "items", "3p_물건기본정보_지문.json")]
+    fp = None
+    for f in cands:
+        if os.path.exists(f):
+            try:
+                fp = json.load(open(f, encoding="utf-8"))
+            except Exception:
+                fp = None
+            break
+    if not fp or not fp.get("해시"):
+        return [("파일", "Ⅰ. 물건기본 정보 지문 파일(items/3p_물건기본정보_지문.json)이 없습니다")]
+    if fp.get("해시") == cur:
+        return []
+    return [("파일", "Ⅰ. 물건기본 정보 그리는 코드가 바뀌었습니다 (기준 %s → 지금 %s) — 사장님 허락 없이 이 구역은 수정 금지. 허락을 받았으면 items/3p_물건기본정보_지문.json 의 «해시»를 새 값으로 갱신하세요." % (fp.get("해시"), cur))]
+
+
 def search_hasCases(ctx):
     cases = ctx["info"]["cases"]
     if not cases:
@@ -17095,6 +17130,7 @@ FUNCS = {
     "owner_objectionBlink": (owner_objectionBlink, True),
     "owner_jeonnamGwangju": (owner_jeonnamGwangju, True),
     "search_hasCases": (search_hasCases, True),
+    "search_3pPinFrozen_261225": (search_3pPinFrozen_261225, True),
     "search_hideAdmin": (search_hideAdmin, True),
     "search_noBrokenText": (search_noBrokenText, True),
     "search_works": (search_works, True),
@@ -17717,6 +17753,12 @@ def home_search(ctx):
 
 
 def home_result3p(ctx):
+    """2026-12-25 사장님 지시(샘플 결제 시드 제거 + 분기 팝업 두 단추 깜빡임) 반영.
+    로그인 직후 «샘플 보기» 3건은 모두 결제 전(«장바구니»·«결제하기» 3/3 · «분석 보기» 0건 · pkh_paid·pkh_saved 빈 목록) →
+    «결제하기» → 32번 분기 팝업(#purposeModal.on) → «닫기» → 다시 열고 «입찰자·낙찰자» → checkout.html?k=… →
+    테스트 결제 → checkout-complete.html → «바로 권리분석 3페이지 보기» → index.html#bid=… 도착 →
+    검색 결과로 돌아오면 결제한 1건만 «분석 보기» 로 바뀜.
+    (2026-12-24 이전 검사는 «로그인 직후 분석 보기»를 기대했는데, 그건 샘플 결제 시드 때문이었다 — 사장님 지시로 바꿈)"""
     i = ctx["info"]
     if i["name"] != "search-result.html":
         return []
@@ -17727,25 +17769,162 @@ def home_result3p(ctx):
     base = "file://" + os.path.abspath(ctx["path"])
     try:
         pg.goto(base + "?sample=1", wait_until="load")
-        pg.wait_for_timeout(300)
+        pg.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(200)
         pg.evaluate("window.PKH && window.PKH.login && window.PKH.login('b2c')")
         pg.reload(wait_until="load")
         pg.wait_for_timeout(300)
-        rows = pg.evaluate("document.querySelectorAll('.res-row').length")
-        if rows != 3:
-            out.append(("샘플 3건", "«샘플 보기» 결과가 3건이 아님 (%d건)" % rows))
-        if pg.evaluate("document.querySelectorAll('[data-open]').length") == 0:
-            out.append(("분석 보기", "«분석 보기» 단추가 없음"))
+        st = pg.evaluate("""() => ({
+            rows: document.querySelectorAll('.res-row').length,
+            open: document.querySelectorAll('[data-open]').length,
+            pay: document.querySelectorAll('[data-pay]').length,
+            cart: document.querySelectorAll('[data-cart]').length,
+            paid: (function () { try { return JSON.parse(localStorage.getItem('pkh_paid') || 'null'); } catch (e) { return 'err'; } })(),
+            saved: (function () { try { return JSON.parse(localStorage.getItem('pkh_saved') || 'null'); } catch (e) { return 'err'; } })()
+        })""")
+        if st["rows"] != 3:
+            out.append(("샘플 3건", "«샘플 보기» 결과가 3건이 아님 (%d건)" % st["rows"]))
+        if st["open"] != 0:
+            out.append(("결제 전", "로그인 직후 «분석 보기» 단추가 %d개 — 샘플이 이미 결제된 것으로 보임" % st["open"]))
+        if st["pay"] != 3 or st["cart"] != 3:
+            out.append(("결제하기", "«결제하기» %d개 · «장바구니» %d개 — 3건 모두 결제 전 단추여야 함" % (st["pay"], st["cart"])))
+        if st["paid"]:
+            out.append(("결제 시드", "로그인 직후 pkh_paid 가 빈 목록이 아님: %s" % (st["paid"],)))
+        if st["saved"]:
+            out.append(("저장 시드", "로그인 직후 pkh_saved 가 빈 목록이 아님: %s" % (st["saved"],)))
+        # ① 결제하기 → 32번 분기 팝업
+        pg.click("[data-pay]")
+        pg.wait_for_timeout(150)
+        if not pg.evaluate("document.getElementById('purposeModal').classList.contains('on')"):
+            out.append(("분기 팝업", "«결제하기»를 눌러도 32번 분기 팝업(#purposeModal.on)이 뜨지 않음"))
         else:
-            with pg.expect_navigation(timeout=15000):
-                pg.click("[data-open]")
-            url = pg.url
-            if "/index.html#bid=" not in url:
-                out.append(("3페이지 연결", "«분석 보기»가 index.html#bid=… 로 가지 않음: %s" % url[-80:]))
+            first_pay = pg.evaluate("document.querySelector('[data-pay]').getAttribute('data-pay')")
+            # ② 닫기 동작
+            pg.locator("#purposeModal [data-close-modal]").first.click()
+            pg.wait_for_timeout(120)
+            if pg.evaluate("document.getElementById('purposeModal').classList.contains('on')"):
+                out.append(("닫기", "분기 팝업의 «닫기»가 팝업을 닫지 못함"))
+            # ③ 다시 열고 «입찰자·낙찰자» → checkout.html?k=…
+            pg.click("[data-pay]")
+            pg.wait_for_timeout(120)
+            if not pg.evaluate("document.getElementById('purposeModal').classList.contains('on')"):
+                out.append(("분기 팝업", "닫은 뒤 «결제하기»를 다시 눌러도 분기 팝업이 뜨지 않음"))
+            else:
+                with pg.expect_navigation(timeout=15000):
+                    pg.click("#purposeModal [data-go-bid]")
+                if ("checkout.html?k=" + first_pay) not in pg.url:
+                    out.append(("결제 화면", "«입찰자·낙찰자»가 checkout.html?k=%s 로 가지 않음: %s" % (first_pay, pg.url[-80:])))
+                # ④ 테스트 결제 → 결제 완료 → 3페이지(index.html#bid=…)
+                with pg.expect_navigation(timeout=15000):
+                    pg.locator("[data-paydone]").first.click()
+                if "checkout-complete.html?k=" not in pg.url:
+                    out.append(("결제 완료", "«단건 결제하기» 뒤 checkout-complete.html 이 아님: %s" % pg.url[-80:]))
+                with pg.expect_navigation(timeout=20000):
+                    pg.click("#go3p")
+                if "/index.html#bid=" not in pg.url:
+                    out.append(("3페이지 연결", "결제 뒤 3페이지가 index.html#bid=… 가 아님: %s" % pg.url[-80:]))
+        # ⑤ 검색 결과로 돌아오면 결제한 1건만 «분석 보기»
+        pg.goto(base + "?sample=1", wait_until="load")
+        pg.wait_for_timeout(300)
+        st2 = pg.evaluate("""() => ({
+            open: document.querySelectorAll('[data-open]').length,
+            pay: document.querySelectorAll('[data-pay]').length
+        })""")
+        if st2["open"] != 1 or st2["pay"] != 2:
+            out.append(("결제 후", "결제한 1건만 «분석 보기»여야 하는데 분석 보기 %d개 · 결제하기 %d개" % (st2["open"], st2["pay"])))
     except Exception as e:
-        out.append(("3페이지 연결", "이동을 확인하지 못함: %s" % str(e)[:120]))
+        out.append(("결제·분기 흐름", "흐름을 확인하지 못함: %s" % str(e)[:120]))
     finally:
         try:
+            pg.goto(base, wait_until="load")
+        except Exception:
+            pass
+    return out
+
+
+def home_purposeBlink(ctx):
+    """2026-12-25 사장님 지시 — 분기 팝업 두 단추 깜빡임.
+    home.css 에 @keyframes purposeBlink · #purposeModal .ops .btn 두 단추(«입찰자·낙찰자»·«소유자·채무자»)
+    animationName == purposeBlink (1.6초 주기 · 무한) · prefers-reduced-motion: reduce 에선 animationName == none ·
+    «소유자·채무자» 단추는 새 탭으로 owner-sample.html 을 연다."""
+    i = ctx["info"]
+    if i["name"] != "search-result.html":
+        return []
+    if not i["assets"]:
+        return []
+    out = []
+    css_path = os.path.join(os.path.dirname(os.path.abspath(ctx["path"])), "assets", "home", "home.css")
+    try:
+        css = open(css_path, encoding="utf-8").read()
+    except Exception as e:
+        return [("깜빡임", "home.css 를 읽지 못함: %s" % str(e)[:80])]
+    if "@keyframes purposeBlink" not in css:
+        out.append(("깜빡임", "home.css 에 @keyframes purposeBlink 가 없음"))
+    if re.search(r"prefers-reduced-motion\s*:\s*reduce", css) is None:
+        out.append(("깜빡임", "home.css 에 prefers-reduced-motion: reduce 꺼짐 규칙이 없음"))
+    pg = _get_page(ctx["path"])
+    base = "file://" + os.path.abspath(ctx["path"])
+    try:
+        pg.emulate_media(reduced_motion="no-preference")
+        pg.goto(base + "?sample=1", wait_until="load")
+        pg.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(200)
+        pg.evaluate("window.PKH && window.PKH.login && window.PKH.login('b2c')")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(250)
+        pg.click("[data-pay]")
+        pg.wait_for_timeout(150)
+        if not pg.evaluate("document.getElementById('purposeModal').classList.contains('on')"):
+            out.append(("분기 팝업", "분기 팝업이 열리지 않아 깜빡임을 재지 못함"))
+        else:
+            anim = pg.evaluate("""() => {
+                var q = function (sel) { var el = document.querySelector(sel); if (!el) return null;
+                    var s = getComputedStyle(el); return {name: s.animationName, dur: s.animationDuration, iter: s.animationIterationCount}; };
+                var o = document.querySelector('#purposeModal [data-ownerpage]');
+                return {bid: q('#purposeModal [data-go-bid]'), owner: q('#purposeModal [data-ownerpage]'),
+                        ownerHref: o ? o.getAttribute('href') : null};
+            }""")
+            for tag, key in (("입찰자·낙찰자", "bid"), ("소유자·채무자", "owner")):
+                a = anim.get(key)
+                if not a or not a["name"] or a["name"] == "none":
+                    out.append((tag, "분기 팝업 단추에 깜빡임(animationName)이 없음"))
+                elif a["name"] != "purposeBlink":
+                    out.append((tag, "깜빡임 이름이 purposeBlink 가 아님: %s" % a["name"]))
+                elif a["dur"] in ("0s", None) or a["iter"] != "infinite":
+                    out.append((tag, "깜빡임 주기가 이상함 (duration %s · %s)" % (a["dur"], a["iter"])))
+            if anim.get("ownerHref") != "owner-sample.html":
+                out.append(("소유자 연결", "«소유자·채무자» 단추 href 가 owner-sample.html 이 아님: %s" % anim.get("ownerHref")))
+            # «소유자·채무자» → 새 탭 owner-sample.html
+            try:
+                with pg.expect_popup(timeout=15000) as pi:
+                    pg.click("#purposeModal [data-ownerpage]")
+                pop = pi.value
+                try:
+                    pop.wait_for_url("**/owner-sample.html*", timeout=20000)
+                except Exception:
+                    pass
+                u = pop.url
+                try: pop.close()
+                except Exception: pass
+                if "/owner-sample.html" not in u:
+                    out.append(("소유자 연결", "«소유자·채무자»가 owner-sample.html 을 열지 않음: %s" % u[-80:]))
+            except Exception as e:
+                out.append(("소유자 연결", "«소유자·채무자» 새 탭을 확인하지 못함: %s" % str(e)[:100]))
+            # 움직임 줄이기 설정에선 꺼짐
+            pg.emulate_media(reduced_motion="reduce")
+            pg.wait_for_timeout(80)
+            off = pg.evaluate("""() => ({bid: getComputedStyle(document.querySelector('#purposeModal [data-go-bid]')).animationName,
+                                          owner: getComputedStyle(document.querySelector('#purposeModal [data-ownerpage]')).animationName})""")
+            if off["bid"] != "none" or off["owner"] != "none":
+                out.append(("움직임 줄이기", "prefers-reduced-motion: reduce 에서도 깜빡임이 꺼지지 않음 (%s / %s)" % (off["bid"], off["owner"])))
+            pg.emulate_media(reduced_motion="no-preference")
+    except Exception as e:
+        out.append(("깜빡임", "확인하지 못함: %s" % str(e)[:120]))
+    finally:
+        try:
+            pg.emulate_media(reduced_motion="no-preference")
             pg.goto(base, wait_until="load")
         except Exception:
             pass
@@ -17762,6 +17941,7 @@ FUNCS.update({
     "home_data86": (home_data86, True),
     "home_search": (home_search, True),
     "home_result3p": (home_result3p, True),
+    "home_purposeBlink": (home_purposeBlink, True),
 })
 
 

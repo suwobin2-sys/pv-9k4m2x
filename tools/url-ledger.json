@@ -1,6 +1,7 @@
 {
   "note": "웹 주소 검수 대장 — 정본은 이 파일 하나뿐이다(워크스페이스 tools/url-ledger.json 은 이 파일을 가리키는 링크). 주소를 하나 더할 때는 entries 에 항목 하나만 붙이면 tools/check_urls.py 가 그대로 검사한다. (정책자금 사이트도 같은 방식)",
-  "updated": "2026-12-10",
+  "updated": "2026-12-24",
+  "note_2026-12-24_faqdata": "2026-12-24 커밋 c15e315 로 질문 246개 데이터가 owner-sample.html 안에서 faq-data.js 1개 공통 파일로 분리됐다. 그래서 owner-sample 항목은 «src=\"faq-data.js\"»(이 화면이 공통 파일을 실제로 부르는가)로 보고, 질문 데이터가 살아 있는지는 새 항목 faq-data 가 faq-data.js 안 «\"id\":\"q2guide\"» 로 본다. 옛 기준(owner-sample.html 안 «\"id\":\"q2guide\"»)은 분리 직후 0곳이 되어 FAIL 로 헛울렸다.",
   "local": {
     "index": "index.html",
     "owner": "owner-sample.html",
@@ -53,8 +54,21 @@
         "version_regex": "v48 \\(2026-12-10\\)",
         "contains": [
           {"text": "#0F1B2D", "min": 3, "label": "진한 남색 바탕(#0F1B2D) — v40 옛 화면은 이 파일에 없음 (주석 1곳이 빠져 코드 3곳)"},
-          {"text": "\"id\":\"q2guide\"", "min": 1, "label": "질의응답 묶음(QNA2)이 들어 있음"},
+          {"text": "src=\"faq-data.js\"", "min": 1, "label": "공통 질문 데이터(faq-data.js) 연결"},
           {"text": ".stn{", "min": 1, "label": "노선도 역(CSS)"}
+        ]
+      }
+    },
+    {
+      "id": "faq-data",
+      "name": "자주 묻는 질문 공통 데이터 (faq-data.js)",
+      "url": "https://suwobin2-sys.github.io/pv-9k4m2x/faq-data.js",
+      "file": "faq-data.js (246문항 공통 데이터 · owner-sample.html 과 faq.html 이 함께 읽음)",
+      "required": true,
+      "expect": {
+        "status": 200,
+        "contains": [
+          {"text": "\"id\":\"q2guide\"", "min": 1, "label": "질의응답 묶음(q2guide)이 공통 파일에 들어 있음"}
         ]
       }
     },

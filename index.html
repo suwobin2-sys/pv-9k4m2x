@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script>(function(){window.PKH_ADMIN=false;try{localStorage.removeItem("pkh_admin");}catch(e){}document.documentElement.classList.remove("pkh-admin");})();</script>
+<script src="assets/home/data.js"></script>
 
 <title>경매 사건번호 권리분석 검색 · 전체 통합 프로토타입 v48 (2026-12-10 · 소유자·채무자 화면)</title>
 <style>
@@ -5468,6 +5469,769 @@ html { background: var(--bg); }
     body.uc52-print .uc52-noprint { display: none !important; }
     body.uc52-print #uc52-modal .uc52-t th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
+</style>
+<style id="v16-subway-style">
+/* 2026-12-25 · 3페이지 낙찰 후(#bid=) Ⅲ. 경매 사건 진행 과정(노선도) — owner-sample.html Ⅲ 노선도 CSS를 #v16-subway 아래로 가둔 것 */
+#v16-subway {
+  --card:#FFFFFF; --paper:#FFFDF9; --ink:#0B1420; --ink2:#1C2634; --muted:#3E4653; --muted2:#525A66;
+  --rule:#E7E1D5; --rule2:#DAD3C4; --gold:#8A6E3C; --gray:#C4CAD4; --gray-ink:#4A525E; --gray-ink2:#5C6472;
+  --red:#C0392B; --red-deep:#8C2F39; --red-soft:#FDECEA; --red-line:#F0C9C3; --red-rail:#EFC3C8;
+  --pink:#D8558F; --pink-deep:#B3246B; --pink-soft:#FDF1F6; --pink-line:#F2C6D8;
+  --green:#2A6C4E; --green-soft:#EDF4EF; --green-line:#BBD6C6; --blue:#1F4FA3;
+  --st-4:#C0392B; --st-5:#D8558F; --st-12:#C0708E; --st-13:#C0708E; --st-def:#3F4753; --st-past:#565E6A;
+  --railW:7px;
+  --serif:"Noto Serif KR","Nanum Myeongjo","Noto Serif CJK KR","함초롬바탕","AppleMyungjo","Batang","바탕",Georgia,serif;
+}
+#v16-subway .map-card{background:var(--card); border:1px solid var(--rule); border-radius:14px;
+  box-shadow:0 3px 16px rgba(15,34,56,0.05);
+  padding:14px 20px 12px; overflow:hidden;}
+#v16-subway .map-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px;}
+#v16-subway .map-title b{font-size:16.5px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
+#v16-subway .map-badge{font-size:11.5px; font-weight:800; color:var(--red-deep);
+  background:var(--red-soft); border:1px solid var(--red-line); border-radius:999px; padding:2px 10px;}
+#v16-subway .map-badge.xfer{color:#1F5A40; background:#EAF3EC; border-color:var(--green-line);}
+#v16-subway .map-badge.orange{color:#9E5612; background:#FDF3E8; border-color:#F0D3B2;}
+#v16-subway .map-sub{font-size:11.6px; color:var(--muted); font-weight:700;}
+#v16-subway .srows{position:relative; margin-top:10px;}
+#v16-subway .srow{display:grid; position:relative; z-index:2;}
+#v16-subway .srow.top{grid-template-columns:0.70fr 0.70fr 0.70fr 1.25fr 1.25fr 1.15fr 1.25fr; padding-right:44px; margin-bottom:76px;}
+#v16-subway .srow.bot{grid-template-columns:repeat(6,1fr); padding-right:44px;}
+#v16-subway .stn{appearance:none; background:none; border:0; cursor:pointer; position:relative; z-index:3;
+  display:grid; justify-items:center; align-items:start; min-width:0; padding:0; color:inherit;
+  grid-template-rows:116px 38px auto;}
+#v16-subway .stn:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:8px;}
+#v16-subway .stn .lbl{align-self:end; display:flex; flex-direction:column; align-items:center; gap:1px;
+  text-align:center; width:100%; padding-bottom:7px;}
+#v16-subway .stn .when{font-size:13.4px; font-weight:800; color:var(--ink2); line-height:1.25; white-space:nowrap;
+  font-variant-numeric:tabular-nums; letter-spacing:-0.02em;}
+#v16-subway .stn .when .dw2{font-size:11.6px; font-weight:700; color:var(--muted);}
+#v16-subway .stn .when .hh{font-size:13px; font-weight:900; color:var(--red-deep);}
+#v16-subway .stn .when .dd{font-size:10.5px; font-weight:900; color:#fff; background:var(--red);
+  border-radius:999px; padding:1px 6px; letter-spacing:0; vertical-align:1px;}
+#v16-subway .stn .nm2{font-size:13.2px; font-weight:900; color:var(--ink); line-height:1.25; letter-spacing:-0.02em;}
+#v16-subway .stn .nm2 .kn{display:none;}
+#v16-subway .stn .m-only{display:none;}
+#v16-subway .stn .sub2{font-size:10.6px; font-weight:700; color:var(--muted); line-height:1.3;}
+#v16-subway .stn .items{display:grid; grid-template-columns:1fr 1fr; gap:0 5px; margin:2px 0 1px; width:100%; max-width:190px;}
+#v16-subway .stn .items i{font-style:normal; font-size:10.1px; font-weight:700; color:var(--muted); line-height:1.35; text-align:left; white-space:nowrap;}
+#v16-subway .stn .items i::before{content:"· "; color:var(--muted2);}
+#v16-subway .stn .big-free{font-size:15.6px; font-weight:900; color:var(--red); line-height:1.18; letter-spacing:-0.035em;
+  animation:blinkSoft 1.5s ease-in-out infinite; margin-bottom:1px;}
+#v16-subway .stn .big-fee{font-size:14.4px; font-weight:900; color:var(--pink-deep); line-height:1.18; letter-spacing:-0.035em;
+  animation:blinkSoft 1.5s ease-in-out infinite; margin-bottom:1px;}
+#v16-subway .stn .big-fee .fee-main{white-space:nowrap;}
+#v16-subway .stn .big-fee .fee-sub{font-size:0.74em; font-weight:800; letter-spacing:0; color:#B05A8C; margin-left:3px; white-space:nowrap;}
+#v16-subway .stn .dw{display:flex; align-items:center; justify-content:center; gap:5px; width:100%; height:38px;}
+#v16-subway .stn .no{flex:0 0 auto; width:17px; height:17px; border-radius:50%; background:#fff;
+  border:1.5px solid var(--rule2); color:var(--muted); font-size:9.6px; font-weight:900;
+  display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums;}
+#v16-subway .stn .cap{flex:0 0 auto; width:62px; height:24px; border-radius:999px;
+  border:2.5px solid var(--red-deep); background:#fff;
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .16s ease, box-shadow .16s ease;}
+#v16-subway .stn .cap .capt{font-size:11.4px; font-weight:900; color:#fff; white-space:nowrap; letter-spacing:-0.02em;}
+#v16-subway .stn .under{display:block; width:100%; text-align:center; padding-top:4px; min-height:16px;}
+#v16-subway .stn .tap{font-size:10.6px; font-weight:800; color:var(--red); animation:blinkSoft 1.5s ease-in-out infinite;}
+#v16-subway .stn .end-t{font-size:10.8px; font-weight:900; color:var(--red-deep); letter-spacing:0.02em;}
+#v16-subway .stn.past .cap{width:56px; height:22px; background:var(--gray); border-color:transparent;}
+#v16-subway .stn.past .no{border-color:#DDE1E6; color:#848C97;}
+#v16-subway .stn.past .when{color:#3F4753; font-size:12.7px; font-weight:700;}
+#v16-subway .stn.past .nm2{color:#333B47; font-weight:800; font-size:12.7px;}
+#v16-subway .stn.past .sub2{color:#5F6874;}
+#v16-subway .stn.now .cap{width:120px; height:34px; border-color:var(--red); background:var(--red);
+  box-shadow:0 0 0 6px rgba(192,57,43,0.14), 0 6px 16px rgba(192,57,43,0.26);
+  animation:pulseNow 1.6s ease-in-out infinite;}
+#v16-subway .stn.now .cap .capt{font-size:12.4px;}
+#v16-subway .stn.now .when{font-size:14.4px; font-weight:900; color:var(--red);}
+#v16-subway .stn.now .no{border-color:var(--red-line); color:var(--red-deep);}
+#v16-subway .stn.fee .cap{width:120px; height:34px; border:0;
+  background:linear-gradient(115deg,#FAD7E4 0%,#E982B0 42%,#D2467F 100%);
+  background-size:220% 220%; animation:pinkPulse 2.2s ease-in-out infinite;
+  box-shadow:0 4px 14px rgba(216,85,143,0.26);}
+#v16-subway .stn.fee .cap .capt{font-size:12.4px;}
+#v16-subway .stn.fee .no{border-color:var(--pink-line); color:var(--pink-deep);}
+#v16-subway .stn.fee .when{color:var(--pink-deep);}
+#v16-subway .stn.fee .sub2{color:#9C5480;}
+#v16-subway .stn:hover .cap{transform:scale(1.05);}
+#v16-subway .stn.now:hover .cap{animation-play-state:paused; transform:scale(1.06);}
+#v16-subway .stn[aria-pressed="true"] .nm2{text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; text-decoration-color:rgba(192,57,43,0.45);}
+@keyframes blinkSoft{0%,100%{opacity:1;} 50%{opacity:.38;}}
+@keyframes pulseNow{0%,100%{box-shadow:0 0 0 5px rgba(192,57,43,0.16),0 6px 16px rgba(192,57,43,0.24); transform:scale(1);}
+  50%{box-shadow:0 0 0 13px rgba(192,57,43,0.04),0 8px 20px rgba(192,57,43,0.30); transform:scale(1.03);}}
+@keyframes pinkPulse{0%,100%{background-position:0% 50%; box-shadow:0 4px 14px rgba(216,85,143,0.22); transform:scale(1);}
+  50%{background-position:100% 50%; box-shadow:0 7px 20px rgba(216,85,143,0.38); transform:scale(1.03);}}
+#v16-subway .rails{position:absolute; left:0; top:0; z-index:1; pointer-events:none; overflow:visible;}
+#v16-subway .rail{fill:none; stroke-width:var(--railW); stroke-linecap:round;}
+#v16-subway .rail.past{stroke:var(--gray);}
+#v16-subway .rail.future{stroke:var(--red-rail);}
+#v16-subway .flow{fill:none; stroke:var(--red); stroke-width:3.4px; stroke-linecap:round; stroke-dasharray:9 17; animation:march 1.05s linear infinite;}
+@keyframes march{from{stroke-dashoffset:0;} to{stroke-dashoffset:-52;}}
+#v16-subway .chev polygon{fill:var(--red-deep); stroke:#fff; stroke-width:1.5; stroke-linejoin:round;}
+#v16-subway .rails.still .flow{animation:none; stroke-dashoffset:0;}
+#v16-subway .train .beam{opacity:0; transition:opacity .35s ease;}
+#v16-subway .rails.go .train .beam,#v16-subway .train.arrived .beam{opacity:.5;}
+#v16-subway .train .head{fill:#FFD79A;}
+#v16-subway .bars{position:absolute; left:0; top:0; z-index:1; pointer-events:none; overflow:visible;}
+#v16-subway .bars .bline{stroke:var(--red-deep); stroke-width:9px; stroke-linecap:round;}
+#v16-subway .bars .btick{stroke:var(--red-deep); stroke-width:2px; stroke-linecap:round; opacity:.55;}
+#v16-subway .bars .blab{fill:var(--muted); font-size:10.6px; font-weight:800; letter-spacing:-0.02em;}
+#v16-subway .bars .bday{fill:var(--red-deep); font-size:13.5px; font-weight:900; letter-spacing:-0.02em;}
+#v16-subway .bars .bhit{fill:#fff;}
+#v16-subway .span-mobile{display:none;}
+#v16-subway .span-mobile .sp{display:flex; align-items:center; gap:8px; margin-top:6px;}
+#v16-subway .span-mobile .sp .sl{font-size:11px; font-weight:800; color:var(--muted); white-space:nowrap;}
+#v16-subway .span-mobile .sp .sb{flex:1 1 auto; height:9px; border-radius:999px; background:var(--red-deep);}
+#v16-subway .span-mobile .sp b{font-size:12.5px; font-weight:900; color:var(--red-deep);}
+#v16-subway .map-note{margin:12px 0 0; font-size:11.6px; color:var(--muted); line-height:1.55;}
+#v16-subway .map-note b{color:#8A5A2E;}
+#v16-subway #detail-gap{height:0;}
+#v16-subway .detail{background:var(--card); border:1px solid var(--rule); border-radius:14px;
+  padding:16px 20px 14px; margin-top:14px; min-height:210px;
+  box-shadow:0 2px 10px rgba(15,34,56,0.04);}
+#v16-subway .dc-head{display:flex; align-items:center; gap:9px; flex-wrap:wrap;}
+#v16-subway .dc-badge{flex:0 0 auto; width:30px; height:30px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13.5px; font-weight:900; background:var(--gray); color:#fff; font-variant-numeric:tabular-nums;}
+#v16-subway .dc-badge.now{background:var(--red); box-shadow:0 0 0 4px rgba(192,57,43,0.13);}
+#v16-subway .dc-badge.next{background:#fff; border:2px solid var(--red-deep); color:var(--red-deep);}
+#v16-subway .dc-badge.fee{background:var(--pink); color:#fff;}
+#v16-subway .dc-badge.xfer{background:var(--green); border:0; color:#fff; font-size:13.5px;}
+#v16-subway .dc-badge.orange{background:#D97A20; color:#fff;}
+#v16-subway .dc-head h3{font-size:18px; font-weight:900; color:var(--ink); letter-spacing:-0.02em;}
+#v16-subway .dc-chip{font-size:11.2px; font-weight:700; border-radius:999px; padding:2px 9px;}
+#v16-subway .dc-chip.past{background:#EFF0F2; color:#5A626E; border:1px solid #DFE2E6;}
+#v16-subway .dc-chip.now{background:var(--red); color:#fff;}
+#v16-subway .dc-chip.next{background:var(--red-soft); color:var(--red-deep); border:1px solid var(--red-line);}
+#v16-subway .dc-chip.fee{background:var(--pink-soft); color:var(--pink-deep); border:1px solid var(--pink-line);}
+#v16-subway .dc-chip.xfer{background:var(--green-soft); color:var(--green); border:1px solid var(--green-line);}
+#v16-subway .dc-meta{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:10px 0 0; padding-bottom:9px; border-bottom:1px solid var(--rule);}
+#v16-subway .dc-meta .lab{font-size:11.2px; font-weight:800; color:var(--muted); letter-spacing:0.02em;}
+#v16-subway .dc-meta .big{font-size:26px; font-weight:900; line-height:1.12; letter-spacing:-0.035em; font-variant-numeric:tabular-nums; color:var(--ink);}
+#v16-subway .dc-meta.now .big{color:var(--red);}
+#v16-subway .dc-meta.fee .big{color:var(--pink-deep);}
+#v16-subway .dc-meta.past .big{color:#525A66; font-size:22px;}
+#v16-subway .dc-meta .dow{font-size:13.5px; font-weight:700; color:var(--muted);}
+#v16-subway .dc-meta .warn{font-size:11.2px; font-weight:700; color:#8A5A2E; background:#FBF3E8; border:1px solid #EBD9BF; border-radius:999px; padding:1px 8px;}
+#v16-subway .dc-meta .dd{font-size:11.5px; font-weight:900; color:#fff; background:var(--red); border-radius:999px; padding:1px 9px;}
+#v16-subway .dc-meta .dc-cur{display:inline-flex; align-items:center; gap:5px; font-size:12.6px; font-weight:800; color:#4A5260; letter-spacing:-0.01em;}
+#v16-subway .dc-body{padding-top:10px;}
+#v16-subway .dc-body p{font-size:14.2px; line-height:1.48; color:#20293A; margin-bottom:4px;}
+#v16-subway .dc-body p:last-child{margin-bottom:0;}
+#v16-subway .dc-body b{color:var(--ink);}
+#v16-subway .cmp{display:flex; align-items:stretch; gap:9px; flex-wrap:wrap; margin:10px 0 4px;}
+#v16-subway .cmp-card{flex:1 1 220px; border-radius:10px; padding:10px 13px; border:1.5px solid; display:flex; flex-direction:column; gap:1px;}
+#v16-subway .cmp-card b{font-size:14.6px; font-weight:900; letter-spacing:-0.02em;}
+#v16-subway .cmp-card span{font-size:12.2px; font-weight:700;}
+#v16-subway .cmp-card.first{border-color:#CFE2D6; background:#F2F7F3;}
+#v16-subway .cmp-card.first b{color:#1F5A40;}
+#v16-subway .cmp-card.first span{color:#3F6B55;}
+#v16-subway .cmp-card.second{border-color:var(--pink-line); background:var(--pink-soft);}
+#v16-subway .cmp-card.second b{color:var(--pink-deep);}
+#v16-subway .cmp-card.second span{color:#9C5480;}
+#v16-subway .cmp-card b .cmp-sub{font-size:11.6px; font-weight:800; letter-spacing:0; color:#9C5480; margin-left:4px; white-space:nowrap;}
+#v16-subway .cmp-vs{align-self:center; font-size:15px; font-weight:900; color:var(--muted2);}
+#v16-subway .pdfbox{border-top:1px solid var(--rule); padding-top:11px; margin-top:3px;}
+#v16-subway .pdfbox p{font-size:14.2px; line-height:1.52; color:#20293A;}
+#v16-subway .pdfbox .hl-money{color:var(--red-deep); font-weight:900; font-variant-numeric:tabular-nums;}
+#v16-subway .hl-money .hl-sub{font-size:12.4px; font-weight:800; letter-spacing:0; color:var(--red-deep); margin-left:3px; white-space:nowrap;}
+#v16-subway .outcome{margin-top:10px; padding:9px 12px; border-radius:9px;}
+#v16-subway .outcome.ok{background:#F2F7F3; border:1px solid #CFE2D6;}
+#v16-subway .outcome.no{background:#FDF4F2; border:1px solid var(--red-line);}
+#v16-subway .outcome .oh{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:3px;}
+#v16-subway .outcome .oh b{font-size:14.2px; font-weight:900;}
+#v16-subway .outcome.ok .oh b{color:#1F5A40;}
+#v16-subway .outcome.no .oh b{color:#8C2F39;}
+#v16-subway .outcome .oh span{font-size:11.6px; font-weight:700; color:var(--muted);}
+#v16-subway .outcome p{font-size:13.8px; line-height:1.48; color:#20293A;}
+#v16-subway .outcome p b{color:var(--ink);}
+#v16-subway .money-strip{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin-top:11px; padding:9px 13px; border-radius:9px; background:#FBF6EC; border:1px solid #EDDFC4;}
+#v16-subway .money-strip .k{font-size:11.2px; font-weight:800; color:var(--gold); white-space:nowrap;}
+#v16-subway .money-strip .v{font-size:18px; font-weight:900; color:#7A3B22; font-variant-numeric:tabular-nums; letter-spacing:-0.02em;}
+#v16-subway .money-strip .v .ms-sub{font-size:12.6px; font-weight:800; letter-spacing:0; color:#8A5A3F; margin-left:4px; white-space:nowrap;}
+#v16-subway .money-strip .d{font-size:12.2px; color:#5F5138; font-weight:600;}
+#v16-subway .refund-link{appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+  margin-top:10px; padding:7px 13px; border-radius:8px;
+  border:1px solid var(--red-line); background:#fff; color:var(--red-deep);
+  font-size:13.2px; font-weight:800;}
+#v16-subway .refund-link:hover{background:var(--red-soft);}
+#v16-subway .refund-link:focus-visible{outline:2px solid var(--red-deep); outline-offset:2px;}
+#v16-subway .steps{margin:6px 0 2px; border-top:1px solid var(--rule);}
+#v16-subway .step{display:grid; grid-template-columns:92px 1fr; gap:1px 12px; padding:5px 0; border-bottom:1px solid var(--rule);}
+#v16-subway .step .sd{grid-row:span 2; font-size:13.5px; font-weight:900; color:var(--red-deep); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; line-height:1.3;}
+#v16-subway .step .sd small{display:block; font-size:10.2px; font-weight:700; color:var(--muted); margin-top:1px; letter-spacing:0.01em;}
+#v16-subway .step .sl{font-size:12.8px; font-weight:900; color:var(--ink);}
+#v16-subway .step p{font-size:13.6px; line-height:1.45; color:#20293A;}
+#v16-subway .dc-note{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-top:10px; padding:8px 11px; background:var(--paper); border-radius:6px; font-size:13.2px; color:#3E382C; line-height:1.55;}
+#v16-subway .dc-note .k{font-size:11.2px; font-weight:800; color:var(--gold); white-space:nowrap;}
+#v16-subway .dc-note b{color:var(--ink); font-variant-numeric:tabular-nums;}
+#v16-subway .dc-note.warn{background:#FDF6EC; color:#5E4318;}
+#v16-subway .dc-foot{margin-top:11px; padding-top:9px; border-top:1px solid var(--rule); display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+#v16-subway .dc-foot .say{font-size:12.6px; color:var(--muted);}
+@media (max-width:1240px){
+#v16-subway .stn .nm2{font-size:12.4px;}
+#v16-subway .stn .sub2{font-size:10.2px;}
+#v16-subway .stn .when{font-size:12.6px;}
+#v16-subway .stn .big-free{font-size:14.2px;}
+#v16-subway .stn .big-fee{font-size:13.2px;}
+}
+@media (max-width:1099px){
+#v16-subway .map-card{padding:12px 12px 10px;}
+#v16-subway .srow.top,#v16-subway .srow.bot{display:flex !important; flex-direction:column; padding-right:0; margin-bottom:0;}
+#v16-subway .srow.bot{flex-direction:column-reverse;}
+#v16-subway .rails,#v16-subway .bars{display:none !important;}
+#v16-subway .span-mobile{display:block; margin-top:10px;}
+#v16-subway .stn{display:grid; width:100%; text-align:left;
+    grid-template-columns:72px minmax(0,1fr); grid-template-rows:auto;
+    grid-template-areas:"dw lbl" "dw under";
+    column-gap:10px; row-gap:0; padding:10px 0; align-items:center; justify-items:start;
+    border-bottom:1px solid var(--rule);}
+#v16-subway .stn .lbl{grid-area:lbl; align-items:flex-start; text-align:left; padding-bottom:0; gap:0; width:auto;}
+#v16-subway .stn .dw{grid-area:dw; width:72px; height:auto; align-self:center; flex-direction:column; gap:4px;}
+#v16-subway .stn .under{grid-area:under; text-align:left; padding-top:2px;}
+#v16-subway .stn .when{font-size:12.8px;}
+#v16-subway .stn .nm2{font-size:13.2px;}
+#v16-subway .stn .sub2{font-size:10.8px;}
+#v16-subway .stn .items{max-width:none; margin-top:1px;}
+#v16-subway .stn .items i{font-size:9.9px;}
+#v16-subway .stn .big-free{font-size:14.4px;}
+#v16-subway .stn .big-fee{font-size:13.6px;}
+#v16-subway .stn .big-fee .fee-sub{font-size:10.2px;}
+#v16-subway .stn .cap{width:44px; height:20px;}
+#v16-subway .stn.past .cap{width:38px; height:18px;}
+#v16-subway .stn.now .cap,#v16-subway .stn.fee .cap{width:56px; height:26px; padding:0 4px;}
+#v16-subway .stn.now .cap .capt,#v16-subway .stn.fee .cap .capt{display:none;}
+#v16-subway .stn .m-only{display:block;}
+#v16-subway .stn .nm2 .kn{display:inline-block; font-style:normal; font-size:9.6px; font-weight:900; color:var(--muted); margin-right:4px;}
+#v16-subway .stn .no{display:none;}
+#v16-subway .stn::before{content:""; position:absolute; left:33px; top:0; bottom:0; width:6px; background:var(--gray); border-radius:4px; z-index:0;}
+#v16-subway .stn.next::before{background:var(--red-rail);}
+#v16-subway .stn.head::before{top:50%; border-radius:4px 4px 0 0;}
+#v16-subway .stn.tail::before{bottom:50%; border-radius:0 0 4px 4px;}
+#v16-subway .stn.now::before{background:linear-gradient(180deg,var(--gray) 0%,var(--red-rail) 60%);}
+#v16-subway .detail{padding:14px 13px; min-height:0;}
+#v16-subway .dc-head h3{font-size:16.5px;}
+#v16-subway .dc-meta .big{font-size:23px;}
+#v16-subway .dc-body p,#v16-subway .pdfbox p,#v16-subway .outcome p{font-size:13.4px;}
+#v16-subway .money-strip .v{font-size:16px;}
+#v16-subway .step{grid-template-columns:76px 1fr;}
+#v16-subway .step .sd{font-size:12.4px;}
+#v16-subway .step p{font-size:13.2px;}
+#v16-subway .cmp{flex-direction:column;}
+#v16-subway .cmp-card{flex:0 0 auto;}
+#v16-subway .cmp-vs{display:none;}
+}
+@media (prefers-reduced-motion:reduce){
+#v16-subway .stn.now .cap,#v16-subway .stn.fee .cap,#v16-subway .stn .big-free,#v16-subway .stn .big-fee,#v16-subway .stn .tap,#v16-subway .stn .when-line.obj-blink .when,#v16-subway .stn .when-line.obj-blink .obj-paren{animation:none !important;}
+#v16-subway .flow{animation:none !important;}
+#v16-subway .chev{display:none;}
+}
+@media (min-width:1100px){
+#v16-subway .stn{grid-template-rows:112px 70px auto;}
+#v16-subway .stn .dw{height:70px; position:relative; gap:0;}
+}
+#v16-subway .stn{transition:opacity .5s ease, transform .5s ease;}
+#v16-subway .stn .dot{position:relative; z-index:2; width:38px; height:38px; border-radius:50%;
+  display:grid; place-items:center; background:#fff;
+  border:2.5px solid #C3C9D2; color:var(--st-def);
+  box-shadow:0 1px 3px rgba(15,34,56,.08);
+  transition:opacity .45s ease, transform .45s ease;}
+#v16-subway .stn .dot .n{font-size:14.5px; font-weight:900; line-height:1; letter-spacing:0;
+  color:var(--stc,inherit); font-variant-numeric:tabular-nums;}
+#v16-subway .stn.past .dot{background:#F6F7F9; border-color:#C7CCD4;}
+#v16-subway .stn.past .dot .n{color:var(--st-past);}
+#v16-subway .stn.next .dot{border-color:#B2BAC6;}
+#v16-subway .stn.next .dot .n{color:var(--st-def);}
+#v16-subway .stn.past:hover .dot,#v16-subway .stn.next:hover .dot{transform:scale(1.07);}
+#v16-subway .stn.s4 .dot{width:48px; height:48px; padding:4px; border:0;
+  background:linear-gradient(125deg,#EA5A4B 0%,#C0392B 45%,#8C2F39 100%);
+  background-size:240% 240%; animation:redFlow 3.2s ease-in-out infinite;
+  box-shadow:0 0 0 6px rgba(192,57,43,.13), 0 6px 16px rgba(192,57,43,.26);}
+#v16-subway .stn.s4 .dot .n{width:100%; height:100%; border-radius:50%; background:#fff; display:grid; place-items:center; color:var(--st-4); font-size:16px;}
+#v16-subway .stn.s4 .dw::before{content:"▼"; position:absolute; left:50%; transform:translateX(-50%); top:-1px;
+  font-size:12px; line-height:1; color:var(--st-4);
+  animation:blinkSoft 1.4s ease-in-out infinite;}
+@keyframes redFlow{0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;}}
+#v16-subway .stn.fee .dot{width:44px; height:44px; padding:4px; border:0;
+  background:linear-gradient(120deg,#FBDCE8 0%,#E982B0 45%,#D2467F 100%);
+  background-size:220% 220%;
+  animation:pinkPulse 2.6s ease-in-out infinite, pinkBlink 2.4s ease-in-out infinite;
+  box-shadow:0 4px 14px rgba(216,85,143,.26);}
+#v16-subway .stn.fee .dot .n{width:100%; height:100%; border-radius:50%; background:#fff; display:grid; place-items:center; color:var(--st-5); font-size:15px;}
+@keyframes pinkBlink{0%,100%{opacity:1;} 50%{opacity:.45;}}
+#v16-subway .stn.exec .dot{width:40px; height:40px; padding:3px; border:0;
+  background:linear-gradient(120deg,#FBEAF0 0%,#F2C4D6 50%,#E0A2BC 100%);
+  background-size:220% 220%; animation:execFlow 3.6s ease-in-out infinite;}
+#v16-subway .stn.exec .dot .n{width:100%; height:100%; border-radius:50%; background:#fff; display:grid; place-items:center; color:var(--stc,var(--st-12));}
+@keyframes execFlow{0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;}}
+#v16-subway .stn .nmcap{display:inline-block; font-size:11.4px; font-weight:900; letter-spacing:-.02em;
+  color:var(--stc,#3F4753); line-height:1.25; white-space:nowrap;}
+#v16-subway .stn .under{min-height:18px; padding-top:3px;}
+#v16-subway .chk-when{font-size:11.6px; font-weight:800; color:var(--red-deep); letter-spacing:-.01em;}
+#v16-subway .stn .tap{display:inline-block; margin-left:6px; font-size:10.6px; font-weight:800;
+  color:var(--st-4); animation:blinkSoft 1.5s ease-in-out infinite;}
+#v16-subway .stn.s4.green .dot{background:linear-gradient(125deg,#8FD3B0 0%,#2A6C4E 55%,#1C4A36 100%);
+  box-shadow:0 0 0 6px rgba(42,108,78,.15), 0 6px 16px rgba(42,108,78,.24);}
+#v16-subway .stn.s4.green .dot .n{color:var(--green);}
+#v16-subway .stn.s4.green .dw::before{color:var(--green);}
+#v16-subway .stn.s4.green .big-free{display:none;}
+#v16-subway .stn.s4.green .nmcap,#v16-subway .stn.s4.green .tap{color:var(--green);}
+#v16-subway .stn.gone{opacity:0; transform:scale(.86); pointer-events:none;}
+#v16-subway .rails.dim,#v16-subway .bars.dim{opacity:0; transition:opacity .7s ease;}
+#v16-subway .map-top{align-items:center; gap:12px;}
+#v16-subway .map-badge{font-size:17px; font-weight:900; padding:3px 14px; letter-spacing:-.02em;}
+#v16-subway .anim-toggle{appearance:none; cursor:pointer; margin-left:auto;
+  display:inline-flex; align-items:center; gap:6px;
+  border:1px solid var(--rule2); background:#fff; color:var(--ink2);
+  border-radius:999px; padding:4px 11px; font-size:11.8px; font-weight:800;}
+#v16-subway .anim-toggle:hover{border-color:var(--ink2);}
+#v16-subway .anim-toggle[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink);}
+#v16-subway .anim-toggle:focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
+#v16-subway .cir{display:inline-flex; align-items:center; justify-content:center;
+  width:19px; height:19px; border-radius:50%; background:#fff; color:#121B28;
+  border:2px solid #1B2534;
+  font-size:11.2px; font-weight:900; line-height:1; letter-spacing:0;
+  vertical-align:-3px; margin:0 1px; font-variant-numeric:tabular-nums;}
+#v16-subway .cir.cir-red{background:var(--st-4); border-color:var(--st-4); color:#fff;}
+#v16-subway .cir.cir-pink{background:var(--st-5); border-color:var(--st-5); color:#fff;}
+#v16-subway .cir.cir-p12{background:#fff; border-color:var(--st-12); color:var(--st-12);}
+#v16-subway .cir.cir-blue{background:#0A79EA;}
+#v16-subway .next-stop .cir,#v16-subway .dc-note .cir{vertical-align:-3px;}
+#v16-subway .nst{font-weight:900; font-variant-numeric:tabular-nums;}
+#v16-subway .mdate-dow{font-size:14.5px; font-weight:700; color:var(--muted); margin-left:6px;}
+#v16-subway .mdate-hh{font-size:14.5px; font-weight:900; color:var(--ink2); margin-left:6px;}
+#v16-subway .counter-box{display:inline-flex; align-items:baseline; gap:7px; margin-left:14px;
+  padding:4px 11px 5px; border-radius:9px;
+  background:var(--pink-soft); border:1px solid var(--pink-line);}
+#v16-subway .counter-box .cl{font-size:11.8px; font-weight:900; color:#8C3060; letter-spacing:-.01em;}
+#v16-subway .counter-box .cnow{font-size:19px; font-weight:900; color:#6E5C64; letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums; transition:color .35s ease;}
+#v16-subway .counter-box .cnow .cnow-sub{font-size:12px; font-weight:800; letter-spacing:0; color:#9C5480; margin-left:4px; white-space:nowrap;}
+#v16-subway .counter-box.done .cnow{color:var(--pink-deep);}
+#v16-subway.no-anim *,#v16-subway.no-anim *::before,#v16-subway.no-anim *::after{animation:none !important;}
+#v16-subway.no-anim .chev{display:none;}
+#v16-subway.no-anim #rails .train{display:none;}
+@media (max-width:1099px){
+#v16-subway .map-badge{font-size:15px; padding:2px 11px;}
+#v16-subway .anim-toggle{font-size:11px; padding:3px 9px;}
+#v16-subway .stn .dw{width:64px;}
+#v16-subway .stn .dot{width:32px; height:32px;}
+#v16-subway .stn .dot .n{font-size:12.8px;}
+#v16-subway .stn.s4 .dot{width:40px; height:40px; padding:3px;}
+#v16-subway .stn.s4 .dot .n{font-size:13.5px;}
+#v16-subway .stn.fee .dot{width:36px; height:36px; padding:3px;}
+#v16-subway .stn.fee .dot .n{font-size:13px;}
+#v16-subway .stn.exec .dot{width:34px; height:34px; padding:3px;}
+#v16-subway .stn .nmcap{display:none;}
+#v16-subway .stn.s4 .dw::before{font-size:10px; top:2px;}
+#v16-subway .counter-box{margin-left:0; margin-top:6px;}
+}
+#v16-subway .stn[aria-pressed="true"] .dot{outline:3px solid #1B3654; outline-offset:3px;}
+#v16-subway .stn[aria-pressed="true"] .nm2{text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px;}
+#v16-subway .stn[aria-pressed="true"] .sub2{color:var(--ink); font-weight:900;}
+#v16-subway .dc-todo{display:flex; gap:7px; align-items:baseline; margin-top:7px; font-size:13.4px; line-height:1.45; color:#2B3444;}
+#v16-subway .dc-todo .k{flex:0 0 auto; font-size:11.2px; font-weight:900; color:#8C3060; background:var(--pink-soft); border:1px solid var(--pink-line); border-radius:999px; padding:1px 7px;}
+#v16-subway .next-stop{appearance:none; cursor:pointer; margin-left:0;
+  display:inline-flex; align-items:center; gap:6px;
+  border:1px solid var(--ink); background:var(--ink); color:#fff;
+  border-radius:8px; padding:6px 12px; font-size:12.8px; font-weight:800; white-space:nowrap;}
+#v16-subway .next-stop .ns-l{font-weight:900;}
+#v16-subway .next-stop .cir{margin:0 2px;}
+#v16-subway .next-stop .ns-nm{font-weight:800;}
+#v16-subway .card-hold{appearance:none; cursor:pointer; margin-left:2px;
+  display:inline-flex; align-items:center; gap:5px;
+  border:1px solid var(--rule2); background:#fff; color:var(--ink2);
+  border-radius:999px; padding:2px 10px; font-size:11.4px; font-weight:800; white-space:nowrap;}
+#v16-subway .card-hold:hover{border-color:var(--ink2);}
+#v16-subway .card-hold.on{background:var(--ink); border-color:var(--ink); color:#fff;}
+#v16-subway .card-hold:focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
+#v16-subway .next-stop:hover{background:#0B1F36; border-color:#0B1F36;}
+#v16-subway .next-stop:focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
+#v16-subway .dc-foot .qa-jump{margin-right:auto;}
+@media (max-width:1099px){
+#v16-subway .stn[aria-pressed="true"] .dot{outline-width:3px; outline-offset:2px;}
+#v16-subway .dc-foot{gap:8px;}
+#v16-subway .next-stop{margin-left:0;}
+}
+#v16-subway .trial-when{color:var(--red); font-weight:900; animation:blinkSoft 1.3s ease-in-out infinite; white-space:nowrap;}
+#v16-subway .hr-join{display:inline-block; width:4cm; max-width:52%; height:1px; background:var(--ink2);
+  vertical-align:middle; margin-left:10px; transform:translateY(-1px);}
+#v16-subway .outcome.ok.blinkA{animation:blinkSoft 2s ease-in-out infinite;}
+#v16-subway .outcome.no.blinkB{animation:blinkSoft 2s ease-in-out infinite; animation-delay:1s;}
+#v16-subway .outcome p .hl-red{color:var(--red-deep); font-weight:900;}
+#v16-subway .pdfbox p.pdf-line{font-size:14.2px; line-height:1.62;}
+#v16-subway .nst-cir{display:inline-block; color:var(--st-4); font-weight:900; font-size:15px; line-height:1; margin-right:2px;}
+#v16-subway .stn[data-k="3"] .dot{animation:blinkSoft 2.2s ease-in-out infinite;}
+#v16-subway .stn[data-k="3"] .nm2{color:var(--ink2); font-weight:900;}
+#v16-subway .stn .big-bid{font-size:11.8px; font-weight:900; color:var(--ink2); line-height:1.22;
+  letter-spacing:-.03em; margin-bottom:1px; white-space:normal; max-width:100%;}
+#v16-subway .stn .big-bid em{display:block; font-style:normal; color:var(--red-deep); font-weight:900; font-size:11.4px;}
+#v16-subway .stn .when-pre{display:block; font-size:10.2px; font-weight:900; color:var(--pink-deep);
+  letter-spacing:-.02em; margin-bottom:1px; white-space:nowrap;}
+#v16-subway .stn.nolink{cursor:default;}
+#v16-subway .stn .nm2 .cam{display:inline-block; margin-left:4px; font-size:12.2px; line-height:1; vertical-align:1px;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.18)); cursor:pointer; animation:blinkSoft 2s ease-in-out infinite;}
+#v16-subway .srow.top{grid-template-columns:0.75fr 0.75fr 0.75fr 1.50fr 1.50fr 0.84fr 0.84fr; padding-right:0; margin-bottom:84px;}
+#v16-subway .srow.bot{grid-template-columns:repeat(7,minmax(0,1fr)); padding-right:0;}
+#v16-subway .rail-blank{display:block;}
+#v16-subway .stn{grid-template-rows:126px 52px auto;}
+#v16-subway .stn .dw{height:52px;}
+@media (min-width:1100px){
+#v16-subway .srow.bot .stn{grid-template-rows:72px 52px auto;}
+}
+#v16-subway .stn .when{font-size:13.4px; font-weight:900; color:#16202E; letter-spacing:-.01em; white-space:nowrap;}
+#v16-subway .stn .when .dw2{display:none;}
+#v16-subway .stn .nm3{font-size:13.4px; font-weight:900; color:#16202E; line-height:1.25; letter-spacing:-.02em;}
+#v16-subway .stn .when-line{display:flex; align-items:baseline; justify-content:center; gap:4px; flex-wrap:nowrap;}
+#v16-subway .stn .hh-only{color:var(--red); font-weight:900; font-size:12.6px; animation:blinkSoft 1.4s ease-in-out infinite;}
+#v16-subway .stn .free-blue{font-size:12.4px; font-weight:900; color:var(--blue); letter-spacing:-.02em;
+  animation:blinkSoft 1.6s ease-in-out infinite; white-space:nowrap;}
+#v16-subway .stn .fee-blue{font-size:11.2px; font-weight:900; color:var(--blue); letter-spacing:-.03em; white-space:nowrap;}
+#v16-subway .stn .fee-blue .amt{font-variant-numeric:tabular-nums;}
+#v16-subway .stn.past .when{color:#4A525E; font-weight:800;}
+#v16-subway .stn.past .nm3{color:#3A424E; font-weight:800;}
+#v16-subway .stn .dot{width:36px; height:36px; border:2.5px solid #1B2534; background:#fff; color:#1B2534;}
+#v16-subway .stn .dot .n{color:#1B2534; font-size:14.6px; font-weight:900;}
+#v16-subway .stn.next .dot{border-color:#1B2534; background:#fff;}
+#v16-subway .stn.next .dot .n{color:#121B28;}
+#v16-subway .stn.past .dot{background:#F2F3F5; border-color:#C7CCD4;}
+#v16-subway .stn.past .dot .n{color:#4A525E;}
+#v16-subway .stn.s4 .dot{width:50px; height:50px; padding:0; border:0;
+  background:radial-gradient(circle at 34% 30%,#E2544A 0%,#C0392B 55%,#9B2F2F 100%);
+  box-shadow:0 0 0 6px rgba(192,57,43,.13), 0 6px 16px rgba(192,57,43,.28);}
+#v16-subway .stn.s4 .dot .n{background:none; color:#fff; font-size:17px;}
+#v16-subway .stn.s4.green .dot{background:radial-gradient(circle at 34% 30%,#4E9E79 0%,#2A6C4E 58%,#1B4634 100%);
+  box-shadow:0 0 0 6px rgba(42,108,78,.15), 0 6px 16px rgba(42,108,78,.26);}
+#v16-subway .stn.s4.green .dot .n{color:#fff;}
+#v16-subway .stn.s4 .dw::before{top:-7px; font-size:11px; color:var(--red);}
+#v16-subway .stn.s4.green .dw::before{color:var(--green);}
+#v16-subway .stn.fee.s4 .dot{background:radial-gradient(circle at 34% 30%,#E2544A 0%,#C0392B 55%,#9B2F2F 100%);
+  box-shadow:0 0 0 6px rgba(192,57,43,.13), 0 6px 16px rgba(192,57,43,.28); animation:none;}
+#v16-subway .stn.fee.s4 .dot .n{color:#fff;}
+#v16-subway .stn.fee.s4 .dw::before{color:var(--red);}
+#v16-subway .stn.fee.s4.green .dw::before{color:var(--green);}
+#v16-subway .stn.fee.s4.green .dot{background:radial-gradient(circle at 34% 30%,#4E9E79 0%,#2A6C4E 58%,#1B4634 100%);
+  box-shadow:0 0 0 6px rgba(42,108,78,.15), 0 6px 16px rgba(42,108,78,.26);}
+#v16-subway .stn.fee .dot{width:46px; height:46px; padding:0; border:0;
+  background:radial-gradient(circle at 36% 32%,#DC6BA3 0%,#D8558F 55%,#A81F63 100%);
+  box-shadow:0 0 0 5px rgba(216,85,143,.14), 0 5px 14px rgba(216,85,143,.26);
+  animation:pinkPulse 2.6s ease-in-out infinite, pinkBlink 2.6s ease-in-out infinite;}
+#v16-subway .stn.fee .dot .n{background:none; color:#fff; font-size:16px;}
+#v16-subway .stn.fee .dot{animation:none;}
+#v16-subway .stn.exec .dot{background:#fff; border:2.5px solid var(--st-12); color:var(--st-12);
+  width:38px; height:38px;
+  animation:blinkSoft 1.8s ease-in-out infinite;}
+#v16-subway .stn.exec .dot .n{color:var(--st-12); font-size:14px;}
+#v16-subway .stn.exec .when,#v16-subway .stn.exec .nm3{color:var(--st-12); animation:blinkSoft 1.8s ease-in-out infinite;}
+#v16-subway .stn.exec .nm3{text-decoration:underline; text-decoration-style:dotted;
+  text-decoration-thickness:1px; text-underline-offset:3px;}
+#v16-subway .stn.tog[data-k="4"] .nm3,#v16-subway .stn.tog[data-k="5"] .nm3,#v16-subway .stn.fee:not(.past) .nm3{display:none;}
+#v16-subway .stn.s4 .under,#v16-subway .stn.fee .under{padding-top:9px;}
+#v16-subway .stn.s4[aria-pressed="true"] .dot,#v16-subway .stn.fee[aria-pressed="true"] .dot{outline:none;}
+#v16-subway .stn.s4[aria-pressed="true"] .nmcap,#v16-subway .stn.fee[aria-pressed="true"] .nmcap{text-decoration:underline;
+  text-decoration-thickness:1px; text-underline-offset:3px;}
+#v16-subway .stn .under .nmcap{font-size:12.4px; font-weight:900; letter-spacing:-.02em; color:var(--stc,#3F4753);}
+#v16-subway .stn .plan{display:inline-block; margin-left:4px; font-size:10.6px; font-weight:800; color:#79838F; letter-spacing:-.01em; line-height:1.15; white-space:nowrap;}
+#v16-subway .map-card.navy .stn .plan{color:#A6B9D2;}
+#v16-subway .stn .under .nmcap b{font-weight:900;}
+#v16-subway .stn.s4 .under .nmcap{color:var(--red);}
+#v16-subway .stn.fee .under .nmcap{color:var(--pink-deep);}
+#v16-subway .stn.s4.green .under .nmcap{color:var(--green);}
+#v16-subway .bars .bline{stroke-width:1.2px;}
+#v16-subway .bars .btick{stroke-width:0.8px; opacity:.7;}
+#v16-subway .anim-toggle{margin-left:0;}
+#v16-subway .next-stop{margin-left:0;}
+#v16-subway .dc-foot{justify-content:flex-start;}
+#v16-subway .dc-foot .qa-jump{margin-right:0;}
+#v16-subway .map-badge{display:inline-flex; align-items:center; gap:7px;}
+#v16-subway .map-badge .mk{display:inline-flex; align-items:center; justify-content:center;
+  width:24px; height:24px; border-radius:50%; background:var(--red); color:#fff;
+  font-size:12.6px; font-weight:900; font-variant-numeric:tabular-nums;
+  box-shadow:0 0 0 4px rgba(192,57,43,.12);}
+#v16-subway .map-badge .mk.green{background:var(--green); box-shadow:0 0 0 4px rgba(42,108,78,.14);}
+@media (max-width:1099px){
+#v16-subway .stn.tog .dw::before{display:none;}
+#v16-subway .stn .under .nmcap{display:inline-block;}
+}
+#v16-subway .map-card.green-mode .span-mobile{opacity:0; transition:opacity .4s ease;}
+#v16-subway .srows.green-mode .bars{opacity:0; transition:opacity .4s ease;}
+#v16-subway .srows.green-mode .rail.future,#v16-subway .srows.green-mode .flow,#v16-subway .srows.green-mode .chev{opacity:0; transition:opacity .5s ease;}
+#v16-subway .map-card.train-off .rails .train{display:none;}
+#v16-subway .srows.green-mode.hide-barb .bgrp.bar-b{opacity:0; transition:opacity .5s ease;}
+#v16-subway .tip2{position:relative; cursor:help; border-bottom:1px dotted #9AA9BB; padding-bottom:1px;}
+#v16-subway .tip2::after{content:attr(data-tip); position:absolute; left:0; top:calc(100% + 9px);
+  width:max-content; max-width:360px; white-space:normal;
+  text-align:left; background:#0B1420; color:#fff; font-size:12.2px; font-weight:600;
+  line-height:1.5; letter-spacing:-.01em; padding:8px 11px; border-radius:8px;
+  opacity:0; pointer-events:none; display:none; max-width:min(360px, calc(100vw - 28px));
+  z-index:70; box-shadow:0 10px 26px rgba(8,20,35,.3);}
+#v16-subway .tip2::before{content:""; position:absolute; left:16px; top:calc(100% + 3px);
+  border:6px solid transparent; border-bottom-color:#0B1420;
+  opacity:0; display:none; z-index:71;}
+#v16-subway .tip2:hover::after,#v16-subway .tip2:focus::after,#v16-subway .tip2.on::after{display:block; opacity:1;}
+#v16-subway .tip2:hover::before,#v16-subway .tip2:focus::before,#v16-subway .tip2.on::before{display:block; opacity:1;}
+#v16-subway .stn.tog .dw{height:60px;}
+#v16-subway .stn.tog .dw::before{top:-10px;}
+#v16-subway .stn.tog .lbl{padding-bottom:18px;}
+#v16-subway .stn .nm3 .cam{display:inline-block; margin-left:5px; font-size:10px; line-height:1;
+  vertical-align:2px; cursor:pointer; animation:blinkSoft 2s ease-in-out infinite;}
+#v16-subway .stn.cur{z-index:20;}
+#v16-subway .stn.cur .dw{position:relative;}
+#v16-subway .stn .under{position:relative; min-height:46px; padding-top:8px;}
+#v16-subway .stn.cur .under{padding-top:9px;}
+#v16-subway .stn.cur .under .nmcap{display:inline-block; font-size:12.4px;}
+#v16-subway .stn .under .cam{display:inline-block; margin-left:4px; font-size:10px; line-height:1;
+  vertical-align:2px; cursor:pointer; animation:blinkSoft 2s ease-in-out infinite;}
+#v16-subway .stn.past .dot,#v16-subway .stn.past.fee .dot,#v16-subway .stn.past.exec .dot{width:36px; height:36px; padding:0;
+  background:#F2F3F5; border:2.5px solid #C7CCD4; box-shadow:none; animation:none;}
+#v16-subway .stn.past .dot .n,#v16-subway .stn.past.fee .dot .n,#v16-subway .stn.past.exec .dot .n{background:none; color:#4A525E; font-size:14.6px;}
+#v16-subway .stn.past.fee .when,#v16-subway .stn.past.exec .when{color:#4A525E; animation:none;}
+#v16-subway .stn.past.fee .nm3,#v16-subway .stn.past.exec .nm3{color:#3A424E; animation:none; text-decoration:none;}
+#v16-subway .stn.cur[aria-pressed="true"] .nmcap{text-decoration:none;}
+#v16-subway .stn.cur .dot{width:50px; height:50px; padding:0; border:0;
+  background:radial-gradient(circle at 34% 30%,#E2544A 0%,#C0392B 55%,#9B2F2F 100%);
+  box-shadow:0 0 0 6px rgba(192,57,43,.13), 0 6px 16px rgba(192,57,43,.28);
+  animation:none;}
+#v16-subway .stn.cur .dot .n{background:none; color:#fff; font-size:17px;}
+#v16-subway .stn.cur .dw::before{color:var(--red);}
+#v16-subway .stn.cur.green .dot{background:radial-gradient(circle at 34% 30%,#4E9E79 0%,#2A6C4E 58%,#1B4634 100%);
+  box-shadow:0 0 0 6px rgba(42,108,78,.15), 0 6px 16px rgba(42,108,78,.26);}
+#v16-subway .stn.cur.green .dot .n{color:#fff;}
+#v16-subway .stn.cur.green .dw::before{color:var(--green);}
+#v16-subway .stn.cur.green .under .nmcap{color:var(--green);}
+#v16-subway .stn.cur.orange .dot{background:radial-gradient(circle at 34% 30%,#F4B36B 0%,#D97A20 58%,#9E5612 100%);
+  box-shadow:0 0 0 6px rgba(217,122,32,.15), 0 6px 16px rgba(217,122,32,.26);}
+#v16-subway .stn.cur.orange .dot .n{color:#fff;}
+#v16-subway .stn.cur.orange .dw::before{color:#B4610F;}
+#v16-subway .stn.cur.orange .under .nmcap{color:#B4610F;}
+#v16-subway .stn.cur .dot.pulse{animation:ballPulse .5s ease;}
+@keyframes ballPulse{0%{transform:scale(1);} 45%{transform:scale(1.12);} 100%{transform:scale(1);}}
+#v16-subway .stn.s4.orange .dot{background:radial-gradient(circle at 34% 30%,#F4B36B 0%,#D97A20 58%,#9E5612 100%);
+  box-shadow:0 0 0 6px rgba(217,122,32,.15), 0 6px 16px rgba(217,122,32,.26);}
+#v16-subway .stn.s4.orange .dot .n{color:#fff;}
+#v16-subway .stn.s4.orange .dw::before{color:#B4610F;}
+#v16-subway .stn.s4.orange .under .nmcap{color:#B4610F;}
+#v16-subway .stn.cur.exec .dot{width:50px; height:50px; border:0;
+  background:radial-gradient(circle at 34% 30%,#E2544A 0%,#C0392B 58%,#93292A 100%);
+  animation:none; box-shadow:0 0 0 6px rgba(192,57,43,.13), 0 6px 16px rgba(192,57,43,.28);}
+#v16-subway .stn.cur.exec .dot .n{color:#fff; font-size:15px;}
+#v16-subway .stn.cur.exec.green .dot{background:radial-gradient(circle at 34% 30%,#4E9E79 0%,#2A6C4E 58%,#1B4634 100%);}
+#v16-subway .stn.cur.exec.orange .dot{background:radial-gradient(circle at 34% 30%,#F4B36B 0%,#D97A20 58%,#9E5612 100%);}
+#v16-subway .map-badge .mk.orange{background:#D97A20; box-shadow:0 0 0 4px rgba(217,122,32,.15);}
+#v16-subway .ballbub{position:absolute; left:50%; bottom:calc(100% + 9px); transform:translateX(-50%);
+  width:max-content; max-width:300px; background:#fff; border:1.5px solid var(--ink2);
+  border-radius:10px; padding:8px 11px 7px; box-shadow:0 10px 24px rgba(8,20,35,.18);
+  z-index:80; font-size:12.4px; line-height:1.42; text-align:left; white-space:normal;}
+#v16-subway .ballbub b{display:block; font-size:13px; font-weight:900; color:var(--ink);}
+#v16-subway .ballbub .bb-sub{display:block; margin-top:1px; font-size:11.6px; font-weight:800; color:#B4610F;}
+#v16-subway .ballbub .bb-go{display:block; margin-top:3px; font-size:11.2px; font-weight:800; color:var(--blue);}
+#v16-subway .ballbub::after{content:""; position:absolute; left:50%; bottom:-7px; width:12px; height:12px;
+  transform:translateX(-50%) rotate(45deg); background:#fff;
+  border-right:1.5px solid var(--ink2); border-bottom:1.5px solid var(--ink2);}
+#v16-subway .dc-badge.orange{background:#D97A20; color:#fff;}
+#v16-subway .dc-chip.orange{background:#FDF3E8; color:#9E5612; border:1px solid #F0D3B2;}
+#v16-subway .dc-meta.orange .big{color:#9E5612;}
+@media (max-width:1099px){
+#v16-subway .stn .under{min-height:0; padding-top:2px;}
+#v16-subway .stn.cur .under{padding-top:2px;}
+#v16-subway .stn.cur .dw::before{display:none;}
+#v16-subway .stn.cur .dw{position:static;}
+#v16-subway .ballbub{left:84px; right:6px; top:0; bottom:auto; transform:none; max-width:none; font-size:11.6px;}
+#v16-subway .ballbub b{font-size:12px;}
+}
+#v16-subway .stn.s4 .when,#v16-subway .stn.fee .when{font-size:20.1px; line-height:1.2; white-space:normal; max-width:100%;}
+#v16-subway .stn.s4 .hh-only,#v16-subway .stn.fee .hh-only{display:block;}
+#v16-subway .stn.s4 .lbl,#v16-subway .stn.fee .lbl{max-width:100%; justify-items:center;}
+#v16-subway .stn.s4 .under,#v16-subway .stn.fee .under{max-width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px 4px;}
+#v16-subway .stn.s4 .when .hh-only,#v16-subway .stn.fee .when .hh-only{font-size:18.4px;}
+#v16-subway .stn.s4 .when-line,#v16-subway .stn.fee .when-line{flex-wrap:wrap; justify-content:center; row-gap:2px;}
+#v16-subway .stn.s4 .big-free,#v16-subway .stn.s4 .free-blue{font-size:18.6px; white-space:normal; display:block; width:100%; text-align:center; line-height:1.22;}
+#v16-subway .stn.fee .fee-blue{font-size:18.6px; white-space:normal; display:block; width:100%; text-align:center; line-height:1.24;}
+#v16-subway .stn.s4 .fee-blue{font-size:16.8px; white-space:normal; display:block; width:100%; text-align:center; line-height:1.24;}
+#v16-subway .stn.s4 .under .nmcap,#v16-subway .stn.fee .under .nmcap{font-size:18.6px; white-space:normal; display:inline-block; max-width:100%; line-height:1.2;}
+#v16-subway .stn .ddcap{display:inline-block; white-space:nowrap; margin-left:4px;}
+#v16-subway .stn.s4 .under,#v16-subway .stn.fee .under{min-height:64px;}
+@media (max-width:1099px){
+#v16-subway .stn.s4 .when,#v16-subway .stn.fee .when{font-size:16.8px;}
+#v16-subway .stn.s4 .big-free,#v16-subway .stn.s4 .free-blue{font-size:15.6px;}
+#v16-subway .stn.fee .fee-blue,#v16-subway .stn.s4 .fee-blue{font-size:14.4px;}
+#v16-subway .stn.s4 .under .nmcap,#v16-subway .stn.fee .under .nmcap{font-size:15.6px;}
+}
+#v16-subway .stn .when-line{display:flex; flex-direction:column; align-items:center;}
+#v16-subway .stn.s4 .when-line,#v16-subway .stn.fee .when-line{align-items:flex-end; width:100%; min-height:52px; justify-content:flex-end;}
+#v16-subway .stn .doval{display:block; align-self:flex-end; margin:0 0 2px auto;
+  font-size:10.6px; font-weight:900; color:#fff; background:var(--red);
+  border-radius:999px; padding:1px 7px; line-height:1.3; letter-spacing:-0.01em;
+  white-space:nowrap; font-variant-numeric:tabular-nums;}
+#v16-subway .stn.s4 .doval,#v16-subway .stn.fee .doval{font-size:12.4px; padding:1px 9px;}
+#v16-subway .stn .under .nmcap.two{display:inline-flex; flex-direction:column; align-items:center; gap:1px; line-height:1.15;}
+#v16-subway .stn .under .nmcap.two .nmcap2{font-size:0.72em; font-weight:800; color:#5C6472; letter-spacing:-0.01em;}
+#v16-subway .stn.past .under .nmcap{color:#4A525E; font-weight:800;}
+#v16-subway .stn.exec .nm3{text-decoration:none !important;}
+#v16-subway .stn.cur.orange .dot .n,#v16-subway .stn.s4.orange .dot .n{background:none !important; box-shadow:none !important;}
+#v16-subway .stn.cur.orange .dot,#v16-subway .stn.s4.orange .dot{background:radial-gradient(circle at 34% 30%,#F4B36B 0%,#D97A20 58%,#9E5612 100%) !important;}
+#v16-subway .stn .cam{display:inline-flex !important; align-items:center; margin-left:4px; vertical-align:middle;
+  animation:blinkSoft 2s ease-in-out infinite; cursor:pointer;}
+#v16-subway .stn .nm3 .cam{margin-left:5px;}
+#v16-subway .train.arrived .tinner{animation:trainHit .5s cubic-bezier(.3,.7,.4,1) 1;}
+#v16-subway .map-card{position:relative;}
+#v16-subway .dc-meta{min-height:56px; align-items:center; padding-top:2px; padding-bottom:9px;}
+#v16-subway .dc-meta .big{font-size:26px;}
+#v16-subway .dc-meta.past .big{font-size:26px;}
+#v16-subway .dc-meta .mdate-hh{font-size:15px; font-weight:900; color:var(--red-deep);}
+#v16-subway .dc-meta .mdate-dow{font-size:15px; font-weight:700; color:var(--muted);}
+#v16-subway .dc-meta .dc-slot{display:inline-flex; align-items:center; min-width:0;}
+#v16-subway .dc-chip{font-size:11.2px; font-weight:800;}
+#v16-subway .dc-chip.now.green{background:var(--green-soft); color:var(--green); border:1px solid var(--green-line);}
+#v16-subway .dc-chip.now.orange{background:#FDF3E8; color:#9E5612; border:1px solid #F0D3B2;}
+#v16-subway .cir.cir-p{background:#fff; border-color:#E2A5BE; color:#B3246B;}
+#v16-subway .cir.cir-red{background:#fff; border-color:var(--red); color:var(--red);}
+#v16-subway .cir.cir-pink{background:#fff; border-color:var(--pink); color:var(--pink-deep);}
+#v16-subway .cir.cir-green{background:var(--green); border-color:var(--green); color:#fff;}
+#v16-subway .cir.cir-orange{background:#D97A20; border-color:#D97A20; color:#fff;}
+#v16-subway .stn .doval{align-self:center; margin:0 auto 2px;}
+#v16-subway .stn.cur .doval{font-size:12.4px;}
+#v16-subway .stn[data-k="4"] .when-line,#v16-subway .stn[data-k="5"] .when-line{min-height:0; align-items:center; justify-content:flex-end; width:100%;}
+#v16-subway .stn.past.fee .when{font-size:12.7px; font-weight:700; color:#3F4753; line-height:1.25;}
+#v16-subway .stn.past[data-k="4"] .nm3,#v16-subway .stn.past[data-k="5"] .nm3{display:block; font-size:13.4px; font-weight:800; color:#333B47; line-height:1.25;}
+#v16-subway .stn.past[data-k="4"] .under .nmcap,#v16-subway .stn.past[data-k="5"] .under .nmcap{font-size:13.4px; font-weight:800; color:#4A525E; line-height:1.25;}
+#v16-subway .stn.past[data-k="4"] .under,#v16-subway .stn.past[data-k="5"] .under{min-height:0; padding-top:6px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 4px;}
+#v16-subway .stn.past[data-k="4"] .under .nmcap,#v16-subway .stn.past[data-k="5"] .under .nmcap{line-height:1.2;}
+#v16-subway .dc-chip.now.xfer{background:var(--green); border-color:var(--green); color:#fff;}
+#v16-subway .dc-chip.now.orange{background:#D97A20; border-color:#D97A20; color:#fff;}
+#v16-subway .dc-chip.now.fee{background:var(--pink); border-color:var(--pink); color:#fff;}
+#v16-subway .cir{vertical-align:middle;}
+#v16-subway .next-stop .cir,#v16-subway .dc-note .cir{vertical-align:middle;}
+#v16-subway .dc-meta .big .cir{vertical-align:middle; margin:0 2px; transform:translateY(-3px);}
+#v16-subway .stn.s4 .when,#v16-subway .stn.fee .when{text-align:center;}
+#v16-subway .stn.s4 .free-blue,#v16-subway .stn.fee .fee-blue{text-align:center;}
+#v16-subway .map-card.navy{background:#0F1B2D; border-color:#233A57; box-shadow:0 6px 22px rgba(3,10,20,.35);}
+#v16-subway .map-card.navy .stn .when{color:#E7EEF8;}
+#v16-subway .map-card.navy .stn .when .dw2{color:#A9B9CE;}
+#v16-subway .map-card.navy .stn .nm3{color:#F3F6FB;}
+#v16-subway .map-card.navy .stn .sub2,#v16-subway .map-card.navy .stn .items i{color:#A9B9CE;}
+#v16-subway .map-card.navy .stn.past .when{color:#9AAABF;}
+#v16-subway .map-card.navy .stn.past .nm3{color:#A6B5C8;}
+#v16-subway .map-card.navy .stn.past .sub2{color:#8DA0B7;}
+#v16-subway .map-card.navy .stn .under .nmcap{color:#DCE6F4;}
+#v16-subway .map-card.navy .stn.past .under .nmcap{color:#A6B5C8;}
+#v16-subway .stn .obj-paren{display:inline-block; font-size:11px; font-weight:800; letter-spacing:-.02em; color:#16202E; white-space:nowrap; line-height:1.2;}
+#v16-subway .map-card.navy .stn .obj-paren{color:#E7EEF8;}
+#v16-subway .map-card.navy .stn.past .obj-paren{color:#9AAABF;}
+#v16-subway .stn .when-line.obj-blink .when,#v16-subway .stn .when-line.obj-blink .obj-paren{color:#FF5A4F; animation:blinkSoft 1.3s ease-in-out infinite;}
+#v16-subway .map-card.navy .stn .when-line.obj-blink .when,#v16-subway .map-card.navy .stn .when-line.obj-blink .obj-paren{color:#FF5A4F;}
+@media (max-width:1099px){
+#v16-subway .stn .obj-paren{font-size:12.4px;}
+}
+#v16-subway .map-card.navy .stn .big-free{color:#FF9A90;}
+#v16-subway .map-card.navy .stn .big-fee,#v16-subway .map-card.navy .stn.fee .when{color:#F6A6CD;}
+#v16-subway .map-card.navy .stn .big-fee .fee-sub,#v16-subway .map-card.navy .counter .cnow-sub{color:#EFA6C6;}
+#v16-subway .map-card.navy .stn.past .dot{background:#22314A; border-color:#4C6080;}
+#v16-subway .map-card.navy .stn.past .dot .n{color:#BCC9DA;}
+#v16-subway .map-card.navy .stn .no{border-color:#41556F; color:#C3CFDF;}
+#v16-subway .map-card.navy .stn .chk-when{color:#FFB3AC;}
+#v16-subway .map-card.navy .bars .bhit{fill:#0F1B2D;}
+#v16-subway .map-card.navy .bars .blab{fill:#A9B9CE;}
+#v16-subway .map-card.navy .bars .bline,#v16-subway .map-card.navy .bars .btick{stroke:#E8A49F;}
+#v16-subway .map-card.navy .bars .bday{fill:#FFE1DD;}
+#v16-subway .map-card.navy .map-badge{background:#3A1E22; border-color:#7A3A40; color:#FFC2BB;}
+#v16-subway .map-card.navy .map-badge.xfer{background:#15352A; border-color:#2F7254; color:#9FDCBB;}
+#v16-subway .map-card.navy .map-badge.orange{background:#3A2A18; border-color:#86592C; color:#F6C793;}
+#v16-subway .map-card.navy .anim-toggle{background:#15243A; border-color:#3C5477; color:#DCE6F4;}
+#v16-subway .map-card.navy .anim-toggle:hover{border-color:#8FA8C8;}
+#v16-subway .map-card.navy .anim-toggle[aria-pressed="true"]{background:#DCE6F4; border-color:#DCE6F4; color:#0F1B2D;}
+#v16-subway .map-card.navy .span-mobile .sp .sl{color:#A9B9CE;}
+@media (max-width:1099px){
+#v16-subway .stn.s4 .under,#v16-subway .stn.fee .under{min-height:0;}
+#v16-subway .stn .doval{margin-bottom:1px;}
+}
+#v16-subway .stn .fee-slot{position:relative; display:inline-block; vertical-align:baseline;}
+#v16-subway .stn .fee-slot .fee-alt{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .28s ease;
+  font-size:10.6px; font-weight:900; color:#FFB9D3; text-decoration:underline; text-underline-offset:2px;}
+#v16-subway .stn .fee-slot .fee-on{display:inline-block; transition:opacity .28s ease;}
+#v16-subway .stn .fee-slot.alt .fee-on{opacity:0;}
+#v16-subway .stn .fee-slot.alt .fee-alt{opacity:1; pointer-events:auto;}
+#v16-subway .map-card:not(.navy) .stn .fee-slot .fee-alt{color:#B3246B;}
+#v16-subway .map-card.navy .stn .fee-blue{color:#F6A6CD;}
+#v16-subway .map-card.navy .stn .free-blue{color:#A8D2FF;}
+@media (min-width:1100px){
+#v16-subway .srow.top .stn .under{min-height:64px !important;}
+#v16-subway .srow.bot .stn .under{min-height:0 !important; padding-top:0 !important;}
+}
+@media (max-width:1099px){
+#v16-subway .stn .fee-slot .fee-alt{white-space:normal; width:100%; text-align:center; font-size:12.4px;}
+#v16-subway .stn{grid-template-rows:auto !important; padding:7px 0 !important;}
+#v16-subway .stn .dw{height:auto !important; min-height:42px;}
+#v16-subway .stn .lbl{padding-bottom:0 !important;}
+#v16-subway .srow.top,#v16-subway .srow.bot{gap:0; margin-bottom:0;}
+}
+#v16-subway .stn .fee-slot{position:relative; display:inline-flex; align-items:center; justify-content:center;
+  min-height:38px; vertical-align:middle;}
+#v16-subway .stn .fee-slot .fee-on,#v16-subway .stn .fee-slot .fee-alt{display:flex; align-items:center; justify-content:center; text-align:center;
+  transition:opacity .3s ease;}
+#v16-subway .stn .fee-slot .fee-on{flex-direction:column; line-height:1.2;}
+#v16-subway .stn .fee-slot .fee-alt{position:absolute; inset:0; flex-direction:column; line-height:1.18; gap:0;
+  font-size:14px; font-weight:900; color:#FFD9E8; text-decoration:none;
+  opacity:0; pointer-events:none; letter-spacing:-.02em; transform:none;}
+#v16-subway .stn .fee-slot .fee-alt span{display:block; white-space:nowrap;}
+#v16-subway .stn .fee-slot .fee-alt u{text-decoration:underline; text-underline-offset:2px;}
+#v16-subway .stn .fee-slot.alt .fee-on{opacity:0;}
+#v16-subway .stn .fee-slot.alt .fee-alt{opacity:1; pointer-events:auto; animation:blinkStrong 1.05s ease-in-out infinite;}
+@keyframes blinkStrong{0%,100%{opacity:1;} 50%{opacity:.18;}}
+#v16-subway .map-card:not(.navy) .stn .fee-slot .fee-alt{color:#B3246B;}
+#v16-subway .stn .when{font-size:13.4px !important; font-weight:900; color:#16202E; line-height:1.25;}
+#v16-subway .stn.s4 .when,#v16-subway .stn.fee .when{font-size:13.4px !important; white-space:nowrap; max-width:none;}
+#v16-subway .stn.past .when{font-size:13.4px !important; font-weight:800; color:#3F4753;}
+#v16-subway .stn .fee-blue,#v16-subway .stn.s4 .fee-blue,#v16-subway .stn.fee .fee-blue{font-size:14px !important; line-height:1.2; letter-spacing:-.03em; white-space:nowrap;}
+#v16-subway .stn .free-blue{font-size:14px !important; white-space:nowrap;}
+@media (min-width:1100px){
+#v16-subway .stn .lbl{height:80px; display:flex; flex-direction:column; justify-content:flex-start; align-self:end;}
+#v16-subway .stn .when-line{flex-direction:row; align-items:center; justify-content:center; gap:5px;
+    min-height:0 !important; flex-wrap:nowrap; margin-bottom:1px;}
+#v16-subway .stn .when-line .doval{margin:0 !important; align-self:center;}
+#v16-subway .stn.s4 .when-line,#v16-subway .stn.fee .when-line{min-height:0 !important; align-items:center; justify-content:center;}
+#v16-subway .stn[data-k="4"] .when-line,#v16-subway .stn[data-k="5"] .when-line{justify-content:center; align-items:center; gap:4px;}
+#v16-subway .srow.bot .stn .lbl{height:auto; justify-content:flex-end;}
+#v16-subway .srow .stn[data-k="4"] .under,#v16-subway .srow .stn[data-k="5"] .under{padding-top:26px;}
+#v16-subway .stn .sub45{display:block; font-size:12px; font-weight:800; color:#5C6472; line-height:1.2;}
+#v16-subway .map-card.navy .stn .sub45{color:#BDCBE0;}
+#v16-subway .map-card.navy .stn.s4 .sub45{color:#FFC9C1;}
+#v16-subway .map-card.navy .stn.fee .sub45{color:#F9C4DC;}
+#v16-subway .map-card.navy .stn .items i{color:#BCCBDF;}
+}
+@media (max-width:1099px){
+#v16-subway .stn{align-items:start;}
+#v16-subway .stn .lbl{justify-content:flex-start; align-items:flex-start; min-height:34px;}
+#v16-subway .stn .when-line{flex-direction:row; align-items:center; justify-content:flex-start; gap:5px; min-height:0 !important;}
+#v16-subway .stn .when-line .doval{margin:0 !important; align-self:center;}
+#v16-subway .stn .dw{align-self:start; margin-top:2px;}
+#v16-subway .stn .fee-slot{min-height:36px;}
+#v16-subway .stn .fee-slot .fee-alt{font-size:14px;}
+#v16-subway .stn .sub45{display:block; font-size:11.2px; font-weight:800; color:#5C6472;}
+}
+@media (min-width:1100px){
+#v16-subway .srows .stn[data-k="4"] .under .nmcap,#v16-subway .srows .stn[data-k="5"] .under .nmcap{font-size:14.9px; margin:0 5px;}
+#v16-subway .srows .stn.past[data-k="4"] .under .nmcap,#v16-subway .srows .stn.past[data-k="5"] .under .nmcap{font-size:10.7px;}
+#v16-subway .srows .stn[data-k="8"] .lbl{padding-right:34px;}
+#v16-subway .srows .stn[data-k="8"] .nm3{white-space:nowrap;}
+}
+
+/* 2026-12-25 · 3페이지 본문 폭(약 848px)에 맞춘 노선도 열 너비 — owner-sample.html은 본문 1130px 기준이라 그대로 두면 7번 역 «대금납부기한…» 글자가 잘린다 */
+#v16-subway .srow.top { grid-template-columns: 0.74fr 0.76fr 0.74fr 1.50fr 1.50fr 0.86fr 1.16fr; }
+#v16-subway .srow.bot { grid-template-columns: 0.80fr 0.99fr 0.99fr 0.99fr 0.99fr 0.99fr 1.20fr; }
+#v16-subway .stn .nm3 { font-size: 12.8px; }
+#v16-subway .stn .items { max-width: 170px; }
+#v16-subway .stn .items i { font-size: 9.3px; }
+#v16-subway .stn .sub45 { font-size: 11.2px; }
+#v16-subway .v16-sh { margin-bottom: 10px; }
+#v16-subway .map-card .map-top .anim-toggle + .anim-toggle { margin-left: 0; }
+#v16-subway .stn .cam, #v16-subway .cam-pop { display: none !important; }
+@media print {
+  #v16-subway .anim-toggle { display: none !important; }
+  #v16-subway .rail, #v16-subway .flow, #v16-subway .chev, #v16-subway .stn .dot { animation: none !important; }
+  #v16-subway .detail { break-inside: avoid; }
+}
+
 </style>
 <style id="v16led-style">
 #v16-root #v16led {
@@ -24170,6 +24934,27 @@ window.__3P_SIGNAL = {
     return (st && en) ? { start: st, end: en } : null;
   }
 
+  /* 2026-12-25 · 낙찰 후(#bid=, c.__bid3p) Ⅰ. 물건기본 정보의 «매각결정확정·대금납부기한» 계산.
+     소유자·채무자 화면(owner-sample.html)과 같은 규칙 — 낙찰일 기준, 매각결정기일은 7일(주말·공휴일이면 그 전 평일),
+     매각결정확정은 그 기일부터 7일(주말·공휴일이면 다음 평일), 대금납부기한은 낙찰일부터 45일. */
+  function bidCalc16(c) {
+    var out = { fixed: '-', due: '-', paid: '해당 사항 없음', delivery: '추후 지정 예정<span class="sm"> (대금 완납 후)</span>' };
+    try {
+      var cal = W.__v16Cal;
+      if (!cal || !(Number(c.bid || 0) > 0)) return out;
+      var base = cal.parse(c.bidDate || c.winDate);
+      if (!base) return out;
+      base.setHours(0, 0, 0, 0);
+      var d4 = cal.back(cal.addDays(base, 7));
+      var d5 = cal.fwd(cal.addDays(d4, 7));
+      var d7 = cal.addDays(base, 45);
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      out.fixed = wd(cal.isoOf(d5)) + (d5 >= today ? ' <span class="sm">(예상)</span>' : '');
+      out.due = d7.getFullYear() + '. ' + cal.pad2(d7.getMonth() + 1) + '. ' + cal.pad2(d7.getDate()) + ' <span class="sm">(예상)</span>';
+    } catch (e) { }
+    return out;
+  }
+
   function pinRows(c) {
     var s = sit(c), m = met(c), b = bas(c), d = dep(c);
     var h = hdrRow(c);
@@ -24180,40 +24965,49 @@ window.__3P_SIGNAL = {
     h += cellK('건물면적') + cellV(ESC(s.build || '미확인')) +
       cellK('토지면적') + cellV(ESC(s.land || '미확인') + ' / ' + ESC(m.jimok || '미확인'));
     var bid3p = !!c.__bid3p;
+    if (bid3p) {
+      /* 2026-12-25 03:18 사장님 지적(최저매각가 칸 없음·낙찰일 오른쪽 빈칸) — 낙찰 후 Ⅰ은 소유자·채무자 화면(owner-sample.html) 확정 모양 그대로:
+         «최초매각가 | 최저매각가» 줄, «낙찰일 | 낙찰 금액 (최초매각가의 ○○%)» 줄. 이 «낙찰일 | 낙찰 금액» 줄까지가 스크롤 고정(pin) 범위다. */
+      var bidMin = Number(c.minPrice || 0);
+      if (!(bidMin > 0)) {
+        /* #bid= 해시 데이터에는 최저매각가가 없다 — 같은 낙찰 건 목록(assets/home/data.js 의 PKH_CASES) «mn»(최저매각가)을 사건 열쇠(key)로 찾는다. 없으면 «미확인». */
+        try {
+          var bc = W.PKH_CASES || [];
+          var bk = (c.__bid && c.__bid.key) || '';
+          for (var bi = 0; bk && bi < bc.length; bi++) {
+            if (bc[bi] && bc[bi].k === bk) { bidMin = Number(bc[bi].mn) || 0; break; }
+          }
+        } catch (e) { bidMin = 0; }
+      }
+      var bidPct = Number(c.appraisal) > 0
+        ? '<span class="sm">(최초매각가의 ' + (Number(c.bid || 0) / Number(c.appraisal) * 100).toFixed(1) + '%)</span>'
+        : '';
+      h += cellK('최초매각가') + cellV('<span class="fa">' + WON(c.appraisal) + '</span>') +
+        cellK('최저매각가') + cellV('<span class="fm">' + (bidMin > 0 ? WON(bidMin) : '미확인') + '</span>');
+      h += cellK('낙찰일') + cellV(ESC(c.winDate || '미정')) +
+        cellK('낙찰 금액') + cellV('<span class="fm">' + WON(c.bid || 0) + '</span>' + bidPct);
+      return h;
+    }
     h += cellK('최초매각가') + cellV('<span class="fa">' + WON(c.appraisal) + '</span>') +
-      (bid3p
-        ? cellK('낙찰가') + cellV('<span class="fm">' + WON(c.bid || 0) + '</span>')
-        : cellK('최저매각가') + cellV('<span class="fm">' + WON(c.minPrice) + '</span>' +
-            '<span class="sm">(' + (s.fail || 0) + '회 유찰 / ' + pctOf(c) + '%)</span>'));
+      cellK('최저매각가') + cellV('<span class="fm">' + WON(c.minPrice) + '</span>' +
+        '<span class="sm">(' + (s.fail || 0) + '회 유찰 / ' + pctOf(c) + '%)</span>');
     var rb = rebidInfo16(c).hit;
-    var spDep = depSpecial16(c);
     var bt = bidTime16(c);
-    var rowTall = rb || (bid3p && !!spDep);
-    var bcls = 'v16-bidred' + (rowTall ? ' v16-rebidrow' : '');
+    var bcls = 'v16-bidred' + (rb ? ' v16-rebidrow' : '');
     h += cellK('입찰일', bcls) +
       cellV(wd(c.bidDate) + (bt ? '<span class="v16-bidtime"><span>' + ESC(bt.start) + ' 시작</span><span>' + ESC(bt.end) + ' 마감</span></span>' : ''), bcls) +
       cellK('입찰보증금', bcls) +
-      (bid3p
-        ? (spDep
-            ? cellV('<span class="fm">' + ESC(depPctTxt16(spDep)) + '</span>' +
-                '<span class="sm">(' + ESC(spDep.cond) + ')</span>' +
-                '<span class="v16-rebidline">' + ESC(spDep.line) + '</span>',
-                'v16-bidred v16-rebidcell')
-            : cellV('미확인', bcls))
-        : cellV(WON(d.amt) + '<span class="sm">(최저매각가의 ' + ESC(d.pct || '10%') + ')</span>' +
-            (rb ? '<span class="v16-rebidline">재매각 사건으로 입찰보증금이 최저매각가의 20%(또는 30%)일 수 있습니다</span>' : ''),
-            'v16-bidred' + (rb ? ' v16-rebidcell' : '')));
-    /* 2026-12-24 · 매각물건명세서(#bid= spec) 연결 사건만 — 명세서 작성일을 기본 정보에 표시 */
-    if (c.specDate) h += fullRow('매각물건명세서 작성일', ESC(wd(c.specDate)));
+      cellV(WON(d.amt) + '<span class="sm">(최저매각가의 ' + ESC(d.pct || '10%') + ')</span>' +
+        (rb ? '<span class="v16-rebidline">재매각 사건으로 입찰보증금이 최저매각가의 20%(또는 30%)일 수 있습니다</span>' : ''),
+        'v16-bidred' + (rb ? ' v16-rebidcell' : ''));
     return h;
   }
 
   function restRows(c) {
     var s = sit(c);
     var h = '';
-    if (c.__bid3p) {
-      h += cellK('다음입찰일') + cellV('-') + cellK('다음최저매각가') + cellV('-');
-    } else {
+    var bid3p = !!c.__bid3p;
+    if (!bid3p) {
       h += cellK('다음입찰일') + cellV(wd(nextBid(c))) +
         cellK('다음최저매각가') + cellV(WON(nextMin(c)) +
           '<span class="sm">(최초대비 ' + Math.round((Number(nextMin(c)) / Number(c.appraisal || 1)) * 100) + '%)</span>');
@@ -24226,8 +25020,18 @@ window.__3P_SIGNAL = {
         dec = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
       }
     } catch (e) { dec = ''; }
-    h += cellK('낙찰일') + cellV(ESC(c.winDate || '미정')) +
-      cellK('매각결정기일') + cellV(dec ? wd(dec) : '-');
+    if (bid3p) {
+      /* 낙찰 후 — 소유자·채무자 화면(owner-sample.html)의 낙찰 후 칸 그대로: 매각결정확정·대금납부기한·대금납부일·인도명령 신청 */
+      var bc = bidCalc16(c);
+      h += cellK('매각결정기일') + cellV(dec ? wd(dec) : '-') +
+        cellK('매각결정확정') + cellV(bc.fixed);
+      h += cellK('대금납부기한') + cellV(bc.due) +
+        cellK('대금납부일') + cellV(bc.paid);
+      h += fullRow('인도명령 신청', bc.delivery);
+    } else {
+      h += cellK('낙찰일') + cellV(ESC(c.winDate || '미정')) +
+        cellK('매각결정기일') + cellV(dec ? wd(dec) : '-');
+    }
     var bf = (s.bcr || s.far)
       ? '<span class="v16-bf"><span class="val w1">' + ESC(s.bcr || '-') + '</span>' +
         '<span class="k">용적률</span><span class="val w2">' + ESC(s.far || '-') + '</span></span>'
@@ -24252,7 +25056,7 @@ window.__3P_SIGNAL = {
   
 
 
-  function warnSum16(c, n) {
+function warnSum16(c, n) {
     var total = n.g + n.y + n.r + n.v, W16 = S16.문구 || {};
     var head = String(W16.요약머리 || '총 <b>{총}</b>개 항목 중 <b class="d">위험 {위험}개</b> · <b class="vd">매우위험 {매우위험}개</b> · <b class="y">주의 {주의}개</b>가 확인되었습니다. ');
     var txt = head.replace('{총}', total).replace('{위험}', n.r).replace('{매우위험}', n.v).replace('{주의}', n.y);
@@ -26362,10 +27166,13 @@ window.__3P_SIGNAL = {
       '</div>';
 
     
+    /* 2026-12-25 · 낙찰 후(#bid=)에만 Ⅲ. 경매 사건 진행 과정(노선도)이 들어오고, 예상수익·낙찰가율은 Ⅳ·Ⅴ로 한 칸씩 뒤로 간다 */
+    var bid3pSec = !!c.__bid3p;
+    var sub3 = (bid3pSec && W.__v16Subway) ? W.__v16Subway.html(c) : '';
     var s3 = '<div class="v16-sec" id="v16-s3">' +
-      secH('Ⅲ', '예상수익 분석', '예상매도가·지출·대출·투자 기간에 따라 실투자금과 수익률이 자동 계산됩니다') +
+      secH(bid3pSec ? 'Ⅳ' : 'Ⅲ', '예상수익 분석', '예상매도가·지출·대출·투자 기간에 따라 실투자금과 수익률이 자동 계산됩니다') +
       simBlock16(c) + '</div>';
-    var s4 = '<div class="v16-sec" id="v16-s4">' + secH('Ⅳ', '최근 1년간 낙찰가율') +
+    var s4 = '<div class="v16-sec" id="v16-s4">' + secH(bid3pSec ? 'Ⅴ' : 'Ⅳ', '최근 1년간 낙찰가율') +
       (VC('bars', c) || '') + '</div>';
     var s5 = '<div class="v16-sec" id="v16-s5">' +
       '<div class="v16memo" id="v16memo">' +
@@ -26391,7 +27198,7 @@ window.__3P_SIGNAL = {
 
     return '<div id="v16-root" data-locked="' + (locked ? '1' : '0') + '">' +
       docbar16(c) + s1 + mid + lockBadge +
-      '<div class="v16-zone' + (locked ? ' v16-locked' : '') + '" id="v16-zone">' + s2 + s3 + s4 + s5 + '</div>' + kfloat + chat16() +
+      '<div class="v16-zone' + (locked ? ' v16-locked' : '') + '" id="v16-zone">' + s2 + sub3 + s3 + s4 + s5 + '</div>' + kfloat + chat16() +
       '</div>';
   }
 
@@ -26442,6 +27249,7 @@ window.__3P_SIGNAL = {
     try { W.__v16Hover = false; W.__v16Bub = null; } catch (e) { }
     try { bindHover16(); } catch (e) { }
     if (!locked) { try { v16SimInit(); } catch (e) { } }
+    try { if (c.__bid3p && W.__v16Subway) W.__v16Subway.mount(c); } catch (e) { }
     try { setTop16(); } catch (e) { }
     try { placeKfloat16(); } catch (e) { }
     try { fitAddr16(); } catch (e) { }
@@ -30322,6 +31130,881 @@ window.__3P_SIGNAL = {
   function boot() { try { ensureBar(); } catch (e) { } try { openFromHash(); } catch (e) { } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else setTimeout(boot, 0);
+})();
+</script>
+<script id="v16-subway-script">
+/* 2026-12-25 · 3페이지 낙찰 후(#bid=) Ⅲ. 경매 사건 진행 과정(노선도) — owner-sample.html Ⅲ의 노선도·역 문구·안내 카드를 그대로 옮긴 것.
+   역 문구(1~13역·1차·2차 이의신청 등)는 소유자·채무자 시점 그대로다(사장님 확정). 낙찰 후 #bid= 화면에서만 보인다. */
+(function () {
+  'use strict';
+  var W = window;
+  var DOW = '일월화수목금토';
+
+  /* 한국 공휴일(owner-sample.html KDH와 같은 날짜 — 2024~2030년) */
+  var HOL = {'2024-01-01':1,'2024-02-09':1,'2024-02-10':1,'2024-02-11':1,'2024-02-12':1,'2024-03-01':1,'2024-04-10':1,'2024-05-05':1,'2024-05-06':1,'2024-05-15':1,'2024-06-06':1,'2024-08-15':1,'2024-09-16':1,'2024-09-17':1,'2024-09-18':1,'2024-10-01':1,'2024-10-03':1,'2024-10-09':1,'2024-12-25':1,'2025-01-01':1,'2025-01-27':1,'2025-01-28':1,'2025-01-29':1,'2025-01-30':1,'2025-03-01':1,'2025-03-03':1,'2025-05-05':1,'2025-05-06':1,'2025-06-03':1,'2025-06-06':1,'2025-08-15':1,'2025-10-03':1,'2025-10-05':1,'2025-10-06':1,'2025-10-07':1,'2025-10-08':1,'2025-10-09':1,'2025-12-25':1,'2026-01-01':1,'2026-02-16':1,'2026-02-17':1,'2026-02-18':1,'2026-03-01':1,'2026-03-02':1,'2026-05-01':1,'2026-05-05':1,'2026-05-24':1,'2026-05-25':1,'2026-06-03':1,'2026-06-06':1,'2026-07-17':1,'2026-08-15':1,'2026-08-17':1,'2026-09-24':1,'2026-09-25':1,'2026-09-26':1,'2026-10-03':1,'2026-10-05':1,'2026-10-09':1,'2026-12-25':1,'2027-01-01':1,'2027-02-06':1,'2027-02-07':1,'2027-02-08':1,'2027-02-09':1,'2027-03-01':1,'2027-05-01':1,'2027-05-03':1,'2027-05-05':1,'2027-05-13':1,'2027-06-06':1,'2027-07-17':1,'2027-07-19':1,'2027-08-15':1,'2027-08-16':1,'2027-09-14':1,'2027-09-15':1,'2027-09-16':1,'2027-10-03':1,'2027-10-04':1,'2027-10-09':1,'2027-10-11':1,'2027-12-25':1,'2027-12-27':1,'2028-01-01':1,'2028-01-26':1,'2028-01-27':1,'2028-01-28':1,'2028-03-01':1,'2028-04-12':1,'2028-05-01':1,'2028-05-02':1,'2028-05-05':1,'2028-06-06':1,'2028-07-17':1,'2028-08-15':1,'2028-10-02':1,'2028-10-03':1,'2028-10-04':1,'2028-10-05':1,'2028-10-09':1,'2028-12-25':1,'2029-01-01':1,'2029-02-12':1,'2029-02-13':1,'2029-02-14':1,'2029-03-01':1,'2029-05-01':1,'2029-05-05':1,'2029-05-07':1,'2029-05-20':1,'2029-05-21':1,'2029-06-06':1,'2029-07-17':1,'2029-08-15':1,'2029-09-21':1,'2029-09-22':1,'2029-09-23':1,'2029-09-24':1,'2029-10-03':1,'2029-10-09':1,'2029-12-25':1,'2030-01-01':1,'2030-02-02':1,'2030-02-03':1,'2030-02-04':1,'2030-02-05':1,'2030-03-01':1,'2030-05-01':1,'2030-05-05':1,'2030-05-06':1,'2030-05-09':1,'2030-06-06':1,'2030-07-17':1,'2030-08-15':1,'2030-09-11':1,'2030-09-12':1,'2030-09-13':1,'2030-10-03':1,'2030-10-09':1,'2030-12-25':1};
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function addMon(m, n) {
+    if (!m) return null;
+    var x = new Date(m.getTime()); var day = x.getDate();
+    x.setDate(1); x.setMonth(x.getMonth() + n);
+    var last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
+    x.setDate(Math.min(day, last));
+    return x;
+  }
+  function isOff(d) { var w = d.getDay(); if (w === 0 || w === 6) return true; return !!HOL[isoOf(d)]; }
+  function backToWorkday(d) { var x = new Date(d.getTime()), n = 0; while (isOff(x) && n < 60) { x = addDays(x, -1); n++; } return x; }
+  function forwardToWorkday(d) { var x = new Date(d.getTime()), n = 0; while (isOff(x) && n < 60) { x = addDays(x, 1); n++; } return x; }
+  function parseIso(s) { var m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+
+  /* Ⅰ. 물건기본 정보(낙찰 후)의 «매각결정확정·대금납부기한» 계산도 이 도우미를 쓴다 */
+  W.__v16Cal = { isoOf: isoOf, addDays: addDays, isOff: isOff, back: backToWorkday, fwd: forwardToWorkday, parse: parseIso, pad2: pad2 };
+
+  function money(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function manText(n) {
+    var man = Math.floor(n / 10000), rest = n % 10000;
+    if (!rest) return money(man) + '만 원';
+    var cheon = Math.floor(rest / 1000), baek = rest % 1000, out = money(man) + '만';
+    if (cheon) out += ' ' + cheon + '천';
+    if (baek) out += ' ' + baek;
+    return out + ' 원';
+  }
+  function fs(d) { return d ? (d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate())) : '확인 필요'; }
+  function fsp(d) { return d ? (d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate()) + '.') : '확인 필요'; }
+  function dow(d) { return d ? DOW.charAt(d.getDay()) : ''; }
+  function fmtD(d) { return d ? fs(d) : ''; }
+
+  /* 역 1~13 — 역 문구는 owner-sample.html 그대로 */
+  var ST = [
+    { k: 1,  nm: '경매개시',        sub: '법원이 경매를 시작' },
+    { k: 2,  nm: '배당요구종기',    sub: '배당요구를 해 두는 마지막 날' },
+    { k: 3,  nm: '낙찰일',          sub: '새 주인이 정해짐' },
+    { k: 4,  nm: '1차 이의신청',    sub: '공탁금 납부 없음(무료)' },
+    { k: 5,  nm: '2차 이의신청',    sub: '공탁금 납부 있음(유료)' },
+    { k: 6,  nm: '대금 납부 통보',  sub: '법원이 납부 안내' },
+    { k: 7,  nm: '대금 납부',       sub: '낙찰자가 대금을 완납',
+      items: ['대금납부기한', '대금납부', '소유권 이전', '인도명령 신청'] },
+    { k: 8,  nm: '인도명령 결정',   sub: '집을 비워 달라는 결정' },
+    { k: 9,  nm: '채무자 배당이의', sub: '배당표를 미리 확인' },
+    { k: 10, nm: '배당기일·배당이의', sub: '배당기일에 다툼' },
+    { k: 11, nm: '배당이의 소송',   sub: '기일 후 7일 안에' },
+    { k: 12, nm: '강제집행 예고',   sub: '집행 예고문이 붙음' },
+    { k: 13, nm: '강제집행',        sub: '실제로 집을 비움' }
+  ];
+  var STC = { 4: 'var(--st-4)', 5: 'var(--st-5)', 12: 'var(--st-12)', 13: 'var(--st-13)' };
+  var CIRCLS = { 4: ' cir-red', 5: ' cir-pink' };
+  function stColor(k) { return STC[String(k)] || ''; }
+  function SN(k) { return '<span class="cir' + (CIRCLS[Number(k)] || '') + '">' + k + '</span>'; }
+  function ballCir(k) {
+    var n = Number(k);
+    var cls = n === 4 ? ' cir-red' : n === 5 ? ' cir-pink' : (n === 12 || n === 13) ? ' cir-p' : '';
+    return '<span class="cir' + cls + '">' + n + '</span>';
+  }
+  function paintNums(html) {
+    if (!html) return html;
+    var out = String(html);
+    out = out.replace(/(^|[^\d])(\d{1,2})([·~])(\d{1,2})번(?!\s*[길가지])/g,
+      function (m, pre, a, sep, b) { return pre + SN(a) + sep + SN(b); });
+    out = out.replace(/(^|[^\d])(\d{1,2})번(?!\s*[길가지])/g,
+      function (m, pre, a) { return pre + SN(a); });
+    return out;
+  }
+
+  function period(a, b) {
+    var s = a.getFullYear() + '. ' + pad2(a.getMonth() + 1) + '.';
+    var e = (a.getFullYear() === b.getFullYear() ? pad2(b.getMonth() + 1) : b.getFullYear() + '. ' + pad2(b.getMonth() + 1)) + '.';
+    return s + ' ~ ' + e;
+  }
+
+  var S = null;   /* 지금 화면의 사건 상태 */
+  var timers = { feeLoop: null, feeAltT: null, feeAltSeq: [], mt: null, countToken: 0 };
+
+  /* ── 사건 상태: owner-sample.html initCaseView의 D·PER·CUR 계산 그대로 ── */
+  function buildState(c) {
+    var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
+    var bidPrice = Number(c.bid || 0);
+    var firstPrice = Number(c.appraisal || 0);
+    var BASE = parseIso(c.bidDate || c.winDate);
+    function addA(n) { return BASE ? addDays(BASE, n) : null; }
+
+    var D = {
+      1: parseIso(c.startDate),
+      2: parseIso(c.endDate),
+      3: BASE,
+      4: addA(7), 5: addA(14), 6: addA(15), 7: addA(45), 8: addA(52),
+      10: addA(75), 9: addA(72), 11: addA(82)
+    };
+    if (bidPrice > 0 && BASE) {
+      D[4] = backToWorkday(addA(7));
+      D[5] = forwardToWorkday(addDays(D[4], 7));
+      D[6] = forwardToWorkday(addDays(D[5], 1));
+    }
+    var PER = {
+      12: { from: addMon(addA(52), 1), to: addMon(addA(52), 2) },
+      13: { from: addMon(addA(52), 2), to: addMon(addA(52), 3) }
+    };
+    PER[12].txt = (PER[12].from ? period(PER[12].from, PER[12].to) : '확인 필요');
+    PER[13].txt = (PER[13].from ? period(PER[13].from, PER[13].to) : '확인 필요');
+
+    var TM = null;                 /* #bid= 낙찰 데이터에는 매각결정시간이 없다 → '재판 시간 확인' */
+    var DEC_HHMM = '재판 시간 확인';
+    var MONEY10 = Math.round(bidPrice * 0.1);
+    var BOND_WON = money(MONEY10) + '원';
+    var BOND_MAN = manText(MONEY10);
+
+    var NOWDT = new Date();
+    var A_DEADLINE = D[4] ? new Date(D[4].getTime()) : null;
+    if (A_DEADLINE) A_DEADLINE.setHours(23, 59, 0, 0);
+    var PASSED1 = A_DEADLINE ? (NOWDT > A_DEADLINE) : false;
+    var PREBID = !(bidPrice > 0);
+    var CUR = 4;
+    (function () {
+      if (PREBID) {
+        CUR = 1;
+        if (D[2] && TODAY >= D[2]) CUR = 2;
+        if (D[3] && TODAY >= D[3]) CUR = 3;
+        return;
+      }
+      for (var k = 1; k <= 11; k++) { if (D[k] && D[k] >= TODAY) { CUR = k; break; } }
+      if (PER[12].from && TODAY > PER[12].from) CUR = 12;
+      if (PER[13].from && TODAY >= PER[13].from) CUR = 13;
+      if (PASSED1 && CUR < 5) CUR = 5;
+      if (CUR < 4) CUR = 4;
+    })();
+
+    var S0 = {
+      TODAY: TODAY, bidPrice: bidPrice, firstPrice: firstPrice, BASE: BASE,
+      D: D, PER: PER, TM: TM, DEC_HHMM: DEC_HHMM, MONEY10: MONEY10,
+      BOND_WON: BOND_WON, BOND_MAN: BOND_MAN, PASSED1: PASSED1, PREBID: PREBID,
+      CUR: CUR, STAGE2: PASSED1 || CUR >= 5,
+      BOND_BIG: (bidPrice > 0) ? ((PASSED1 || CUR >= 5) ? BOND_MAN : BOND_WON) : '낙찰 후 확정',
+      BOND_SMALL: (bidPrice > 0) ? ((PASSED1 || CUR >= 5) ? BOND_WON : BOND_MAN) : '',
+      BOND_CH: 0, ANIM: { off: false }, MAP: { ready: false, token: 0 }
+    };
+    S0.BOND_CH = Math.max(String(S0.BOND_BIG).length, String(S0.BOND_SMALL).length);
+    S0.DATA = dataOf(S0);
+    return S0;
+  }
+
+  /* ── 역별 안내 카드: owner-sample.html DATA 그대로(역 문구 = 소유자·채무자 시점) ── */
+  function dataOf(x) {
+    return {
+      1: {
+        no: '1', name: '경매개시',
+        body: [
+          '법원이 채권자의 신청으로 이 집의 경매를 시작한 날입니다. 이 날부터 등기부에 경매개시결정 기입등기가 되고 경매 절차가 진행됩니다.',
+          '매각기일 전이라 <b>회생·파산, 채무 변제, 매매·임대차</b> 가운데 고를 수 있는 선택지가 가장 많은 단계입니다. 채권자와 조정할 시간도 남아 있습니다.'
+        ],
+        todo: '채권자와 변제·조정 협의 · 매각기일 전 선택지 확인',
+        note: { k: '경매개시결정일', v: x.D[1] ? fs(x.D[1]) : '확인 필요 (법원 기록 확인)' }
+      },
+      2: {
+        no: '2', name: '배당요구종기',
+        body: [
+          '배당을 받으려는 채권자가 법원에 배당요구를 해 두어야 하는 마지막 날입니다. 이 날이 지나면 뒤늦게 배당을 받을 수 없습니다(배당요구종기).',
+          '경매개시결정일부터 두 달 안팎으로 정해지고, 매각기일보다 훨씬 앞섭니다. 이미 지난 날짜라도 내가 배당받을 돈이 있는지는 배당 절차에서 따져 볼 수 있습니다.'
+        ],
+        todo: '배당요구종기 지났는지 확인 · 내가 배당받을 돈 있는지 정리',
+        note: { k: '배당요구종기', v: x.D[2] ? fs(x.D[2]) : '일정 확인중' }
+      },
+      3: {
+        no: '3', name: '매각기일·낙찰',
+        body: [
+          '법원이 정한 매각기일(입찰기일)에 입찰이 이뤄지고 새 주인(낙찰자)이 정해지는 날입니다.',
+          '낙찰 뒤에도 <b>대금 납부 전까지는 채무 변제·매매·임대차</b>로 정리할 수 있고, 낙찰일부터 7일 안에는 <b>공탁금 없이 1차 이의신청(4번)</b>이 가능합니다.'
+        ],
+        todo: '낙찰일부터 7일 안에 1차 이의신청(4번) 준비',
+        note: (x.bidPrice > 0)
+          ? { k: '낙찰대금', v: money(x.bidPrice) + '원' + ' (최초매각가의 ' +
+              (x.bidPrice / x.firstPrice * 100).toFixed(2).replace(/\.?0+$/, '') + '%)' }
+          : { k: '낙찰대금', v: '확인 필요 (낙찰 전)' }
+      },
+      4: { no: '4', name: '1차 이의신청', pdf: 4 },
+      5: { no: '5', name: '2차 이의신청', pdf: 5 },
+      6: {
+        no: '6', name: '대금 납부 통보',
+        body: ['법원이 낙찰자에게 대금 납부를 안내하는 단계입니다. 아직 정리할 시간이 남아 있습니다.'],
+        todo: '대금납부기한 확인 · 채권자와 합의 확인',
+        note: { k: '대금납부기한', v: x.D[7] ? fs(x.D[7]) + ' (' + dow(x.D[7]) + ') · 예상' : '확인 필요' }
+      },
+      7: {
+        no: '7', name: '대금 납부',
+        body: ['낙찰자가 대금을 완납하고 소유권이 넘어가는 구간입니다.'],
+        todo: '대금납부기한까지 납부 · 완납 전 취하·변제 정리 확인',
+        pay: true
+      },
+      8: {
+        no: '8', name: '인도명령 결정',
+        body: ['법원이 “집을 비워 달라”는 결정을 내리는 단계입니다.'],
+        todo: '기한 확인 · 낙찰자와 이사 시기·비용 협의',
+        note: { k: '인도명령 신청', v: '날짜 미지정 (대금 완납 후 신청)' }
+      },
+      9: {
+        no: '9', name: '채무자 배당이의',
+        body: ['낙찰대금을 채권자에게 나누는 절차가 시작됩니다.'],
+        todo: '3일 전부터 배당표 확인 · 잘못 계산 정리',
+        note: { k: '기일 3일 전', v: x.D[9] ? fs(x.D[9]) + '부터 배당표 확인 가능 (예상)' : '확인 필요' }
+      },
+      10: {
+        no: '10', name: '배당기일·배당이의',
+        body: ['배당기일 당일에 배당표가 확정됩니다.'],
+        todo: '기일이 끝나기 전까지 이의 · 직접 못 가면 서면 제출',
+        note: { k: '배당기일', v: x.D[10] ? fs(x.D[10]) + ' (' + dow(x.D[10]) + ') · 예상' : '확인 필요' }
+      },
+      11: {
+        no: '11', name: '배당이의 소송',
+        body: ['다툼이 정리되지 않으면 기일 후 7일 안에 소를 내야 합니다.'],
+        todo: '7일 안에 소 제기 · 그때까지 문제된 돈은 묶임',
+        note: { k: '기일 후 7일', v: x.D[11] ? fs(x.D[11]) + '까지 (예상)' : '확인 필요' }
+      },
+      12: {
+        no: '12', name: '강제집행 예고',
+        period: 12,
+        body: ['집행관이 예고문을 붙이고 실제 집행일을 잡는 구간입니다.'],
+        todo: '예고문 확인 · 집행일 전 이사 시기·비용 협의',
+        note: { k: '이 기간은', v: '사정에 따라 달라지는 예상 기간입니다' }
+      },
+      13: {
+        no: '13', name: '강제집행',
+        period: 13,
+        body: ['집행관이 실제로 집을 비우게 하는 종착역입니다.'],
+        todo: '집행일 확인 · 짐 반출 대비 · 지금 상담',
+        note: { k: '이 기간은', v: '사정에 따라 달라지는 예상 기간입니다' }
+      }
+    };
+  }
+
+  function stateOf(k) { return k < S.CUR ? 'past' : (k === S.CUR ? 'now' : 'next'); }
+  function whenHtml(k) {
+    if (S.PER[k]) return S.PER[k].from ? S.PER[k].txt : '<span class="chk-when">일정 확인중</span>';
+    var d = S.D[k];
+    if (!d) return '<span class="chk-when">일정 확인중</span>';
+    return fmtD(d);
+  }
+  function DDAY(k) {
+    var d = S.PER[k] ? S.PER[k].from : S.D[k];
+    return d ? Math.round((d - S.TODAY) / 86400000) : null;
+  }
+  function togCapText() {
+    return (ST[S.CUR - 1] && ST[S.CUR - 1].nm) || (S.CUR + '번째 역');
+  }
+  function stationName(s) {
+    if (s.k === 3 && S.PREBID) return '매각기일';
+    return s.nm;
+  }
+
+  /* ── 역 하나: owner-sample.html stationHtml 그대로(영상 재생 단추만 뺐다 — 3페이지에는 영상이 없다) ── */
+  function stationHtml(s) {
+    var CUR = S.CUR;
+    var st = stateOf(s.k);
+    var extra = '';
+    if (s.k === 1) extra += ' head';
+    if (s.k === 13) extra += ' tail';
+    if (s.k === CUR) extra += ' s4 cur';
+    if (s.k === 5 && CUR === 4) extra += ' fee';
+    if (s.k === 12 || s.k === 13) extra += ' exec';
+    var cls = 'stn ' + st + extra;
+    var c = stColor(s.k);
+    var style = c ? ' style="--stc:' + c + '"' : '';
+    var items = s.items ? '<span class="items">' + s.items.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span>' : '';
+    var nm2 = '<span class="nm3">' + stationName(s) + ((s.k > CUR && !(s.k === 2 && S.PREBID)) ? '<span class="plan">(예상)</span>' : '') + '</span>';
+
+    var big = '';
+    if (s.k === 4 && !S.STAGE2 && CUR === 4) big = '<span class="free-blue">공탁금납부 없음(무료)</span>';
+    if (s.k === 5 && st !== 'past') big = '<span class="fee-blue fee-slot" id="v16sub-fee-slot">' +
+      '<span class="fee-on">공탁금납부 <span class="amt" id="v16sub-fee-roll">' + S.BOND_BIG + '</span></span>' +
+      '<a class="fee-alt" href="https://open.kakao.com/o/sQNhLb4h" target="_blank" rel="noopener" onclick="event.stopPropagation()"><span>공탁금이 없으신가요?</span><span><u>문의 바랍니다.</u></span></a>' +
+      '</span>';
+
+    var under = '';
+    if (s.k === CUR) under = '<span class="nmcap" id="v16sub-tog-cap">' + togCapText() + '</span>';
+    else if (s.k === 4 || s.k === 5) under = '<span class="nmcap">' + (s.k === 4 ? '1차 이의신청' : '2차 이의신청') + '</span>';
+
+    var sub45 = (s.k === 4 || s.k === 5)
+      ? '<span class="sub45">' + (s.k === 4 ? '매각결정기일' : '매각결정 확정기일') + ((s.k > CUR) ? '<span class="plan">(예상)</span>' : '') + '</span>'
+      : '';
+
+    var dcap = '';
+    var showDday = (s.k === CUR) || (CUR === 4 && s.k === 5);
+    if (showDday && S.D[s.k] && S.D[s.k] >= S.TODAY) {
+      var ddLeft = Math.round((S.D[s.k] - S.TODAY) / 86400000);
+      dcap = '<span class="doval">D-' + ddLeft + '일</span>';
+    }
+
+    var objp = (s.k === 4 || s.k === 5)
+      ? '<span class="obj-paren">(' + (s.k === 4 ? '1차 이의신청' : '2차 이의신청') + ')</span>'
+      : '';
+    var head = '<span class="when-line' + ((s.k === CUR && (s.k === 4 || s.k === 5)) ? ' obj-blink' : '') + '">' + dcap + '<span class="when">' + whenHtml(s.k) + '</span>' + objp + '</span>';
+    var lbl = head + nm2 + big + items;
+    if (s.k === 4 || s.k === 5) lbl = head + sub45 + big + items;
+
+    return '<div role="button" tabindex="0" class="' + cls + '" data-k="' + s.k + '" aria-pressed="false"' + style +
+      ' aria-label="' + s.k + '번째 역 ' + s.nm + '" data-nm="' + s.nm + '">' +
+      '<span class="lbl">' + lbl + '</span>' +
+      '<span class="dw"><span class="dot"><span class="n">' + s.k + '</span></span></span>' +
+      '<span class="under">' + under + '</span>' +
+      '</div>';
+  }
+
+  function subRoot() { return document.getElementById('v16-subway'); }
+  function qIn(sel) { var r = subRoot(); return r ? r.querySelector(sel) : null; }
+  function qaIn(sel) { var r = subRoot(); return r ? Array.prototype.slice.call(r.querySelectorAll(sel)) : []; }
+
+  function renderStations() {
+    var top = ST.filter(function (s) { return s.k <= 7; });
+    var bot = ST.filter(function (s) { return s.k >= 8; }).reverse();
+    var rt = document.getElementById('v16sub-rowTop'), rb = document.getElementById('v16sub-rowBot');
+    if (rt) rt.innerHTML = top.map(stationHtml).join('');
+    if (rb) rb.innerHTML = '<span class="rail-blank" aria-hidden="true"></span>' + bot.map(stationHtml).join('');
+    updateBadge();
+    startFeeLoop();
+    startFeeAlt();
+  }
+
+  function updateBadge() {
+    var badge = document.getElementById('v16sub-badge');
+    if (!badge) return;
+    badge.innerHTML = '지금 내리실 역 <span class="mk" id="v16sub-mk">' + S.CUR + '</span>';
+  }
+
+  /* ── 노선도(SVG 레일·화살표 흐름·전차) : owner-sample.html buildMap 그대로 ── */
+  function buildMap() {
+    var root = subRoot();
+    if (!root) return;
+    var srows = document.getElementById('v16sub-srows');
+    var svg = document.getElementById('v16sub-rails');
+    var bars = document.getElementById('v16sub-bars');
+    if (!srows || !svg || !bars) return;
+    var CUR = S.CUR;
+
+    var wide = window.innerWidth >= 1100;
+    svg.innerHTML = '';
+    bars.innerHTML = '';
+    if (!wide) { svg.style.display = 'none'; bars.style.display = 'none'; return; }
+    svg.style.display = 'block';
+    bars.style.display = 'block';
+
+    var base = srows.getBoundingClientRect();
+    var Wd = base.width, H = base.height;
+    var c = {};
+    qaIn('.stn').forEach(function (el) {
+      var d = el.querySelector('.dot').getBoundingClientRect();
+      c[el.getAttribute('data-k')] = { x: d.left - base.left + d.width / 2, y: d.top - base.top + d.height / 2 };
+    });
+    if (!c[1] || !c[13]) return;
+
+    svg.setAttribute('viewBox', '0 0 ' + Wd + ' ' + H);
+    svg.setAttribute('width', Wd);
+    svg.setAttribute('height', H);
+    bars.setAttribute('viewBox', '0 0 ' + Wd + ' ' + H);
+    bars.setAttribute('width', Wd);
+    bars.setAttribute('height', H);
+
+    var NS = 'http://www.w3.org/2000/svg';
+    function mk(tag, attrs, parent) {
+      var el = document.createElementNS(NS, tag);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      (parent || svg).appendChild(el);
+      return el;
+    }
+    function segCls(a, b) { return (b <= CUR) ? 'past' : 'future'; }
+
+    for (var k = 1; k <= 6; k++) {
+      mk('path', { 'class': 'rail ' + segCls(k, k + 1), d: 'M ' + c[k].x + ' ' + c[k].y + ' L ' + c[k + 1].x + ' ' + c[k + 1].y });
+    }
+
+    var xr = Wd - 20, rr = Math.min(34, Math.max(14, Math.abs(c[8].y - c[7].y) / 4));
+    var dS = 'M ' + c[7].x + ' ' + c[7].y +
+             ' H ' + (xr - rr) +
+             ' Q ' + xr + ' ' + c[7].y + ' ' + xr + ' ' + (c[7].y + rr) +
+             ' V ' + (c[8].y - rr) +
+             ' Q ' + xr + ' ' + c[8].y + ' ' + (xr - rr) + ' ' + c[8].y +
+             ' H ' + c[8].x;
+    mk('path', { 'class': 'rail ' + segCls(7, 8), d: dS });
+
+    for (var m = 8; m <= 12; m++) {
+      mk('path', { 'class': 'rail ' + segCls(m, m + 1), d: 'M ' + c[m].x + ' ' + c[m].y + ' L ' + c[m + 1].x + ' ' + c[m + 1].y });
+    }
+
+    function routeD(from, to) {
+      var d = 'M ' + c[from].x + ' ' + c[from].y;
+      for (var k2 = from; k2 < to; k2++) {
+        if (k2 === 7) d += ' ' + dS.replace(/^M\s*[\d.]+\s*[\d.]+/, '');
+        else d += ' L ' + c[k2 + 1].x + ' ' + c[k2 + 1].y;
+      }
+      return d;
+    }
+
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (CUR < 13) {
+      var flowD = routeD(CUR, 13);
+      mk('path', { 'class': 'flow', id: 'v16sub-flowPath', d: flowD });
+      if (!reduced && !S.ANIM.off) {
+        for (var q = 0; q < 3; q++) {
+          var g = mk('g', { 'class': 'chev' });
+          g.appendChild(mk('polygon', { points: '0,-6.2 7,0 0,6.2' }, g));
+          var am = mk('animateMotion', { dur: '6.2s', repeatCount: 'indefinite', rotate: 'auto', begin: (-2.05 * q) + 's' }, g);
+          var mp = mk('mpath', {}, am);
+          mp.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#v16sub-flowPath');
+          mp.setAttribute('href', '#v16sub-flowPath');
+        }
+      }
+    }
+
+    var dotB = 0;
+    [3, 4, 5].forEach(function (kk) {
+      var dEl = qIn('.stn[data-k="' + kk + '"] .dot');
+      if (dEl) dotB = Math.max(dotB, dEl.getBoundingClientRect().bottom - base.top);
+    });
+    var yBar = dotB + 17;
+    var GAP = 22;
+    function spanBar(xa, xb, cls2) {
+      var mid = (xa + xb) / 2;
+      var g = mk('g', { 'class': 'bgrp ' + (cls2 || '') }, bars);
+      mk('line', { 'class': 'bline', x1: xa, y1: yBar, x2: mid - GAP, y2: yBar }, g);
+      mk('line', { 'class': 'bline', x1: mid + GAP, y1: yBar, x2: xb, y2: yBar }, g);
+      mk('line', { 'class': 'btick', x1: xa, y1: yBar - 8, x2: xa, y2: yBar + 8 }, g);
+      mk('line', { 'class': 'btick', x1: xb, y1: yBar - 8, x2: xb, y2: yBar + 8 }, g);
+      mk('rect', { 'class': 'bhit', x: mid - GAP, y: yBar - 3, width: GAP * 2, height: 6 }, g);
+      var t = mk('text', { 'class': 'bday', x: mid, y: yBar + 4.5, 'text-anchor': 'middle' }, g);
+      t.textContent = '7일';
+    }
+    spanBar(c[3].x, c[4].x, 'bar-a');
+    spanBar(c[4].x, c[5].x, 'bar-b');
+
+    var trainG = mk('g', { 'class': 'train', id: 'v16sub-train' });
+    trainG.innerHTML =
+      '<g class="tinner">' +
+      '<path class="beam" d="M 18 -15 L 40 -11 L 40 -4 L 18 -8 Z" fill="#F2B441" />' +
+      '<rect x="-21" y="-21" width="42" height="16" rx="5" fill="#C0392B" />' +
+      '<rect x="-16" y="-18" width="11" height="7" rx="1.6" fill="#FFF4F1" />' +
+      '<rect x="-1" y="-18" width="9" height="7" rx="1.6" fill="#FFF4F1" />' +
+      '<rect class="head" x="11" y="-18" width="5" height="7" rx="1.4" fill="#FFD79A" />' +
+      '<circle cx="-12" cy="-3.2" r="3" fill="#8C2F39" />' +
+      '<circle cx="10" cy="-3.2" r="3" fill="#8C2F39" />' +
+      '</g>';
+    svg.appendChild(trainG);
+
+    var TOKEN = ++S.MAP.token;
+    var measure = mk('path', { d: routeD(1, CUR > 1 ? CUR : 2) });
+    var L = measure.getTotalLength ? measure.getTotalLength() : 0;
+    svg.removeChild(measure);
+
+    var stopLen = Math.max(0, L - 34);
+    var START = Math.min(38, Math.max(0, stopLen * 0.2));
+    function placeAt(len) {
+      var p = measure.getPointAtLength(Math.min(L, Math.max(0, len)));
+      var p2 = measure.getPointAtLength(Math.min(L, Math.max(0, len) + 1));
+      var ang = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+      trainG.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') rotate(' + ang.toFixed(1) + ')');
+    }
+    measure.setAttribute('fill', 'none'); measure.setAttribute('stroke', 'none');
+    svg.appendChild(measure);
+
+    S.MAP.ready = false;
+    svg.classList.remove('go');
+    trainG.classList.remove('arrived');
+
+    if (reduced || !L || CUR <= 1 || S.ANIM.off) {
+      placeAt(stopLen);
+      svg.classList.add('go');
+      S.MAP.ready = true;
+      return;
+    }
+
+    var D_LEAD = 420, D_RUN = 2600, D_STOP = 1800, D_FADE = 320, D_HOLD = 420;
+    var T_ARRIVE = D_LEAD + D_RUN, T_FADE_OUT = T_ARRIVE + D_STOP, T_FADE_IN = T_FADE_OUT + D_FADE;
+    var CYCLE = T_FADE_IN + D_FADE + D_HOLD;
+    function easeRun(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+
+    function frame(ts) {
+      if (TOKEN !== S.MAP.token || !trainG.isConnected || !svg.isConnected) return;
+      if (S.ANIM.off) return;
+      if (frame.t0 === undefined) frame.t0 = ts;
+      var t = (ts - frame.t0) % CYCLE;
+      if (t < D_LEAD) { placeAt(START); trainG.style.opacity = '1'; }
+      else if (t < T_ARRIVE) {
+        if (trainG.classList.contains('arrived')) trainG.classList.remove('arrived');
+        placeAt(START + (stopLen - START) * easeRun((t - D_LEAD) / D_RUN)); trainG.style.opacity = '1';
+      } else if (t < T_FADE_OUT) {
+        placeAt(stopLen);
+        if (!trainG.classList.contains('arrived')) trainG.classList.add('arrived');
+        if (!S.MAP.ready) {
+          S.MAP.ready = true;
+          setTimeout(function () { if (TOKEN === S.MAP.token && svg.isConnected) svg.classList.add('go'); }, 380);
+        }
+      } else if (t < T_FADE_IN) {
+        placeAt(stopLen); trainG.style.opacity = String(Math.max(0, 1 - (t - T_FADE_OUT) / D_FADE));
+      } else if (t < T_FADE_IN + D_FADE) {
+        if (trainG.classList.contains('arrived')) trainG.classList.remove('arrived');
+        placeAt(START); trainG.style.opacity = String(Math.min(1, (t - T_FADE_IN) / D_FADE));
+      } else { placeAt(START); trainG.style.opacity = '1'; }
+      requestAnimationFrame(frame);
+    }
+    placeAt(0);
+    requestAnimationFrame(frame);
+  }
+
+  /* ── 안내 카드(역을 누르면 아래에 나오는 설명) : owner-sample.html card() 그대로 ── */
+  function curDateHtml() {
+    var d = S.D[S.CUR];
+    if (!d) return '<span class="big" style="color:var(--red-deep)">일정 확인중</span>';
+    return '<span class="big">' + fmtD(d) + ' <span class="mdate-dow">(' + dow(d) + ')</span></span>' +
+      (d >= S.TODAY ? '<span class="dc-slot"><span class="warn">예상</span></span>' : '');
+  }
+
+  function pdfCard4() {
+    var when = S.D[4] ? fsp(S.D[4]) : '매각결정기일(확인 필요)';
+    var trial = S.D[4]
+      ? fsp(S.D[4]) + ' <b class="' + (S.TM ? '' : 'trial-when') + '">(' + (S.TM ? S.DEC_HHMM : '재판 시간 확인') + ')</b>'
+      : '<span style="color:var(--red-deep);font-weight:900">확인 필요</span>';
+    return '' +
+      '<div class="pdfbox">' +
+        '<p class="pdf-line">' + when + ' 이전까지 법원에 <b>공탁금 납부 없이 \'무료\'로</b> 1차 이의신청이 가능합니다.<br>' +
+        '법원에 이의신청을 하면, 법원이 ' + trial + '에 재판을 하고' +
+        '<span class="hr-join" aria-hidden="true"></span></p>' +
+      '</div>' +
+      '<div class="outcome ok blinkA">' +
+        '<div class="oh"><b>[법원이 1차 이의신청을 인정해 주면]</b><span>(최고가매각불허가)</span></div>' +
+        '<p>' + (S.D[3] ? fsp(S.D[3]) : '해당 낙찰일') + ' 낙찰된 것은 <b class="hl-red">무효 처리</b>가 되고 약 2~3개월 후에 매각이 다시 진행됩니다. ' +
+        '그러므로 채무자가 아닌 소유자 등은 입찰에 참여도 할 수 있습니다.</p>' +
+      '</div>' +
+      '<div class="outcome no blinkB">' +
+        '<div class="oh"><b>[법원이 1차 이의신청을 인정해 주지 않으면]</b><span>(최고가매각허가)</span></div>' +
+        '<p>' + (S.D[5] ? fsp(S.D[5]) : '2차 마감일(확인 필요)') + '까지 <b>공탁금 ' + S.BOND_BIG + '</b> (낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
+        '마지막 2차 이의신청을 하면, 경매진행이 무조건 일정기간 동안 정지되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
+        '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
+      '</div>';
+  }
+
+  function pdfCard5() {
+    return '' +
+      '<div class="pdfbox">' +
+        '<p>' + (S.D[5] ? fsp(S.D[5]) : '2차 마감일(확인 필요)') + '까지 <span class="hl-money">공탁금 ' + S.BOND_BIG + '</span> (낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
+        '마지막 2차 이의신청이 가능합니다.<br>' +
+        '마지막 2차 이의신청을 하면, 경매진행이 <b>\'무조건\' 일정기간 동안 정지</b>되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
+        '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
+        '<p style="margin-top:6px;">특히 <b>회생신청이나 채무변제</b> 등을 위한 <b>시간을 확보</b>하기 위해서는 최상의 방법입니다.</p>' +
+        '<p style="margin-top:6px;">공탁금(낙찰대금의 10%)은 <b>돌려주기도, 돌려주지 않기도</b> 하니, 자세한 내용은 아래를 클릭해 보시기 바랍니다.</p>' +
+      '</div>';
+  }
+
+  function paySteps() {
+    var d = S.D[7] ? fs(S.D[7]) : '확인 필요';
+    return '<div class="steps">' +
+      '<div class="step"><span class="sd">' + d + '<small>대금납부기한</small></span>' +
+        '<span class="sl">대금납부기한</span><p>법원이 정한 이 날까지 낙찰자가 대금을 내야 합니다. 이 기한이 지나면 낙찰이 취소되고 다시 매각될 수 있습니다.</p></div>' +
+      '<div class="step"><span class="sd">' + d + '<small>대금납부</small></span>' +
+        '<span class="sl">대금납부</span><p>낙찰자가 대금을 완납하는 날입니다. 이 날까지가 취하·변제로 정리할 수 있는 마지막 한계선입니다.</p></div>' +
+      '<div class="step"><span class="sd">' + d + '<small>소유권 이전</small></span>' +
+        '<span class="sl">소유권 이전</span><p>대금이 완납되면 소유권이 낙찰자에게 넘어갑니다. 이때부터 집을 되찾는 일은 사실상 어려워집니다.</p></div>' +
+      '<div class="step"><span class="sd">' + d + '<small>인도명령 신청</small></span>' +
+        '<span class="sl">인도명령 신청</span><p>낙찰자가 대금을 낸 뒤 법원에 “집을 비워 달라”고 신청하는 단계입니다. 다음 역(8번)에서 결정이 납니다.</p></div>' +
+    '</div>';
+  }
+
+  function card(k) {
+    var d = S.DATA[k];
+    if (!d) return '';
+    var st = stateOf(Number(k));
+    var badgeCls = st === 'now' ? ' now' : (st === 'past' ? '' : (k === '5' || k === 5 ? ' fee' : ' next'));
+    var chipTxt = (st === 'now') ? '지금 내리실 역' : (st === 'past' ? '이미 지난 단계' : '앞으로의 단계');
+    var chipCls = ' now' + ((k === '5' || k === 5) ? ' fee' : '');
+
+    var metaHtml = '';
+    if (d.period) {
+      metaHtml = '<div class="dc-meta ' + (st === 'now' ? 'now' : (st === 'past' ? 'past' : '')) + '">' +
+        '<span class="lab">예상 기간</span>' +
+        '<span class="big">' + S.PER[d.period].txt + '</span>' +
+        '<span class="dc-slot"><span class="warn">예상 · 변동 가능</span></span></div>';
+    } else {
+      var n = Number(k);
+      var extra = '';
+      if (n === S.CUR && DDAY(n) > 0) extra += '<span class="dd">D-' + DDAY(n) + '일</span>';
+      if (n >= 6) extra += '<span class="warn">예상일 · 변동 가능</span>';
+      var cls = st === 'now' ? 'now' : (st === 'past' ? 'past' : (n === 5 ? 'fee' : ''));
+      var dateBig = !S.D[n]
+        ? '<span style="color:var(--red-deep)">확인 필요</span>'
+        : (n === 4)
+          ? fsp(S.D[4]).replace(/\.$/, '') + ' <span class="mdate-hh' + (S.TM ? '' : ' trial-when') + '">' + S.DEC_HHMM + '</span>'
+          : fsp(S.D[n]).replace(/\.$/, '') + ' <span class="mdate-dow">(' + dow(S.D[n]) + ')</span>';
+      var counterBox = (n === 5)
+        ? '<span class="counter-box" id="v16sub-bond-count"><span class="cl">공탁금</span>' +
+          '<span class="cnow" id="v16sub-bond-now" style="display:inline-block;min-width:' + S.BOND_CH + 'ch">0원</span></span>'
+        : '';
+      metaHtml = '<div class="dc-meta ' + cls + '">' +
+        '<span class="lab">' + (n === 1 ? '경매개시일' : (n === 2 ? '배당요구종기' : (n === 4 || n === 5 ? '마감일' : (n === 3 ? '낙찰일' : '예상일')))) + '</span>' +
+        '<span class="big">' + dateBig + '</span>' + counterBox +
+        '<span class="dc-slot">' + extra + '</span></div>';
+    }
+
+    var body = '';
+    if (d.pdf === 4) body = pdfCard4();
+    else if (d.pdf === 5) body = pdfCard5();
+    else body = d.body.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+
+    var steps = d.pay ? paySteps() : '';
+    var note = d.note
+      ? '<div class="dc-note' + (d.video ? ' warn' : '') + '"><span class="k">' + d.note.k + '</span><b>' + d.note.v + '</b></div>'
+      : '';
+
+    var kk = Number(k);
+    var nk = (kk < 13) ? kk + 1 : null;
+    var next = '';
+    if (nk !== null) {
+      next = '<button type="button" class="next-stop" onclick="__v16Subway.next(' + kk + ')">' +
+        '<span class="ns-l">다음 역 가기</span>' + ballCir(nk) +
+        '<span class="ns-nm">' + ST[nk - 1].nm + '</span></button>';
+    }
+
+    var out = '' +
+      '<div class="dc-head">' +
+        '<span class="dc-badge' + badgeCls + '">' + d.no + '</span>' +
+        '<h3>' + d.name + '</h3>' +
+        '<span class="dc-chip' + chipCls + '">' + chipTxt + '</span>' +
+      '</div>' +
+      metaHtml +
+      '<div class="dc-body">' + body + '</div>' +
+      (d.todo ? '<div class="dc-todo"><span class="k">할 일</span><span>' + d.todo + '</span></div>' : '') +
+      steps + note +
+      '<div class="dc-foot">' + next + '</div>';
+    return paintNums(out);
+  }
+
+  function pick(k) {
+    var detail = document.getElementById('v16sub-detail');
+    if (!detail || !S || !S.DATA[k]) return;
+    timers.countToken++;
+    detail.style.minHeight = '0px';
+    detail.innerHTML = card(k);
+    detail.setAttribute('data-card', String(k));
+    if (String(k) === '5') { fitCounter(); setTimeout(runCounter, 120); }
+    qaIn('.stn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-k') === String(k) ? 'true' : 'false');
+    });
+    updateBadge();
+    detail.style.height = ''; detail.style.overflow = ''; detail.style.transition = '';
+  }
+
+  function gotoStation(k) {
+    k = Number(k);
+    if (!(k >= 1 && k <= 13)) return;
+    S.CUR = k;
+    S.STAGE2 = S.PASSED1 || S.CUR >= 5;
+    renderStations();
+    buildMap();
+    updateBadge();
+    pick(k);
+  }
+
+  /* ── 공탁금 숫자·문구 돌아가기 : owner-sample.html 그대로 ── */
+  function startFeeLoop() {
+    if (timers.feeLoop) { clearInterval(timers.feeLoop); timers.feeLoop = null; }
+    rollFee();
+    timers.feeLoop = setInterval(function () {
+      if (!S || S.ANIM.off || document.hidden) return;
+      if (!document.getElementById('v16sub-fee-roll')) return;
+      rollFee();
+    }, 7200);
+  }
+  function startFeeAlt() {
+    if (timers.feeAltT) { clearInterval(timers.feeAltT); timers.feeAltT = null; }
+    timers.feeAltSeq.forEach(clearTimeout); timers.feeAltSeq = [];
+    var slot0 = document.getElementById('v16sub-fee-slot');
+    if (!slot0) return;
+    slot0.classList.remove('alt');
+    function showAlt() { var s = document.getElementById('v16sub-fee-slot'); if (!s || document.hidden) return; if (!S || S.ANIM.off) return; s.classList.add('alt'); }
+    function showFee() { var s = document.getElementById('v16sub-fee-slot'); if (s) s.classList.remove('alt'); }
+    function cycle() {
+      if (document.hidden) return;
+      showFee();
+      timers.feeAltSeq.push(setTimeout(showAlt, 4400));
+      timers.feeAltSeq.push(setTimeout(showFee, 6700));
+    }
+    cycle();
+    timers.feeAltT = setInterval(cycle, 7200);
+  }
+  function rollFee() {
+    var el = document.getElementById('v16sub-fee-roll');
+    if (!el || !S) return;
+    el.style.display = 'inline-block';
+    el.style.textAlign = 'left';
+    el.style.minWidth = String(S.BOND_BIG).length + 'ch';
+    if (S.ANIM.off || S.CUR > 5) { el.textContent = S.BOND_BIG; return; }
+    var to = S.MONEY10, t0 = null, DUR = 3200, my = (W.__v16subFeeToken = (W.__v16subFeeToken || 0) + 1);
+    function step(ts) {
+      if (my !== W.__v16subFeeToken || !el.isConnected) return;
+      if (!S || S.ANIM.off) { el.textContent = S.BOND_BIG; return; }
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / DUR);
+      el.textContent = money(Math.round(to * (1 - Math.pow(1 - p, 3)))) + '원';
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = S.BOND_BIG;
+    }
+    requestAnimationFrame(step);
+  }
+  function fitCounter() {
+    var out = document.getElementById('v16sub-bond-now');
+    if (!out || !S) return;
+    var probe = document.createElement('span');
+    probe.className = 'cnow';
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:nowrap;';
+    probe.innerHTML = '<span class="cnow-main">' + S.BOND_BIG + '</span><span class="cnow-sub">(' + S.BOND_SMALL + ')</span>';
+    out.appendChild(probe);
+    var w = probe.getBoundingClientRect().width;
+    out.removeChild(probe);
+    if (w > 0) { out.style.display = 'inline-block'; out.style.minWidth = Math.ceil(w) + 'px'; }
+  }
+  function runCounter() {
+    var box = document.getElementById('v16sub-bond-count');
+    var out = document.getElementById('v16sub-bond-now');
+    if (!box || !out || !S) return;
+    var my = ++timers.countToken;
+    var to = S.MONEY10, t0 = null, DUR = 3200;
+    box.classList.remove('done');
+    out.textContent = '0원';
+    if (S.ANIM.off) {
+      out.innerHTML = '<span class="cnow-main">' + S.BOND_BIG + '</span><span class="cnow-sub">(' + S.BOND_SMALL + ')</span>';
+      box.classList.add('done');
+      return;
+    }
+    function step(ts) {
+      if (my !== timers.countToken) return;
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / DUR);
+      var e = 1 - Math.pow(1 - p, 3);
+      var v = Math.round(to * e);
+      out.textContent = money(v) + '원';
+      if (p < 1) requestAnimationFrame(step);
+      else {
+        out.innerHTML = '<span class="cnow-main">' + S.BOND_BIG + '</span><span class="cnow-sub">(' + S.BOND_SMALL + ')</span>';
+        box.classList.add('done');
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function applyAnimOff(off) {
+    if (!S) return;
+    S.ANIM.off = !!off;
+    var sub = subRoot();
+    if (sub) sub.classList.toggle('no-anim', S.ANIM.off);
+    var b = document.getElementById('v16sub-anim-toggle');
+    if (b) {
+      b.setAttribute('aria-pressed', S.ANIM.off ? 'true' : 'false');
+      var tx = b.querySelector('.at-tx');
+      if (tx) tx.textContent = S.ANIM.off ? '애니메이션 켜기' : '애니메이션 끄기';
+    }
+  }
+
+  function detailMount() {
+    var root = subRoot();
+    if (!root || !S) return;
+    var detail = document.getElementById('v16sub-detail');
+    if (!detail) return;
+    detail.innerHTML = '';
+    detail.setAttribute('data-card', '');
+    pick(S.CUR);
+  }
+
+  function bindOnce() {
+    var root = subRoot();
+    if (!root) return;
+    var sr = document.getElementById('v16sub-srows');
+    if (sr) {
+      function closest(el, sel) {
+        while (el && el !== sr) { if (el.matches && el.matches(sel)) return el; el = el.parentElement; }
+        return null;
+      }
+      function onStation(el) {
+        var k = Number(el.getAttribute('data-k'));
+        if (!(k >= 1 && k <= 13)) return;
+        gotoStation(k);
+      }
+      sr.addEventListener('click', function (e) {
+        if (closest(e.target, '.cam')) return;
+        var st = closest(e.target, '.stn');
+        if (st) onStation(st);
+      });
+      sr.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var st = closest(e.target, '.stn');
+        if (st) { e.preventDefault(); onStation(st); }
+      });
+    }
+    var ab = document.getElementById('v16sub-anim-toggle');
+    if (ab) ab.addEventListener('click', function () { applyAnimOff(!(S && S.ANIM.off)); });
+    var bgB = document.getElementById('v16sub-bg-toggle');
+    if (bgB) bgB.addEventListener('click', function () {
+      var mc = qIn('.map-card');
+      if (!mc) return;
+      var on = mc.classList.toggle('navy');
+      bgB.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var tx = bgB.querySelector('.bg-tx');
+      if (tx) tx.textContent = on ? '바탕색 흰색' : '바탕색 남색';
+    });
+  }
+
+  /* ── Ⅲ 절 HTML: page16(c)가 문자열로 붙인다 ── */
+  function html(c) {
+    if (!c || !c.__bid3p) return '';
+    var st = buildState(c);
+    return '<div class="v16-sec" id="v16-subway">' +
+      '<div class="v16-sh"><span class="rn">Ⅲ.</span><span>경매 사건 진행 과정</span><span class="sub">날짜·내용은 실제와 다를 수 있습니다</span></div>' +
+      '<div class="map-card navy" id="v16sub-card">' +
+        '<div id="v16sub-bub-host" aria-live="polite"></div>' +
+        '<div class="map-top">' +
+          '<span class="map-badge" id="v16sub-badge">지금 내리실 역 <span class="mk" id="v16sub-mk">' + st.CUR + '</span></span>' +
+          '<button type="button" class="anim-toggle" id="v16sub-anim-toggle" aria-pressed="false">' +
+            '<span aria-hidden="true">⏸</span><span class="at-tx">애니메이션 끄기</span></button>' +
+          '<button type="button" class="anim-toggle" id="v16sub-bg-toggle" aria-pressed="true" title="노선도 바탕색을 흰색과 진한 남색 사이에서 바꿉니다.">' +
+            '<span aria-hidden="true">◐</span><span class="bg-tx">바탕색 흰색</span></button>' +
+        '</div>' +
+        '<div class="srows" id="v16sub-srows">' +
+          '<div class="srow top" id="v16sub-rowTop"></div>' +
+          '<div class="srow bot" id="v16sub-rowBot"></div>' +
+          '<svg class="rails" id="v16sub-rails" aria-hidden="true"></svg>' +
+          '<svg class="bars" id="v16sub-bars" aria-hidden="true"></svg>' +
+        '</div>' +
+        '<div class="span-mobile" aria-hidden="true">' +
+          '<div class="sp"><span class="sl">낙찰 → 1차</span><span class="sb"></span><b>7일</b><span class="sb"></span></div>' +
+          '<div class="sp"><span class="sl">1차 → 2차</span><span class="sb"></span><b>7일</b><span class="sb"></span></div>' +
+        '</div>' +
+      '</div>' +
+      '<section class="detail" id="v16sub-detail" aria-live="polite"></section>' +
+    '</div>';
+  }
+
+  function mount(c) {
+    if (!c || !c.__bid3p) return false;
+    if (!subRoot()) return false;
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(function () { try { buildMap(); } catch (e) { } }, 30); }); } catch (e) { }
+    S = buildState(c);
+    bindOnce();
+    renderStations();
+    buildMap();
+    detailMount();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) applyAnimOff(true);
+    return true;
+  }
+
+  W.addEventListener('resize', function () {
+    try {
+      clearTimeout(timers.mt);
+      timers.mt = setTimeout(function () { if (subRoot()) buildMap(); }, 120);
+    } catch (e) { }
+  });
+  W.addEventListener('load', function () { try { if (subRoot()) buildMap(); } catch (e) { } });
+
+  W.__v16Subway = {
+    html: html,
+    mount: mount,
+    next: function (k) { gotoStation(Number(k) + 1); }
+  };
 })();
 </script>
 </body>
