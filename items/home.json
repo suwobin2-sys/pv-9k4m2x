@@ -40,7 +40,7 @@
   },
   {
    "번호": 7,
-   "이름": "2026-12-23 낙찰 실데이터 86건 · 86건 모두 3페이지 #bid= 해시 (assets/home/data.js · 실제 자리)",
+   "이름": "2026-12-23 낙찰 86건(#bid= 해시 86건) + 2026-12-25 낙찰 전 5건(#pre= 해시 5건) = PKH_CASES 91건 · 낙찰 전 5건은 window.PKH_PRE(key→case·site·basic)에 원자료 자동 변환 (assets/home/data.js · 실제 자리)",
    "검사": "home_data86",
    "차단": true
   },
@@ -52,14 +52,26 @@
   },
   {
    "번호": 9,
-   "이름": "검색 결과(search-result.html) — 2026-12-25 샘플 결제 시드 제거: 로그인 직후 «샘플 보기» 3건 모두 결제 전(«장바구니»·«결제하기» 3/3 · «분석 보기» 0건 · pkh_paid·pkh_saved 빈 목록) → «결제하기»→32번 분기 팝업→«닫기»→다시 열고 «입찰자·낙찰자»→checkout.html?k=…→테스트 결제→checkout-complete.html→3페이지 보기→index.html#bid=… 도착 → 돌아오면 결제한 1건만 «분석 보기» (실제 자리)",
+   "이름": "검색 결과(search-result.html) — 2026-12-25 샘플 8건(낙찰 후 3 + 낙찰 전 5) · 샘플 결제 시드 제거: 로그인 직후 «샘플 보기» 8건 모두 결제 전(«장바구니»·«결제하기» 8/8 · «분석 보기» 0건 · pkh_paid·pkh_saved 빈 목록) → «결제하기»→32번 분기 팝업→«닫기»→다시 열고 «입찰자·낙찰자»→checkout.html?k=…→테스트 결제→checkout-complete.html→3페이지 보기→index.html#bid=… 도착 → 돌아오면 결제한 1건만 «분석 보기» (실제 자리)",
    "검사": "home_result3p",
    "차단": true
   },
   {
    "번호": 10,
-   "이름": "검색 결과(search-result.html) 분기 팝업 두 단추 깜빡임(2026-12-25) — home.css @keyframes purposeBlink · #purposeModal .ops .btn 두 단추(«입찰자·낙찰자»·«소유자·채무자») animationName purposeBlink 1.6초 무한 · prefers-reduced-motion: reduce 에선 none · «소유자·채무자» 새 탭 owner-sample.html 도착 (실제 자리)",
-   "검사": "home_purposeBlink",
+   "이름": "검색 결과(search-result.html) 분기 팝업 — 2026-12-26(시트1 326·327행) ① 깜빡임 없음: home.css purposeBlink·@keyframes 0 · 두 단추(«입찰자·낙찰자»·«소유자·채무자») animationName none · 0.4초 뒤에도 opacity 1 ② «소유자·채무자입니다» 는 지하철 노선도로 바로 가지 않고 사건번호·고유번호 입력 화면: href owner-sample.html?entry=1 · 새 탭에서 #screen-entry 보임·#screen-case 숨김·urlopen 없음·#q-case·#q-code 입력칸 있음 (실제 자리)",
+   "검사": "home_purposeChoice",
+   "차단": true
+  },
+  {
+   "번호": 11,
+   "이름": "홈 첫 화면(home.html) 로그인 뒤 상단 바 «홍길동 님 | 마이페이지 | 로그아웃» 이 왼쪽 끝이 아니라 오른쪽 끝 — 2026-12-26(시트1 328행) .topbar justify-content flex-end · .toplinks 오른쪽 끝 == 화면너비-26 ±6 · 왼쪽 절반보다 오른쪽 (실제 자리)",
+   "검사": "home_topbarRight",
+   "차단": true
+  },
+  {
+   "번호": 12,
+   "이름": "검색 결과(search-result.html) 비회원 «결제하기» → 로그인 → 회원가입 → 약관 동의 → 가입 완료 → «사건번호 검색하기»(#goAfterSignup)가 홈이 아니라 원래 검색 결과 화면으로 복귀 — 2026-12-26(시트1 409행) 직전 목적지 sessionStorage(pkh_next) 저장 · next 를 회원가입 길에 이어 나름 · 저장값 없으면 home.html (실제 자리)",
+   "검사": "home_signupReturn",
    "차단": true
   }
  ]

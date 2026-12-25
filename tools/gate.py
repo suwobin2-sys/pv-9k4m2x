@@ -6165,12 +6165,12 @@ def _result3p6_probs(r, ctx=None):
     pk = r.get("pinKeys") or []
     if not pk or pk[-1] != "입찰보증금":
         bad("화면 고정(스티키) 표의 마지막 칸이 «입찰보증금»이어야 하는데 «%s»입니다" % (pk[-1] if pk else None))
-    for k in ("다음입찰일", "다음최저매각가", "낙찰일", "매각결정기일"):
+    for k in ("다음입찰일", "다음최저매각가", "청구금액", "매각결정기일"):
         if k in pk:
             bad("«%s» 칸이 아직 고정(스티키) 표 안에 있습니다" % k)
     rk = r.get("restKeys") or []
-    if rk[:4] != ["다음입찰일", "다음최저매각가", "낙찰일", "매각결정기일"]:
-        bad("고정 아래 표의 첫 네 칸이 다음입찰일·다음최저매각가·낙찰일·매각결정기일이 아닙니다: %s" % rk[:5])
+    if rk[:4] != ["다음입찰일", "다음최저매각가", "청구금액", "매각결정기일"]:
+        bad("고정 아래 표의 첫 네 칸이 다음입찰일·다음최저매각가·청구금액·매각결정기일이 아닙니다: %s" % rk[:5])
     if r.get("pinPos") != "sticky":
         bad("물건 기본 정보 고정 표의 position 이 sticky 가 아닙니다(%s)" % r.get("pinPos"))
     if not r.get("pinIsPin"):
@@ -7288,7 +7288,9 @@ _Q1_QTEXT = [
     '토지가 오염되었나요?',
     '건물은 위반(불법)건축물이 있나요?',
     '건물에 누전, 누수, 동파되어 수리할 곳이 있나요?',
-    '낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있나요?'
+    '낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있나요?',
+    '경매신청금액이 작아 채무를 변제하여 경매가 취소될 가능성이 있나요?',
+    '경매신청채권자가 받을 배당금이 없어 경매가 취소될 가능성이 있나요?'
 ]
 _Q1_OLD_QTEXT = [
     '체납 관리비(공용부분)가 있는지',
@@ -7307,20 +7309,20 @@ _Q1_CHK = {
     'x': '(□예  ☑아니오)',
     'na': '(□예  □아니오)',
 }
-_Q1_FIXED_NA = (0, 1, 2, 8)
+_Q1_FIXED_NA = (0, 1, 2, 8, 13)
 _Q1_EXP = {
-    '2024타경41234': '---xoo---o-x',
-    '2025타경514170': '---o-----x-x',
-    '2025타경8582': '---o--------',
-    '2025타경65139': '---------o--',
-    '2025타경1187': '------o--x-o',
-    '2025타경54777': '------------',
-    '2025타경1422': '------------',
-    '2025타경102711': '------------',
-    '2025타경649': '----x-o-----',
-    '2025타경10837': '----xx------',
-    '2025타경1724': '----o----x-o',
-    '2026타경17': '------------',
+    '2024타경41234': '---xoo---o-x--',
+    '2025타경514170': '---o-----x-xx-',
+    '2025타경8582': '---o--------x-',
+    '2025타경65139': '---------o--o-',
+    '2025타경1187': '------o--x-oo-',
+    '2025타경54777': '--------------',
+    '2025타경1422': '--------------',
+    '2025타경102711': '--------------',
+    '2025타경649': '----x-o-----x-',
+    '2025타경10837': '----xx------o-',
+    '2025타경1724': '----o----x-ox-',
+    '2026타경17': '------------o-',
 }
 _Q1_MOBILE = ('2024타경41234', '2025타경514170', '2025타경65139', '2025타경54777', '2026타경17')
 _Q1_OPEN_JS = """(cid) => {
@@ -7405,11 +7407,11 @@ def _q1_probs(say, r, stexp):
     if not _q3_dark(r.get("leadCol")) and not _q3_red(r.get("leadCol")):
         out.append((say, "①번 안내 문구 색이 검정·빨강이 아닙니다(%s)" % (r.get("leadCol"),)))
     rows = r.get("rows") or []
-    if len(rows) != 12:
-        return out + [(say, "①번 질문이 12개가 아닙니다(%d개)" % len(rows))]
+    if len(rows) != len(_Q1_QTEXT):
+        return out + [(say, "①번 질문이 %d개가 아닙니다(%d개)" % (len(_Q1_QTEXT), len(rows)))]
     got = "".join("-" if x["st"] == "na" else x["st"] for x in rows)
     if got != stexp:
-        out.append((say, "1)~12) 판정이 «%s»입니다(«%s» 기대)" % (got, stexp)))
+        out.append((say, "1)~14) 판정이 «%s»입니다(«%s» 기대)" % (got, stexp)))
         return out
     for i, x in enumerate(rows):
         n = i + 1
@@ -7526,7 +7528,7 @@ _INJ_SE = "/*:3P_SIGNAL_INJECT_END:*/"
 
 
 def search_result3pQ1(ctx):
-    """3페이지 ①번 워드 원안 1)~12) 두 칸 체크·가로선 — 문구·예(빨강)/아니오(검정)/가로선 취소선·원자료 판정·새 안내 문구·① 헤더·Ⅱ 요약·⑦ 연동·PC 1400·모바일 390 실측."""
+    """3페이지 ①번 워드 원안 1)~14) 두 칸 체크·가로선 — 문구·예(빨강)/아니오(검정)/가로선 취소선·원자료 판정·새 안내 문구·① 헤더·Ⅱ 요약·⑦ 연동·PC 1400·모바일 390 실측."""
     out = []
     path = ctx["path"]
     url = "file://" + os.path.abspath(path)
@@ -7637,7 +7639,7 @@ def search_result3pQ1(ctx):
             out.extend(_q1_probs("모바일 " + cid, r, stexp))
         if merrs:
             out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
-        _note(ctx, "①번 1)~12): PC 1400에서 %d개 사건 실측 — 두 칸 체크(☑예 빨강/☑아니오 검정/□예 □아니오 가로선 취소선) · 1)·2)·3)·9) 가로선 고정 · 원자료 미기재→가로선 · 새 안내 문구 · ① 헤더·Ⅱ 요약·⑦ 연동" % len(_Q1_EXP))
+        _note(ctx, "①번 1)~14): PC 1400에서 %d개 사건 실측 — 두 칸 체크(☑예 빨강/☑아니오 검정/□예 □아니오 가로선 취소선) · 1)·2)·3)·9) 가로선 고정 · 원자료 미기재→가로선 · 새 안내 문구 · ① 헤더·Ⅱ 요약·⑦ 연동" % len(_Q1_EXP))
     except Exception as e:
         out.append(("①번", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
     finally:
@@ -7715,8 +7717,8 @@ def _pyred_probs(say, r, q1exp, q3exp):
     if r.get("err"):
         return [(say, "화면을 읽지 못했습니다(%s)" % r.get("err"))]
     q1 = r.get("q1") or []
-    if len(q1) != 12:
-        out.append((say, "①번 질문 줄이 12개가 아닙니다(%d개)" % len(q1)))
+    if len(q1) != len(_Q1_QTEXT):
+        out.append((say, "①번 질문 줄이 %d개가 아닙니다(%d개)" % (len(_Q1_QTEXT), len(q1))))
     else:
         got = "".join("-" if x["st"] == "na" else x["st"] for x in q1)
         if got != q1exp:
@@ -15275,7 +15277,7 @@ _RULES_BAN = (
 
 
 def search_3pRulesNoDup261222(ctx):
-    """「3페이지 판정 조견표」·「신호등 조견표」 분리 — ① 조견표 밖 본문 코드에 옛 중복 판정 기준(상수·목록·질문 문구) 0 ② 조견표 JSON 안에 질문 12+9개 모두 있음 ③ 주입 블록은 규칙·신호등 각 1곳 ④ 본문이 window.__3P_RULES·window.__3P_SIGNAL 을 읽음 ⑤ 조견표 파일 4개 존재."""
+    """「3페이지 판정 조견표」·「신호등 조견표」 분리 — ① 조견표 밖 본문 코드에 옛 중복 판정 기준(상수·목록·질문 문구) 0 ② 조견표 JSON 안에 질문 14+9개 모두 있음 ③ 주입 블록은 규칙·신호등 각 1곳 ④ 본문이 window.__3P_RULES·window.__3P_SIGNAL 을 읽음 ⑤ 조견표 파일 4개 존재."""
     out = []
     path = ctx["path"]
     try:
@@ -15312,7 +15314,7 @@ def search_3pRulesNoDup261222(ctx):
     for p in _rules_paths(path)[1:]:
         if not os.path.isfile(p):
             out.append(("조견표 파일", "%s 가 없습니다" % os.path.relpath(p, os.path.dirname(os.path.dirname(os.path.abspath(path))))))
-    _note(ctx, "판정 조견표 단일 출처: 조견표 밖 옛 기준 상수·목록·질문 문구 잔존 0 · 주입 블록 규칙 1곳·신호등 1곳 · 질문 ① 12 + ③ 9 조견표 안 · 조견표 파일 4개(items·pv-deploy/items)")
+    _note(ctx, "판정 조견표 단일 출처: 조견표 밖 옛 기준 상수·목록·질문 문구 잔존 0 · 주입 블록 규칙 1곳·신호등 1곳 · 질문 ① 14 + ③ 9 조견표 안 · 조견표 파일 4개(items·pv-deploy/items)")
     return out
 
 
@@ -15382,8 +15384,8 @@ def search_3pRulesInject261222(ctx):
         r3 = (rules.get("③") or {})
         if len(r3.get("문항") or []) != 9:
             out.append(("조견표", "③ 문항이 9개가 아닙니다(%d)" % len(r3.get("문항") or [])))
-        if len((rules.get("①") or {}).get("문항") or []) != 12:
-            out.append(("조견표", "① 문항이 12개가 아닙니다(%d)" % len((rules.get("①") or {}).get("문항") or [])))
+        if len((rules.get("①") or {}).get("문항") or []) != 14:
+            out.append(("조견표", "① 문항이 14개가 아닙니다(%d)" % len((rules.get("①") or {}).get("문항") or [])))
     if sig is not None:
         for k in ("g", "y", "r", "v"):
             if k not in (sig.get("등급") or {}):
@@ -15594,8 +15596,8 @@ def search_3pRulesLeaseTax261222(ctx):
     REASON = "선순위·미배당 → 말소 안 됨, 인수 확인 필요"
     TAXMSG = "조세(당해세 등) 우선 배당으로 미배당 잔액 인수 가능성 — 확인 필요"
     TW = "*세금 압류로 임차인에 대한 배당금이 전부 지급되지 않으면, 낙찰자가 임차인의 보증금 전부 또는 일부를 인수할 수 있습니다."
-    if str(rules.get("버전")) != "2026.12.22.4":
-        out.append(("조견표", "판정 조견표 버전이 «%s»입니다(«2026.12.22.4» 기대)" % rules.get("버전")))
+    if str(rules.get("버전")) != "2026.12.26.1":
+        out.append(("조견표", "판정 조견표 버전이 «%s»입니다(«2026.12.26.1» 기대)" % rules.get("버전")))
     if "#102221" not in str(rules.get("출처") or "") or "#102251" not in str(rules.get("출처") or ""):
         out.append(("조견표", "출처에 #102221·#102251 이력이 없습니다"))
     tc = (rules.get("②") or {}).get("조세조건") or {}
@@ -17536,6 +17538,156 @@ def faq_notice(ctx):
     return []
 
 
+_CLAIM_READ_JS = r"""() => {
+  try {
+    var pairs = function (sel) {
+      return Array.from(document.querySelectorAll(sel + ' .v16-k')).map(function (k) {
+        var v = k.nextElementSibling;
+        var r = k.getBoundingClientRect();
+        return {k: String(k.textContent || '').trim(), v: v ? String(v.textContent || '').replace(/\s+/g, ' ').trim() : '', top: Math.round(r.top + window.scrollY)};
+      });
+    };
+    var q1 = Array.from(document.querySelectorAll('#v16-item-q1 li')).map(function (li) {
+      return {n: li.getAttribute('data-n') || '', cls: String(li.className || ''), txt: String(li.textContent || '').replace(/\s+/g, ' ').trim()};
+    });
+    var lampEls = Array.from(document.querySelectorAll('.v16-lamps')).map(function (e) { return String(e.textContent || '').replace(/\s+/g, ''); });
+    var led = document.getElementById('v16led');
+    return {pin: pairs('#v16-tbl-pin'), rest: pairs('#v16-tbl-rest'), q1: q1,
+            q1g: document.getElementById('v16-item-q1') ? document.getElementById('v16-item-q1').getAttribute('data-g') : '',
+            lamps: lampEls, led: led ? {pct: led.getAttribute('data-pct'), grade: led.getAttribute('data-grade')} : null};
+  } catch (e) { return {err: String(e).slice(0, 140)}; }
+}"""
+
+
+def search_3pClaim261226(ctx):
+    """2026-12-26(시트1 411·412·413행) — 3페이지 Ⅰ. 물건기본 정보 «청구금액» · Ⅱ ① 13)·14).
+    411 낙찰 전(#pre=): Ⅰ에 «낙찰일» 칸 없이 «청구금액» — 2024타경28005 → 27,000,000원 · 청구금액 원자료 없는 2025타경54777 → «확인 중».
+    412 낙찰 후(#bid=): 한 줄 왼쪽 «청구금액» · 오른쪽 «인도명령 신청» — 2025타경63957 → 152,436,766원.
+    413 Ⅱ ① 13) 청구금액<최저매각가 → ☑예(위험) · 같거나 크면 ☑아니오 · 모르면 가로줄 / 14) 가로줄 고정 → 주의(노랑)."""
+    out = []
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception:
+        raw = ""
+    for tok, nm in (("function claimAmt16(c)", "청구금액 읽기(claimAmt16)"),
+                    ("function claimTxt16(c)", "청구금액 글씨(claimTxt16)"),
+                    ("function minPrice16(c)", "최저매각가 읽기(minPrice16)"),
+                    ("q.자동 === '금액비교'", "①번 13) 금액비교 판정")):
+        if tok not in raw:
+            out.append(("파일", "%s 코드가 없습니다: %s" % (nm, tok)))
+    hbid = ""
+    try:
+        data = open(os.path.join(os.path.dirname(os.path.abspath(path)), "assets", "home", "data.js"), encoding="utf-8").read()
+        m = re.search(r'"k":"2025-63957-1".*?"h":"(#bid=[^"]+)"', data)
+        hbid = m.group(1).replace("\\/", "/") if m else ""
+    except Exception:
+        hbid = ""
+    if not hbid:
+        out.append(("파일", "data.js 에서 2025-63957-1 #bid= 주소를 찾지 못했습니다"))
+    pg = None
+    try:
+        pg = _get_page(path)
+        base = "file://" + os.path.abspath(path)
+        # ── 411 낙찰 전 (알면 금액, 모르면 확인 중) ──
+        pg.goto(base + "#pre=2024-28005-1", wait_until="load")
+        pg.wait_for_timeout(900)
+        r = pg.evaluate(_CLAIM_READ_JS)
+        if r.get("err"):
+            out.append(("411", r["err"]))
+        else:
+            allk = [x["k"] for x in r["pin"]] + [x["k"] for x in r["rest"]]
+            if "낙찰일" in allk:
+                out.append(("411 낙찰 전", "Ⅰ에 «낙찰일» 칸이 아직 있습니다"))
+            i13 = next((i for i, x in enumerate(r["rest"]) if x["k"] == "청구금액"), -1)
+            if i13 < 0:
+                out.append(("411 낙찰 전", "Ⅰ에 «청구금액» 칸이 없습니다"))
+            else:
+                if r["rest"][i13]["v"] != "27,000,000원":
+                    out.append(("411 낙찰 전", "2024타경28005 청구금액이 «%s»입니다(«27,000,000원» 기대)" % r["rest"][i13]["v"]))
+                if i13 + 1 >= len(r["rest"]) or r["rest"][i13 + 1]["k"] != "매각결정기일":
+                    out.append(("411 낙찰 전", "청구금액 바로 다음 칸이 «매각결정기일»(같은 줄 오른쪽)이 아닙니다"))
+            q = {x["n"]: x for x in r["q1"]}
+            if len(r["q1"]) != len(_Q1_QTEXT):
+                out.append(("413", "①번 질문이 %d개입니다(%d개 기대)" % (len(r["q1"]), len(_Q1_QTEXT))))
+            a13, a14 = q.get("13"), q.get("14")
+            if not a13 or "st-o" not in a13["cls"] or "☑예" not in a13["txt"]:
+                out.append(("413 13)", "2024타경28005(청구금액 27,000,000 < 최저 89,509,000) 13)이 ☑예가 아닙니다(%s)" % (a13 or {}).get("cls")))
+            if not a14 or "st-na" not in a14["cls"] or "□예 □아니오" not in a14["txt"]:
+                out.append(("413 14)", "14)이 가로줄 고정(□예 □아니오)이 아닙니다(%s)" % (a14 or {}).get("cls")))
+        # ── 411 확인 중 (2025타경54777) ──
+        pg.goto(base, wait_until="load")
+        pg.wait_for_timeout(150)
+        pg.evaluate("() => { try { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); } catch (e) { } }")
+        ok = pg.evaluate("""(cid) => { try { var c = CASES.find(function (x) { return x.id === cid; }); if (!c) return 'no'; state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false; return 'ok'; } catch (e) { return 'err:' + e; } }""", "2025타경54777")
+        pg.wait_for_timeout(200)
+        r = pg.evaluate(_CLAIM_READ_JS)
+        if ok != "ok" or r.get("err"):
+            out.append(("411 확인 중", "2025타경54777 화면을 읽지 못했습니다(%s)" % (r.get("err") or ok)))
+        else:
+            i13 = next((i for i, x in enumerate(r["rest"]) if x["k"] == "청구금액"), -1)
+            if i13 < 0 or r["rest"][i13]["v"] != "확인 중":
+                out.append(("411 확인 중", "청구금액 원자료가 없는 2025타경54777 이 «%s»입니다(«확인 중» 기대)" % (r["rest"][i13]["v"] if i13 >= 0 else "없음")))
+            a13 = next((x for x in r["q1"] if x["n"] == "13"), None)
+            if not a13 or "st-na" not in a13["cls"]:
+                out.append(("413 13)", "청구금액을 모르는 2025타경54777 의 13)이 가로줄(st-na)이 아닙니다(%s)" % (a13 or {}).get("cls")))
+        # ── 412 낙찰 후 (#bid=) ──
+        if hbid:
+            pg.goto(base + hbid, wait_until="load")
+            pg.wait_for_timeout(1400)
+            r = pg.evaluate(_CLAIM_READ_JS)
+            if r.get("err"):
+                out.append(("412", r["err"]))
+            else:
+                i13 = next((i for i, x in enumerate(r["rest"]) if x["k"] == "청구금액"), -1)
+                i14 = next((i for i, x in enumerate(r["rest"]) if x["k"] == "인도명령 신청"), -1)
+                if i13 < 0:
+                    out.append(("412 낙찰 후", "Ⅰ에 «청구금액» 칸이 없습니다"))
+                elif r["rest"][i13]["v"] != "152,436,766원":
+                    out.append(("412 낙찰 후", "2025타경63957 청구금액이 «%s»입니다(«152,436,766원» 기대)" % r["rest"][i13]["v"]))
+                if i14 < 0:
+                    out.append(("412 낙찰 후", "Ⅰ에 «인도명령 신청» 칸이 없습니다"))
+                if i13 >= 0 and i14 >= 0:
+                    if i14 != i13 + 1:
+                        out.append(("412 낙찰 후", "«청구금액»과 «인도명령 신청»이 한 줄 두 칸이 아닙니다(차례 %d → %d)" % (i13, i14)))
+                    elif r["rest"][i13]["top"] != r["rest"][i14]["top"]:
+                        out.append(("412 낙찰 후", "«청구금액»(top %s)과 «인도명령 신청»(top %s)이 같은 줄이 아닙니다" % (r["rest"][i13]["top"], r["rest"][i14]["top"])))
+            # 413 — 65139(청구금액<최저 → 13 예 · ① 위험) / 514170(청구금액>최저 → 13 아니오)
+            for cid, want13, wantg in (("2025타경65139", "st-o", "r"), ("2025타경514170", "st-x", "r")):
+                pg.goto(base, wait_until="load")
+                pg.wait_for_timeout(150)
+                pg.evaluate("() => { try { if (typeof quickLogin === 'function' && typeof state !== 'undefined' && !state.user) quickLogin('b2b'); } catch (e) { } }")
+                ok = pg.evaluate("""(cid) => { try { var c = CASES.find(function (x) { return x.id === cid; }); if (!c) return 'no'; state.v13SkipStage = true; proceedOpenCase(c.uid || c.id); state.v13SkipStage = false; return 'ok'; } catch (e) { return 'err:' + e; } }""", cid)
+                pg.wait_for_timeout(200)
+                r = pg.evaluate(_CLAIM_READ_JS)
+                if ok != "ok" or r.get("err"):
+                    out.append(("413 " + cid, "화면을 읽지 못했습니다(%s)" % (r.get("err") or ok)))
+                    continue
+                a13 = next((x for x in r["q1"] if x["n"] == "13"), None)
+                a14 = next((x for x in r["q1"] if x["n"] == "14"), None)
+                if not a13 or want13 not in a13["cls"]:
+                    out.append(("413 " + cid, "13) 판정이 %s 가 아닙니다(%s)" % (want13, (a13 or {}).get("cls"))))
+                if not a14 or "st-na" not in a14["cls"]:
+                    out.append(("413 " + cid, "14) 이 가로줄 고정이 아닙니다(%s)" % (a14 or {}).get("cls")))
+                if wantg and r.get("q1g") != wantg:
+                    out.append(("413 " + cid, "① 등급이 «%s»입니다(«%s» 기대)" % (r.get("q1g"), wantg)))
+                if not r.get("lamps") or len(r["lamps"]) != 2 or r["lamps"][0] != r["lamps"][1]:
+                    out.append(("413 " + cid, "4색 신호등 요약 2곳이 서로 다릅니다: %s" % r.get("lamps")))
+        if out:
+            pass
+        else:
+            _note(ctx, "청구금액(411·412)·① 13)14)(413): 낙찰 전 Ⅰ «청구금액»(27,000,000원 · 모르면 확인 중 · 낙찰일 없음) · 낙찰 후 Ⅰ 한 줄 왼쪽 청구금액 152,436,766원/오른쪽 인도명령 신청 · 13) 65139 ☑예(① 위험)·514170 ☑아니오·54777 가로줄 · 14) 가로줄 고정(주의)")
+    except Exception as e:
+        out.append(("청구금액", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
+    finally:
+        try:
+            if pg is not None:
+                pg.goto("file://" + os.path.abspath(path), wait_until="load")
+        except Exception:
+            pass
+    return out
+
+
 FUNCS.update({
     "faq_has246": (faq_has246, True),
     "faq_tabs": (faq_tabs, True),
@@ -17572,7 +17724,7 @@ def load_home(path):
     info = {
         "html": html, "name": os.path.basename(path), "assets": has_assets,
         "title": "", "dataPage": "", "body": "", "txtlen": 0, "badges": 0, "overflow": None,
-        "console": [], "pageerror": [], "cases": None, "casesH": None,
+        "console": [], "pageerror": [], "cases": None, "casesH": None, "casesPre": None,
     }
     m = re.search(r"<title>(.*?)</title>", html, re.S | re.I)
     info["title"] = (m.group(1).strip() if m else "")
@@ -17593,7 +17745,8 @@ def load_home(path):
             badges: document.querySelectorAll('[data-badge], .badge').length,
             overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             cases: Array.isArray(window.PKH_CASES) ? window.PKH_CASES.length : -1,
-            casesH: Array.isArray(window.PKH_CASES) ? window.PKH_CASES.filter(function (c) { return c && String(c.h || '').indexOf('#bid=') === 0; }).length : -1
+            casesH: Array.isArray(window.PKH_CASES) ? window.PKH_CASES.filter(function (c) { return c && String(c.h || '').indexOf('#bid=') === 0; }).length : -1,
+            casesPre: Array.isArray(window.PKH_CASES) ? window.PKH_CASES.filter(function (c) { return c && String(c.h || '').indexOf('#pre=') === 0; }).length : -1
         })""")
         info.update(dom)
         info["txtlen"] = len(re.sub(r"\s+", " ", info["body"]).strip())
@@ -17665,7 +17818,7 @@ def home_links(ctx):
             out.append(("3페이지 연결", "app.js 에 home_v2_staging 경로가 남아 있음"))
         if "'index.html' + (c && c.h" not in js:
             out.append(("3페이지 연결", "app.js 의 threePageHref 가 같은 폴더 index.html 을 열지 않음"))
-        if "'owner-sample.html'" not in js:
+        if "'owner-sample.html" not in js:
             out.append(("3페이지 연결", "app.js 의 ownerPageHref 가 owner-sample.html 을 열지 않음"))
     return out
 
@@ -17712,14 +17865,17 @@ def home_overflow(ctx):
 
 
 def home_data86(ctx):
+    """2026-12-25 — 낙찰 86건(#bid= 86) + 낙찰 전 5건(#pre= 5) = 91건."""
     i = ctx["info"]
     if not i["assets"]:
         return []
     out = []
-    if i["cases"] != 86:
-        out.append(("실데이터", "2026-12-23 낙찰 건수가 86건이 아님 (%s건)" % i["cases"]))
+    if i["cases"] != 91:
+        out.append(("실데이터", "낙찰 86건 + 낙찰 전 5건 = 91건이 아님 (%s건)" % i["cases"]))
     if i["casesH"] != 86:
         out.append(("3페이지 해시", "#bid= 해시가 붙은 건수가 86건이 아님 (%s건)" % i["casesH"]))
+    if i.get("casesPre") != 5:
+        out.append(("낙찰 전 연결", "#pre= 해시가 붙은 건수가 5건이 아님 (%s건)" % i.get("casesPre")))
     return out
 
 
@@ -17753,8 +17909,8 @@ def home_search(ctx):
 
 
 def home_result3p(ctx):
-    """2026-12-25 사장님 지시(샘플 결제 시드 제거 + 분기 팝업 두 단추 깜빡임) 반영.
-    로그인 직후 «샘플 보기» 3건은 모두 결제 전(«장바구니»·«결제하기» 3/3 · «분석 보기» 0건 · pkh_paid·pkh_saved 빈 목록) →
+    """2026-12-25 사장님 지시(샘플 결제 시드 제거 + 분기 팝업 두 단추 깜빡임) 반영. 2026-12-25 낙찰 전 5건 추가 — 샘플 8건.
+    로그인 직후 «샘플 보기» 8건은 모두 결제 전(«장바구니»·«결제하기» 8/8 · «분석 보기» 0건 · pkh_paid·pkh_saved 빈 목록) →
     «결제하기» → 32번 분기 팝업(#purposeModal.on) → «닫기» → 다시 열고 «입찰자·낙찰자» → checkout.html?k=… →
     테스트 결제 → checkout-complete.html → «바로 권리분석 3페이지 보기» → index.html#bid=… 도착 →
     검색 결과로 돌아오면 결제한 1건만 «분석 보기» 로 바뀜.
@@ -17783,12 +17939,12 @@ def home_result3p(ctx):
             paid: (function () { try { return JSON.parse(localStorage.getItem('pkh_paid') || 'null'); } catch (e) { return 'err'; } })(),
             saved: (function () { try { return JSON.parse(localStorage.getItem('pkh_saved') || 'null'); } catch (e) { return 'err'; } })()
         })""")
-        if st["rows"] != 3:
-            out.append(("샘플 3건", "«샘플 보기» 결과가 3건이 아님 (%d건)" % st["rows"]))
+        if st["rows"] != 8:
+            out.append(("샘플 8건", "«샘플 보기» 결과가 8건이 아님 (%d건)" % st["rows"]))
         if st["open"] != 0:
             out.append(("결제 전", "로그인 직후 «분석 보기» 단추가 %d개 — 샘플이 이미 결제된 것으로 보임" % st["open"]))
-        if st["pay"] != 3 or st["cart"] != 3:
-            out.append(("결제하기", "«결제하기» %d개 · «장바구니» %d개 — 3건 모두 결제 전 단추여야 함" % (st["pay"], st["cart"])))
+        if st["pay"] != 8 or st["cart"] != 8:
+            out.append(("결제하기", "«결제하기» %d개 · «장바구니» %d개 — 8건 모두 결제 전 단추여야 함" % (st["pay"], st["cart"])))
         if st["paid"]:
             out.append(("결제 시드", "로그인 직후 pkh_paid 가 빈 목록이 아님: %s" % (st["paid"],)))
         if st["saved"]:
@@ -17831,7 +17987,7 @@ def home_result3p(ctx):
             open: document.querySelectorAll('[data-open]').length,
             pay: document.querySelectorAll('[data-pay]').length
         })""")
-        if st2["open"] != 1 or st2["pay"] != 2:
+        if st2["open"] != 1 or st2["pay"] != 7:
             out.append(("결제 후", "결제한 1건만 «분석 보기»여야 하는데 분석 보기 %d개 · 결제하기 %d개" % (st2["open"], st2["pay"])))
     except Exception as e:
         out.append(("결제·분기 흐름", "흐름을 확인하지 못함: %s" % str(e)[:120]))
@@ -17843,11 +17999,11 @@ def home_result3p(ctx):
     return out
 
 
-def home_purposeBlink(ctx):
-    """2026-12-25 사장님 지시 — 분기 팝업 두 단추 깜빡임.
-    home.css 에 @keyframes purposeBlink · #purposeModal .ops .btn 두 단추(«입찰자·낙찰자»·«소유자·채무자»)
-    animationName == purposeBlink (1.6초 주기 · 무한) · prefers-reduced-motion: reduce 에선 animationName == none ·
-    «소유자·채무자» 단추는 새 탭으로 owner-sample.html 을 연다."""
+def home_purposeChoice(ctx):
+    """2026-12-26(시트1 326·327행) 분기 팝업 두 단추 · «소유자·채무자» 길.
+    326 — 두 단추가 깜빡이지 않는다: home.css 에 purposeBlink/@keyframes 0 · 브라우저에서 animationName == none · 0.4초 뒤에도 opacity 1 그대로.
+    327 — «소유자·채무자입니다» 는 지하철 노선도로 바로 가지 않고 사건번호·고유번호 입력 화면(owner-sample.html?entry=1)으로 간다:
+          href == owner-sample.html?entry=1 · 새 탭에서 #screen-entry 보임 · #screen-case 숨김 · urlopen 클래스 없음 · #q-case·#q-code 입력칸 있음."""
     i = ctx["info"]
     if i["name"] != "search-result.html":
         return []
@@ -17858,11 +18014,11 @@ def home_purposeBlink(ctx):
     try:
         css = open(css_path, encoding="utf-8").read()
     except Exception as e:
-        return [("깜빡임", "home.css 를 읽지 못함: %s" % str(e)[:80])]
-    if "@keyframes purposeBlink" not in css:
-        out.append(("깜빡임", "home.css 에 @keyframes purposeBlink 가 없음"))
-    if re.search(r"prefers-reduced-motion\s*:\s*reduce", css) is None:
-        out.append(("깜빡임", "home.css 에 prefers-reduced-motion: reduce 꺼짐 규칙이 없음"))
+        return [("분기 팝업", "home.css 를 읽지 못함: %s" % str(e)[:80])]
+    if "@keyframes purposeBlink" in css or re.search(r"#purposeModal\s+\.ops\s+\.btn\s*\{[^}]*animation", css):
+        out.append(("깜빡임", "home.css 에 분기 팝업 깜빡임 규칙(purposeBlink/animation)이 남아 있습니다"))
+    if "@keyframes" in css:
+        out.append(("깜빡임", "home.css 에 @keyframes 가 남아 있습니다"))
     pg = _get_page(ctx["path"])
     base = "file://" + os.path.abspath(ctx["path"])
     try:
@@ -17877,54 +18033,181 @@ def home_purposeBlink(ctx):
         pg.click("[data-pay]")
         pg.wait_for_timeout(150)
         if not pg.evaluate("document.getElementById('purposeModal').classList.contains('on')"):
-            out.append(("분기 팝업", "분기 팝업이 열리지 않아 깜빡임을 재지 못함"))
+            out.append(("분기 팝업", "분기 팝업이 열리지 않아 단추를 재지 못함"))
         else:
-            anim = pg.evaluate("""() => {
+            a1 = pg.evaluate("""() => {
                 var q = function (sel) { var el = document.querySelector(sel); if (!el) return null;
-                    var s = getComputedStyle(el); return {name: s.animationName, dur: s.animationDuration, iter: s.animationIterationCount}; };
+                    var s = getComputedStyle(el); return {name: s.animationName, dur: s.animationDuration, op: s.opacity}; };
                 var o = document.querySelector('#purposeModal [data-ownerpage]');
                 return {bid: q('#purposeModal [data-go-bid]'), owner: q('#purposeModal [data-ownerpage]'),
-                        ownerHref: o ? o.getAttribute('href') : null};
+                        ownerHref: o ? o.getAttribute('href') : null, ownerTarget: o ? o.getAttribute('target') : null};
+            }""")
+            pg.wait_for_timeout(420)
+            a2 = pg.evaluate("""() => {
+                var g = function (sel) { var el = document.querySelector(sel); return el ? getComputedStyle(el).opacity : null; };
+                return {bid: g('#purposeModal [data-go-bid]'), owner: g('#purposeModal [data-ownerpage]')};
             }""")
             for tag, key in (("입찰자·낙찰자", "bid"), ("소유자·채무자", "owner")):
-                a = anim.get(key)
-                if not a or not a["name"] or a["name"] == "none":
-                    out.append((tag, "분기 팝업 단추에 깜빡임(animationName)이 없음"))
-                elif a["name"] != "purposeBlink":
-                    out.append((tag, "깜빡임 이름이 purposeBlink 가 아님: %s" % a["name"]))
-                elif a["dur"] in ("0s", None) or a["iter"] != "infinite":
-                    out.append((tag, "깜빡임 주기가 이상함 (duration %s · %s)" % (a["dur"], a["iter"])))
-            if anim.get("ownerHref") != "owner-sample.html":
-                out.append(("소유자 연결", "«소유자·채무자» 단추 href 가 owner-sample.html 이 아님: %s" % anim.get("ownerHref")))
-            # «소유자·채무자» → 새 탭 owner-sample.html
+                a = a1.get(key)
+                if not a or a["name"] != "none":
+                    out.append((tag, "분기 팝업 단추에 깜빡임이 남아 있음(animationName %s)" % (a or {}).get("name")))
+                if a and (a.get("op") != "1" or a2.get(key) != "1"):
+                    out.append((tag, "분기 팝업 단추가 가만히 있지 않음(opacity %s → %s)" % (a.get("op"), a2.get(key))))
+            if a1.get("ownerHref") != "owner-sample.html?entry=1":
+                out.append(("소유자 연결", "«소유자·채무자» 단추 href 가 owner-sample.html?entry=1 이 아님: %s" % a1.get("ownerHref")))
             try:
                 with pg.expect_popup(timeout=15000) as pi:
                     pg.click("#purposeModal [data-ownerpage]")
                 pop = pi.value
-                try:
-                    pop.wait_for_url("**/owner-sample.html*", timeout=20000)
-                except Exception:
-                    pass
-                u = pop.url
+                pop.wait_for_load_state("load", timeout=20000)
+                pop.wait_for_timeout(300)
+                st = pop.evaluate(r"""() => {
+                    var e = document.getElementById('screen-entry'), c = document.getElementById('screen-case');
+                    return {url: location.href, cls: document.documentElement.className,
+                            entryHidden: e ? e.hidden : null, caseHidden: c ? c.hidden : null,
+                            hasCase: !!document.getElementById('q-case'), hasCode: !!document.getElementById('q-code'),
+                            entryTxt: e ? String(e.innerText || '').replace(/\s+/g, ' ').slice(0, 120) : ''};
+                }""")
                 try: pop.close()
                 except Exception: pass
-                if "/owner-sample.html" not in u:
-                    out.append(("소유자 연결", "«소유자·채무자»가 owner-sample.html 을 열지 않음: %s" % u[-80:]))
+                if "/owner-sample.html" not in st.get("url", ""):
+                    out.append(("소유자 연결", "«소유자·채무자»가 owner-sample.html 을 열지 않음: %s" % st.get("url", "")[-80:]))
+                if st.get("entryHidden") is not False or st.get("caseHidden") is not True:
+                    out.append(("소유자 입력 화면", "«소유자·채무자»가 사건번호·고유번호 입력 화면(#screen-entry)이 아니라 다른 화면을 열었습니다(entry hidden=%s · case hidden=%s)" % (st.get("entryHidden"), st.get("caseHidden"))))
+                if "urlopen" in (st.get("cls") or ""):
+                    out.append(("소유자 입력 화면", "«소유자·채무자» 화면이 urlopen(사건 자동 열림) 상태로 열렸습니다"))
+                if not (st.get("hasCase") and st.get("hasCode")):
+                    out.append(("소유자 입력 화면", "사건번호·고유번호 입력칸(#q-case·#q-code)이 없습니다"))
+                if "사건번호" not in (st.get("entryTxt") or "") or "고유번호" not in (st.get("entryTxt") or ""):
+                    out.append(("소유자 입력 화면", "입력 화면 안내에 사건번호·고유번호가 보이지 않습니다: %s" % st.get("entryTxt")))
             except Exception as e:
                 out.append(("소유자 연결", "«소유자·채무자» 새 탭을 확인하지 못함: %s" % str(e)[:100]))
-            # 움직임 줄이기 설정에선 꺼짐
-            pg.emulate_media(reduced_motion="reduce")
-            pg.wait_for_timeout(80)
-            off = pg.evaluate("""() => ({bid: getComputedStyle(document.querySelector('#purposeModal [data-go-bid]')).animationName,
-                                          owner: getComputedStyle(document.querySelector('#purposeModal [data-ownerpage]')).animationName})""")
-            if off["bid"] != "none" or off["owner"] != "none":
-                out.append(("움직임 줄이기", "prefers-reduced-motion: reduce 에서도 깜빡임이 꺼지지 않음 (%s / %s)" % (off["bid"], off["owner"])))
-            pg.emulate_media(reduced_motion="no-preference")
+            try:
+                pg.keyboard.press("Escape")
+            except Exception:
+                pass
     except Exception as e:
-        out.append(("깜빡임", "확인하지 못함: %s" % str(e)[:120]))
+        out.append(("분기 팝업", "확인하지 못함: %s" % str(e)[:120]))
     finally:
         try:
-            pg.emulate_media(reduced_motion="no-preference")
+            pg.goto(base, wait_until="load")
+        except Exception:
+            pass
+    return out
+
+
+def home_topbarRight(ctx):
+    """2026-12-26(시트1 328행) 로그인 뒤 상단 바 «홍길동 님 | 마이페이지 | 로그아웃»이 왼쪽 끝이 아니라 오른쪽 끝에 붙는다
+    (.topbar justify-content flex-end · .toplinks 오른쪽 끝 == 화면너비-26 ±6 · 왼쪽 절반보다 오른쪽)."""
+    i = ctx["info"]
+    if i["name"] != "home.html":
+        return []
+    if not i["assets"]:
+        return []
+    out = []
+    pg = _get_page(ctx["path"])
+    base = "file://" + os.path.abspath(ctx["path"])
+    try:
+        pg.goto(base, wait_until="load")
+        pg.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(150)
+        pg.evaluate("window.PKH && window.PKH.login && window.PKH.login('b2c')")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(250)
+        r = pg.evaluate(r"""() => {
+            var t = document.querySelector('.toplinks'), tb = document.querySelector('.topbar');
+            if (!t || !tb) return null;
+            var b = t.getBoundingClientRect();
+            return {txt: String(t.innerText || '').replace(/\s+/g, ' ').trim(), left: b.left, right: b.right,
+                    vw: window.innerWidth, jc: getComputedStyle(tb).justifyContent};
+        }""")
+        if not r:
+            out.append(("위 막대", "홈 첫 화면에 상단 바(.toplinks)가 없습니다"))
+        else:
+            if "홍길동" not in r["txt"] or "마이페이지" not in r["txt"] or "로그아웃" not in r["txt"]:
+                out.append(("위 막대", "로그인 상단 바 글씨가 «홍길동 님 | 마이페이지 | 로그아웃»이 아닙니다: «%s»" % r["txt"][:60]))
+            if not (r["left"] > r["vw"] * 0.5) or abs(r["right"] - (r["vw"] - 26)) > 6:
+                out.append(("오른쪽 끝", "로그인 상단 바가 오른쪽 끝이 아닙니다(왼쪽 %.0f · 오른쪽 %.0f · 화면 %d · justify %s)" % (r["left"], r["right"], r["vw"], r["jc"])))
+    except Exception as e:
+        out.append(("위 막대", "확인하지 못함: %s" % str(e)[:120]))
+    finally:
+        try:
+            pg.goto(base, wait_until="load")
+        except Exception:
+            pass
+    return out
+
+
+def home_signupReturn(ctx):
+    """2026-12-26(시트1 409행) — 비회원이 검색 결과에서 «결제하기» → 로그인 → 회원가입 → 약관 동의 → 가입 완료 뒤
+    «사건번호 검색하기»(#goAfterSignup)가 홈이 아니라 원래 검색 결과 화면으로 돌아간다(직전 목적지 sessionStorage pkh_next).
+    저장값이 없으면 home.html."""
+    i = ctx["info"]
+    if i["name"] != "search-result.html":
+        return []
+    if not i["assets"]:
+        return []
+    out = []
+    pg = _get_page(ctx["path"])
+    base = "file://" + os.path.abspath(ctx["path"])
+    q = "수원지방법원 2025타경58652"
+    try:
+        pg.goto(base + "?q=" + q, wait_until="load")
+        pg.evaluate("() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(250)
+        if pg.evaluate("document.querySelectorAll('.res-row').length") != 1:
+            return [("검색 결과", "비회원 검색 결과가 1건이 아님")]
+        with pg.expect_navigation(timeout=15000):
+            pg.click("[data-pay]")
+        if "login.html?next=" not in pg.url:
+            out.append(("로그인 이동", "비회원 «결제하기»가 login.html?next=… 로 가지 않음: %s" % pg.url[-80:]))
+        nx = pg.evaluate("() => { try { return sessionStorage.getItem('pkh_next') || ''; } catch (e) { return ''; } }")
+        if "search-result.html?q=" not in nx:
+            out.append(("목적지 저장", "직전 목적지가 sessionStorage(pkh_next)에 저장되지 않았습니다: «%s»" % nx))
+        href = pg.evaluate("() => { var a = Array.from(document.querySelectorAll('a')).find(function (x) { return (x.getAttribute('href') || '').indexOf('signup.html') === 0; }); return a ? a.getAttribute('href') : ''; }")
+        if "signup.html?next=" not in href:
+            out.append(("회원가입 링크", "로그인 화면의 «회원가입» 링크가 next 를 이어 나르지 않음: %s" % href))
+        with pg.expect_navigation(timeout=15000):
+            pg.click("a[href^='signup.html']")
+        if "signup.html?next=" not in pg.url:
+            out.append(("회원가입", "회원가입 화면으로 이동하지 못함: %s" % pg.url[-80:]))
+        with pg.expect_navigation(timeout=15000):
+            pg.click("#signupForm button[type=submit]")
+        if "terms-agree.html?next=" not in pg.url:
+            out.append(("약관 동의", "약관 동의 화면으로 next 가 이어지지 않음: %s" % pg.url[-80:]))
+        with pg.expect_navigation(timeout=15000):
+            pg.click("#termsForm button[type=submit]")
+        if "signup-complete.html" not in pg.url:
+            out.append(("가입 완료", "가입 완료 화면이 아님: %s" % pg.url[-80:]))
+        pg.wait_for_timeout(200)
+        go = pg.evaluate("() => { var a = document.getElementById('goAfterSignup'); return a ? a.getAttribute('href') : null; }")
+        if go is None:
+            out.append(("가입 완료", "«사건번호 검색하기» 단추(#goAfterSignup)가 없습니다"))
+        elif "search-result.html?q=" not in go:
+            out.append(("가입 완료", "«사건번호 검색하기»가 원래 검색 결과가 아니라 «%s» 로 갑니다" % go))
+        else:
+            with pg.expect_navigation(timeout=15000):
+                pg.click("#goAfterSignup")
+            if "search-result.html?q=" not in pg.url:
+                out.append(("돌아가기", "«사건번호 검색하기»가 검색 결과로 돌아가지 못함: %s" % pg.url[-80:]))
+            elif pg.evaluate("document.querySelectorAll('.res-row').length") != 1:
+                out.append(("돌아가기", "돌아간 검색 결과 화면에 사건이 1건 보이지 않음"))
+            if pg.evaluate("(window.PKH && window.PKH.user && window.PKH.user()) ? 1 : 0") != 1:
+                out.append(("로그인 유지", "회원가입 뒤 로그인 상태가 아닙니다"))
+        pg.goto("file://" + os.path.abspath(os.path.join(os.path.dirname(ctx["path"]), "signup-complete.html")), wait_until="load")
+        pg.evaluate("() => { try { sessionStorage.clear(); } catch (e) {} }")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(200)
+        go2 = pg.evaluate("() => { var a = document.getElementById('goAfterSignup'); return a ? a.getAttribute('href') : null; }")
+        if go2 != "home.html":
+            out.append(("저장값 없음", "직전 목적지가 없을 때 «사건번호 검색하기»가 home.html 이 아님: %s" % go2))
+    except Exception as e:
+        out.append(("회원가입 복귀", "흐름을 확인하지 못함: %s" % str(e)[:120]))
+    finally:
+        try:
+            pg.evaluate("() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }")
             pg.goto(base, wait_until="load")
         except Exception:
             pass
@@ -17941,7 +18224,10 @@ FUNCS.update({
     "home_data86": (home_data86, True),
     "home_search": (home_search, True),
     "home_result3p": (home_result3p, True),
-    "home_purposeBlink": (home_purposeBlink, True),
+    "home_purposeChoice": (home_purposeChoice, True),
+    "home_topbarRight": (home_topbarRight, True),
+    "home_signupReturn": (home_signupReturn, True),
+    "search_3pClaim261226": (search_3pClaim261226, True),
 })
 
 

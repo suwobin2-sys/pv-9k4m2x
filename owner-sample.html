@@ -15,7 +15,7 @@
 <title>내 경매 사건 진행 현황 · 법률사무소 문곡</title>
 
 <style>html.urlopen #screen-entry,html.urlopen #screen-list{display:none !important;}</style>
-<script>(function(){try{var s=location.search||'';if(/[?&](case|d)=/.test(s)){document.documentElement.className+=' urlopen';}}catch(e){}})();</script>
+<script>(function(){try{var s=location.search||'';if(/[?&](case|d)=/.test(s)&&!/[?&]entry=1(&|$)/.test(s)){document.documentElement.className+=' urlopen';}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
@@ -5827,7 +5827,8 @@ function decodeURIText(s) { try { return decodeURIComponent(String(s).replace(/\
   });
 
   var q = fromParams();
-  
+  /* 2026-12-26(시트1 327행) — 홈페이지 «소유자·채무자입니다»에서 오면(entry=1) 늘 사건번호·고유번호 입력 화면을 먼저 보여 준다(사건 자동 열림 없음) */
+  if (q.entry === '1') { q.case = ''; q.d = ''; }
 
   if (!q.case && q.d) {
     var dRaw = String(q.d).trim(), dobj = null;

@@ -8911,7 +8911,7 @@ const CASES = [
     id:'2025타경649', court:'대전지방법원 천안지원', owner:'김상식',
     shareNote:'목록2·3 도로는 공유지분만 매각 (144분의 2 · 2288분의 6)',
     addr:'충청남도 천안시 서북구 성환읍 매주리 324-8 5층504호',
-    appraisal:227000000, minPrice:111230000, nextMinPrice:77861000,
+    appraisal:227000000, minPrice:111230000, claimAmt:130837648, nextMinPrice:77861000,
     bidDate:'2026-11-30', winDate:'2026-11-30', endDate:'2025-11-11', firstRight:'2021-08-06',
     signal:'yellow', signalTxt:'노랑 · 주의',
     oneLine:'2026.11.30 매각(낙찰 1억 4,110만 원 · 3명 응찰)된 사건으로, 504호와 대지권은 전부이지만 진입 도로 2필지는 공유지분만 매각됩니다.',
@@ -8927,13 +8927,13 @@ const CASES = [
       cond:'일괄매각 · 대지권 등기 완료(597분의 43.301) · 현장 명칭 경인빌 3동'
     }
   },
-  { id:"2025타경1197", court:"대구지방법원", owner:"김임순", addr:"대구 남구 대명동 480-16", survey:"전입세대열람결과 소유자(가족)만 전입된 상태임. 외국인체류확인서에 등록인 없음", appraisal:486255000, minPrice:166784000, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2025-10-21", endDate:"2026-01-05", firstRight:"2016-04-21", signal:"blue", signalTxt:"파랑 · 안전", oneLine:"전입세대열람 결과 소유자(가족)만 전입된 주택으로, 임차인이 없어 인수할 임차보증금이 없습니다.", sumAll:"조사된 임차인 없음 (0명 · 소유자 거주)", sumAssume:"예상 인수 임차보증금 0원", opinion:"현황조사서상 전입세대열람 결과 소유자(가족)만 전입된 상태이고 외국인체류확인서에도 등록인이 없어, 조사된 임차인이 없는 사건입니다.", tenants:[], checks:{ reg:"등기 원자료상 임차권 등기 없음 (근저당·강제경매 기재, 상세 순위는 등기부등본 확인 필요)", offReg:"현황조사서상 임차인·외국인 등록 없음 (소유자 가족 거주)", cond:"주택 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
-  { id:"2025타경8582", court:"대구지방법원", owner:"이정태", addr:"대구 수성구 범물동 887 범물두성타운 101동 11층 1105호", appraisal:155000000, minPrice:8934000, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2025-07-09", endDate:"2025-09-22", firstRight:"2025-07-09", signal:"red", signalTxt:"빨강 · 위험", oneLine:"최선순위설정일(2025.07.09) 이전에 전입한 임차인 1명(김상향)의 보증금 1억 6,000만 원이 인수 위험으로 보입니다.", sumAll:"총 1명 · 총 임차보증금 1억 6,000만 원 · 총 월세 0원", sumAssume:"예상 인수 임차보증금 약 1억 6,000만 원 (확인 필요)", opinion:"점유자(임차인) 현황 원자료 기준 임차인 1명(김상향)이 2019.08.26 전입해 대항력이 있는 것으로 기재되어 있고, 등기 임차권 보증금은 1억 6,000만 원입니다. 확정일자는 등기 2021.08.30과 2019.08.09가 함께 기재되어 있습니다.", tenants:[{ name:"김상향", room:"전부", gwon:"주거임차인", src:"등기/현황", judge:"대항력 있음", dep:"160000000", rent:"", move:"2019-08-26", fix:"2021-08-30", fix2:"2019-08-09", fixSrc:"등기" }], checks:{ reg:"등기 원자료상 임차권(김상향 1억 6,000만 원) 있음 · 그 밖 권리는 등기부등본 확인 필요", offReg:"체납관리비 1,200,000원(11개월) — 낙찰자 부담 여부 확인 필요", cond:"아파트 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
-  { id:"2026타경100298", court:"대구지방법원", owner:"박해균", addr:"경북 영천시 고경면 단포리 407-91 아름드리 101동 2층 204호", appraisal:120000000, minPrice:58800000, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2026-02-03", endDate:"2026-04-21", firstRight:"2014-09-05", signal:"yellow", signalTxt:"노랑 · 주의", oneLine:"대항력 없는 임차인 2명(보증금 3,000만 원 1명 · 보증금 공란 1명)이 있는 연립주택입니다.", sumAll:"총 2명 · 총 임차보증금 3,000만 원 (1명 미상) · 총 월세 40만 원", sumAssume:"예상 인수 임차보증금 0원", opinion:"점유자(임차인) 현황 원자료 기준 임차인 2명(김종만 · 김숙혜)이 최선순위설정일(2014.09.05) 이후 전입해 대항력이 없는 것으로 기재되어 있습니다. 김숙혜의 보증금·월세는 원자료가 공란입니다.", tenants:[{ name:"김종만", room:"101동204호", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"30000000", rent:"400000", move:"2023-08-21", fix:"2023-08-21", div:"2026-03-03" }, { name:"김숙혜", gwon:"주거임차인", judge:"대항력 없음", dep:"", rent:"", move:"2018-05-03" }], checks:{ reg:"등기 원자료상 임차권 등기 없음 (근저당·가압류 기재, 상세 순위는 등기부등본 확인 필요)", offReg:"현황조사서상 주거임차인 2명", cond:"연립(생활주택) · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
-  { id:"2025타경5339", court:"서울북부지방법원", owner:"도휘(주)", addr:"서울 도봉구 쌍문동 507-1 에드가쌍문 7층 714호", appraisal:225000000, minPrice:144000000, bidDate:"2026-12-01", winDate:"2026-12-01", startDate:"2025-11-04", endDate:"2026-07-21", firstRight:"2022-08-12", signal:"red", signalTxt:"빨강 · 위험", oneLine:"대항력 있는 임차인 2명(구서연 · 양수인 신한은행, 보증금 5,268만 원)과 후순위 임차인 1명이 있습니다.", sumAll:"총 3명 · 총 임차보증금 1억 636만 원 · 총 월세 116만 원", sumAssume:"예상 인수 임차보증금 약 5,268만 원 (확인 필요)", opinion:"점유자(임차인) 현황 원자료 기준 구서연(보증금 5,268만 원 · 월세 36만 원)이 최선순위설정일(2022.08.12) 이전에 전입해 대항력이 있고, 신한은행은 그 임차보증금 반환채권 양수인으로 기재되어 있습니다. 이종수는 최선순위설정일 이후 전입한 후순위 임차인입니다.", tenants:[{ name:"구서연", room:"전부(방1)", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 있음", dep:"52680000", rent:"360000", move:"2022-08-08", fix:"2022-07-06", fixSrc:"등기", div:"2026-04-16" }, { name:"신한은행", room:"전부(방1)", gwon:"주거임차인(양수인)", src:"현황/권리", judge:"대항력 있음", dep:"52680000", rent:"360000", move:"2022-08-08", fix:"2022-07-06", div:"2026-05-26" }, { name:"이종수", room:"714호", gwon:"주거임차인", src:"현황", judge:"대항력 없음", dep:"1000000", rent:"440000", move:"2026-02-10" }], checks:{ reg:"등기 원자료상 임차권(구서연 52,680,000원 · 월세 360,000원) 있음 · 신한은행 양수인", offReg:"현황조사서상 임차인 이종수 세대 등재 · 그 밖 권리는 등기부등본 확인 필요", cond:"아파트 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
-  { id:"2025타경13083", court:"서울남부지방법원", owner:"송재일", addr:"서울 금천구 독산동 967-5 엠에스 빌 6층 601호", appraisal:258000000, minPrice:165120000, bidDate:"2026-12-01", winDate:"2026-12-01", startDate:"2025-11-05", endDate:"2026-02-09", firstRight:"2023-11-15", signal:"red", signalTxt:"빨강 · 위험", oneLine:"대항력 있는 임차인 4명이 있으며, 그중 1명의 임차권 보증금은 2억 4,000만 원이고 3명은 보증금이 공란입니다.", sumAll:"총 4명 · 총 임차보증금 2억 4,000만 원 (3명 미상) · 총 월세 0원", sumAssume:"예상 인수 임차보증금 약 2억 4,000만 원 (3명 보증금 미상)", opinion:"점유자(임차인) 현황 원자료 기준 임차인 4명이 최선순위설정일(2023.11.15) 이전에 전입해 대항력이 있는 것으로 기재되어 있습니다. 중국인남미란의 등기 임차권 보증금은 2억 4,000만 원이고 나머지 3명의 보증금은 원자료가 공란입니다.", tenants:[{ name:"중국인남미란", room:"전부", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 있음", dep:"240000000", rent:"", move:"2020-11-23", fix:"2020-10-22", fixSrc:"등기", div:"2025-10-31", divSrc:"현황" }, { name:"JINSHENGEN", gwon:"주거임차인", src:"현황", judge:"대항력 있음", dep:"", rent:"", move:"2020-11-23" }, { name:"GUOZHENLIAN", gwon:"주거임차인", src:"현황", judge:"대항력 있음", dep:"", rent:"", move:"2022-04-22" }, { name:"NANXIJING", gwon:"주거임차인", src:"현황", judge:"대항력 있음", dep:"", rent:"", move:"2022-04-22" }], checks:{ reg:"등기 원자료상 임차권(남미란 2억 4,000만 원) 있음 · 소유권 송재일", offReg:"현황조사서(폐문부재) · 외국인체류확인서 3명 등재", cond:"다세대 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
-  { id:"2025타경12296", court:"서울북부지방법원", owner:"연투자개발", addr:"서울 도봉구 쌍문동 137-80 스테이연", appraisal:1661881800, minPrice:1063604000, bidDate:"2026-12-01", winDate:"2026-12-01", startDate:"2025-04-08", endDate:"2025-06-24", firstRight:"2022-09-30", signal:"yellow", signalTxt:"노랑 · 주의", oneLine:"대항력 없는 임차인 10명(보증금 합계 6억 1,000만 원 · 월세 합계 262만 원)이 있는 주택입니다.", sumAll:"총 10명 · 총 임차보증금 6억 1,000만 원 · 총 월세 262만 원", sumAssume:"예상 인수 임차보증금 0원", opinion:"점유자(임차인) 현황 원자료 기준 임차인 10명 모두 최선순위설정일(2022.09.30) 이후 전입해 대항력이 없는 것으로 기재되어 있습니다. 보증금 합계는 6억 1,000만 원, 월세 합계는 262만 원입니다.", tenants:[{ name:"이선민", room:"일부(2층방1)203호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"130000000", rent:"", move:"2023-02-24", fix:"2023-01-26", div:"2025-04-24" }, { name:"오희연", room:"일부(2층방1)202호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"130000000", rent:"", move:"2023-03-02", fix:"2023-01-30", div:"2025-04-24" }, { name:"배광훈", room:"일부(3층방1)303호전부", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 없음", dep:"130000000", rent:"", move:"2023-09-18", fix:"2023-07-27", fixSrc:"등기", div:"2025-04-24" }, { name:"장하은", room:"101호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"50000000", rent:"220000", move:"2023-07-18", fix:"2023-07-18", div:"2025-05-07" }, { name:"이두리", room:"일부(3층방1(1호수))302호", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"50000000", rent:"350000", move:"2023-11-30", fix:"2023-11-10", div:"2025-06-10" }, { name:"이은정", room:"3층중301호전부(25㎡)", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 없음", dep:"50000000", rent:"400000", move:"2024-10-02", fix:"2024-10-04", fixSrc:"등기", div:"2025-04-24" }, { name:"박근태", room:"201호", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"30000000", rent:"450000", move:"2024-01-23", fix:"2025-04-21", div:"2025-04-22" }, { name:"ULZIISAIKHANSOLONGO", room:"일부(1층방1)102호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"20000000", rent:"500000", move:"2023-07-11", fix:"2023-07-11", div:"2025-05-08" }, { name:"한제승", room:"일부(B1층방1)B01호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"10000000", rent:"350000", move:"2025-02-12", fix:"2025-02-12", div:"2025-05-01" }, { name:"김예슬", room:"B02호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"10000000", rent:"350000", move:"2025-03-11", fix:"2025-04-22", div:"2025-06-02" }], checks:{ reg:"등기 원자료상 임차권 2명(이은정 5,000만 원 · 배광훈 1억 3,000만 원) 있음", offReg:"현황조사서 전입세대 확인(이은정 외 7명) · 그 밖 권리는 등기부등본 확인 필요", cond:"주택 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
-  { id:"2024타경7054", court:"수원지방법원", owner:"최진선", addr:"경기 수원시 팔달구 고등동 36-22 1동", appraisal:1883484000, minPrice:922906000, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2024-06-24", endDate:"2024-09-05", firstRight:"2019-04-22", signal:"yellow", signalTxt:"노랑 · 주의", oneLine:"대항력 없는 임차인 16명(보증금 합계 23억 6,300만 원 · 월세 합계 86만 원)이 있는 다가구주택입니다.", sumAll:"총 16명 · 총 임차보증금 23억 6,300만 원 (1명 미상) · 총 월세 86만 원", sumAssume:"예상 인수 임차보증금 0원", opinion:"점유자(임차인) 현황 원자료 기준 임차인 16명 모두 최선순위설정일(2019.04.22) 이후 전입해 대항력이 없는 것으로 기재되어 있습니다. 주택도시보증공사가 다수 임차인의 보증금 반환채권 양수인으로 기재되어 있습니다.", tenants:[{ name:"손민지", room:"502호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"262500000", rent:"", move:"2020-09-14", fix:"2022-08-12", fix2:"2020-08-14", fixSrc:"등기" }, { name:"주택도시보증공사", room:"502호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"262500000", rent:"", move:"2020-09-14", fix:"2022-08-12", fix2:"2020-08-14", fixSrc:"목록", div:"2024-07-09" }, { name:"백해성", room:"303호", gwon:"주거임차인", src:"등기", judge:"대항력 없음", dep:"190000000", rent:"100000", move:"2022-05-17", fix:"2022-05-17", fixSrc:"등기" }, { name:"주택도시보증공사", room:"303호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"190000000", rent:"100000", move:"2022-05-17", fix:"2022-05-17", div:"2024-07-03" }, { name:"주택도시보증공사", room:"401호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"189000000", rent:"", move:"2020-04-03", fix:"2022-04-20", fix2:"2020-02-18", fixSrc:"목록", div:"2024-07-04" }, { name:"한가희", room:"401호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"189000000", rent:"", move:"2020-04-03", fix:"2022-04-20", fix2:"2020-02-18", fixSrc:"등기" }, { name:"김준호", room:"402호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"185500000", rent:"", move:"2020-04-02", fix:"2022-03-17", fix2:"2020-04-02", fixSrc:"등기" }, { name:"주택도시보증공사", room:"402호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"185500000", rent:"", move:"2020-04-02", fix:"2022-03-17", fix2:"2020-04-02", fixSrc:"목록", div:"2024-07-01" }, { name:"손민수", room:"301호", gwon:"주거임차인", src:"등기", judge:"대항력 없음", dep:"168000000", rent:"", move:"2020-04-07", fix:"2022-03-30", fix2:"2020-04-07", fixSrc:"등기" }, { name:"주택도시보증공사", room:"301호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"168000000", rent:"", move:"2020-04-07", fix:"2022-03-30", fix2:"2020-04-07", fixSrc:"목록", div:"2024-07-23" }, { name:"유제선", room:"501호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"100000000", rent:"", move:"2022-07-18", fix:"2022-06-20", fixSrc:"등기" }, { name:"주택도시보증공사", room:"501호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"100000000", rent:"", move:"2022-07-18", fix:"2022-06-20", div:"2024-07-10" }, { name:"정준호", room:"302호", gwon:"주거임차인", src:"등기", judge:"대항력 없음", dep:"84000000", rent:"", move:"2020-04-06", fix:"2022-04-08", fix2:"2020-04-06", fixSrc:"등기" }, { name:"주택도시보증공사", room:"302호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"84000000", rent:"", move:"2020-04-06", fix:"2022-04-08", fix2:"2020-04-06", fixSrc:"목록", div:"2024-08-29" }, { name:"제갈경찬", room:"1층101호", gwon:"점포임차인", src:"현황/권리", judge:"대항력 없음", dep:"5000000", rent:"660000", move:"2023-12-20", work:"2023-12-20", div:"2024-08-23" }, { name:"임재혁", gwon:"주거임차인", judge:"대항력 없음", dep:"", rent:"", move:"2024-04-24" }], checks:{ reg:"등기 원자료상 임차권 다수 · 근저당·가압류 있음 (상세 순위는 등기부등본 확인 필요)", offReg:"다가구주택 임차인 16명 (주택도시보증공사 양수인 다수 포함)", cond:"다가구주택 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } }
+  { id:"2025타경1197", court:"대구지방법원", owner:"김임순", addr:"대구 남구 대명동 480-16", survey:"전입세대열람결과 소유자(가족)만 전입된 상태임. 외국인체류확인서에 등록인 없음", appraisal:486255000, minPrice:166784000, claimAmt:107671232, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2025-10-21", endDate:"2026-01-05", firstRight:"2016-04-21", signal:"blue", signalTxt:"파랑 · 안전", oneLine:"전입세대열람 결과 소유자(가족)만 전입된 주택으로, 임차인이 없어 인수할 임차보증금이 없습니다.", sumAll:"조사된 임차인 없음 (0명 · 소유자 거주)", sumAssume:"예상 인수 임차보증금 0원", opinion:"현황조사서상 전입세대열람 결과 소유자(가족)만 전입된 상태이고 외국인체류확인서에도 등록인이 없어, 조사된 임차인이 없는 사건입니다.", tenants:[], checks:{ reg:"등기 원자료상 임차권 등기 없음 (근저당·강제경매 기재, 상세 순위는 등기부등본 확인 필요)", offReg:"현황조사서상 임차인·외국인 등록 없음 (소유자 가족 거주)", cond:"주택 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2025타경8582", court:"대구지방법원", owner:"이정태", addr:"대구 수성구 범물동 887 범물두성타운 101동 11층 1105호", appraisal:155000000, minPrice:8934000, claimAmt:162592943, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2025-07-09", endDate:"2025-09-22", firstRight:"2025-07-09", signal:"red", signalTxt:"빨강 · 위험", oneLine:"최선순위설정일(2025.07.09) 이전에 전입한 임차인 1명(김상향)의 보증금 1억 6,000만 원이 인수 위험으로 보입니다.", sumAll:"총 1명 · 총 임차보증금 1억 6,000만 원 · 총 월세 0원", sumAssume:"예상 인수 임차보증금 약 1억 6,000만 원 (확인 필요)", opinion:"점유자(임차인) 현황 원자료 기준 임차인 1명(김상향)이 2019.08.26 전입해 대항력이 있는 것으로 기재되어 있고, 등기 임차권 보증금은 1억 6,000만 원입니다. 확정일자는 등기 2021.08.30과 2019.08.09가 함께 기재되어 있습니다.", tenants:[{ name:"김상향", room:"전부", gwon:"주거임차인", src:"등기/현황", judge:"대항력 있음", dep:"160000000", rent:"", move:"2019-08-26", fix:"2021-08-30", fix2:"2019-08-09", fixSrc:"등기" }], checks:{ reg:"등기 원자료상 임차권(김상향 1억 6,000만 원) 있음 · 그 밖 권리는 등기부등본 확인 필요", offReg:"체납관리비 1,200,000원(11개월) — 낙찰자 부담 여부 확인 필요", cond:"아파트 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2026타경100298", court:"대구지방법원", owner:"박해균", addr:"경북 영천시 고경면 단포리 407-91 아름드리 101동 2층 204호", appraisal:120000000, minPrice:58800000, claimAmt:83259274, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2026-02-03", endDate:"2026-04-21", firstRight:"2014-09-05", signal:"yellow", signalTxt:"노랑 · 주의", oneLine:"대항력 없는 임차인 2명(보증금 3,000만 원 1명 · 보증금 공란 1명)이 있는 연립주택입니다.", sumAll:"총 2명 · 총 임차보증금 3,000만 원 (1명 미상) · 총 월세 40만 원", sumAssume:"예상 인수 임차보증금 0원", opinion:"점유자(임차인) 현황 원자료 기준 임차인 2명(김종만 · 김숙혜)이 최선순위설정일(2014.09.05) 이후 전입해 대항력이 없는 것으로 기재되어 있습니다. 김숙혜의 보증금·월세는 원자료가 공란입니다.", tenants:[{ name:"김종만", room:"101동204호", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"30000000", rent:"400000", move:"2023-08-21", fix:"2023-08-21", div:"2026-03-03" }, { name:"김숙혜", gwon:"주거임차인", judge:"대항력 없음", dep:"", rent:"", move:"2018-05-03" }], checks:{ reg:"등기 원자료상 임차권 등기 없음 (근저당·가압류 기재, 상세 순위는 등기부등본 확인 필요)", offReg:"현황조사서상 주거임차인 2명", cond:"연립(생활주택) · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2025타경5339", court:"서울북부지방법원", owner:"도휘(주)", addr:"서울 도봉구 쌍문동 507-1 에드가쌍문 7층 714호", appraisal:225000000, minPrice:144000000, claimAmt:163308102, bidDate:"2026-12-01", winDate:"2026-12-01", startDate:"2025-11-04", endDate:"2026-07-21", firstRight:"2022-08-12", signal:"red", signalTxt:"빨강 · 위험", oneLine:"대항력 있는 임차인 2명(구서연 · 양수인 신한은행, 보증금 5,268만 원)과 후순위 임차인 1명이 있습니다.", sumAll:"총 3명 · 총 임차보증금 1억 636만 원 · 총 월세 116만 원", sumAssume:"예상 인수 임차보증금 약 5,268만 원 (확인 필요)", opinion:"점유자(임차인) 현황 원자료 기준 구서연(보증금 5,268만 원 · 월세 36만 원)이 최선순위설정일(2022.08.12) 이전에 전입해 대항력이 있고, 신한은행은 그 임차보증금 반환채권 양수인으로 기재되어 있습니다. 이종수는 최선순위설정일 이후 전입한 후순위 임차인입니다.", tenants:[{ name:"구서연", room:"전부(방1)", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 있음", dep:"52680000", rent:"360000", move:"2022-08-08", fix:"2022-07-06", fixSrc:"등기", div:"2026-04-16" }, { name:"신한은행", room:"전부(방1)", gwon:"주거임차인(양수인)", src:"현황/권리", judge:"대항력 있음", dep:"52680000", rent:"360000", move:"2022-08-08", fix:"2022-07-06", div:"2026-05-26" }, { name:"이종수", room:"714호", gwon:"주거임차인", src:"현황", judge:"대항력 없음", dep:"1000000", rent:"440000", move:"2026-02-10" }], checks:{ reg:"등기 원자료상 임차권(구서연 52,680,000원 · 월세 360,000원) 있음 · 신한은행 양수인", offReg:"현황조사서상 임차인 이종수 세대 등재 · 그 밖 권리는 등기부등본 확인 필요", cond:"아파트 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2025타경13083", court:"서울남부지방법원", owner:"송재일", addr:"서울 금천구 독산동 967-5 엠에스 빌 6층 601호", appraisal:258000000, minPrice:165120000, claimAmt:240000000, bidDate:"2026-12-01", winDate:"2026-12-01", startDate:"2025-11-05", endDate:"2026-02-09", firstRight:"2023-11-15", signal:"red", signalTxt:"빨강 · 위험", oneLine:"대항력 있는 임차인 4명이 있으며, 그중 1명의 임차권 보증금은 2억 4,000만 원이고 3명은 보증금이 공란입니다.", sumAll:"총 4명 · 총 임차보증금 2억 4,000만 원 (3명 미상) · 총 월세 0원", sumAssume:"예상 인수 임차보증금 약 2억 4,000만 원 (3명 보증금 미상)", opinion:"점유자(임차인) 현황 원자료 기준 임차인 4명이 최선순위설정일(2023.11.15) 이전에 전입해 대항력이 있는 것으로 기재되어 있습니다. 중국인남미란의 등기 임차권 보증금은 2억 4,000만 원이고 나머지 3명의 보증금은 원자료가 공란입니다.", tenants:[{ name:"중국인남미란", room:"전부", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 있음", dep:"240000000", rent:"", move:"2020-11-23", fix:"2020-10-22", fixSrc:"등기", div:"2025-10-31", divSrc:"현황" }, { name:"JINSHENGEN", gwon:"주거임차인", src:"현황", judge:"대항력 있음", dep:"", rent:"", move:"2020-11-23" }, { name:"GUOZHENLIAN", gwon:"주거임차인", src:"현황", judge:"대항력 있음", dep:"", rent:"", move:"2022-04-22" }, { name:"NANXIJING", gwon:"주거임차인", src:"현황", judge:"대항력 있음", dep:"", rent:"", move:"2022-04-22" }], checks:{ reg:"등기 원자료상 임차권(남미란 2억 4,000만 원) 있음 · 소유권 송재일", offReg:"현황조사서(폐문부재) · 외국인체류확인서 3명 등재", cond:"다세대 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2025타경12296", court:"서울북부지방법원", owner:"연투자개발", addr:"서울 도봉구 쌍문동 137-80 스테이연", appraisal:1661881800, minPrice:1063604000, claimAmt:1019379183, bidDate:"2026-12-01", winDate:"2026-12-01", startDate:"2025-04-08", endDate:"2025-06-24", firstRight:"2022-09-30", signal:"yellow", signalTxt:"노랑 · 주의", oneLine:"대항력 없는 임차인 10명(보증금 합계 6억 1,000만 원 · 월세 합계 262만 원)이 있는 주택입니다.", sumAll:"총 10명 · 총 임차보증금 6억 1,000만 원 · 총 월세 262만 원", sumAssume:"예상 인수 임차보증금 0원", opinion:"점유자(임차인) 현황 원자료 기준 임차인 10명 모두 최선순위설정일(2022.09.30) 이후 전입해 대항력이 없는 것으로 기재되어 있습니다. 보증금 합계는 6억 1,000만 원, 월세 합계는 262만 원입니다.", tenants:[{ name:"이선민", room:"일부(2층방1)203호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"130000000", rent:"", move:"2023-02-24", fix:"2023-01-26", div:"2025-04-24" }, { name:"오희연", room:"일부(2층방1)202호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"130000000", rent:"", move:"2023-03-02", fix:"2023-01-30", div:"2025-04-24" }, { name:"배광훈", room:"일부(3층방1)303호전부", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 없음", dep:"130000000", rent:"", move:"2023-09-18", fix:"2023-07-27", fixSrc:"등기", div:"2025-04-24" }, { name:"장하은", room:"101호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"50000000", rent:"220000", move:"2023-07-18", fix:"2023-07-18", div:"2025-05-07" }, { name:"이두리", room:"일부(3층방1(1호수))302호", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"50000000", rent:"350000", move:"2023-11-30", fix:"2023-11-10", div:"2025-06-10" }, { name:"이은정", room:"3층중301호전부(25㎡)", gwon:"주거임차인", src:"등기/현황/권리", judge:"대항력 없음", dep:"50000000", rent:"400000", move:"2024-10-02", fix:"2024-10-04", fixSrc:"등기", div:"2025-04-24" }, { name:"박근태", room:"201호", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"30000000", rent:"450000", move:"2024-01-23", fix:"2025-04-21", div:"2025-04-22" }, { name:"ULZIISAIKHANSOLONGO", room:"일부(1층방1)102호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"20000000", rent:"500000", move:"2023-07-11", fix:"2023-07-11", div:"2025-05-08" }, { name:"한제승", room:"일부(B1층방1)B01호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"10000000", rent:"350000", move:"2025-02-12", fix:"2025-02-12", div:"2025-05-01" }, { name:"김예슬", room:"B02호전부", gwon:"주거임차인", src:"현황/권리", judge:"대항력 없음", dep:"10000000", rent:"350000", move:"2025-03-11", fix:"2025-04-22", div:"2025-06-02" }], checks:{ reg:"등기 원자료상 임차권 2명(이은정 5,000만 원 · 배광훈 1억 3,000만 원) 있음", offReg:"현황조사서 전입세대 확인(이은정 외 7명) · 그 밖 권리는 등기부등본 확인 필요", cond:"주택 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } },
+  { id:"2024타경7054", court:"수원지방법원", owner:"최진선", addr:"경기 수원시 팔달구 고등동 36-22 1동", appraisal:1883484000, minPrice:922906000, claimAmt:816214816, bidDate:"2026-12-18", winDate:"2026-12-18", startDate:"2024-06-24", endDate:"2024-09-05", firstRight:"2019-04-22", signal:"yellow", signalTxt:"노랑 · 주의", oneLine:"대항력 없는 임차인 16명(보증금 합계 23억 6,300만 원 · 월세 합계 86만 원)이 있는 다가구주택입니다.", sumAll:"총 16명 · 총 임차보증금 23억 6,300만 원 (1명 미상) · 총 월세 86만 원", sumAssume:"예상 인수 임차보증금 0원", opinion:"점유자(임차인) 현황 원자료 기준 임차인 16명 모두 최선순위설정일(2019.04.22) 이후 전입해 대항력이 없는 것으로 기재되어 있습니다. 주택도시보증공사가 다수 임차인의 보증금 반환채권 양수인으로 기재되어 있습니다.", tenants:[{ name:"손민지", room:"502호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"262500000", rent:"", move:"2020-09-14", fix:"2022-08-12", fix2:"2020-08-14", fixSrc:"등기" }, { name:"주택도시보증공사", room:"502호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"262500000", rent:"", move:"2020-09-14", fix:"2022-08-12", fix2:"2020-08-14", fixSrc:"목록", div:"2024-07-09" }, { name:"백해성", room:"303호", gwon:"주거임차인", src:"등기", judge:"대항력 없음", dep:"190000000", rent:"100000", move:"2022-05-17", fix:"2022-05-17", fixSrc:"등기" }, { name:"주택도시보증공사", room:"303호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"190000000", rent:"100000", move:"2022-05-17", fix:"2022-05-17", div:"2024-07-03" }, { name:"주택도시보증공사", room:"401호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"189000000", rent:"", move:"2020-04-03", fix:"2022-04-20", fix2:"2020-02-18", fixSrc:"목록", div:"2024-07-04" }, { name:"한가희", room:"401호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"189000000", rent:"", move:"2020-04-03", fix:"2022-04-20", fix2:"2020-02-18", fixSrc:"등기" }, { name:"김준호", room:"402호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"185500000", rent:"", move:"2020-04-02", fix:"2022-03-17", fix2:"2020-04-02", fixSrc:"등기" }, { name:"주택도시보증공사", room:"402호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"185500000", rent:"", move:"2020-04-02", fix:"2022-03-17", fix2:"2020-04-02", fixSrc:"목록", div:"2024-07-01" }, { name:"손민수", room:"301호", gwon:"주거임차인", src:"등기", judge:"대항력 없음", dep:"168000000", rent:"", move:"2020-04-07", fix:"2022-03-30", fix2:"2020-04-07", fixSrc:"등기" }, { name:"주택도시보증공사", room:"301호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"168000000", rent:"", move:"2020-04-07", fix:"2022-03-30", fix2:"2020-04-07", fixSrc:"목록", div:"2024-07-23" }, { name:"유제선", room:"501호", gwon:"주거임차인", src:"등기/현황", judge:"대항력 없음", dep:"100000000", rent:"", move:"2022-07-18", fix:"2022-06-20", fixSrc:"등기" }, { name:"주택도시보증공사", room:"501호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"100000000", rent:"", move:"2022-07-18", fix:"2022-06-20", div:"2024-07-10" }, { name:"정준호", room:"302호", gwon:"주거임차인", src:"등기", judge:"대항력 없음", dep:"84000000", rent:"", move:"2020-04-06", fix:"2022-04-08", fix2:"2020-04-06", fixSrc:"등기" }, { name:"주택도시보증공사", room:"302호", gwon:"주거임차인(양수인)", src:"권리", judge:"대항력 없음", dep:"84000000", rent:"", move:"2020-04-06", fix:"2022-04-08", fix2:"2020-04-06", fixSrc:"목록", div:"2024-08-29" }, { name:"제갈경찬", room:"1층101호", gwon:"점포임차인", src:"현황/권리", judge:"대항력 없음", dep:"5000000", rent:"660000", move:"2023-12-20", work:"2023-12-20", div:"2024-08-23" }, { name:"임재혁", gwon:"주거임차인", judge:"대항력 없음", dep:"", rent:"", move:"2024-04-24" }], checks:{ reg:"등기 원자료상 임차권 다수 · 근저당·가압류 있음 (상세 순위는 등기부등본 확인 필요)", offReg:"다가구주택 임차인 16명 (주택도시보증공사 양수인 다수 포함)", cond:"다가구주택 · 상세 매각조건은 법원 매각물건명세서 확인 필요" } }
 ,
   {
       id: "2025타경514170",
@@ -8943,7 +8943,7 @@ const CASES = [
       kind: "아파트",
       usage: "아파트",
       appraisal: 492000000,
-      minPrice: 241080000,
+      minPrice: 241080000, claimAmt:519109621,
       bidDate: "2026-12-10",
       winDate: "2026-12-10",
       startDate: "2025-11-27",
@@ -8970,6 +8970,7 @@ const CASES = [
       usage: "아파트",
       appraisal: 153000000,
       minPrice: 107100000,
+      claimAmt: 1090102624,
       bidDate: "2026-12-07",
       winDate: "2026-12-07",
       startDate: "2025-10-13",
@@ -8998,7 +8999,7 @@ const CASES = [
       kind: "연립",
       usage: "연립",
       appraisal: 189000000,
-      minPrice: 64827000,
+      minPrice: 64827000, claimAmt:53925063,
       bidDate: "2026-12-11",
       winDate: "2026-12-11",
       startDate: "2025-10-01",
@@ -9024,7 +9025,7 @@ const CASES = [
       kind: "근린주택",
       usage: "근린주택",
       appraisal: 2331835100,
-      minPrice: 799819439,
+      minPrice: 799819439, claimAmt:1624021916,
       bidDate: "2026-12-08",
       winDate: "2026-12-08",
       startDate: "2025-04-18",
@@ -9050,7 +9051,7 @@ const CASES = [
       kind: "주택",
       usage: "주택",
       appraisal: 384863000,
-      minPrice: 188583000,
+      minPrice: 188583000, claimAmt:230615424,
       bidDate: "2026-12-01",
       winDate: "2026-12-01",
       startDate: "2025-09-09",
@@ -9076,7 +9077,7 @@ const CASES = [
       kind: "주택",
       usage: "주택",
       appraisal: 459141300,
-      minPrice: 157485000,
+      minPrice: 157485000, claimAmt:123572602,
       bidDate: "2026-11-25",
       winDate: "2026-11-25",
       startDate: "2025-06-09",
@@ -9103,7 +9104,7 @@ const CASES = [
       kind: "주택",
       usage: "주택",
       appraisal: 90300320,
-      minPrice: 32363000,
+      minPrice: 32363000, claimAmt:23604019,
       bidDate: "2026-11-30",
       winDate: "2026-11-30",
       startDate: "2025-10-16",
@@ -9135,7 +9136,7 @@ const CASES = [
       kind: "주택",
       usage: "주택",
       appraisal: 46169700,
-      minPrice: 22623000,
+      minPrice: 22623000, claimAmt:10759452,
       bidDate: "2026-11-30",
       winDate: "2026-11-30",
       startDate: "2025-08-19",
@@ -9171,7 +9172,7 @@ const CASES = [
       kind: "주택",
       usage: "주택",
       appraisal: 198281000,
-      minPrice: 68011000,
+      minPrice: 68011000, claimAmt:43814913,
       bidDate: "2026-12-15",
       winDate: "2026-12-15",
       startDate: "2025-09-04",
@@ -9205,6 +9206,7 @@ const CASES = [
       usage: "주택",
       appraisal: 332069900,
       minPrice: 113899000,
+      claimAmt: 243262561,
       bidDate: "2026-12-08",
       winDate: "2026-12-08",
       startDate: "2025-09-23",
@@ -9242,7 +9244,7 @@ const CASES = [
       kind: "다가구주택",
       usage: "다가구주택",
       appraisal: 1056328800,
-      minPrice: 362321000,
+      minPrice: 362321000, claimAmt:463197904,
       bidDate: "2026-11-24",
       winDate: "2026-11-24",
       startDate: "2025-06-17",
@@ -9282,7 +9284,7 @@ const CASES = [
       kind: "주택",
       usage: "주택",
       appraisal: 138988280,
-      minPrice: 33371000,
+      minPrice: 33371000, claimAmt:30541551,
       bidDate: "2026-12-11",
       winDate: "2026-12-11",
       startDate: "2025-09-30",
@@ -21723,7 +21725,7 @@ function removeBatchCase(uid, ev) {
       court: '대구지방법원 경주지원', acc: '1계',
       addr: '경북 경주시 성동동 340-1, 343-2 성동라이프2차 2층 203호',
       road: '경북 경주시 북성로 120', kind: '아파트',
-      owner: '손순철', appraisal: 195000000, minPrice: 114639004,
+      owner: '손순철', appraisal: 195000000, minPrice: 114639004, claimAmt: 98589057,
       bidDate: '2026-12-04', winDate: '미정', firstRight: '2016.07.29', rating: 'g',
       oneLine: '소유자가 직접 거주하는 아파트로, 임차인·미소멸 권리가 확인되지 않은 가장 단순한 물건입니다.',
       sumAll: '조사된 임차인 없음 (0명 · 소유자 점유)',
@@ -21739,7 +21741,7 @@ function removeBatchCase(uid, ev) {
       court: '고양지방법원', acc: '8계',
       addr: '경기 고양시 일산동구 백석동 1442-4 (다가구주택)',
       road: '경기 고양시 일산동구 호수로446번길 8-12', kind: '다가구주택',
-      owner: '김소희', appraisal: 1276489080, minPrice: 700011239,
+      owner: '김소희', appraisal: 1276489080, minPrice: 700011239, claimAmt: 65000000,
       bidDate: '2026-12-10', winDate: '미정', firstRight: '2022.11.30', rating: 'r',
       oneLine: '임차인 12명(대항력 3명)이 확인된 다가구주택으로, 임차보증금 인수 총액과 배당 순위를 반드시 대조해야 합니다.',
       sumAll: '총 12명 · 임차보증금 합계 8억 2,300만 원',
@@ -21769,7 +21771,7 @@ function removeBatchCase(uid, ev) {
       addr: '서울 강서구 공항동 1378 발쿠치네하우스 101동 4층 404호',
       road: '서울 강서구 송정로 53', kind: '아파트(주상복합)',
       owner: '이정희', ownerList: ['이정희', '정보경', '정재은'],
-      appraisal: 159000000, minPrice: 135000000,
+      appraisal: 159000000, minPrice: 135000000, claimAmt: 135539500,
       bidDate: '2026-12-08', winDate: '미정', firstRight: '2022.06.30', rating: 'y',
       oneLine: '공유자·소유자가 3명인 물건이고, 경매신청 채권자인 임차인이 대항력은 있으나 배당요구를 하지 않아 보증금 인수 위험이 있습니다.',
       sumAll: '총 1명 · 임차보증금 1억 3,500만 원',
@@ -21785,7 +21787,7 @@ function removeBatchCase(uid, ev) {
       court: '의정부지방법원 고양지원', acc: '8계',
       addr: '경기 파주시 야당동 92-46 운정힐크라운4동 2층 201호',
       road: '경기 파주시 하우1길 15-55', kind: '다세대',
-      owner: '이정준', appraisal: 420000000, minPrice: 202100000,
+      owner: '이정준', appraisal: 420000000, minPrice: 202100000, claimAmt: 1081919475,
       bidDate: '2026-12-10', winDate: '미정', firstRight: '2022.11.30', rating: 'y',
       oneLine: '다세대 한 호실과 대지권이 함께 매각되는지, 토지 별도등기 여부를 등기부로 대조해야 하는 물건입니다.',
       sumAll: '조사된 임차인 없음 (공실 추정)',
@@ -21802,7 +21804,7 @@ function removeBatchCase(uid, ev) {
       addr: '서울 동대문구 장안동 320-15 스마트빌 B동 6층 601호',
       road: '서울 동대문구 장한로34길 23-5', kind: '다세대(생활주택)',
       owner: '김준이', ownerList: ['김준이', '추진경'],
-      appraisal: 191000000, minPrice: 98500000,
+      appraisal: 191000000, minPrice: 98500000, claimAmt: 96491350,
       bidDate: '2026-12-26', winDate: '미정', firstRight: '2021.04.29', rating: 'y',
       oneLine: '소유자가 2명인 공유 물건으로, 지분만 매각되는 경우 공유자 우선매수신고와 공유물분할 문제가 생길 수 있습니다.',
       sumAll: '조사된 임차인 없음 (소유자 점유)',
@@ -21818,7 +21820,7 @@ function removeBatchCase(uid, ev) {
       court: '제주지방법원', acc: '10계',
       addr: '제주 서귀포시 남원읍 위미리 21-14 (주택)',
       road: '제주 서귀포시 남원읍 남원체육관로 61', kind: '주택',
-      owner: '박광수', appraisal: 384863000, minPrice: 212212000,
+      owner: '박광수', appraisal: 384863000, minPrice: 212212000, claimAmt: 230615424,
       bidDate: '2026-12-09', winDate: '미정', firstRight: '2018.06.25', rating: 'r',
       oneLine: '유치권 신고 여부와 점유 상태를 현장에서 확인해야 하는 주택입니다. 유치권이 성립하면 인수 금액이 별도로 발생합니다.',
       sumAll: '조사된 임차인 없음 (폐문·공실 추정)',
@@ -21834,7 +21836,7 @@ function removeBatchCase(uid, ev) {
       court: '제주지방법원', acc: '10계',
       addr: '제주 제주시 조천읍 와산리 513-7, 513-8 101동',
       road: '제주 제주시 조천읍 와선로 72-61', kind: '주택',
-      owner: '주나자산관리대부', appraisal: 147364560, minPrice: 35382000,
+      owner: '주나자산관리대부', appraisal: 147364560, minPrice: 35382000, claimAmt: 100000000,
       bidDate: '2026-12-14', winDate: '미정', firstRight: '2023.07.14', rating: 'r', sale: '건물만 매각 (토지 제외 ⚠️)',
       oneLine: '건물만 매각되어 토지 사용권(법정지상권·지료)을 별도로 확인해야 하는 물건입니다.',
       sumAll: '총 1명 · 임차보증금 1,000만 원',
@@ -21851,7 +21853,7 @@ function removeBatchCase(uid, ev) {
       addr: '서울 노원구 상계동 1063 상계3차현대 304동 14층 1404호',
       road: '서울 노원구 수락산로 234', kind: '아파트',
       owner: '김창윤',
-      appraisal: 676000000, minPrice: 558000000,
+      appraisal: 676000000, minPrice: 558000000, claimAmt: 497264195,
       bidDate: '2026-12-03', winDate: '미정', firstRight: '2024.05.10', rating: 'v',
       oneLine: '대항력 있는 임차인 윤지원(전입 2010.11.18 · 보증금 미상)이 있어, 낙찰자가 떠안을 임차보증금이 확인되지 않는 아파트입니다.',
       sumAll: '총 1명 · 임차보증금 미상 (대항력 있음)',
@@ -21874,7 +21876,7 @@ function removeBatchCase(uid, ev) {
     if (t.caseId === '2023타경126956') assume = 135000000;
     return {
       id: t.caseId, court: t.court, owner: t.owner, ownerList: t.ownerList || null,
-      addr: t.addr, appraisal: t.appraisal, minPrice: t.minPrice,
+      addr: t.addr, appraisal: t.appraisal, minPrice: t.minPrice, claimAmt: t.claimAmt || 0,
       bidDate: t.bidDate, winDate: t.winDate, endDate: '', firstRight: t.firstRight,
       signal: t.rating === 'g' ? 'blue' : t.rating === 'y' ? 'yellow' : 'red',
       signalTxt: t.rating === 'g' ? '파랑 · 안전' : t.rating === 'y' ? '노랑 · 주의' : '빨강 · 위험',
@@ -23059,9 +23061,9 @@ function removeBatchCase(uid, ev) {
 window.__3P_RULES = {
  "파일": "3페이지_판정_조견표.json",
  "이름": "3페이지 판정 조견표",
- "버전": "2026.12.22.4",
- "기준일": "2026-12-24",
- "설명": "3페이지 ①~⑦ 판정의 유일한 기준 입력. 이 파일의 값(문항·키워드·선택항목·등급)을 프로그램이 읽어 예/아니요/가로줄과 등급(g/y/r/v)을 정하고, 신호등 조견표가 색·계기판 %·문구를 칠한다. · 2026-12-24 5건 보완(③ 4) 비고란 «지분경매» 인식 + «토지 분필» 오탐 차단 · ① 12) «포함하여 평가» 모름 처리 · ⑤⑥ «제시외» 매각 포함/제외 문구 · «특별매각조건 20%·재매각» 입찰보증금 조건 문구) · 2026-12-24 2건 보완(⑤ «제시외 … 있음»을 현황조사서까지 읽어 미등기 물건 처리 · ① 12) «제시외 … 있음»은 가로줄(모름) — 미등기 ⑤와 중복 과탐 방지)",
+ "버전": "2026.12.26.1",
+ "기준일": "2026-12-26",
+ "설명": "3페이지 ①~⑦ 판정의 유일한 기준 입력. 이 파일의 값(문항·키워드·선택항목·등급)을 프로그램이 읽어 예/아니요/가로줄과 등급(g/y/r/v)을 정하고, 신호등 조견표가 색·계기판 %·문구를 칠한다. · 2026-12-24 5건 보완(③ 4) 비고란 «지분경매» 인식 + «토지 분필» 오탐 차단 · ① 12) «포함하여 평가» 모름 처리 · ⑤⑥ «제시외» 매각 포함/제외 문구 · «특별매각조건 20%·재매각» 입찰보증금 조건 문구) · 2026-12-24 2건 보완(⑤ «제시외 … 있음»을 현황조사서까지 읽어 미등기 물건 처리 · ① 12) «제시외 … 있음»은 가로줄(모름) — 미등기 ⑤와 중복 과탐 방지) · 2026-12-26(시트1 413행) ① 13) «경매신청금액이 작아 채무를 변제하여 경매가 취소될 가능성이 있나요?»(금액비교 claimLow: 청구금액<최저매각가 → 위험 r) · 14) «경매신청채권자가 받을 배당금이 없어 경매가 취소될 가능성이 있나요?»(가로줄고정 → 주의 y) 추가",
  "출처": "pv-deploy/index.html(md5 2a89205ea6f7640f686df09992592fb8) 코드의 기존 규칙을 그대로 옮기고, 2026-12-22 다른 주택 10건 법원 매각물건명세서 원본 비교 수정(양수인 중복 제거·주택임차권등기·지분매각·별도등기·전소유자 가압류 출처 한정·대지권 미등기·특별매각조건 20%) 반영 · 2026-12-22 ③1) 주택임차권등기 미탐 4건 보완(등기 원자료 «임차권» 표기 인식: 주택임차권등기|임차권등기|임차권) · 2026-12-22 밤 사장님 #102221(③ 1) 임차권등기 «말소 안 됨» 사유 표기·② 조세(당해세 등)+대항력+확정일자+배당요구 4대 조건 규칙 조세조건 추가) · #102251(③ 2) «대지권 미등기» → «대지권» 체크)",
  "공통": {
   "확인필요정규식": "확인\\s*(?:을|이|가)?\\s*(?:필요|권장|요함|해야|바람)|확인\\s*권장|여부\\s*(?:확인|판단)",
@@ -23154,6 +23156,17 @@ window.__3P_RULES = {
     "질문": "낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있나요?",
     "자동": "판정",
     "기준": "own"
+   },
+   {
+    "번호": 13,
+    "질문": "경매신청금액이 작아 채무를 변제하여 경매가 취소될 가능성이 있나요?",
+    "자동": "금액비교",
+    "기준": "claimLow"
+   },
+   {
+    "번호": 14,
+    "질문": "경매신청채권자가 받을 배당금이 없어 경매가 취소될 가능성이 있나요?",
+    "자동": "가로줄고정"
    }
   ],
   "기준": {
@@ -23197,6 +23210,11 @@ window.__3P_RULES = {
     "없음": "없음|없다|아님|해당\\s*없|불포함",
     "있음": "있음|있고|\\d+\\s*건|매각\\s*제외|매각\\s*에서\\s*제외|입찰외|수목|농작물|컨테이너",
     "모름": "매각\\s*포함|취득\\s*가능|포함(?:하여|해|된)?\\s*(?:평가|감정)|평가에\\s*포함|제시외(?![^\\n]{0,80}?(?:매각\\s*에서\\s*제외|매각\\s*제외|입찰\\s*외|입찰외|취득\\s*불가))[^\\n]{0,80}?(?:있음|있고|있다|소재)"
+   },
+   "claimLow": {
+    "비교": "lt",
+    "오른쪽": "minPrice",
+    "설명": "청구금액(claimAmt)이 최저매각가(minPrice)보다 낮으면 예(위험 r) — 적은 금액으로 채무를 변제하고 경매를 취소할 수 있음. 같거나 크면 아니요(안전 g). 청구금액을 모르면 가로줄(주의 y). 시트1 413행(2026-12-26) — 경매신청금액이 작아 채무를 변제하여 경매가 취소될 가능성이 있나요?"
    }
   },
   "제외물건있음표현": "제외|불가|확인\\s*필요"
@@ -23593,9 +23611,9 @@ window.__3P_RULES = {
 window.__3P_SIGNAL = {
  "파일": "신호등_조견표.json",
  "이름": "신호등 조견표",
- "버전": "2026.12.22.1",
- "기준일": "2026-12-22",
- "설명": "3페이지 신호등(4색 등급)·위험 계기판(고정 점수 %)·표시 문구의 유일한 기준 입력. 판정 조견표가 정한 등급(g/y/r/v)을 이 표가 색·계기판 %·문구로 칠한다.",
+ "버전": "2026.12.26.1",
+ "기준일": "2026-12-26",
+ "설명": "3페이지 신호등(4색 등급)·위험 계기판(고정 점수 %)·표시 문구의 유일한 기준 입력. 판정 조견표가 정한 등급(g/y/r/v)을 이 표가 색·계기판 %·문구로 칠한다. · 2026-12-26(시트1 413행) ① 13) 청구금액<최저매각가 → 위험(빨강 #EF2B4B) · 14) 경매신청채권자 무잉여 → 주의(노랑 #C99200) 추가",
  "출처": "pv-deploy/index.html(md5 2a89205ea6f7640f686df09992592fb8)의 RISK16_SCORE·RISK16_NAME·RISK16_RANGE·ledDash16·warnSum16·v16led ZONES + downloads/신호등_위험계기판_설정_사장님확정_20261221.json + 시트1 349·350·353·354행",
  "순서": [
   "g",
@@ -23818,6 +23836,24 @@ window.__3P_SIGNAL = {
    "색이름": "빨강",
    "켜짐": false,
    "서류": "매각물건명세서"
+  },
+  {
+   "id": "1-13",
+   "항목": "1",
+   "줄": "13) 경매신청금액이 작아 채무를 변제하여 경매가 취소될 가능성이 있나요?",
+   "색": "r",
+   "색이름": "빨강",
+   "켜짐": false,
+   "서류": "지지옥션 사건정보(청구금액) · 최저매각가"
+  },
+  {
+   "id": "1-14",
+   "항목": "1",
+   "줄": "14) 경매신청채권자가 받을 배당금이 없어 경매가 취소될 가능성이 있나요?",
+   "색": "y",
+   "색이름": "노랑",
+   "켜짐": false,
+   "서류": "배당·잉여 여부 확인"
   },
   {
    "id": "2-0",
@@ -24296,6 +24332,11 @@ window.__3P_SIGNAL = {
       if (q.자동 === '판정') {
         if (Number(q.번호) === 12) st = own;
         else if (Q1_SPEC[q.기준]) st = q1Judge(all, Q1_SPEC[q.기준]);
+      } else if (q.자동 === '금액비교') {
+        /* 2026-12-26(시트1 413행) 13) 청구금액 < 최저매각가 → 예. 같거나 크면 아니요. 청구금액을 모르면 가로줄(na). */
+        var cmp = (Q1.기준 || {})[q.기준] || {};
+        var lv = claimAmt16(c), rv = minPrice16(c);
+        if (lv > 0 && rv > 0) st = ((cmp.비교 || 'lt') === 'lt') ? (lv < rv ? 'o' : 'x') : (lv > rv ? 'o' : 'x');
       }
       return { q: q.질문, st: st, no: q.번호 };
     });
@@ -24955,6 +24996,37 @@ window.__3P_SIGNAL = {
     return out;
   }
 
+  /* 2026-12-26(시트1 411·412행) Ⅰ. 물건기본 정보 «청구금액» — 임의·강제 경매 신청금액 전부 합산(data.js claimAmt).
+     없으면 «확인 중». 낙찰 후(#bid=)는 해시에 없으므로 data.js PKH_CASES 의 같은 key(claimAmt · 최저매각가 mn)에서 읽는다. */
+  function claimAmt16(c) {
+    var v = Number(c && c.claimAmt) || 0;
+    if (v > 0) return v;
+    try {
+      var bk = (c && c.__bid && c.__bid.key) || '';
+      var arr = W.PKH_CASES || [];
+      for (var i = 0; bk && i < arr.length; i++) {
+        if (arr[i] && arr[i].k === bk) { v = Number(arr[i].claimAmt) || 0; break; }
+      }
+    } catch (e) { v = 0; }
+    return v > 0 ? v : 0;
+  }
+  function minPrice16(c) {
+    var v = Number(c && c.minPrice) || 0;
+    if (v > 0) return v;
+    try {
+      var bk = (c && c.__bid && c.__bid.key) || '';
+      var arr = W.PKH_CASES || [];
+      for (var i = 0; bk && i < arr.length; i++) {
+        if (arr[i] && arr[i].k === bk) { v = Number(arr[i].mn) || 0; break; }
+      }
+    } catch (e) { v = 0; }
+    return v > 0 ? v : 0;
+  }
+  function claimTxt16(c) {
+    var v = claimAmt16(c);
+    return v > 0 ? '<span class="fm">' + WON(v) + '</span>' : '확인 중';
+  }
+
   function pinRows(c) {
     var s = sit(c), m = met(c), b = bas(c), d = dep(c);
     var h = hdrRow(c);
@@ -25027,9 +25099,12 @@ window.__3P_SIGNAL = {
         cellK('매각결정확정') + cellV(bc.fixed);
       h += cellK('대금납부기한') + cellV(bc.due) +
         cellK('대금납부일') + cellV(bc.paid);
-      h += fullRow('인도명령 신청', bc.delivery);
+      /* 2026-12-26(시트1 412행) — 인도명령 신청을 오른쪽 칸으로 옮기고, 그 자리(왼쪽 칸)에 청구금액 */
+      h += cellK('청구금액') + cellV(claimTxt16(c)) +
+        cellK('인도명령 신청') + cellV(bc.delivery);
     } else {
-      h += cellK('낙찰일') + cellV(ESC(c.winDate || '미정')) +
+      /* 2026-12-26(시트1 411행) — 낙찰 전 화면의 «낙찰일» 칸을 빼고 그 자리에 «청구금액» */
+      h += cellK('청구금액') + cellV(claimTxt16(c)) +
         cellK('매각결정기일') + cellV(dec ? wd(dec) : '-');
     }
     var bf = (s.bcr || s.far)
@@ -32005,6 +32080,61 @@ function warnSum16(c, n) {
     mount: mount,
     next: function (k) { gotoStation(Number(k) + 1); }
   };
+})();
+</script>
+
+<script id="v61-pre-bridge">
+/* 2026-12-25 낙찰 전 5건 — #pre=<key> 해시 브리지. data.js 의 window.PKH_PRE[key] = { case, site, basic } 를 읽어
+   CASES·window.v12.site·window.v5BasicOf 를 채운 뒤 3페이지를 연다. 기존 CASES 41건·#bid= 경로는 건드리지 않는다. */
+(function () {
+  'use strict';
+  var W = window;
+  var PB = null;
+  function basicMap() {
+    if (PB) return PB;
+    PB = {};
+    var pre = W.PKH_PRE || {};
+    for (var k in pre) {
+      if (Object.prototype.hasOwnProperty.call(pre, k) && pre[k] && pre[k].case && pre[k].basic) PB[pre[k].case.uid] = pre[k].basic;
+    }
+    return PB;
+  }
+  function wrapBasic() {
+    if (W.__v61BasicWrapped) return;
+    var orig = W.v5BasicOf;
+    if (typeof orig !== 'function') return;
+    W.v5BasicOf = function (c) {
+      var b = c ? basicMap()[c.uid] : null;
+      if (!b) return orig(c);
+      return { zip: b.zip || '', jibun: b.jibun || '', road: b.road || '', lotExtra: b.lotExtra || 0,
+        sale: b.sale || '토지 + 건물 일괄매각', detail: b.detail || '', warn: !!b.warn, nextBid: b.nextBid || '' };
+    };
+    W.__v61BasicWrapped = 1;
+  }
+  function openPre() {
+    var h = String(location.hash || '');
+    if (h.indexOf('#pre=') !== 0) return false;
+    var key = decodeURIComponent(h.slice(5));
+    var obj = (W.PKH_PRE || {})[key] || null;
+    if (!obj || !obj.case) return false;
+    var c = obj.case;
+    try {
+      if (obj.site && W.v12 && W.v12.site) W.v12.site[c.uid] = obj.site;
+      wrapBasic();
+      if (!CASES.some(function (x) { return x.uid === c.uid; })) CASES.push(c);
+      var found = null;
+      for (var i = 0; i < CASES.length; i++) if (CASES[i].uid === c.uid) { found = CASES[i]; break; }
+      if (!found) return false;
+      try { if (typeof state !== 'undefined') state.v13SkipStage = true; } catch (e) { }
+      if (typeof W.v13OpenNow === 'function') W.v13OpenNow(found.uid);
+      else if (typeof proceedOpenCase === 'function') proceedOpenCase(found.uid);
+      try { if (typeof state !== 'undefined') state.v13SkipStage = false; } catch (e) { }
+      return true;
+    } catch (e) { return 'err:' + e; }
+  }
+  W.addEventListener('hashchange', function () { try { openPre(); } catch (e) { } });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(openPre, 200); });
+  else setTimeout(openPre, 200);
 })();
 </script>
 </body>

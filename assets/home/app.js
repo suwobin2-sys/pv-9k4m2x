@@ -14,9 +14,16 @@
   /* 3페이지·소유자 화면 연결 — 2026-12-24 저녁 pv-deploy/ 맨 위에 배치되어
      같은 폴더의 index.html(3페이지)·owner-sample.html(소유자·채무자 화면)을 연다. */
   function threePageHref(c) { return 'index.html' + (c && c.h ? c.h : ''); }
-  function ownerPageHref() { return 'owner-sample.html'; }
+  /* 2026-12-26(시트1 327행) — 분기 팝업의 «소유자·채무자입니다»는 지하철 노선도(사건 화면)로 바로 가지 않고
+     늘 «사건번호·고유번호 입력 화면»(owner-sample.html?entry=1)으로 간다. entry=1 이면 사건 쿼리가 붙어 있어도 입력 화면을 먼저 보여 준다. */
+  function ownerPageHref() { return 'owner-sample.html?entry=1'; }
+  /* 2026-12-26(시트1 409행) — 비회원이 검색 결과에서 장바구니·결제하기를 누르면 로그인·회원가입 뒤
+     원래 보던 검색 결과 화면으로 돌아가도록 직전 목적지를 sessionStorage(pkh_next)에 적어 둔다. */
+  function saveNext(n) { try { if (n) sessionStorage.setItem('pkh_next', n); } catch (e) { } }
+  function readNext() { try { return sessionStorage.getItem('pkh_next') || ''; } catch (e) { return ''; } }
+  function clearNext() { try { sessionStorage.removeItem('pkh_next'); } catch (e) { } }
   var PUBLIC_3P = 'https://suwobin2-sys.github.io/pv-9k4m2x/index.html';
-  var SAMPLE_KEYS = ['2024-11092-1', '2026-600689-1', '2026-600689-2'];
+  var SAMPLE_KEYS = ['2024-11092-1', '2026-600689-1', '2026-600689-2', '2024-28005-1', '2026-30754-1', '2026-74-1', '2026-30034-1', '2026-30702-1'];
 
   /* ── 사용자·상태 ─────────────────────────────────────────── */
   function user() { var u = LS.get('pkh_user', null); return (u && u.loggedIn) ? u : null; }
@@ -65,6 +72,8 @@
   function shortCourt(c) { return String(c || '').replace('지방법원', '지법'); }
   function caseTitle(c) { return c.court + ' ' + c.no + (c.multi ? '(' + c.item + ')' : ''); }
   function dateDot(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[1] + '.' + m[2] + '.' + m[3] : (s || ''); }
+  /* 2026-12-25 낙찰 전 «신건»(f 0 · r 신건)은 «0회 유찰» 대신 «신건»으로 적는다 — 기존 낙찰 후(매각) 3건 표시는 그대로 */
+  function failLabel(c) { return (c.f === 0 && c.r === '신건') ? '신건' : ((c.f || 0) + '회 유찰'); }
   function findCase(k) { for (var i = 0; i < CASES.length; i++) if (CASES[i].k === k) return CASES[i]; return null; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]; }); }
 
@@ -150,7 +159,7 @@
       '<span class="addr">' + esc(c.a) + '</span>' +
       (paid ? '<span class="pill-open"><i></i>열람 가능</span>' : '') + '</div>' +
       '<div class="res-line3">최초 ' + won(c.ap) + ' → 최저 ' + won(c.mn) + ' (' + pct(c.mn, c.ap) + '%)' +
-      '<span class="bar">|</span>임찰 ' + dateDot(c.d) + ' · ' + (c.f || 0) + '회 유찰' +
+      '<span class="bar">|</span>임찰 ' + dateDot(c.d) + ' · ' + failLabel(c) +
       (c.tn ? '<span class="bar">|</span>임차인 ' + c.tn + '명' : '') + '</div>' +
       '</div><div class="res-side">' + side + '</div></div>';
   }
@@ -223,9 +232,11 @@
       location.href = 'search-result.html?q=' + encodeURIComponent(v || DEFAULT_Q);
     });
     if (!rows.length) { location.replace('home.html?miss=' + encodeURIComponent(q)); return; }
+    /* 2026-12-26(시트1 409행) — 로그인·회원가입 뒤에 돌아올 «이 검색 결과 화면» 주소(예시 보기면 sample=1) */
+    var backUrl = sp.get('sample') ? 'search-result.html?sample=1' : ('search-result.html?q=' + q);
     var sameNo = rows.every(function (r) { return r.no === rows[0].no && r.court === rows[0].court; });
     var headTxt = sp.get('sample')
-      ? '<b>예시</b> <span class="cnt">' + rows.length + '건</span><span class="note">— 2026-12-23 낙찰목록 실데이터 중 3건 (사건번호를 직접 검색해 보세요)</span>'
+      ? '<b>예시</b> <span class="cnt">' + rows.length + '건</span><span class="note">— 낙찰 후 3건 + 낙찰 전 5건, 실제 사건 8건 (사건번호를 직접 검색해 보세요)</span>'
       : '<b>' + (sameNo && rows.length > 1 ? '동일 사건번호' : '검색 결과') + '</b> <span class="cnt">' + rows.length + '건</span>' +
       (sameNo && rows.length > 1 ? ' <span class="note">(물건 ' + rows.length + '곳)</span>' : '') +
       '<span class="note">— 원하시는 법원·물건을 선택해 주세요</span>';
@@ -243,14 +254,14 @@
       var cart = t.closest('[data-cart]'), pay = t.closest('[data-pay]'), open = t.closest('[data-open]');
       if (cart) {
         var k = cart.getAttribute('data-cart');
-        if (!user()) { location.href = 'login.html?next=' + encodeURIComponent('search-result.html?q=' + q); return; }
+        if (!user()) { saveNext(backUrl); location.href = 'login.html?next=' + encodeURIComponent(backUrl); return; }
         var c1 = LS.get('pkh_cart', []); if (c1.indexOf(k) < 0) c1.push(k); LS.set('pkh_cart', c1);
         toast('장바구니에 담았습니다 — 마이페이지 > 장바구니');
         return;
       }
       if (pay) {
         var k2 = pay.getAttribute('data-pay');
-        if (!user()) { location.href = 'login.html?next=' + encodeURIComponent('search-result.html?q=' + q); return; }
+        if (!user()) { saveNext(backUrl); location.href = 'login.html?next=' + encodeURIComponent(backUrl); return; }
         userRef = k2;
         openPurpose(k2);
         return;
@@ -315,6 +326,21 @@
 
   function initAuth() {
     var step = new URLSearchParams(location.search).get('step');
+    /* 2026-12-26(시트1 409행) — 회원가입 길(로그인 → 회원가입 → 약관 → 가입 완료)에서 «다음» 목적지를 이어 나른다 */
+    var nextParam = new URLSearchParams(location.search).get('next');
+    if (nextParam) saveNext(nextParam);
+    var nextGo = nextParam || readNext();
+    if (nextGo) {
+      document.querySelectorAll('a[href="signup.html"], a[href="login.html"]').forEach(function (a) {
+        var h = a.getAttribute('href');
+        a.setAttribute('href', h + '?next=' + encodeURIComponent(nextGo));
+      });
+    }
+    var goAfter = document.getElementById('goAfterSignup');
+    if (goAfter) {
+      goAfter.setAttribute('href', nextGo || 'home.html');
+      goAfter.addEventListener('click', function () { clearNext(); });
+    }
     document.querySelectorAll('[data-step]').forEach(function (el) {
       var want = el.getAttribute('data-step');
       el.style.display = (step ? (want === step) : (want === 'form')) ? '' : 'none';
@@ -337,10 +363,10 @@
     if (sf) sf.addEventListener('submit', function (e) {
       e.preventDefault();
       var n = document.getElementById('suName'); if (n && n.value.trim()) LS.set('pkh_name_draft', n.value.trim());
-      location.href = 'terms-agree.html';
+      location.href = 'terms-agree.html' + (nextGo ? '?next=' + encodeURIComponent(nextGo) : '');
     });
     var tf = document.getElementById('termsForm');
-    if (tf) tf.addEventListener('submit', function (e) { e.preventDefault(); doLogin('b2c'); location.href = 'signup-complete.html'; });
+    if (tf) tf.addEventListener('submit', function (e) { e.preventDefault(); doLogin('b2c'); location.href = 'signup-complete.html' + (nextGo ? '?next=' + encodeURIComponent(nextGo) : ''); });
     var f1 = document.getElementById('findIdForm');
     if (f1) f1.addEventListener('submit', function (e) { e.preventDefault(); location.href = 'find-id.html?step=result'; });
     var f2 = document.getElementById('findPwForm');
@@ -444,7 +470,7 @@
         return '<div class="item-row"><div class="item-main">' +
           '<div class="res-line1"><span class="pill-court">결제 전</span><span class="case-no">' + esc(caseTitle(c)) + '</span>' +
           '<span class="addr">· ' + esc(c.u) + ' · 임찰 ' + dateDot(c.d) + '</span></div>' +
-          '<div class="res-line3"><span class="addr">' + esc(c.a) + '</span><span class="bar">·</span>최초 ' + won(c.ap) + ' → 최저 ' + won(c.mn) + ' (' + pct(c.mn, c.ap) + '%)<span class="bar">|</span>' + (c.f || 0) + '회 유찰</div>' +
+          '<div class="res-line3"><span class="addr">' + esc(c.a) + '</span><span class="bar">·</span>최초 ' + won(c.ap) + ' → 최저 ' + won(c.mn) + ' (' + pct(c.mn, c.ap) + '%)<span class="bar">|</span>' + failLabel(c) + '</div>' +
           '</div><div class="item-side"><div class="row2">' +
           '<button class="btn btn-navy btn-sm" data-cart-pay="' + esc(c.k) + '">결제하기</button></div>' +
           '<button class="btn btn-line-red btn-xs" data-cart-del="' + esc(c.k) + '">삭제</button></div></div>';
