@@ -130,6 +130,19 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         }
     fi
 
+    # 3페이지 낙찰 후(#bid=) 최저매각가 조회가 읽는 홈페이지 공통 데이터 — index.html 이 2026-12-25부터
+    #   assets/home/data.js 를 직접 부른다. check_urls --local 이 «화면이 직접 부르는 파일»을 임시 폴더에서
+    #   찾으므로 커밋에 있으면 함께 꺼낸다(없으면 거짓 FAIL «파일이 없다» — 2026-12-25 실제 발생).
+    #   app.js·home.css 는 꺼내지 않는다 — 임시 폴더에 app.js 가 있으면 홈 화면 브라우저 검사(16장)가
+    #   여기서도 돌아 push 가 느려진다(전체 검사는 GitHub Actions 몫, 지금까지처럼 임시 폴더에서는 건너뜀).
+    if git cat-file -e "$local_sha:assets/home/data.js" 2>/dev/null; then
+        mkdir -p "$work/assets/home" 2>/dev/null || true
+        git show "$local_sha:assets/home/data.js" > "$work/assets/home/data.js" || {
+            echo "🔴 pre-push: 커밋에서 assets/home/data.js 를 꺼내지 못했습니다 — push 를 막습니다."
+            fail=1
+        }
+    fi
+
     # 검사기는 커밋 안의 정본을 쓴다(올릴 내용과 같은 검사기로 검사). 없으면 작업 폴더 정본.
     if git cat-file -e "$local_sha:tools/check_urls.py" 2>/dev/null; then
         git show "$local_sha:tools/check_urls.py" > "$work/tools/check_urls.py"
