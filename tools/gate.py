@@ -7290,7 +7290,8 @@ _Q1_QTEXT = [
     '건물에 누전, 누수, 동파되어 수리할 곳이 있나요?',
     '낙찰자 소유가 되지 않는, 수목, 농작물, 컨테이너 등이 있나요?',
     '경매신청금액이 작아 채무를 변제하여 경매가 취소될 가능성이 있나요?',
-    '경매신청채권자가 받을 배당금이 없어 경매가 취소될 가능성이 있나요?'
+    '경매신청채권자가 받을 배당금이 없어 경매가 취소될 가능성이 있나요?',
+    '공유자 등이 우선매수신청한 사실이 있나요?'
 ]
 _Q1_OLD_QTEXT = [
     '체납 관리비(공용부분)가 있는지',
@@ -7310,19 +7311,21 @@ _Q1_CHK = {
     'na': '(□예  □아니오)',
 }
 _Q1_FIXED_NA = (0, 1, 2, 8, 13)
+# 2026-12-27 ① 15) 공유자 등 우선매수신청 — 예여도 주의(노랑 y). 이 자리의 «예» 줄은 빨강이 아니라 주의(노랑 #A87800).
+_Q1_YELLOW_O = (14,)
 _Q1_EXP = {
-    '2024타경41234': '---xoo---o-x--',
-    '2025타경514170': '---o-----x-xx-',
-    '2025타경8582': '---o--------x-',
-    '2025타경65139': '---------o--o-',
-    '2025타경1187': '------o--x-oo-',
-    '2025타경54777': '--------------',
-    '2025타경1422': '--------------',
-    '2025타경102711': '--------------',
-    '2025타경649': '----x-o-----x-',
-    '2025타경10837': '----xx------o-',
-    '2025타경1724': '----o----x-ox-',
-    '2026타경17': '------------o-',
+    '2024타경41234': '---xoo---o-x---',
+    '2025타경514170': '---o-----x-xx--',
+    '2025타경8582': '---o--------x--',
+    '2025타경65139': '---------o--o--',
+    '2025타경1187': '------o--x-oo--',
+    '2025타경54777': '---------------',
+    '2025타경1422': '---------------',
+    '2025타경102711': '---------------',
+    '2025타경649': '----x-o-----x--',
+    '2025타경10837': '----xx------o--',
+    '2025타경1724': '----o----x-ox--',
+    '2026타경17': '------------o--',
 }
 _Q1_MOBILE = ('2024타경41234', '2025타경514170', '2025타경65139', '2025타경54777', '2026타경17')
 _Q1_OPEN_JS = """(cid) => {
@@ -7411,7 +7414,7 @@ def _q1_probs(say, r, stexp):
         return out + [(say, "①번 질문이 %d개가 아닙니다(%d개)" % (len(_Q1_QTEXT), len(rows)))]
     got = "".join("-" if x["st"] == "na" else x["st"] for x in rows)
     if got != stexp:
-        out.append((say, "1)~14) 판정이 «%s»입니다(«%s» 기대)" % (got, stexp)))
+        out.append((say, "1)~15) 판정이 «%s»입니다(«%s» 기대)" % (got, stexp)))
         return out
     for i, x in enumerate(rows):
         n = i + 1
@@ -7432,15 +7435,18 @@ def _q1_probs(say, r, stexp):
         if x["st"] != "na" and deco:
             out.append((say, "%d) %s인데 체크 표기에 취소선이 그어져 있습니다" % (n, "예" if x["st"] == "o" else "아니오")))
         if x["st"] == "o":
-            if not _q3_red(x.get("noCol")) or not _q3_red(x.get("qtCol")):
-                out.append((say, "%d) 예인데 번호·문장이 빨간 글씨가 아닙니다(번호 %s · 질문 %s)" % (n, x.get("noCol"), x.get("qtCol"))))
+            yel = i in _Q1_YELLOW_O
+            okc = (lambda c: _q3_grade_col(c, "y")) if yel else _q3_red
+            gname = "주의(노랑) 글씨" if yel else "빨간 글씨"
+            if not okc(x.get("noCol")) or not okc(x.get("qtCol")):
+                out.append((say, "%d) 예인데 번호·문장이 %s가 아닙니다(번호 %s · 질문 %s)" % (n, gname, x.get("noCol"), x.get("qtCol"))))
             if not _q3_dark(x.get("chkCol")):
                 out.append((say, "%d) 예 줄의 체크 표기 바탕(괄호·□아니오)이 검정이 아닙니다(%s)" % (n, x.get("chkCol"))))
             desc = x.get("chkDesc") or []
-            if len(desc) != 1 or "v16-q1yes" not in (desc[0].get("cls") or "") or desc[0].get("txt") != "☑예" or not _q3_red(desc[0].get("col")):
-                out.append((say, "%d) 예 줄에서 «☑예» 한 부분만 빨간 요소로 감싸지지 않았습니다(자식 %s)" % (n, desc)))
-            if x.get("yesTxt") != "☑예" or not _q3_red(x.get("yesCol")):
-                out.append((say, "%d) 예 줄의 «☑예»가 빨간 글씨가 아닙니다(«%s» · %s)" % (n, x.get("yesTxt"), x.get("yesCol"))))
+            if len(desc) != 1 or "v16-q1yes" not in (desc[0].get("cls") or "") or desc[0].get("txt") != "☑예" or not okc(desc[0].get("col")):
+                out.append((say, "%d) 예 줄에서 «☑예» 한 부분만 %s 요소로 감싸지지 않았습니다(자식 %s)" % (n, gname, desc)))
+            if x.get("yesTxt") != "☑예" or not okc(x.get("yesCol")):
+                out.append((say, "%d) 예 줄의 «☑예»가 %s가 아닙니다(«%s» · %s)" % (n, gname, x.get("yesTxt"), x.get("yesCol"))))
         else:
             if not _q3_dark(x.get("chkCol")) or not _q3_dark(x.get("noCol")) or not _q3_dark(x.get("qtCol")):
                 out.append((say, "%d) %s인데 검정 글씨가 아닙니다(번호 %s · 질문 %s · 체크 %s)" % (n, "아니오" if x["st"] == "x" else "가로선", x.get("noCol"), x.get("qtCol"), x.get("chkCol"))))
@@ -7450,7 +7456,7 @@ def _q1_probs(say, r, stexp):
         rr = rows[idx]
         if rr["st"] != "na" or not ("line-through" in (rr.get("chkDeco") or "")) or rr.get("chk") != _Q1_CHK["na"]:
             out.append((say, "%d) 판단 불가 고정 항목이 «(□예  □아니오)» 가로선이 아닙니다(st-%s · %s · %s)" % (idx + 1, rr["st"], rr.get("chk"), rr.get("chkDeco"))))
-    grade = "r" if "o" in got else "y"
+    grade = "r" if any(ch == "o" and i not in _Q1_YELLOW_O for i, ch in enumerate(got)) else "y"
     if r.get("dataG") != grade:
         out.append((say, "①번 항목 등급이 «%s»입니다(«%s» 기대)" % (r.get("dataG"), grade)))
     if r.get("gv") != _Q1_GRADE_LABEL.get(grade):
@@ -7528,7 +7534,7 @@ _INJ_SE = "/*:3P_SIGNAL_INJECT_END:*/"
 
 
 def search_result3pQ1(ctx):
-    """3페이지 ①번 워드 원안 1)~14) 두 칸 체크·가로선 — 문구·예(빨강)/아니오(검정)/가로선 취소선·원자료 판정·새 안내 문구·① 헤더·Ⅱ 요약·⑦ 연동·PC 1400·모바일 390 실측."""
+    """3페이지 ①번 워드 원안 1)~15) 두 칸 체크·가로선 — 문구·예(빨강)/아니오(검정)/가로선 취소선·원자료 판정·새 안내 문구·① 헤더·Ⅱ 요약·⑦ 연동·PC 1400·모바일 390 실측."""
     out = []
     path = ctx["path"]
     url = "file://" + os.path.abspath(path)
@@ -7639,7 +7645,7 @@ def search_result3pQ1(ctx):
             out.extend(_q1_probs("모바일 " + cid, r, stexp))
         if merrs:
             out.append(("콘솔", "모바일 브라우저 오류 %d건 — %s" % (len(merrs), str(merrs[0])[:80])))
-        _note(ctx, "①번 1)~14): PC 1400에서 %d개 사건 실측 — 두 칸 체크(☑예 빨강/☑아니오 검정/□예 □아니오 가로선 취소선) · 1)·2)·3)·9) 가로선 고정 · 원자료 미기재→가로선 · 새 안내 문구 · ① 헤더·Ⅱ 요약·⑦ 연동" % len(_Q1_EXP))
+        _note(ctx, "①번 1)~15): PC 1400에서 %d개 사건 실측 — 두 칸 체크(☑예 빨강/☑아니오 검정/□예 □아니오 가로선 취소선) · 1)·2)·3)·9) 가로선 고정 · 원자료 미기재→가로선 · 새 안내 문구 · ① 헤더·Ⅱ 요약·⑦ 연동" % len(_Q1_EXP))
     except Exception as e:
         out.append(("①번", "화면을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
     finally:
@@ -15314,7 +15320,7 @@ def search_3pRulesNoDup261222(ctx):
     for p in _rules_paths(path)[1:]:
         if not os.path.isfile(p):
             out.append(("조견표 파일", "%s 가 없습니다" % os.path.relpath(p, os.path.dirname(os.path.dirname(os.path.abspath(path))))))
-    _note(ctx, "판정 조견표 단일 출처: 조견표 밖 옛 기준 상수·목록·질문 문구 잔존 0 · 주입 블록 규칙 1곳·신호등 1곳 · 질문 ① 14 + ③ 9 조견표 안 · 조견표 파일 4개(items·pv-deploy/items)")
+    _note(ctx, "판정 조견표 단일 출처: 조견표 밖 옛 기준 상수·목록·질문 문구 잔존 0 · 주입 블록 규칙 1곳·신호등 1곳 · 질문 ① 15 + ③ 9 조견표 안 · 조견표 파일 4개(items·pv-deploy/items)")
     return out
 
 
@@ -15384,8 +15390,8 @@ def search_3pRulesInject261222(ctx):
         r3 = (rules.get("③") or {})
         if len(r3.get("문항") or []) != 9:
             out.append(("조견표", "③ 문항이 9개가 아닙니다(%d)" % len(r3.get("문항") or [])))
-        if len((rules.get("①") or {}).get("문항") or []) != 14:
-            out.append(("조견표", "① 문항이 14개가 아닙니다(%d)" % len((rules.get("①") or {}).get("문항") or [])))
+        if len((rules.get("①") or {}).get("문항") or []) != 15:
+            out.append(("조견표", "① 문항이 15개가 아닙니다(%d)" % len((rules.get("①") or {}).get("문항") or [])))
     if sig is not None:
         for k in ("g", "y", "r", "v"):
             if k not in (sig.get("등급") or {}):
@@ -15596,8 +15602,8 @@ def search_3pRulesLeaseTax261222(ctx):
     REASON = "선순위·미배당 → 말소 안 됨, 인수 확인 필요"
     TAXMSG = "조세(당해세 등) 우선 배당으로 미배당 잔액 인수 가능성 — 확인 필요"
     TW = "*세금 압류로 임차인에 대한 배당금이 전부 지급되지 않으면, 낙찰자가 임차인의 보증금 전부 또는 일부를 인수할 수 있습니다."
-    if str(rules.get("버전")) != "2026.12.27.1":
-        out.append(("조견표", "판정 조견표 버전이 «%s»입니다(«2026.12.27.1» 기대)" % rules.get("버전")))
+    if str(rules.get("버전")) != "2026.12.27.2":
+        out.append(("조견표", "판정 조견표 버전이 «%s»입니다(«2026.12.27.2» 기대)" % rules.get("버전")))
     if "#102221" not in str(rules.get("출처") or "") or "#102251" not in str(rules.get("출처") or ""):
         out.append(("조견표", "출처에 #102221·#102251 이력이 없습니다"))
     tc = (rules.get("②") or {}).get("조세조건") or {}
