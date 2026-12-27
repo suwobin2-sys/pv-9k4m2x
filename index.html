@@ -4337,6 +4337,10 @@ body.hide-qa .v10-mark { outline: none !important; }
 #v16-root .v16-warnreg .lb { display: inline-block; margin: 0 6px 2px 0; padding: 1px 7px; border: 1px solid #d8b56a; border-radius: 5px; background: #FFF6DE; font-size: 11.6px; font-weight: 900; color: #7a4a00; vertical-align: middle; }
 #v16-root .v16-warnreg .bl { display: block; padding-left: 2px; }
 #v16-root .v16-warnreg.v16-blur { filter: blur(5.5px); user-select: none; -webkit-user-select: none; }
+/* 2026-12-28 (#117603): [주의사항] 상자 안 «매각물건명세서 법원 고정 안내문» — 모든 사건 공통 1줄(회색 안내 박스) */
+#v16-root .v16-warncourt { margin-top: 10px; padding: 9px 11px 10px; border: 1px solid #DED8C8; border-radius: 7px; background: #F6F4EE; font-size: 12.8px; line-height: 1.62; color: #4E4A42; }
+#v16-root .v16-warncourt .lb { display: inline-block; margin: 0 6px 2px 0; padding: 1px 7px; border: 1px solid #CBC5B4; border-radius: 5px; background: #EBE8DF; font-size: 11.4px; font-weight: 900; color: #4A463E; vertical-align: middle; }
+#v16-root .v16-warncourt .bl { display: block; padding-left: 2px; }
 #v16-root .v16-warn .v16-lockhint {
   margin-top: 9px; font-size: 12.4px; font-weight: 800; color: #8A2B22;
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -25437,10 +25441,14 @@ function warnSum16(c, n) {
           '<span class="lb">등기된 부동산에 관한 권리 또는 가처분으로 매각으로 그 효력이 소멸되지 아니하는 것</span>' +
           '<span class="bl">' + ESC(cr) + '</span></div>'
       : '';
+    /* 2026-12-28 (#117603): 법원 매각물건명세서 고정 안내문(낙찰 59건 PDF 공통 1종) — 사건과 무관하게 [주의사항] 상자에 늘 표시 */
+    var wcourt = '<div class="v16-warncourt" id="v16-warn-court">' +
+      '<span class="lb">매각물건명세서 유의사항</span>' +
+      '<span class="bl">※ 최선순위 설정일자보다 대항요건을 먼저 갖춘 주택·상가건물 임차인의 임차보증금은 매수인에게 인수되는 경우가 발생할 수 있고, 대항력과 우선변제권이 있는 주택·상가건물 임차인이 배당요구를 하였으나 보증금 전액에 관하여 배당을 받지 아니한 경우에는 배당받지 못한 잔액이 매수인에게 인수되게 됨을 주의하시기 바랍니다.</span></div>';
     return '<div class="v16-warn" id="v16-warn">' +
       '<div class="wt">⚠️ [주의사항] ' + lampsHtml(n) + '</div>' +
       '<div class="v16-warnsum' + (locked ? ' v16-blur' : '') + '" id="v16-warnsum">' + ESC(detailSum16(c)) + '</div>' +
-      bigo + wreg +
+      bigo + wreg + wcourt +
       (locked
         ? '<div class="v16-lockhint">🔒 위 요약은 유료 고객에게만 선명하게 보입니다. ' +
           '<button type="button" class="btn sm primary" onclick="openModal(\'modal-pay\')">유료 결제하고 전체 보기</button></div>'
