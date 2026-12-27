@@ -14347,12 +14347,12 @@ def search_3pBatch261221(ctx):
         if "-" in (tn.get("srcTxt") or ""):
             out.append(("② 표시", "정보출처 값에 «-»가 남아 있습니다(%s)" % tn.get("srcTxt")))
         dv = tn.get("dates") or []
-        if not dv or " ".join(str(dv[0] or "").split()) != "최선순위 설정 확인 필요":
-            out.append(("최선순위 두 날짜", "최선순위설정일이 복수일 때 빨간 깜빡임 «최선순위 설정 확인 필요»가 아닙니다(%s)" % (dv[:1],)))
+        if not dv or " ".join(str(dv[0] or "").split()) != "2011.09.28. 근저당권 등":
+            out.append(("최선순위 두 날짜", "최선순위설정일이 2개 이상일 때 빨간 깜빡임 «날짜 + 권리 + 등»(2011.09.28. 근저당권 등)이 아닙니다(%s)" % (dv[:1],)))
         if "2011.09.28 · 2015.05.19" not in (tn.get("dsub") or ""):
             out.append(("최선순위 두 날짜", "«2011.09.28 · 2015.05.19» 두 날짜가 나란히 표시되지 않았습니다(%s)" % tn.get("dsub")))
         if "앞선 날짜" not in (tn.get("dsub") or ""):
-            out.append(("최선순위 두 날짜", "«앞선 날짜 기준» 표시가 없습니다(%s)" % tn.get("dsub")))
+            out.append(("최선순위 두 날짜", "분류 없는 복수에 «앞선 날짜 기준» 표시가 없습니다(%s)" % tn.get("dsub")))
         cr = tn.get("critRows") or []
         if not cr or "10.07.26" not in (cr[0][0] if cr else "") or "10.07.26" not in (cr[1][0] if len(cr) > 1 else ""):
             out.append(("최선순위 두 날짜", "기준표가 앞선 날짜(2011) 기준 2010.07.26 법령이 아닙니다(%s)" % (cr,)))
@@ -15092,13 +15092,15 @@ def search_3pPriorityMulti261222(ctx):
                 if miss:
                     out.append((say, "%s: %s" % ("없음" if want else "있음", ", ".join(miss[:6]))))
             # ── ① 토지·건물 상이 ──
+            FR_WANT = {"2025타경1724": "2018.06.25. 근저당권 등", "2025타경12296": "2022.09.30. 근저당권 등", "2025타경65139": "2014.05.01. 근저당권 등"}
             for cid in ("2025타경1724", "2025타경12296", "2025타경65139"):
                 d = r.get(cid) or {}
+                want = FR_WANT[cid]
                 if cid == "2025타경1724":
-                    if "목록별 최선순위 상이" not in (d.get("body") or ""):
-                        out.append((cid + " 빨간 깜빡임", "0명 사건 ②에 «목록별 최선순위 상이»가 없습니다"))
-                elif (d.get("dates") or "") != "목록별 최선순위 상이":
-                    out.append((cid + " 빨간 깜빡임", "최선순위설정일 칸이 «목록별 최선순위 상이»가 아닙니다(«%s»)" % (d.get("dates") or "")))
+                    if want not in (d.get("body") or ""):
+                        out.append((cid + " 빨간 깜빡임", "0명 사건 ②에 «%s»가 없습니다" % want))
+                elif (d.get("dates") or "") != want:
+                    out.append((cid + " 빨간 깜빡임", "최선순위설정일 칸이 «%s»가 아닙니다(«%s»)" % (want, d.get("dates") or "")))
                 if not d.get("blink") or d.get("anim") in ("", "none", None):
                     out.append((cid + " 빨간 깜빡임", "빨간 깜빡임(.v16-frblink)이 없거나 움직이지 않습니다(개수 %s · 애니 %s)" % (d.get("blink"), d.get("anim"))))
                 has(cid + " 상이 안내", d, ["각 목록의 최선순위 설정 확인 필요", "주의·위험"])
@@ -15135,24 +15137,24 @@ def search_3pPriorityMulti261222(ctx):
             if "폐문 상태로 점유자 불명" not in (d.get("occ") or ""):
                 out.append(("1724 ④", "④가 현황조사(폐문·전입세대 없음)와 다릅니다(«%s»)" % (d.get("occ") or "")[:90]))
             # ── ② 같은 목록 복수 ──
-            for cid, dd, basis in (("2025타경510016", "2020.01.03 · 2023.05.26", "23.02.21"), ("2025타경41795", "2022.09.02 · 2024.02.07", "21.05.11"), ("2025타경22180", "2011.09.28 · 2015.05.19", "10.07.26")):
+            for cid, dd, basis, want in (("2025타경510016", "2020.01.03 · 2023.05.26", "23.02.21", "2023.5.26. 근저당권 등"), ("2025타경41795", "2022.09.02 · 2024.02.07", "21.05.11", "2022.09.02. 근저당권 등"), ("2025타경22180", "2011.09.28 · 2015.05.19", "10.07.26", "2011.09.28. 근저당권 등")):
                 d = r.get(cid) or {}
-                if (d.get("dates") or "") != "최선순위 설정 확인 필요":
-                    out.append((cid + " 복수", "최선순위설정일 칸이 «최선순위 설정 확인 필요»가 아닙니다(«%s»)" % (d.get("dates") or "")))
+                if (d.get("dates") or "") != want:
+                    out.append((cid + " 복수", "최선순위설정일 칸이 «%s»(빨간 글씨 + 등)가 아닙니다(«%s»)" % (want, d.get("dates") or "")))
                 if not d.get("blink") or d.get("anim") in ("", "none", None):
                     out.append((cid + " 복수", "빨간 깜빡임이 없거나 움직이지 않습니다(개수 %s · 애니 %s)" % (d.get("blink"), d.get("anim"))))
                 if dd not in (d.get("dsub") or ""):
                     out.append((cid + " 복수", "«%s» 두 날짜가 나란히 없습니다(«%s»)" % (dd, d.get("dsub"))))
                 if basis not in " ".join(d.get("crit") or []):
                     out.append((cid + " 복수", "기준표가 기준일(%s) 법령이 아닙니다(%s)" % (basis, (d.get("crit") or [])[:1])))
-            if "2023.05.26" not in ((r.get("2025타경510016") or {}).get("dsub") or "") or "기준일 2023.05.26" not in ((r.get("2025타경510016") or {}).get("dsub") or ""):
-                out.append(("510016 기준일", "법원 매각물건명세서 최선순위설정일(2023.05.26) 기준 표시가 아닙니다(«%s»)" % (r.get("2025타경510016") or {}).get("dsub")))
+            if "2023.05.26" not in ((r.get("2025타경510016") or {}).get("dsub") or "") or "2023.5.26. 근저당권 등" not in ((r.get("2025타경510016") or {}).get("dates") or ""):
+                out.append(("510016 기준일", "법원 매각물건명세서 최선순위설정일(2023.5.26. 근저당권 등) 표시가 아닙니다(«%s» · «%s»)" % ((r.get("2025타경510016") or {}).get("dates"), (r.get("2025타경510016") or {}).get("dsub"))))
             # 합성 — 건물 복수는 가장 앞선 날짜(2019.03.02) 기준 + 빨간 깜빡임
             s = r.get("synth") or {}
-            if (s.get("dates") or "") != "최선순위 설정 확인 필요":
-                out.append(("건물 복수 시험", "«최선순위 설정 확인 필요»가 아닙니다(«%s»)" % (s.get("dates") or "")))
-            if "2019.03.02 · 2021.07.15" not in (s.get("dsub") or "") or "앞선 날짜 기준" not in (s.get("dsub") or ""):
-                out.append(("건물 복수 시험", "가장 앞선 날짜 기준 표시가 아닙니다(«%s»)" % (s.get("dsub") or "")))
+            if (s.get("dates") or "") != "2019.03.02 등":
+                out.append(("건물 복수 시험", "«2019.03.02 등»(건물 가장 빠른 날 + 등)이 아닙니다(«%s»)" % (s.get("dates") or "")))
+            if "토지 2019.03.02 / 건물 2019.03.02 · 2021.07.15" not in (s.get("dsub") or ""):
+                out.append(("건물 복수 시험", "토지·건물 날짜 나란히 표시가 아닙니다(«%s»)" % (s.get("dsub") or "")))
             if "2018.09.18" not in " ".join(s.get("crit") or []) and "18.09.18" not in " ".join(s.get("crit") or []):
                 out.append(("건물 복수 시험", "기준표가 앞선 날짜(2019.03.02 → 2018.09.18 법령)가 아닙니다(%s)" % ((s.get("crit") or [])[:1],)))
             if not s.get("blink"):
@@ -15602,8 +15604,8 @@ def search_3pRulesLeaseTax261222(ctx):
     REASON = "선순위·미배당 → 말소 안 됨, 인수 확인 필요"
     TAXMSG = "조세(당해세 등) 우선 배당으로 미배당 잔액 인수 가능성 — 확인 필요"
     TW = "*세금 압류로 임차인에 대한 배당금이 전부 지급되지 않으면, 낙찰자가 임차인의 보증금 전부 또는 일부를 인수할 수 있습니다."
-    if str(rules.get("버전")) != "2026.12.27.2":
-        out.append(("조견표", "판정 조견표 버전이 «%s»입니다(«2026.12.27.2» 기대)" % rules.get("버전")))
+    if str(rules.get("버전")) != "2026.12.27.3":
+        out.append(("조견표", "판정 조견표 버전이 «%s»입니다(«2026.12.27.3» 기대)" % rules.get("버전")))
     if "#102221" not in str(rules.get("출처") or "") or "#102251" not in str(rules.get("출처") or ""):
         out.append(("조견표", "출처에 #102221·#102251 이력이 없습니다"))
     tc = (rules.get("②") or {}).get("조세조건") or {}
@@ -16353,6 +16355,31 @@ def search_3pFix4_261223(ctx):
                 out.append(("③ 비고", "비고란 없는 사건(2024타경41234)에 비고 상자가 나옵니다"))
             if "매각물건명세서 비고" in (z.get("warnTxt") or ""):
                 out.append(("③ 비고", "비고란 없는 사건에 «매각물건명세서 비고» 라벨이 나옵니다"))
+        # ③-2 (2026-12-27 · #117376) [주의사항] 박스 «등기된 부동산에 관한 권리 또는 가처분으로 매각으로 그 효력이 소멸되지 아니하는 것» 원문 상자 — 있는 사건만
+        ok = pg.evaluate(_FIX4_OPEN_JS, "2023타경126956")
+        pg.wait_for_timeout(160)
+        if ok == "ok":
+            rg = pg.evaluate("""() => {
+              const el = document.getElementById('v16-warn-reg');
+              return { has: !!el, label: el ? ((el.querySelector('.lb') || {}).innerText || '') : '',
+                       txt: el ? ((el.querySelector('.bl') || {}).innerText || '') : '',
+                       inWarn: !!(el && document.getElementById('v16-warn') && document.getElementById('v16-warn').contains(el)) };
+            }""")
+            if not rg.get("has") or not rg.get("inWarn"):
+                out.append(("③ 주의사항 권리", "2023타경126956 [주의사항] 박스에 «등기된 부동산에 관한 권리» 원문 상자(#v16-warn-reg)가 없습니다"))
+            else:
+                if rg.get("label") != "등기된 부동산에 관한 권리 또는 가처분으로 매각으로 그 효력이 소멸되지 아니하는 것":
+                    out.append(("③ 주의사항 권리", "상자 제목이 «%s»입니다" % (rg.get("label") or "")[:70]))
+                if "매수인에게 대항할 수 있는 임차인이 있음(임대차보증금 135,000,000원" not in (rg.get("txt") or ""):
+                    out.append(("③ 주의사항 권리", "원문(courtRightsNote)이 그대로 있지 않습니다(«%s»)" % (rg.get("txt") or "")[:70]))
+        ok = pg.evaluate(_FIX4_OPEN_JS, "2024타경41234")
+        pg.wait_for_timeout(160)
+        if ok == "ok":
+            if pg.evaluate("() => !!document.getElementById('v16-warn-reg')"):
+                out.append(("③ 주의사항 권리", "등기된 부동산 권리 원문이 없는 사건(2024타경41234)에 상자가 나옵니다"))
+            wtx = pg.evaluate("() => ((document.getElementById('v16-warn') || {}).innerText || '')")
+            if "등기된 부동산에 관한 권리 또는 가처분으로" in wtx:
+                out.append(("③ 주의사항 권리", "원문 없는 사건의 [주의사항]에 «등기된 부동산에 관한 권리 또는 가처분으로» 제목이 나옵니다"))
         # ④ 4페이지
         r4 = pg.evaluate("""() => {
           const pb = document.getElementById('p-body') || document.body;
