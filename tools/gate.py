@@ -2456,7 +2456,7 @@ def dm_itemNoRule(ctx):
             const out = {};
             all.forEach(x => { out[x.key] = { l: caseLabel(x), b: caseBoxText(x), c: x.case, br: x.br }; });
             const pick = (pred) => all.find(pred);
-            const a = pick(x => String(x.key).indexOf('-2902-1') >= 0);
+            const a = pick(x => String(x.key).indexOf('-2902-1') >= 0) || (() => { let f = null; Object.keys(typeof ARCHIVE_SEARCH !== 'undefined' ? ARCHIVE_SEARCH : {}).forEach(d => ((typeof ARCHIVE_SEARCH !== 'undefined' ? ARCHIVE_SEARCH[d] : null) || []).forEach(x => { if (!f && x.k === '2025-2902-1' && x.cs === '2025 타경 2902(1)') f = { key: x.k, case: x.cs.replace('(1)', '').trim(), br: 1, court: x.crt, parties: x.pt, addr: x.ad, road: x.rd, zip: x.zp, usage: x.us }; })); return f; })();
             const n = pick(x => x.br === 0 && !/\\(\\d+\\)/.test(x.case));
             const arch = [];
             Object.keys(ARCHIVE_SEARCH || {}).forEach(d => (ARCHIVE_SEARCH[d] || []).forEach(x =>
