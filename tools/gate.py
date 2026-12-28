@@ -4,6 +4,10 @@
 
 사용:
     python3 tools/gate.py items/bid.json <검사할 파일>
+    python3 tools/gate.py items/pre.json <검사할 파일> --quick          # 평소 — 무거운 전수 검사는 표본/1회 재로딩(빠름)
+    python3 tools/gate.py items/pre.json <검사할 파일> --full           # 전수(기본값과 같음 — 기존 호출 그대로)
+    python3 tools/gate.py items/pre.json <검사할 파일> --from 1 --to 25 # 항목표 번호 N~M(양끝 포함)만 실행
+    python3 tools/gate.py --auto <검사할 파일> [--quick|--full]
 
 항목표 형식:
 {
@@ -70,6 +74,10 @@ if os.path.exists(_FONTS_CONF):
 
 # 이미 발송한 날 — 차단 대신 경고 (2026-12-14 사장님 지시)
 PAST = {"2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"}
+
+# 2026-12-28 R5 — 실행 모드. --quick 이면 무거운 전수 검사(전수 인쇄면·다중 재로딩)를 표본·1회로 줄인다.
+#   기본값 False = 전수(--full 과 같다) — 기존 호출 명령은 아무 변화 없이 그대로 돈다.
+QUICK = False
 ZIP_RE = re.compile(r"^\d{5}$")
 URL_RE = re.compile(
     r"^https://suwobin2-sys\.github\.io/pv-9k4m2x/owner-sample\.html"
@@ -115,6 +123,15 @@ def _close_eval_cache():
         try: _PW.stop()
         except Exception: pass
         _PW = None
+
+
+def _drop_page(path):
+    """캐시된 창 하나만 닫는다 (2026-12-28 R5) — 8MB DM 창 하나가 약 2GB 메모리를 쓰므로,
+    대조를 위해 잠깐 열어 본 다른 종류의 DM 창은 읽은 뒤 바로 닫아 메모리를 되돌린다."""
+    pg = _PAGES.pop(os.path.abspath(path), None)
+    if pg is not None:
+        try: pg.close()
+        except Exception: pass
 
 
 # ── 자료 읽기 ──────────────────────────────────────────────
@@ -350,8 +367,48 @@ MARTIAL_WORD = "비상계엄"
 MARTIAL_CHUNK = 60   # 인쇄면을 한 번에 다 그리면 메모리가 모자라 화면이 죽는다 — 60장씩 나눠 그려서 센다(2026-12-18)
 
 
+def _quick_print_sample(ctx, limit=120):
+    """--quick 인쇄면 표본 키(2026-12-28 R5) — 최신 날짜 전체(최대 60건) + 나머지 날짜에서 고르게.
+
+    전수 인쇄면(948장)을 다 그리면 수십 초~수 분이 걸리므로, --quick 에서는 최신 날짜와
+    전체 기간을 고르게 덮는 표본만 그린다. None 이면 «전수 그대로»(표본 없음).
+    """
+    its = ctx.get("items") or []
+    if not its:
+        return None
+    if ctx.get("mode") == "pre":
+        keys = ["PRE-" + str(it.get("case") or "") for it in its]
+        dates = [str(it.get("open") or "").replace(".", "-") for it in its]
+    else:
+        keys = [str(it.get("key") or "") for it in its]
+        dates = [str(it.get("sellDate") or "") for it in its]
+    keys = [k for k in keys if k]
+    if len(keys) <= limit:
+        return None
+    newest = max(dates) if dates else ""
+    top = [k for k, d in zip(keys, dates) if d == newest][:60]
+    rest = [k for k in keys if k not in set(top)]
+    need = limit - len(top)
+    picked = list(top)
+    if need > 0 and rest:
+        if len(rest) <= need:
+            picked += rest
+        else:
+            step = (len(rest) - 1) / float(need - 1) if need > 1 else 0
+            for i in range(need):
+                picked.append(rest[int(round(i * step))])
+    seen, out = set(), []
+    for k in picked:
+        if k not in seen:
+            seen.add(k)
+            out.append(k)
+    return out
+
+
 def dm_noMartialLaw(ctx):
-    """«비상계엄» 글자 0건 — ① HTML 원문 전체 ② 인쇄면(60장씩 실제로 그려서) 글자."""
+    """«비상계엄» 글자 0건 — ① HTML 원문 전체 ② 인쇄면(60장씩 실제로 그려서) 글자.
+
+    --quick(R5): 원문은 전수 그대로, 인쇄면은 표본 120장(최신 날짜 전체 + 고른 표본)만 그린다."""
     out = []
     try:
         raw = open(ctx["path"], encoding="utf-8", errors="replace").read()
@@ -360,12 +417,15 @@ def dm_noMartialLaw(ctx):
     n_raw = raw.count(MARTIAL_WORD)
     if n_raw:
         out.append(("전체", "HTML 원문에 «%s» %d곳이 남아 있습니다" % (MARTIAL_WORD, n_raw)))
+    sample = _quick_print_sample(ctx) if QUICK else None
     js = """
-    (chunk) => {
+    (opt) => {
+      const chunk = opt.chunk;
       const W = "비상계엄";
-      const keys = (typeof ITEMS !== 'undefined' && Array.isArray(ITEMS) && ITEMS.length)
+      const allKeys = (typeof ITEMS !== 'undefined' && Array.isArray(ITEMS) && ITEMS.length)
         ? ITEMS.map(x => x.key)
         : ((typeof RAW !== 'undefined' && Array.isArray(RAW)) ? RAW.map(x => x.key) : []);
+      const keys = (opt.keys && opt.keys.length) ? opt.keys : allKeys;
       const pa = document.getElementById('printArea');
       if (!pa || !keys.length || typeof buildPages !== 'function') return {err: '인쇄면 또는 목록을 찾지 못했습니다'};
       let hits = 0, pages = 0, len = 0;
@@ -376,11 +436,11 @@ def dm_noMartialLaw(ctx):
         len += t.length;
         hits += t.split(W).length - 1;
       }
-      return {keys: keys.length, pages: pages, printHits: hits, printLen: len};
+      return {keys: keys.length, totalKeys: allKeys.length, pages: pages, printHits: hits, printLen: len};
     }
     """
     try:
-        r = _dom_check(ctx["path"], js, MARTIAL_CHUNK) or {}
+        r = _dom_check(ctx["path"], js, {"chunk": MARTIAL_CHUNK, "keys": sample}) or {}
     except Exception as e:
         return out + [("전체", "인쇄면 글자를 확인하지 못했습니다: %s" % str(e)[:200])]
     if r.get("err"):
@@ -391,9 +451,14 @@ def dm_noMartialLaw(ctx):
     if r.get("printHits"):
         out.append(("전체", "인쇄면 글자에 «%s» %d곳이 남아 있습니다 (인쇄 %d장)"
                     % (MARTIAL_WORD, r["printHits"], r.get("pages", 0))))
-    _note(ctx, "비상계엄 검사: HTML 원문 %d곳 · 인쇄면 %d곳(인쇄 %d장·글자 %s자·%d장씩 나눠 셈)"
-          % (n_raw, r.get("printHits", 0), r.get("pages", 0),
-             format(r.get("printLen", 0), ","), MARTIAL_CHUNK))
+    if sample:
+        _note(ctx, "비상계엄 검사(--quick 표본): HTML 원문 %d곳 · 인쇄면 %d곳(표본 %d장·글자 %s자 / 전체 %d장 중·%d장씩 나눠 셈)"
+              % (n_raw, r.get("printHits", 0), r.get("pages", 0),
+                 format(r.get("printLen", 0), ","), r.get("totalKeys", 0), MARTIAL_CHUNK))
+    else:
+        _note(ctx, "비상계엄 검사: HTML 원문 %d곳 · 인쇄면 %d곳(인쇄 %d장·글자 %s자·%d장씩 나눠 셈)"
+              % (n_raw, r.get("printHits", 0), r.get("pages", 0),
+                 format(r.get("printLen", 0), ","), MARTIAL_CHUNK))
     return out
 
 
@@ -1059,6 +1124,7 @@ def dm_crossCode(ctx):
           % (os.path.basename(pre_pick), "" if pre_cands else " · 후보 없어 정렬 마지막 폴백"))
     pre_ctx = load_pre(pre_pick)
     pre_codes = {str(it.get("code") or "") for it in pre_ctx["items"] if it.get("code")}
+    _drop_page(pre_pick)           # 2026-12-28 R5 — 대조만 하고 개시일 7MB 창은 닫는다(메모리 회수)
     bid_codes = {str(it.get("code") or "") for items in ctx["groups"].values() for it in items if it.get("code")}
     overlap = sorted(pre_codes & bid_codes)
     if overlap:
@@ -1294,6 +1360,7 @@ def pre_crossCode(ctx):
         return []
     bid_ctx = load_dm(bid_files[-1])
     bid_codes = {str(it.get("code") or "") for items in bid_ctx["groups"].values() for it in items if it.get("code")}
+    _drop_page(bid_files[-1])      # 2026-12-28 R5 — 대조만 하고 낙찰용 8MB 창은 닫는다(메모리 약 2GB 회수)
     pre_codes = {str(it.get("code") or "") for it in ctx["items"] if it.get("code")}
     overlap = sorted(pre_codes & bid_codes)
     if overlap:
@@ -1590,7 +1657,7 @@ def pre_autoExclude4(ctx):
       ② 강제경매이면서 청구금액이 0원 초과 3천만 원 미만인 건(임의경매·청구금액 0/미확인은 제외 안 함)
       ③ 용도가 «콘도»인 건
       ④ 이미 우편을 보낸 이전 DM·기존 상담 중복(소유자 이름+우편번호 또는 법원+사건번호)
-    기존 846건(개시일 2026-12-14 이하)은 소급해 바꾸지 않는다.
+    기존 건(개시일 PRE_EXCL_FROM 미만)은 소급해 바꾸지 않는다.
     """
     js = r"""
     () => {
@@ -1619,7 +1686,7 @@ def pre_autoExclude4(ctx):
         seq++;
         const x = JSON.parse(JSON.stringify(base));
         Object.assign(x, {
-          key: 'PRE-TEST-' + seq, openDate: '2026.12.15', court: '테스트1계', caseNo: '2026-9900' + seq,
+          key: 'PRE-TEST-' + seq, openDate: String(PRE_EXCL_FROM).replace(/-/g, '.'), court: '테스트1계', caseNo: '2026-9900' + seq,
           case: '2026 타경 9900' + seq, parties: '가나다라마바', owner: '가나다라마바',
           usage: '아파트', typeFlag: '임의경매', claim: 200000000, zip: '99999', share: false, shareOwn: false,
           addr: '테스트시 테스트구 테스트로 1', road: '테스트시 테스트구 테스트로 1', sel: false, shade: false
@@ -1631,7 +1698,9 @@ def pre_autoExclude4(ctx):
         const got = preExclReasons(obj);
         T.push({name: name, ok: JSON.stringify(got) === JSON.stringify(want), got: got.join('/'), want: want.join('/')});
       };
-      tt('기존 날짜(12-14) 법인 — 소급 제외 안 함', mk({openDate: '2026.12.14', owner: '(주)테스트', parties: '(주)테스트'}), []);
+      const prevOf = (s) => { const p = String(s).split('-'); const d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() - 1);
+        return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); };
+      tt('기존 날짜(' + prevOf(PRE_EXCL_FROM) + ') 법인 — 소급 제외 안 함', mk({openDate: prevOf(PRE_EXCL_FROM), owner: '(주)테스트', parties: '(주)테스트'}), []);
       tt('법인 단독', mk({owner: '(주)테스트', parties: '(주)테스트'}), ['법인·조합']);
       tt('법인 지분매각(B종) — 발송 포함', mk({owner: '(주)테스트', parties: '(주)테스트', share: true, shareOwn: true, shareRegChecked: true, saleType: '지분매각'}), []);
       tt('법인 공유·전체매각(A종) — 제외', mk({owner: '(주)테스트', parties: '(주)테스트', share: true, shareOwn: true, shareRegChecked: true, saleType: '전체매각'}), ['법인·조합']);
@@ -1695,8 +1764,8 @@ def pre_autoExclude4(ctx):
                                                 for x in bad_syn[:4]))))
     old_hit = r.get("oldHit") or []
     if old_hit:
-        out.append(("전체", "기존 846건(개시일 12-14 이하) 중 자동 제외가 걸린 건 %d건 — 소급 적용 금지: %s"
-                    % (len(old_hit), ", ".join(old_hit[:4]))))
+        out.append(("전체", "기존 %d건(개시일 %s 미만) 중 자동 제외가 걸린 건 %d건 — 소급 적용 금지: %s"
+                    % (r.get("total", 0) - len(r.get("real") or []), PRE_EXCL_FROM, len(old_hit), ", ".join(old_hit[:4]))))
     items = ctx.get("items") or []
     by_key = {"PRE-" + str(it.get("case") or ""): it for it in items}
     name_zip, cases, contacts = _pre_excl_prior_index(ctx["path"])
@@ -1719,19 +1788,20 @@ def pre_autoExclude4(ctx):
     if not sel.get("ok"):
         out.append(("전체", "전체 선택 시 자동 제외 건 체크 해제·사유 배지 실패: %s" % sel.get("why")))
     if not out:
-        _note(ctx, "자동 인쇄 제외 4기준 확인 — 판정 시험 %d건 통과 · 기존 %d건(12-14 이하) 제외 0건 · 신규(12-15 이후) %d건 중 제외 %d건 · 전체 선택 시 체크 해제·사유 배지 정상"
-              % (len(r.get("synth") or []), r.get("total", 0) - new_count, new_count, r.get("newExcl", 0)))
+        _note(ctx, "자동 인쇄 제외 4기준 확인 — 판정 시험 %d건 통과 · 기존 %d건(%s 미만) 제외 0건 · 신규(%s 이상) %d건 중 제외 %d건 · 전체 선택 시 체크 해제·사유 배지 정상"
+              % (len(r.get("synth") or []), r.get("total", 0) - new_count, PRE_EXCL_FROM, PRE_EXCL_FROM, new_count, r.get("newExcl", 0)))
     return out
 
 
 def pre_dateSwitchClean(ctx):
-    """사장님 신고(2026-12-18) — «보기» 필터를 고른 뒤 날짜를 바꾸면 전체 846건이 나오거나 0건이 되는 오류.
+    """사장님 신고(2026-12-18) — «보기» 필터를 고른 뒤 날짜를 바꾸면 전체 건이 나오거나 0건이 되는 오류.
 
-    ① 초기 846 → ② 2026-12-11(67) → ③ «보기» 필터 선택 → ④ 2026-12-14(79, 보기 필터 초기화)
-    → ⑤ 다시 2026-12-11(67) → ⑥ 전체 보기(846) → ⑦ 다시 2026-12-11(67) → ⑧⑨ 전체 초기화 뒤 12-14를 거쳐 다시 2026-12-11(67 — 846건 섞임 차단).
+    ① 초기 전체 → ② 날짜A → ③ «보기» 필터 선택 → ④ 날짜B(보기 필터 초기화)
+    → ⑤ 다시 날짜A → ⑥ 전체 보기 → ⑦ 다시 날짜A → ⑧⑨ 전체 초기화 뒤 날짜B를 거쳐 다시 날짜A(전체 건 섞임 차단).
     실제 헤드리스 크롬에서 날짜 전환 함수를 그대로 불러 잰다.
-    2026-12-18 밤(개시일 12-15 69건을 더해 846 → 915건): «전체 846건» 고정 대조를 PRE_META.count
-    (실제 전체 건수)로 바꾼다. 12-11 67건·12-14 79건은 그대로 대조한다.
+    2026-12-28 O4 — 시험 날짜(옛 12-11·12-14)와 건수(67·79·846) 하드코딩을 없앴다.
+    날짜A·B 는 PRE_META.dates 의 최신 날짜 둘(기준일 PRE_BASE 제외)에서 고르고, 기대 건수는
+    buildPreItems() 로 센 실제 counts[d] 와 PRE_META.byDate[d] 를 함께 대조한다.
     """
     js = r"""
     () => {
@@ -1757,15 +1827,30 @@ def pre_dateSwitchClean(ctx):
         const counts = {};
         expect.forEach(it => { const d = v49NormD(it.openDate || it.gaesi || PRE_BASE); counts[d] = (counts[d] || 0) + 1; });
         out.total = expect.length;
-        out.c11 = counts['2026-12-11'] || 0;
-        out.c14 = counts['2026-12-14'] || 0;
+        /* O4(2026-12-28) — 날짜·건수 동적: PRE_META.dates 최신 둘(기준일 PRE_BASE 제외) + 실제 counts·byDate 대조 */
+        const meta = (typeof PRE_META !== 'undefined' && PRE_META) ? PRE_META : {};
+        const byDate = meta.byDate || {};
+        const base = (typeof PRE_BASE !== 'undefined') ? String(PRE_BASE) : '';
+        const pickDates = (Array.isArray(meta.dates) && meta.dates.length ? meta.dates.slice() : Object.keys(counts))
+          .filter(d => counts[d] > 0 && String(d) !== base).sort().reverse();
+        const dA = pickDates[0] || '', dB = pickDates[1] || '';
+        out.dA = dA; out.dB = dB;
+        out.cA = counts[dA] || 0;
+        out.cB = counts[dB] || 0;
+        need(!!dA && !!dB && dA !== dB, '시험할 날짜 둘(PRE_META.dates 최신 둘 · 기준일 ' + base + ' 제외)을 고르지 못했습니다: ' + JSON.stringify(meta.dates || []));
+        need(out.cA > 0 && out.cB > 0, '시험 날짜 건수가 0입니다: ' + dA + '=' + out.cA + ' · ' + dB + '=' + out.cB);
+        if (dA && typeof byDate[dA] !== 'undefined') need(byDate[dA] === out.cA, 'PRE_META.byDate[' + dA + '](' + byDate[dA] + ') 와 실제 목록(' + out.cA + ') 건수가 다릅니다');
+        if (dB && typeof byDate[dB] !== 'undefined') need(byDate[dB] === out.cB, 'PRE_META.byDate[' + dB + '](' + byDate[dB] + ') 와 실제 목록(' + out.cB + ') 건수가 다릅니다');
+        const byKeys = Object.keys(byDate);
+        let bySum = 0; byKeys.forEach(k => { bySum += byDate[k]; });
+        if (byKeys.length) need(bySum === out.total, 'PRE_META.byDate 합(' + bySum + ')과 실제 목록 전체(' + out.total + ')가 다릅니다');
         let s = st('① 초기');
         need(s.n === out.total && (typeof PRE_META === 'undefined' || out.total === PRE_META.count), '① 처음 열었을 때 전체 목록이 전체 건수(' + out.total + '건)와 다릅니다: ' + s.n + '건');
-        need(s.all === true, '① 처음 열었을 때 전체 보기(846건) 상태가 아닙니다');
-        v9ApplyDate('2026-12-11');
-        s = st('② 2026-12-11');
-        need(s.n === out.c11 && s.n === 67, '② 2026-12-11 목록이 67건이 아닙니다: ' + s.n + '건');
-        need(s.cur === '2026-12-11', '② 기준 날짜가 2026-12-11이 아닙니다: ' + s.cur);
+        need(s.all === true, '① 처음 열었을 때 전체 보기(' + out.total + '건) 상태가 아닙니다');
+        v9ApplyDate(dA);
+        s = st('② ' + dA);
+        need(s.n === out.cA, '② ' + dA + ' 목록이 ' + out.cA + '건이 아닙니다: ' + s.n + '건');
+        need(s.cur === dA, '② 기준 날짜가 ' + dA + '이 아닙니다: ' + s.cur);
         need(s.rows === s.n, '② 화면 줄 수(' + s.rows + ')가 목록 건수(' + s.n + ')와 다릅니다');
         const sel = document.getElementById('fView');
         let filterVal = '';
@@ -1778,33 +1863,33 @@ def pre_dateSwitchClean(ctx):
         out.filterSet = filterVal;
         s = st('③ 보기 필터');
         need(!!filterVal && s.view === filterVal && s.v45 === filterVal, '③ «보기» 필터가 고른 값으로 바뀌지 않았습니다: ' + s.view);
-        v9ApplyDate('2026-12-14');
-        s = st('④ 2026-12-14');
-        need(s.n === out.c14 && s.n === 79, '④ 2026-12-14 목록이 79건이 아닙니다: ' + s.n + '건');
+        v9ApplyDate(dB);
+        s = st('④ ' + dB);
+        need(s.n === out.cB, '④ ' + dB + ' 목록이 ' + out.cB + '건이 아닙니다: ' + s.n + '건');
         need(s.view === '' && s.v45 === '', '④ 날짜를 바꿨는데 «보기» 필터가 남아 있습니다: ' + s.view + ' / ' + s.v45);
         need(s.rows === s.n, '④ 화면 줄 수(' + s.rows + ')가 목록 건수(' + s.n + ')와 다릅니다');
-        v9ApplyDate('2026-12-11');
-        s = st('⑤ 2026-12-11');
-        need(s.n === out.c11 && s.n === 67, '⑤ 다시 2026-12-11 목록이 67건이 아닙니다: ' + s.n + '건');
+        v9ApplyDate(dA);
+        s = st('⑤ ' + dA);
+        need(s.n === out.cA, '⑤ 다시 ' + dA + ' 목록이 ' + out.cA + '건이 아닙니다: ' + s.n + '건');
         need(s.rows === s.n, '⑤ 화면 줄 수(' + s.rows + ')가 목록 건수(' + s.n + ')와 다릅니다');
         if (typeof v49EnterPreAll === 'function') v49EnterPreAll(true);
         s = st('⑥ 전체');
         need(s.n === out.total && (typeof PRE_META === 'undefined' || s.n === PRE_META.count), '⑥ 전체 보기 목록이 전체 건수(' + out.total + '건)와 다릅니다: ' + s.n + '건');
         need(s.all === true, '⑥ 전체 보기 표시가 켜지지 않았습니다');
-        v9ApplyDate('2026-12-11');
-        s = st('⑦ 2026-12-11');
-        need(s.n === out.c11 && s.n === 67, '⑦ 전체 보기 뒤 2026-12-11 목록이 67건이 아닙니다: ' + s.n + '건');
+        v9ApplyDate(dA);
+        s = st('⑦ ' + dA);
+        need(s.n === out.cA, '⑦ 전체 보기 뒤 ' + dA + ' 목록이 ' + out.cA + '건이 아닙니다: ' + s.n + '건');
         need(s.rows === s.n, '⑦ 화면 줄 수(' + s.rows + ')가 목록 건수(' + s.n + ')와 다릅니다');
         need(s.cache === 0, 'V9_STATE.pre 캐시에 ' + s.cache + '개 날짜 목록이 남았습니다');
         if (typeof resetAll === 'function'){
-          v9ApplyDate('2026-12-11');
+          v9ApplyDate(dA);
           resetAll();
-          s = st('⑧ 초기화 직후 2026-12-11');
-          need(s.n === out.c11 && s.n === 67, '⑧ 전체 초기화 직후 2026-12-11 목록이 67건이 아닙니다: ' + s.n + '건');
-          v9ApplyDate('2026-12-14');
-          v9ApplyDate('2026-12-11');
-          s = st('⑨ 초기화 뒤 12-14 → 12-11');
-          need(s.n === out.c11 && s.n === 67, '⑨ 전체 초기화 뒤 12-14를 거쳐 다시 12-11 목록이 67건이 아닙니다(846건 섞임): ' + s.n + '건');
+          s = st('⑧ 초기화 직후 ' + dA);
+          need(s.n === out.cA, '⑧ 전체 초기화 직후 ' + dA + ' 목록이 ' + out.cA + '건이 아닙니다: ' + s.n + '건');
+          v9ApplyDate(dB);
+          v9ApplyDate(dA);
+          s = st('⑨ 초기화 뒤 ' + dB + ' → ' + dA);
+          need(s.n === out.cA, '⑨ 전체 초기화 뒤 ' + dB + '를 거쳐 다시 ' + dA + ' 목록이 ' + out.cA + '건이 아닙니다(전체 ' + out.total + '건 섞임): ' + s.n + '건');
           need(s.cache === 0, '⑨ 전체 초기화가 V9_STATE.pre 캐시에 ' + s.cache + '개를 남겼습니다');
         }
       } catch(e){ out.fails.push('검사 중 오류: ' + (e && e.message ? e.message : e)); }
@@ -1820,8 +1905,8 @@ def pre_dateSwitchClean(ctx):
         out.append(("전체", msg))
     seq = " → ".join("%s %s건" % (s.get("tag"), s.get("n")) for s in (r.get("steps") or []))
     if not out:
-        _note(ctx, "날짜 전환 확인 — %s (보기 필터 %r 선택 → 날짜 바꾸면 필터 초기화 · V9_STATE.pre 캐시 0)"
-              % (seq, r.get("filterSet")))
+        _note(ctx, "날짜 전환 확인 — %s (동적 시험 날짜 %s·%s · PRE_META.byDate 대조 · 보기 필터 %r 선택 → 날짜 바꾸면 필터 초기화 · V9_STATE.pre 캐시 0)"
+              % (seq, r.get("dA"), r.get("dB"), r.get("filterSet")))
     return out
 
 
@@ -1834,9 +1919,13 @@ def pre_printDone(ctx):
       const out = {fails: [], notes: []};
       const need = (c, m) => { if (!c) out.fails.push(m); };
       const wait = ms => new Promise(r => setTimeout(r, ms));
+      /* 2026-12-28 — 고정 대기(2600ms)를 «조건이 될 때까지 기다리기»로: 느린 CPU(부하)에서도 덜 실패하고 빠를 때는 더 빨리 끝난다 */
+      const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (fn()) return true; } catch(e){} await wait(120); } try { return !!fn(); } catch(e) { return false; } };
       try {
         window.print = function(){};
-        await wait(700);
+        /* 행이 전부 그려질 때까지(목록이 나눠 그려지는 느린 환경 대비) — PRE_META.count 와 같아지면 멈춘다 */
+        await until(() => { const n = document.querySelectorAll('#tbody tr[data-key]').length; const m = (typeof PRE_META !== 'undefined' && PRE_META.count) ? PRE_META.count : n; return n > 0 && n === m; }, 30000);
+        await wait(200);
         const lsKey = (typeof V33_PRINT_KEY !== 'undefined') ? V33_PRINT_KEY : '';
         const rows0 = document.querySelectorAll('#tbody tr[data-key]').length;
         const pm0 = document.querySelectorAll('#tbody .pmark').length;
@@ -1846,17 +1935,26 @@ def pre_printDone(ctx):
         need(pm0 === rows0 && todo0 === rows0, '처음 목록의 인쇄 배지(🖨 인쇄/미인쇄)가 모든 줄(' + rows0 + ')에 붙지 않았습니다: 배지 ' + pm0 + ' · 미인쇄 ' + todo0);
         need(!!lsKey && lsKey !== 'DM_20261204_PRINTED', '인쇄 기록 저장 칸이 낙찰용과 분리되지 않았습니다: ' + lsKey);
         const d8 = (typeof preD8 === 'function') ? preD8 : (s => String(s || '').replace(/\./g, '-'));
-        const a = ITEMS.filter(it => d8(it.openDate) === '2026-12-15')[0];
-        const b = ITEMS.filter(it => d8(it.openDate) === '2026-11-18')[0];
-        if (!a || !b){ out.fails.push('시험할 12-15·11-18 건을 찾지 못했습니다'); return out; }
-        const sharedBefore = JSON.stringify({'2026-12-15': {'2025-0001-1': {at: 'x'}}});
+        /* O4(2026-12-28) — 시험 날짜·건수 동적: 옛 12-15·11-18 하드코딩을 없앴다. 최신 날짜·가장 오래된 날짜에서 고르고 PRE_META.byDate 와 대조 */
+        const allDates = [...new Set(ITEMS.map(it => d8(it.openDate)))].filter(Boolean).sort();
+        const dB = allDates[0] || '';
+        const dA = allDates[allDates.length - 1] || '';
+        const a = ITEMS.filter(it => d8(it.openDate) === dA)[0];
+        const b = ITEMS.filter(it => d8(it.openDate) === dB)[0];
+        const metaP = (typeof PRE_META !== 'undefined' && PRE_META) ? PRE_META : {};
+        const bdP = metaP.byDate || {};
+        if (!a || !b || dA === dB){ out.fails.push('시험할 날짜 둘(최신·가장 오래된 날짜) 건을 찾지 못했습니다: ' + dA + ' / ' + dB); return out; }
+        need(typeof bdP[dA] === 'undefined' || bdP[dA] === ITEMS.filter(it => d8(it.openDate) === dA).length, 'PRE_META.byDate[' + dA + '](' + bdP[dA] + ') 와 실제 목록 건수가 다릅니다');
+        need(typeof bdP[dB] === 'undefined' || bdP[dB] === ITEMS.filter(it => d8(it.openDate) === dB).length, 'PRE_META.byDate[' + dB + '](' + bdP[dB] + ') 와 실제 목록 건수가 다릅니다');
+        const sharedBefore = JSON.stringify({[dA]: {'2025-0001-1': {at: 'x'}}});
         localStorage.setItem('DM_20261204_PRINTED', sharedBefore);
         const before = v33Count('notprinted');
         printKeys([a.key, b.key]);
-        await wait(2600);
+        await until(() => document.querySelectorAll('#tbody .pmark.done').length >= 2
+                          && document.querySelectorAll('#tbody .pmark.todo').length === rows0 - 2, 30000);
         const stored = JSON.parse(localStorage.getItem(lsKey) || '{}');
-        need(!!(stored['2026-12-15'] && stored['2026-12-15'][a.key]), '12-15 건이 그 개시일(2026-12-15) 인쇄 기록으로 남지 않았습니다');
-        need(!!(stored['2026-11-18'] && stored['2026-11-18'][b.key]), '11-18 건이 그 개시일(2026-11-18) 인쇄 기록으로 남지 않았습니다');
+        need(!!(stored[dA] && stored[dA][a.key]), dA + ' 건이 그 개시일(' + dA + ') 인쇄 기록으로 남지 않았습니다');
+        need(!!(stored[dB] && stored[dB][b.key]), dB + ' 건이 그 개시일(' + dB + ') 인쇄 기록으로 남지 않았습니다');
         need(localStorage.getItem('DM_20261204_PRINTED') === sharedBefore, '낙찰용 인쇄 기록 저장 칸을 건드렸습니다');
         const done = document.querySelectorAll('#tbody .pmark.done').length;
         const after = v33Count('notprinted');
@@ -1867,16 +1965,16 @@ def pre_printDone(ctx):
         need(!!pmA && pmA.textContent.indexOf('인쇄') >= 0 && pmA.textContent.indexOf('미인쇄') < 0, '인쇄한 줄의 배지 글씨가 🖨 인쇄가 아닙니다: ' + (pmA ? pmA.textContent : '없음'));
         const sel = document.getElementById('fView');
         sel.value = 'printed'; sel.dispatchEvent(new Event('change', {bubbles: true}));
-        await wait(1000);
+        await until(() => document.querySelectorAll('#tbody tr[data-key]').length === 2, 20000);
         const nPr = document.querySelectorAll('#tbody tr[data-key]').length;
         sel.value = 'notprinted'; sel.dispatchEvent(new Event('change', {bubbles: true}));
-        await wait(2600);
+        await until(() => document.querySelectorAll('#tbody tr[data-key]').length === rows0 - 2, 30000);
         const nNot = document.querySelectorAll('#tbody tr[data-key]').length;
         need(nPr === 2, '「인쇄 완료한 건만」 필터 줄 수가 2가 아닙니다: ' + nPr);
         need(nNot === rows0 - 2, '「미인쇄건만 보기」 필터 줄 수가 ' + (rows0 - 2) + '이 아닙니다: ' + nNot);
         sel.value = ''; sel.dispatchEvent(new Event('change', {bubbles: true}));
-        await wait(2200);
-        out.notes.push('인쇄 기록 — 저장 칸 ' + lsKey + ' · 12-15·11-18 칸에 따로 기록 · 배지 2줄 🖨 인쇄 · 미인쇄 ' + rows0 + '→'
+        await until(() => document.querySelectorAll('#tbody tr[data-key]').length === rows0, 30000);
+        out.notes.push('인쇄 기록 — 저장 칸 ' + lsKey + ' · ' + dA + '·' + dB + ' 칸에 따로 기록 · 배지 2줄 🖨 인쇄 · 미인쇄 ' + rows0 + '→'
                        + after + ' · 「인쇄 완료한 건만」 ' + nPr + '줄 / 「미인쇄건만 보기」 ' + nNot + '줄 · 낙찰용 기록 칸 그대로');
       } catch(e){ out.fails.push('검사 중 오류: ' + (e && e.message ? e.message : e)); }
       return out;
@@ -1894,16 +1992,20 @@ def pre_printDone(ctx):
 
 
 def pre_sentBadge(ctx):
-    """③ 지난 날짜 목록의 「발송 / 미발송」 글씨 — 최신 날짜(기준일) 12-16 줄에는 안 붙고
-    지난 날짜 줄에는 붙으며, 인쇄하면 그 건이 발송으로 바뀌는지 본다."""
+    """③ 지난 날짜 목록의 「발송 / 미발송」 글씨 — 최신 날짜(기준일 PRE_BASE) 줄에는 안 붙고
+    지난 날짜 줄에는 붙으며, 인쇄하면 그 건이 발송으로 바뀌는지 본다.
+    (2026-12-28 O4 — 시험 날짜는 지난 날짜 중 가장 오래된 날·기대 건수는 실제 목록과 PRE_META.byDate 로 동적 대조)"""
     js = r"""
     async () => {
       const out = {fails: [], notes: []};
       const need = (c, m) => { if (!c) out.fails.push(m); };
       const wait = ms => new Promise(r => setTimeout(r, ms));
+      /* 2026-12-28 — 고정 대기(1800·1300ms)를 «조건이 될 때까지 기다리기»로 */
+      const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (fn()) return true; } catch(e){} await wait(120); } try { return !!fn(); } catch(e) { return false; } };
       try {
         window.print = function(){};
-        await wait(700);
+        await until(() => { const n = document.querySelectorAll('#tbody tr[data-key]').length; const m = (typeof PRE_META !== 'undefined' && PRE_META.count) ? PRE_META.count : n; return n > 0 && n === m; }, 30000);
+        await wait(200);
         const d8 = (typeof preD8 === 'function') ? preD8 : (s => String(s || '').replace(/\./g, '-'));
         const rows = [...document.querySelectorAll('#tbody tr[data-key]')];
         const sm = document.querySelectorAll('#tbody .sentmark');
@@ -1921,25 +2023,31 @@ def pre_sentBadge(ctx):
         need(!bad.length, '최신 날짜(' + PRE_BASE + ')·지난 날짜의 발송/미발송 글씨가 잘못 붙었습니다: ' + bad.slice(0, 4).join(', '));
         const texts = [...document.querySelectorAll('#tbody .sentmark')].map(e => e.textContent.trim());
         need(texts.length > 0 && texts.every(t => t === '발송' || t === '미발송'), '발송/미발송 글씨가 아닌 다른 글이 있습니다');
-        const a = ITEMS.filter(it => d8(it.openDate) === '2026-12-15')[0];
-        if (!a){ out.fails.push('시험할 12-15 건을 찾지 못했습니다'); return out; }
-        printOne(a.key);
-        await wait(1800);
-        const trA = document.querySelector('#tbody tr[data-key="' + CSS.escape(a.key) + '"]');
+        const a = ITEMS.filter(it => { const d = d8(it.openDate || it.gaesi || PRE_BASE); return d && String(d) !== String(PRE_BASE); });
+        const dB = a.length ? [...new Set(a.map(it => d8(it.openDate || it.gaesi || PRE_BASE)))].sort()[0] : '';
+        const aItem = a.filter(it => d8(it.openDate || it.gaesi || PRE_BASE) === dB)[0];
+        const expectB = a.filter(it => d8(it.openDate || it.gaesi || PRE_BASE) === dB).length;
+        const metaB = (typeof PRE_META !== 'undefined' && PRE_META) ? (PRE_META.byDate || {}) : {};
+        if (!aItem){ out.fails.push('시험할 지난 날짜 건을 찾지 못했습니다(기준일 ' + PRE_BASE + ')'); return out; }
+        need(typeof metaB[dB] === 'undefined' || metaB[dB] === expectB, 'PRE_META.byDate[' + dB + '](' + metaB[dB] + ') 와 실제 목록(' + expectB + ') 건수가 다릅니다');
+        printOne(aItem.key);
+        await until(() => { const tr = document.querySelector('#tbody tr[data-key="' + CSS.escape(aItem.key) + '"] .sentmark'); return tr && tr.textContent.trim() === '발송'; }, 30000);
+        const trA = document.querySelector('#tbody tr[data-key="' + CSS.escape(aItem.key) + '"]');
         const txt = trA && trA.querySelector('.sentmark') ? trA.querySelector('.sentmark').textContent.trim() : '';
-        need(txt === '발송', '인쇄한 12-15 건의 글씨가 발송으로 바뀌지 않았습니다: ' + (txt || '글씨 없음'));
+        need(txt === '발송', '인쇄한 ' + dB + ' 건의 글씨가 발송으로 바뀌지 않았습니다: ' + (txt || '글씨 없음'));
         const yes = document.querySelectorAll('#tbody .sentmark:not(.no)').length;
         need(yes === 1, '발송 글씨가 1줄이 아닙니다: ' + yes + '줄');
-        v9ApplyDate('2026-12-15');
-        await wait(1300);
-        const r15 = document.querySelectorAll('#tbody tr[data-key]').length;
-        const s15 = document.querySelectorAll('#tbody .sentmark').length;
-        need(r15 === 69 && s15 === 69, '2026-12-15 한 날짜 목록(' + r15 + '줄)에 발송/미발송 글씨가 ' + s15 + '개입니다');
+        v9ApplyDate(dB);
+        await until(() => document.querySelectorAll('#tbody tr[data-key]').length === expectB, 20000);
+        const rB = document.querySelectorAll('#tbody tr[data-key]').length;
+        const sB = document.querySelectorAll('#tbody .sentmark').length;
+        need(rB === expectB && sB === expectB, dB + ' 한 날짜 목록(' + rB + '줄)에 발송/미발송 글씨가 ' + sB + '개입니다(기대 ' + expectB + ')');
         v9ApplyDate(String(PRE_BASE));
-        await wait(1300);
+        await until(() => document.querySelectorAll('#tbody tr[data-key]').length === latestN
+                          && document.querySelectorAll('#tbody .sentmark').length === 0, 20000);
         const s16 = document.querySelectorAll('#tbody .sentmark').length;
         need(s16 === 0, '최신 날짜(' + PRE_BASE + ') 목록에 발송/미발송 글씨가 ' + s16 + '개 붙었습니다');
-        out.notes.push('발송/미발송 글씨 — 전체 ' + rows.length + '줄 중 지난 날짜 ' + (rows.length - latestN) + '줄 표시 · 최신 ' + PRE_BASE + ' ' + latestN + '줄 없음 · 인쇄한 12-15 1줄 「발송」 · 12-15 목록 69줄 표시 · ' + PRE_BASE + ' 목록 0개');
+        out.notes.push('발송/미발송 글씨 — 전체 ' + rows.length + '줄 중 지난 날짜 ' + (rows.length - latestN) + '줄 표시 · 최신 ' + PRE_BASE + ' ' + latestN + '줄 없음 · 인쇄한 ' + dB + ' 1줄 「발송」 · ' + dB + ' 목록 ' + expectB + '줄 표시 · ' + PRE_BASE + ' 목록 0개');
       } catch(e){ out.fails.push('검사 중 오류: ' + (e && e.message ? e.message : e)); }
       return out;
     }
@@ -1963,14 +2071,16 @@ def pre_addrOverBadge(ctx):
       const out = {fails: [], notes: []};
       const need = (c, m) => { if (!c) out.fails.push(m); };
       const wait = ms => new Promise(r => setTimeout(r, ms));
+      const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (fn()) return true; } catch(e){} await wait(120); } try { return !!fn(); } catch(e) { return false; } };
       try {
-        await wait(700);
+        await until(() => { const n = document.querySelectorAll('#tbody tr[data-key]').length; const m = (typeof PRE_META !== 'undefined' && PRE_META.count) ? PRE_META.count : n; return n > 0 && n === m; }, 30000);
+        await wait(200);
         const it = ITEMS[0], k = it.key;
         openEdit(k);
         document.getElementById('f_road').value = '서울특별시 강북구 도봉로123길 45-67 삼성아트빌 제2단지 에이동 101동 지하2층 상가 301호 앞 관리사무소 옆 근린생활시설 뒤편 주차장 입구 옆 별관 2층 사무실';
         document.getElementById('f_bldg').value = '';
         saveEdit();
-        await wait(900);
+        await until(() => { const tr0 = document.querySelector('#tbody tr[data-key="' + CSS.escape(k) + '"]'); return !!(tr0 && tr0.querySelector('td.acell .txt.addrover') && tr0.querySelector('td.acell .badge.warn')); }, 20000);
         const tr = document.querySelector('#tbody tr[data-key="' + CSS.escape(k) + '"]');
         const hasTxt = !!tr && !!tr.querySelector('td.acell .txt.addrover');
         const badge = tr ? tr.querySelector('td.acell .badge.warn') : null;
@@ -2035,9 +2145,9 @@ def pre_tempRestore(ctx):
         }""")
         if not (r.get("mode") == "pre" and r.get("sel") == 3):
             return [("전체", "임시 저장본이 제대로 만들어지지 않았습니다: %s" % r)]
-        pg.reload(wait_until="domcontentloaded", timeout=60000)
+        pg.reload(wait_until="domcontentloaded", timeout=120000)
         r2rows = 0
-        for _ in range(40):
+        for _ in range(60 if QUICK else 40):
             pg.wait_for_timeout(500)
             r2rows = pg.evaluate("() => document.querySelectorAll('#tbody tr[data-key]').length")
             if r2rows == r.get("total"):
@@ -2067,16 +2177,39 @@ def pre_tempRestore(ctx):
             out.append(("전체", "새로 여는 동안 오류가 났습니다: %s" % " / ".join(errs[:2])))
         pg.evaluate("""() => { const o = JSON.parse(localStorage.getItem('DM_20261213_V49_TEMP') || '{}'); o.mode = 'post'; localStorage.setItem('DM_20261213_V49_TEMP', JSON.stringify(o)); }""")
         errs.clear()
-        pg.reload(wait_until="domcontentloaded", timeout=60000)
-        pg.wait_for_timeout(3500)
-        r3 = pg.evaluate("""() => ({items: ITEMS.length, sel: ITEMS.filter(x => x.sel).length,
-          over: document.querySelectorAll('#tbody td.acell .addrover').length,
-          metaCount: (typeof PRE_META !== 'undefined' && PRE_META.count) ? PRE_META.count : null,
-          road0: String((ITEMS[0] || {}).road || '').length})""")
-        if not (r3.get("items") == (r3.get("metaCount") or 920) and r3.get("sel") == 0 and r3.get("over") == 0):
-            out.append(("전체", "다른 조회 기준(낙찰용)이 저장한 내역을 되살렸습니다: 선택 %s · 빨간 표시 %s · 줄 %s"
-                        % (r3.get("sel"), r3.get("over"), r3.get("items"))))
-        if errs:
+        quick_direct = False
+        if QUICK:
+            # R5 --quick: 두 번째 전체 재로딩(수 초~수십 초)을 줄인다 — 새로 열 때 부르는 같은 함수(loadTempSilently)를
+            #   직접 불러 «낙찰용 저장본 거절»과 «상태가 그대로» 를 확인한다(--full 은 새로 열어 확인).
+            r3 = pg.evaluate("""() => {
+              const b = {items: ITEMS.length, sel: ITEMS.filter(x => x.sel).length,
+                         over: document.querySelectorAll('#tbody td.acell .addrover').length};
+              const ret = (typeof loadTempSilently === 'function') ? loadTempSilently() : 'no-fn';
+              return {items: ITEMS.length, sel: ITEMS.filter(x => x.sel).length,
+                      over: document.querySelectorAll('#tbody td.acell .addrover').length, ret: ret, before: b};
+            }""")
+            ok3 = (r3.get("ret") is False and r3.get("items") == (r3.get("before") or {}).get("items")
+                   and r3.get("sel") == (r3.get("before") or {}).get("sel")
+                   and r3.get("over") == (r3.get("before") or {}).get("over"))
+            if not ok3:
+                out.append(("전체", "다른 조회 기준(낙찰용)이 저장한 내역을 되살렸습니다(--quick 직접 호출): 반환 %s · 선택 %s→%s · 빨간 표시 %s→%s · 줄 %s→%s"
+                            % (r3.get("ret"), (r3.get("before") or {}).get("sel"), r3.get("sel"),
+                               (r3.get("before") or {}).get("over"), r3.get("over"),
+                               (r3.get("before") or {}).get("items"), r3.get("items"))))
+            quick_direct = True
+        else:
+            pg.reload(wait_until="domcontentloaded", timeout=120000)
+            pg.wait_for_timeout(3500)
+            r3 = pg.evaluate("""() => ({items: ITEMS.length, sel: ITEMS.filter(x => x.sel).length,
+              over: document.querySelectorAll('#tbody td.acell .addrover').length,
+              metaCount: (typeof PRE_META !== 'undefined' && PRE_META.count) ? PRE_META.count : null,
+              road0: String((ITEMS[0] || {}).road || '').length})""")
+            if not (r3.get("items") == (r3.get("metaCount") or 920) and r3.get("sel") == 0 and r3.get("over") == 0):
+                out.append(("전체", "다른 조회 기준(낙찰용)이 저장한 내역을 되살렸습니다: 선택 %s · 빨간 표시 %s · 줄 %s"
+                            % (r3.get("sel"), r3.get("over"), r3.get("items"))))
+            if errs:
+                out.append(("전체", "낙찰용 저장본을 거절하는 동안 오류가 났습니다: %s" % " / ".join(errs[:2])))
+        if quick_direct and errs:
             out.append(("전체", "낙찰용 저장본을 거절하는 동안 오류가 났습니다: %s" % " / ".join(errs[:2])))
         r4 = pg.evaluate("""() => {
           saveTemp();
@@ -2088,8 +2221,9 @@ def pre_tempRestore(ctx):
         if not r4.get("has1") or r4.get("has2"):
             out.append(("전체", "전체 초기화가 임시저장 칸을 지우지 않았습니다: 저장됨 %s · 남음 %s" % (r4.get("has1"), r4.get("has2"))))
         if not out:
-            _note(ctx, "임시 저장 자동 복원 — 새로 열면 선택 3건·체크칸 %s·고친 주소 빨간 표시 1줄·노란 음영 %s줄 복원 · 낙찰용 저장본 거절 · 전체 초기화가 임시저장 칸 삭제"
-                  % (r2.get("checked"), r2.get("shadeRows")))
+            _note(ctx, "임시 저장 자동 복원 — 새로 열면 선택 3건·체크칸 %s·고친 주소 빨간 표시 1줄·노란 음영 %s줄 복원 · 낙찰용 저장본 거절%s · 전체 초기화가 임시저장 칸 삭제"
+                  % (r2.get("checked"), r2.get("shadeRows"),
+                     "(--quick: 새로 열기 대신 loadTempSilently() 직접 호출로 확인)" if quick_direct else ""))
     except Exception as e:
         out.append(("전체", "임시 저장 자동 복원을 확인하지 못했습니다: %s" % e))
     finally:
@@ -18295,7 +18429,7 @@ FUNCS.update({
 })
 
 
-def run(items_path, target):
+def run(items_path, target, only_from=None, only_to=None):
     spec = json.load(open(items_path, encoding="utf-8"))
     if not os.path.exists(target):
         print("파일 없음:", target)
@@ -18349,8 +18483,16 @@ def run(items_path, target):
     else:
         ctx = load_dm(target)
     blocked, warned = [], []
+    all_items = spec["항목"]
+    picked = [it for it in all_items
+              if (only_from is None or it["번호"] >= only_from)
+              and (only_to is None or it["번호"] <= only_to)]
+    if (only_from is not None or only_to is not None) and not picked:
+        print("구간에 해당하는 항목이 없습니다: --from %s --to %s (전체 번호 %s~%s)"
+              % (only_from, only_to, all_items[0]["번호"], all_items[-1]["번호"]))
+        return 2
     try:
-        for it in spec["항목"]:
+        for it in picked:
             name = it["검사"]
             fn, is_block = FUNCS.get(name, (None, it.get("차단", True)))
             if fn is None:
@@ -18366,6 +18508,10 @@ def run(items_path, target):
     print("=" * 70)
     print("검사:", spec.get("작업", items_path), "|", os.path.basename(target),
           "| 날짜", len(ctx["groups"]), "| 건수", sum(len(v) for v in ctx["groups"].values()))
+    if len(picked) != len(all_items) or QUICK:
+        print("  검사 항목: %d개 / 전체 %d개 (번호 %s~%s) | 모드 %s"
+              % (len(picked), len(all_items), picked[0]["번호"], picked[-1]["번호"],
+                 "quick" if QUICK else "full"))
     print("=" * 70)
     for _n in (ctx.get("_notes") or []):
         print("  · " + _n)
@@ -18375,8 +18521,14 @@ def run(items_path, target):
         print("\n차단 %d가지:" % len(blocked))
         for no, nm, line in blocked:
             print("  ✗ [%s] %s" % (nm, line))
+        print("  (검사 항목 %d/%d · 번호 %s~%s · 모드 %s)"
+              % (len(picked), len(all_items), picked[0]["번호"], picked[-1]["번호"],
+                 "quick" if QUICK else "full"))
         return 1
     print("통과 — 차단 0건")
+    print("  검사 항목 %d/%d · 번호 %s~%s · 모드 %s"
+          % (len(picked), len(all_items), picked[0]["번호"], picked[-1]["번호"],
+             "quick" if QUICK else "full"))
     return 0
 
 
@@ -18588,20 +18740,71 @@ def ci_full_sweep(skip=None):
     return 1 if bad else 0
 
 
+def _parse_flags(args):
+    """옵션을 떼어 낸다 — (남은 인자, quick, from, to). 2026-12-28 R5.
+
+    --quick 평소(무거운 전수 검사는 표본·1회) / --full 전수(기본값과 같음)
+    --from N --to M  항목표 번호 N~M(양끝 포함)만 실행 — 종전 tmp/pre1223/gate_chunk.py 를 대신한다.
+    """
+    rest, quick, only_from, only_to = [], False, None, None
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--quick":
+            quick = True
+        elif a == "--full":
+            quick = False
+        elif a in ("--from", "--to"):
+            if i + 1 >= len(args):
+                print("%s 뒤에 번호가 필요합니다." % a)
+                sys.exit(2)
+            try:
+                v = int(args[i + 1])
+            except ValueError:
+                print("%s 값은 숫자여야 합니다: %r" % (a, args[i + 1]))
+                sys.exit(2)
+            if v < 1:
+                print("%s 값은 1 이상이어야 합니다: %d" % (a, v))
+                sys.exit(2)
+            if a == "--from":
+                only_from = v
+            else:
+                only_to = v
+            i += 1
+        elif a.startswith("--") and a not in ("--auto", "--sweep", "--help"):
+            print("알 수 없는 옵션: %s" % a)
+            sys.exit(2)
+        else:
+            rest.append(a)
+        i += 1
+    if only_from is not None and only_to is not None and only_from > only_to:
+        print("--from %d 가 --to %d 보다 큽니다." % (only_from, only_to))
+        sys.exit(2)
+    return rest, quick, only_from, only_to
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         sys.exit(2)
-    if args[0] == "--auto":
-        rc = auto_check(args[1])
+    rest, quick, only_from, only_to = _parse_flags(args)
+    QUICK = quick
+    if not rest:
+        print(__doc__)
+        sys.exit(2)
+    if rest[0] == "--auto":
+        if len(rest) < 2:
+            print(__doc__)
+            sys.exit(2)
+        rc = auto_check(rest[1])
         if rc != 0:
             sys.exit(rc)
         # GitHub Actions — 워크플로(gate-check.yml)가 7개 화면만 부르므로, 첫 화면 차례에 전체 26개를 잇달아 잰다.
         if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("GATE_CI_SWEEP") != "1":
             marker = os.path.join(tempfile.gettempdir(), "pv_gate_ci_sweep_done")
             first = ["index.html", "owner-sample.html", "policy-fund-b2b.html", "registry-sample.html", "4p-sample.html", "dm-bid.html", "dm-pre.html"]
-            me = os.path.basename(args[1])
+            me = os.path.basename(rest[1])
             if os.path.exists(marker):
                 sys.exit(0)
             if me == first[0]:
@@ -18614,9 +18817,9 @@ if __name__ == "__main__":
                 except Exception:
                     pass
         sys.exit(0)
-    if args[0] == "--sweep":
-        sys.exit(sweep(args[1:]))
-    if len(args) < 2:
+    if rest[0] == "--sweep":
+        sys.exit(sweep(rest[1:]))
+    if len(rest) < 2:
         print(__doc__)
         sys.exit(2)
-    sys.exit(run(args[0], args[1]))
+    sys.exit(run(rest[0], rest[1], only_from, only_to))
