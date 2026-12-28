@@ -1022,8 +1022,12 @@ def pre_searchNoDup(ctx):
 
 def dm_rawCount(ctx):
     """가용한 원본 덤프 건수(12-11, 12-10, 12-09 등)와 DM 파일 건수 1:1 대조"""
+    # R4(261228): 원본 덤프는 downloads 정리 때 지워질 수 있다 → 고정 자리(_기준자료/, 바이트 그대로 사본)를 먼저 본다.
+    #   고정 자리에 없으면 예전 downloads 경로로 떨어지고, 둘 다 없으면 지금처럼 차단 문구를 낸다.
+    _fixed = os.path.join(_ROOT, "_기준자료", "dm_rawCount_dump_bid_20261211.json")
+    _legacy = "downloads/1a26f77257a8cd61_ANGjdJ9r_dump_bid_20261211 (2).json"
     checks = [
-        ("2026-12-11", "downloads/1a26f77257a8cd61_ANGjdJ9r_dump_bid_20261211 (2).json"),
+        ("2026-12-11", _fixed if os.path.exists(_fixed) else _legacy),
     ]
     out = []
     for dt, path in checks:
@@ -1046,7 +1050,14 @@ def dm_crossCode(ctx):
     pre_files = sorted(glob.glob("downloads/DM발송_경매개시일용_*.html"))
     if not pre_files:
         return []
-    pre_ctx = load_pre(pre_files[-1])
+    # O6(261228): encrypt_dm.pick_source 와 같은 규칙 — 이름에 백업·before·.bak 이 든 사본은 빼고 mtime 최신을 고른다.
+    #   (예전엔 알파벳순 마지막 = «…_최종_백업_…» 낡은 판과 비교했다.) 사본뿐이면 예전처럼 정렬 마지막으로 폴백.
+    pre_cands = [p for p in pre_files
+                 if not any(k in os.path.basename(p) for k in ("백업", "before", ".bak"))]
+    pre_pick = max(pre_cands, key=lambda p: os.path.getmtime(p)) if pre_cands else pre_files[-1]
+    _note(ctx, "개시일용 DM 비교 파일: %s (사본 제외 mtime 최신%s)"
+          % (os.path.basename(pre_pick), "" if pre_cands else " · 후보 없어 정렬 마지막 폴백"))
+    pre_ctx = load_pre(pre_pick)
     pre_codes = {str(it.get("code") or "") for it in pre_ctx["items"] if it.get("code")}
     bid_codes = {str(it.get("code") or "") for items in ctx["groups"].values() for it in items if it.get("code")}
     overlap = sorted(pre_codes & bid_codes)
@@ -3729,6 +3740,20 @@ def _pre_sync_read_dm():
     return None, None
 
 
+def _ownerMetaDate(t, own_mmdd):
+    """meta(case-db.source)의 날짜 토큰 하나를 YYYY-MM-DD 로 푼다 (R1, 261228).
+    · 연도가 있으면 그대로.
+    · 없으면(예 01-04) case-pre 실제 날짜(own) 중 같은 MM-DD 의 연도를 쓴다.
+      같은 MM-DD 가 여럿이면 2026 에 가까운(작은) 연도 하나만 결정론적으로 고른다.
+    · own 에서 못 찾으면 예전처럼 «2026-» 를 붙인다."""
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", t):
+        return t
+    cands = own_mmdd.get(t) or []
+    if cands:
+        return min(cands, key=lambda d: (abs(int(d[:4]) - 2026), d))
+    return "2026-" + t
+
+
 def owner_preSyncWithDm(ctx):
     """IF (경매개시일 우편물(DM)에 들어간 날짜·건수가 owner-sample.html case-pre 색인에 빠짐) → 차단.
 
@@ -3770,7 +3795,13 @@ def owner_preSyncWithDm(ctx):
     else:
         mdays, mtotal, mdate_txt = int(m.group(1)), int(m.group(2)), m.group(3)
         mtokens = [t.strip() for t in mdate_txt.replace("·", " ").split() if t.strip()]
-        mdates = set(t if re.match(r"^\d{4}-\d{2}-\d{2}$", t) else "2026-" + t for t in mtokens)
+        # R1(261228): 연도 없는 토큰(예 01-04)은 case-pre 실제 날짜(own)에서 같은 MM-DD 의 연도를 빌린다.
+        #   같은 MM-DD 가 여럿이면 2026 에 가까운(작은) 연도 하나를 결정론적으로 고르고, 못 찾으면 예전처럼 2026- 로 떨어뜨린다.
+        own_mmdd = {}
+        for _d in own:
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", _d):
+                own_mmdd.setdefault(_d[5:], []).append(_d)
+        mdates = set(_ownerMetaDate(t, own_mmdd) for t in mtokens)
         if len(mtokens) != mdays or len(mdates) != mdays:
             out.append(("meta", "meta 날짜 개수 불일치 — %d일치라는데 날짜 %d개" % (mdays, len(mdates))))
         if mtotal != total_own:
