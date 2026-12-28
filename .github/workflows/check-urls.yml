@@ -1,0 +1,58 @@
+name: 배포 주소 검수 (check-urls)
+
+# 사장님 지시 2026-12-10 — «푸시를 뛰어넘는 구멍»을 막는 두 번째 겹.
+#  · pre-push 훅은 사람의 컴퓨터에서만 돈다(--no-verify 로 우회 가능).
+#  · 이 워크플로는 GitHub 서버에서 돌기 때문에 우회할 수 없다. 배포가 올라간 뒤 60초 기다렸다가 같은 검사를 한다.
+#  · 로컬 훅이 막지 못한 것이 있으면 이 워크플로가 빨간 X 로 남는다.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-urls-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 저장소 검사 → 60초 대기 → 라이브 검사
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: 파이썬 확인
+        run: python3 --version
+
+      - name: 배포 전(저장소) 검사
+        run: python3 tools/check_urls.py --local
+
+      - name: GitHub Pages 반영 대기 (60초)
+        run: |
+          echo "GitHub Pages 반영을 60초 기다립니다."
+          sleep 60
+
+      - name: 라이브 주소 검사
+        run: |
+          set -o pipefail
+          python3 tools/check_urls.py --verbose | tee "$RUNNER_TEMP/check-urls.log"
+
+      - name: 실패 항목을 요약에 남기기
+        if: failure()
+        run: |
+          {
+            echo "### 🔴 배포 주소 검수 실패"
+            echo ""
+            echo '```'
+            if [ -f "$RUNNER_TEMP/check-urls.log" ]; then
+              grep -E '^(FAIL|대기|PASS|결과|웹 주소|배포 전|본 파일|  )' "$RUNNER_TEMP/check-urls.log" || cat "$RUNNER_TEMP/check-urls.log"
+            else
+              echo "(검사 로그가 없습니다 — 앞 단계에서 멈췄습니다. 위 단계 로그를 보십시오.)"
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
