@@ -2721,19 +2721,28 @@ def dm_itemNoRule(ctx):
             const out = {};
             all.forEach(x => { out[x.key] = { l: caseLabel(x), b: caseBoxText(x), c: x.case, br: x.br }; });
             const pick = (pred) => all.find(pred);
-            const a = pick(x => String(x.key).indexOf('-2902-1') >= 0) || (() => { let f = null; Object.keys(typeof ARCHIVE_SEARCH !== 'undefined' ? ARCHIVE_SEARCH : {}).forEach(d => ((typeof ARCHIVE_SEARCH !== 'undefined' ? ARCHIVE_SEARCH[d] : null) || []).forEach(x => { if (!f && x.k === '2025-2902-1' && x.cs === '2025 타경 2902(1)') f = { key: x.k, case: x.cs.replace('(1)', '').trim(), br: 1, court: x.crt, parties: x.pt, addr: x.ad, road: x.rd, zip: x.zp, usage: x.us }; })); return f; })();
+            /* 2026-12-29 ⑬ — 시험 사건 고정 «2025-2902-1» 제거. 6일 창이 매일 밀려 그 사건이 창 밖으로
+               나가면 «(N)» 입력 검색 검사가 오차단(12-28)했다. 지금 파일에 실린 «물건번호 (N)» 붙은 첫 건
+               (창 안 → 없으면 영구 검색 색인)을 그때그때 골라 그 사건 번호로 검사한다. */
+            const _parenN = (s) => { s = String(s || '').trim(); if (s.slice(-1) !== ')') return null; const k = s.lastIndexOf('('); if (k < 0) return null; const inside = s.slice(k + 1, -1); if (!inside) return null; for (let i = 0; i < inside.length; i++) { if (inside[i] < '0' || inside[i] > '9') return null; } return inside; };
+            const _stripN = (s) => { s = String(s || '').trim(); return _parenN(s) ? s.slice(0, s.lastIndexOf('(')).trim() : s; };
+            const a = pick(x => !!_parenN(caseLabel(x))) || (() => { let f = null; Object.keys(typeof ARCHIVE_SEARCH !== 'undefined' ? ARCHIVE_SEARCH : {}).forEach(d => ((typeof ARCHIVE_SEARCH !== 'undefined' ? ARCHIVE_SEARCH[d] : null) || []).forEach(x => { if (!f && _parenN(x.cs)) f = { key: x.k, case: _stripN(x.cs), br: 1, court: x.crt, parties: x.pt, addr: x.ad, road: x.rd, zip: x.zp, usage: x.us }; })); return f; })();
             const n = pick(x => x.br === 0 && !/\\(\\d+\\)/.test(x.case));
             const arch = [];
             Object.keys(ARCHIVE_SEARCH || {}).forEach(d => (ARCHIVE_SEARCH[d] || []).forEach(x =>
                 arch.push({k: x.k, cs: x.cs, crt: x.crt, d: d})));
             return {
               labels: out, arch: arch,
-              mq: a ? {
-                q1: matchQ(a, '2902(1)'),
-                q2: matchQ(a, '2025 타경 2902(1)'),
-                q3: matchQ(a, '2025타경2902(1)'),
-                q4: matchQ(a, '2902'),
-                l: caseLabel(a), b: caseBoxText(a) } : null,
+              mq: a ? (() => {
+                const _n = itemNoOf(a);
+                const _num = (String(a.case || '').match(/([0-9]+)[ ]*$/) || [])[1] || '';
+                return {
+                  q1: matchQ(a, _num + '(' + _n + ')'),
+                  q2: matchQ(a, a.case + '(' + _n + ')'),
+                  q3: matchQ(a, String(a.case).replace(/ /g, '') + '(' + _n + ')'),
+                  q4: matchQ(a, _num),
+                  l: caseLabel(a), b: caseBoxText(a), key: a.key, n: _n };
+              })() : null,
               single: n ? caseLabel(n) : null
             };
         }"""
@@ -2759,8 +2768,10 @@ def dm_itemNoRule(ctx):
         mq = r.get("mq") or {}
         if not (mq.get("q1") and mq.get("q2") and mq.get("q3") and mq.get("q4")):
             out.append(("전체", "«(N)» 입력 검색(matchQ) 실패: %s" % (mq,)))
-        if mq and "2902(1)" not in str(mq.get("l", "")):
-            out.append(("전체", "«2025 타경 2902(1)» caseLabel 누락: %s" % mq.get("l")))
+        if mq:
+            _mm = re.search(r"\((\d+)\)\s*$", str(mq.get("l", "")))
+            if (not _mm) or int(_mm.group(1)) != int(mq.get("n") or 0) or not mq.get("key"):
+                out.append(("전체", "«%s» 물건번호 (N) caseLabel 누락: %s" % (mq.get("key"), mq.get("l"))))
         if r.get("single") and "(" in str(r.get("single")):
             out.append(("전체", "괄호 없는 단독 사건에 (N)이 붙음: %s" % r.get("single")))
         # 영구 검색 색인(ARCHIVE_SEARCH) — [N] 금지, 원문 대조 (N) 일치
