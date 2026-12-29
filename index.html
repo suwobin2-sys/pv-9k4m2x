@@ -26117,7 +26117,11 @@ function warnSum16(c, n) {
     var fixLines = [];
     var flPdf = (t && t.fixLines) || [];
     if (flPdf.length) {
-      fixLines = flPdf.map(function (s) { return { t: String(s) }; });
+      /* 2026-12-29 (시트1 321행): 점유자(임차인) 현황 표 날짜 끝 점(.) 제거 — YYYY.MM.DD(연도·월 뒤에만 점, 일 뒤 점 없음) */
+      fixLines = flPdf.map(function (s) {
+        var v = String(s == null ? '' : s).trim().replace(/^(\d{4}\.\d{1,2}\.\d{1,2})\./, '$1');
+        return { t: v.replace(/\.+$/, '') };
+      });
     } else {
       var f1 = pd(t && t.fix), f2 = pd(t && t.fix2), f3 = pd(t && t.fix3);
       var fixSets = [];
