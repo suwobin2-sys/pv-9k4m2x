@@ -46,65 +46,15 @@ TMP=$(mktemp -d "${TMPDIR:-/tmp}/prepush.XXXXXX") || {
 trap 'rm -rf "$TMP"' EXIT INT TERM
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 문지기 3종 잠금장치 ① 시간·횟수 잠금 · ② 옛 메모장 캐시 차단 (2026-12-29 사장님 지시 #120459)
-#   «조건 없이 메모만 해놓으면 그걸 뛰어넘어버릴 거 아니야» — push 를 여기서 물리적으로 막는다.
-#   ① 한국시간(KST) 23:00~07:59 에는 push 를 막는다 (exit 1).
-#   ① 한국시간 «오늘» 이미 push 가 1번이라도 성공했으면 막는다 (exit 1) — 하루 1회.
-#      · «오늘 push 했는가» 는 git 이 push 때 스스로 적는 원격 추적 기록
-#        (.git/logs/refs/remotes/origin/*) 의 «update by push» 줄 시각으로 판정한다.
-#      · 긴급 장애 등 «사장님 별도 승인» 때만 환경값으로 해제한다:
-#          ALLOW_NIGHT_PUSH=1  ALLOW_EXTRA_PUSH=1   (사유는 ALLOW_REASON="…" 에 적는다)
-#   ② work_gate/last_check_ok 통과 도장이 없거나 10분을 넘었으면 막는다 (전에는 24시간).
-#      · rule_gate.py check 가 시트1 «최신 행»까지 방금 다시 읽었을 때만 도장이 찍힌다.
-#      · 시험용으로 «지금» 을 바꿔 볼 수 있다: PF_NOW_EPOCH=<epoch> (정식 해제는 위 ALLOW_* 로만)
+# 문지기 잠금장치 — ② 옛 메모장 캐시 차단 (2026-12-29 사장님 지시 #120459)
+#   · 2026-12-29 15:20 사장님 지시(#121140): «왜 굳이 잠그지 또? 풀려면 다 풀어야지.»
+#     → ① 시간 잠금(KST 23:00~07:59)과 ① 하루 1회 횟수 잠금은 이 훅에서 뺐다.
+#     (낮·밤 가리지 않고, 몇 번이든, 검사를 통과하면 push 된다.)
+#   · ② work_gate/last_check_ok 통과 도장이 없거나 10분을 넘었으면 막는다 (전에는 24시간).
+#     · rule_gate.py check 가 시트1 «최신 행»까지 방금 다시 읽었을 때만 도장이 찍힌다.
+#     · 시험용으로 «지금» 을 바꿔 볼 수 있다: PF_NOW_EPOCH=<epoch>
 # ═══════════════════════════════════════════════════════════════════════════
 NOW_EPOCH=${PF_NOW_EPOCH:-$(date +%s)}
-KST_HH=$(TZ=Asia/Seoul date -d "@$NOW_EPOCH" +%H 2>/dev/null || date +%H)
-KST_DAY=$(TZ=Asia/Seoul date -d "@$NOW_EPOCH" +%Y-%m-%d 2>/dev/null || date +%Y-%m-%d)
-
-case "$KST_HH" in
-    23|00|01|02|03|04|05|06|07)
-        if [ "${ALLOW_NIGHT_PUSH:-}" = "1" ]; then
-            echo "  ⚠ 밤 시간대(KST ${KST_HH}시 · 23:00~07:59) 잠금을 ALLOW_NIGHT_PUSH=1 로 통과합니다 — 사유: ${ALLOW_REASON:-미기재}"
-        else
-            echo ""
-            echo "🔴 push 를 막았습니다 — 시간 잠금(한국시간 23:00~07:59) 입니다. 지금은 한국시간 ${KST_DAY} ${KST_HH}시."
-            echo "   밤 시간에는 올리지 않습니다. 낮에 다시 올리십시오."
-            echo "   긴급 장애로 사장님 별도 승인이 있을 때만: ALLOW_NIGHT_PUSH=1 ALLOW_REASON=\"사유\" git push …"
-            exit 1
-        fi
-        ;;
-esac
-
-# ① 횟수 — 오늘(KST) 이미 성공한 push 가 있는가 (원격 추적 기록의 «update by push» 줄 시각)
-GITDIR=$(git rev-parse --git-dir 2>/dev/null || echo .git)
-LAST_PUSH_EPOCH=""
-for _log in "$GITDIR"/logs/refs/remotes/origin/*; do
-    [ -f "$_log" ] || continue
-    _e=$(awk -F '\t' '$2 ~ /^update by push/ { n=split($1,a," "); print a[n-1] }' "$_log" 2>/dev/null | tail -1)
-    if [ -n "$_e" ]; then
-        if [ -z "$LAST_PUSH_EPOCH" ] || [ "$_e" -gt "$LAST_PUSH_EPOCH" ]; then LAST_PUSH_EPOCH=$_e; fi
-    fi
-done
-if [ -n "$LAST_PUSH_EPOCH" ]; then
-    PUSH_DAY=$(TZ=Asia/Seoul date -d "@$LAST_PUSH_EPOCH" +%Y-%m-%d 2>/dev/null || echo "?")
-    PUSH_HM=$(TZ=Asia/Seoul date -d "@$LAST_PUSH_EPOCH" +%H:%M 2>/dev/null || echo "?")
-    if [ "$PUSH_DAY" = "$KST_DAY" ]; then
-        if [ -f "$GITDIR/push_extra_allow_$KST_DAY" ]; then
-            # 2026-12-29 사장님 지시(#121068): «오늘만 예외로 GitHub에 올리는 횟수를 풀어»
-            #   그날 하루만 쓰는 예외 쪽지 파일($GITDIR/push_extra_allow_<날짜>)이 있으면 횟수 잠금만 통과한다.
-            echo "  ⚠ 하루 1회 잠금을 오늘 하루 예외 쪽지($GITDIR/push_extra_allow_$KST_DAY)로 통과합니다 (오늘 마지막 push ${PUSH_HM})"
-        elif [ "${ALLOW_EXTRA_PUSH:-}" = "1" ]; then
-            echo "  ⚠ 하루 1회 잠금을 ALLOW_EXTRA_PUSH=1 로 통과합니다 (오늘 마지막 push ${PUSH_HM}) — 사유: ${ALLOW_REASON:-미기재}"
-        else
-            echo ""
-            echo "🔴 push 를 막았습니다 — 횟수 잠금(하루 1회) 입니다. 오늘(KST ${KST_DAY}) 이미 ${PUSH_HM} 에 push 를 했습니다."
-            echo "   하루에는 한 번만 올립니다. 다음 날 다시 올리십시오."
-            echo "   긴급 장애로 사장님 별도 승인이 있을 때만: ALLOW_EXTRA_PUSH=1 ALLOW_REASON=\"사유\" git push …"
-            exit 1
-        fi
-    fi
-fi
 
 # ② 옛 메모장 캐시 차단 — 통과 도장이 «방금(10분 안)» 것이고 시트1도 방금 읽었어야 한다
 STAMP="${PF_STAMP:-/workspace/work_gate/last_check_ok}"

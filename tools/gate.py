@@ -4272,6 +4272,7 @@ def _kf_df_check(ctx, kind):
     url = "file://" + os.path.abspath(path)
     sel = "#v16-kfloat" if kind == "search" else "#kakao-float"
     msel = "#v16-kfloat-min" if kind == "search" else "#kakao-float-min"
+    kakao_open_url = "https://open.kakao.com/o/sQNhLb4h"   # 2026-12-29: 팝업 최종 주소를 이 값과 정확히 대조
     try:
         _get_page(path)
     except Exception as e:
@@ -4283,7 +4284,9 @@ def _kf_df_check(ctx, kind):
             errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
-            pg.route("https://open.kakao.com/**", lambda route: route.fulfill(status=200, content_type="text/html", body="<html><body>ok</body></html>"))
+            # 2026-12-29: 팝업 새 탭은 페이지 라우트(pg.route)에 걸리지 않는다 — 문맥(context) 라우트로
+            #   open.kakao.com 요청을 가로채 외부 카카오 서버 응답에 기대지 않게 한다(팝업 URL 검증은 그대로).
+            pg.context.route("https://open.kakao.com/**", lambda route: route.fulfill(status=200, content_type="text/html", body="<html><body>ok</body></html>"))
 
             def bad(msg):
                 out.append((tag, "[%s] %s" % (label, msg)))
@@ -4308,6 +4311,20 @@ def _kf_df_check(ctx, kind):
 
             def close_modal():
                 pg.evaluate("() => { try { if (window.v16 && window.v16.acClose) window.v16.acClose(); } catch (e) { } }")
+
+            def wait_popup_url(pop):
+                # 팝업 새 탭의 최종 주소 — 문맥 라우트가 응답을 채워 URL 이 정해질 때까지 기다린다.
+                try:
+                    pop.wait_for_url(lambda u: u.split("?")[0].split("#")[0] == kakao_open_url, timeout=2500)
+                except Exception:
+                    pass
+                try:
+                    return pop.url
+                except Exception:
+                    return None
+
+            def popup_is_target(u):
+                return bool(u) and u.split("?")[0].split("#")[0] == kakao_open_url
 
             def open_screen(reload=False):
                 if reload:
@@ -4373,15 +4390,14 @@ def _kf_df_check(ctx, kind):
                         pg.mouse.move(cx + 3, cy + 2, steps=2)
                         pg.mouse.up()
                     pop = pi.value
-                    pg.wait_for_timeout(50)
-                    pop_url = pop.url
+                    pop_url = wait_popup_url(pop)
                     pop.close()
                 except Exception:
                     pop_url = None
                     close_extra()
                 pg.wait_for_timeout(70)
-                if not pop_url or "open.kakao.com" not in pop_url:
-                    bad("작은 흔들림(3px)은 클릭으로 봐야 하는데 카카오 상담 창이 열리지 않았습니다")
+                if not popup_is_target(pop_url):
+                    bad("작은 흔들림(3px)은 클릭으로 봐야 하는데 카카오 상담 창이 열리지 않았습니다(주소 %s · 기대 %s)" % (pop_url or "없음", kakao_open_url))
             r1 = rect(sel)
             if state() is not None:
                 bad("작은 흔들림(3px)에 위치가 저장되었습니다(임계값 6px 밖)")
@@ -4523,14 +4539,13 @@ def _kf_df_check(ctx, kind):
                     with pg.context.expect_page(timeout=2500) as pi2:
                         pg.mouse.click(rex["l"] + rex["w"] * 0.55, rex["t"] + rex["h"] * 0.62)
                     p2 = pi2.value
-                    pg.wait_for_timeout(50)
-                    pop_url2 = p2.url
+                    pop_url2 = wait_popup_url(p2)
                     p2.close()
                 except Exception:
                     pop_url2 = None
                     close_extra()
-                if not pop_url2 or "open.kakao.com" not in pop_url2:
-                    bad("드래그·접기 뒤에도 버튼을 누르면 카카오 상담 창이 열려야 하는데 열리지 않았습니다")
+                if not popup_is_target(pop_url2):
+                    bad("드래그·접기 뒤에도 버튼을 누르면 카카오 상담 창이 열려야 하는데 열리지 않았습니다(주소 %s · 기대 %s)" % (pop_url2 or "없음", kakao_open_url))
                 pg.wait_for_timeout(70)
 
             pg.emulate_media(media="print")
