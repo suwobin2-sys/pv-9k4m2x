@@ -45,6 +45,80 @@ TMP=$(mktemp -d "${TMPDIR:-/tmp}/prepush.XXXXXX") || {
 }
 trap 'rm -rf "$TMP"' EXIT INT TERM
 
+# ═══════════════════════════════════════════════════════════════════════════
+# 문지기 3종 잠금장치 ① 시간·횟수 잠금 · ② 옛 메모장 캐시 차단 (2026-12-29 사장님 지시 #120459)
+#   «조건 없이 메모만 해놓으면 그걸 뛰어넘어버릴 거 아니야» — push 를 여기서 물리적으로 막는다.
+#   ① 한국시간(KST) 23:00~07:59 에는 push 를 막는다 (exit 1).
+#   ① 한국시간 «오늘» 이미 push 가 1번이라도 성공했으면 막는다 (exit 1) — 하루 1회.
+#      · «오늘 push 했는가» 는 git 이 push 때 스스로 적는 원격 추적 기록
+#        (.git/logs/refs/remotes/origin/*) 의 «update by push» 줄 시각으로 판정한다.
+#      · 긴급 장애 등 «사장님 별도 승인» 때만 환경값으로 해제한다:
+#          ALLOW_NIGHT_PUSH=1  ALLOW_EXTRA_PUSH=1   (사유는 ALLOW_REASON="…" 에 적는다)
+#   ② work_gate/last_check_ok 통과 도장이 없거나 10분을 넘었으면 막는다 (전에는 24시간).
+#      · rule_gate.py check 가 시트1 «최신 행»까지 방금 다시 읽었을 때만 도장이 찍힌다.
+#      · 시험용으로 «지금» 을 바꿔 볼 수 있다: PF_NOW_EPOCH=<epoch> (정식 해제는 위 ALLOW_* 로만)
+# ═══════════════════════════════════════════════════════════════════════════
+NOW_EPOCH=${PF_NOW_EPOCH:-$(date +%s)}
+KST_HH=$(TZ=Asia/Seoul date -d "@$NOW_EPOCH" +%H 2>/dev/null || date +%H)
+KST_DAY=$(TZ=Asia/Seoul date -d "@$NOW_EPOCH" +%Y-%m-%d 2>/dev/null || date +%Y-%m-%d)
+
+case "$KST_HH" in
+    23|00|01|02|03|04|05|06|07)
+        if [ "${ALLOW_NIGHT_PUSH:-}" = "1" ]; then
+            echo "  ⚠ 밤 시간대(KST ${KST_HH}시 · 23:00~07:59) 잠금을 ALLOW_NIGHT_PUSH=1 로 통과합니다 — 사유: ${ALLOW_REASON:-미기재}"
+        else
+            echo ""
+            echo "🔴 push 를 막았습니다 — 시간 잠금(한국시간 23:00~07:59) 입니다. 지금은 한국시간 ${KST_DAY} ${KST_HH}시."
+            echo "   밤 시간에는 올리지 않습니다. 낮에 다시 올리십시오."
+            echo "   긴급 장애로 사장님 별도 승인이 있을 때만: ALLOW_NIGHT_PUSH=1 ALLOW_REASON=\"사유\" git push …"
+            exit 1
+        fi
+        ;;
+esac
+
+# ① 횟수 — 오늘(KST) 이미 성공한 push 가 있는가 (원격 추적 기록의 «update by push» 줄 시각)
+GITDIR=$(git rev-parse --git-dir 2>/dev/null || echo .git)
+LAST_PUSH_EPOCH=""
+for _log in "$GITDIR"/logs/refs/remotes/origin/*; do
+    [ -f "$_log" ] || continue
+    _e=$(awk -F '\t' '$2 ~ /^update by push/ { n=split($1,a," "); print a[n-1] }' "$_log" 2>/dev/null | tail -1)
+    if [ -n "$_e" ]; then
+        if [ -z "$LAST_PUSH_EPOCH" ] || [ "$_e" -gt "$LAST_PUSH_EPOCH" ]; then LAST_PUSH_EPOCH=$_e; fi
+    fi
+done
+if [ -n "$LAST_PUSH_EPOCH" ]; then
+    PUSH_DAY=$(TZ=Asia/Seoul date -d "@$LAST_PUSH_EPOCH" +%Y-%m-%d 2>/dev/null || echo "?")
+    PUSH_HM=$(TZ=Asia/Seoul date -d "@$LAST_PUSH_EPOCH" +%H:%M 2>/dev/null || echo "?")
+    if [ "$PUSH_DAY" = "$KST_DAY" ]; then
+        if [ -f "$GITDIR/push_extra_allow_$KST_DAY" ]; then
+            # 2026-12-29 사장님 지시(#121068): «오늘만 예외로 GitHub에 올리는 횟수를 풀어»
+            #   그날 하루만 쓰는 예외 쪽지 파일($GITDIR/push_extra_allow_<날짜>)이 있으면 횟수 잠금만 통과한다.
+            echo "  ⚠ 하루 1회 잠금을 오늘 하루 예외 쪽지($GITDIR/push_extra_allow_$KST_DAY)로 통과합니다 (오늘 마지막 push ${PUSH_HM})"
+        elif [ "${ALLOW_EXTRA_PUSH:-}" = "1" ]; then
+            echo "  ⚠ 하루 1회 잠금을 ALLOW_EXTRA_PUSH=1 로 통과합니다 (오늘 마지막 push ${PUSH_HM}) — 사유: ${ALLOW_REASON:-미기재}"
+        else
+            echo ""
+            echo "🔴 push 를 막았습니다 — 횟수 잠금(하루 1회) 입니다. 오늘(KST ${KST_DAY}) 이미 ${PUSH_HM} 에 push 를 했습니다."
+            echo "   하루에는 한 번만 올립니다. 다음 날 다시 올리십시오."
+            echo "   긴급 장애로 사장님 별도 승인이 있을 때만: ALLOW_EXTRA_PUSH=1 ALLOW_REASON=\"사유\" git push …"
+            exit 1
+        fi
+    fi
+fi
+
+# ② 옛 메모장 캐시 차단 — 통과 도장이 «방금(10분 안)» 것이고 시트1도 방금 읽었어야 한다
+STAMP="${PF_STAMP:-/workspace/work_gate/last_check_ok}"
+RULE_GATE="${PF_RULE_GATE:-/workspace/tools/rule_gate.py}"
+if [ ! -f "$RULE_GATE" ]; then
+    echo "🔴 push 를 막았습니다 — 메모장 잠금장치(rule_gate.py)를 찾지 못했습니다: $RULE_GATE"
+    exit 1
+fi
+if ! "$PY" "$RULE_GATE" stamp_ok --stamp "$STAMP" --max-min 10 --now "$NOW_EPOCH"; then
+    echo "🔴 push 를 막았습니다 — 메모장 통과 도장이 없거나 10분이 지났거나 시트1을 방금 읽지 않았습니다."
+    echo "   먼저: python3 tools/rule_gate.py check   (시트1 최신 행까지 다시 읽고 새 도장을 받습니다)"
+    exit 1
+fi
+
 fail=0
 checked=0
 
@@ -111,7 +185,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     # 조견표 검사(31·32번)가 읽는 파일 — 커밋에서 검사 폴더로 함께 꺼낸다 (2026-12-22)
     #   창고 전체 검사는 HTML만 꺼내므로, index.html 옆 items/ 조견표 2개와 build_3p_rules.py를
     #   함께 꺼내야 «파일이 없다»는 거짓 차단이 나지 않는다(커밋 내용 그대로 검사).
-    for cf in "items/3페이지_판정_조견표.json" "items/신호등_조견표.json" "tools/build_3p_rules.py"; do
+    for cf in "items/3페이지_판정_조견표.json" "items/신호등_조견표.json" "items/점유자표_확정.json" "tools/build_3p_rules.py"; do
         if git cat-file -e "$local_sha:$cf" 2>/dev/null; then
             mkdir -p "$work/$(dirname "$cf")" 2>/dev/null || true
             git show "$local_sha:$cf" > "$work/$cf" || {
@@ -171,14 +245,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     #   «무엇으로 만들었든 결과값이 정상인지»를 커밋 안의 파일에서 직접 잰다.
     #   파일 이름으로 검사 표를 고르고(gate.py --auto), 표가 없는 나가는 파일은 막는다.
     #   검사기·항목표는 워크스페이스 정본을 쓴다. 환경값 PF_GATE 로 바꿀 수 있다.
-    # ── ③ 작업 시작 장치 — 메모장 규칙을 최근 24시간 안에 읽고 통과했는가
-    #   rule_gate check 를 통과하면 /workspace/work_gate/last_check_ok 에 도장이 찍힌다.
-    STAMP="${PF_STAMP:-/workspace/work_gate/last_check_ok}"
-    if [ -z "$(find "$STAMP" -mmin -1440 2>/dev/null)" ]; then
-        echo "🔴 push 를 막습니다 — 메모장 규칙을 24시간 안에 읽고 통과한 기록이 없습니다."
-        echo "   먼저: python3 tools/rule_gate.py start && python3 tools/rule_gate.py check"
-        fail=1
-    fi
+    # ── ②(③) 작업 시작 장치 — 메모장 통과 도장은 이제 «10분 안» 이어야 한다 (2026-12-29 문지기 잠금장치 ②)
+    #   ★ 이 검사는 이제 훅 맨 위(while 앞)에서 rule_gate.py stamp_ok 로 먼저 막는다 — 여기서는 다시 하지 않는다.
 
     PF_GATE="${PF_GATE:-/workspace/tools/gate.py}"
     if [ -f "$PF_GATE" ]; then

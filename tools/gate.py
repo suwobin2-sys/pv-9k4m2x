@@ -8563,6 +8563,9 @@ _TEN_READ_JS = r"""() => {
     out.clipCount = clips.length;
   }
   out.btn = !!it.querySelector('.v16-tenbtn button');
+  /* 2026-12-29 (시트1 325~328행 B안 v4): 중복 출처 딱지(.src) 삭제 · 값 옆 출처 꼬리표(.ms.tg) */
+  out.srcBadge = !!(tbl && tbl.querySelector('td.who .src'));
+  out.tags = tbl ? [...tbl.querySelectorAll('tbody td .ms.tg')].map(txt) : [];
   out.sw = document.documentElement.scrollWidth;
   out.cw = document.documentElement.clientWidth;
   return out;
@@ -8621,6 +8624,9 @@ _TEN_SYNTH_JS = r"""() => {
     who1: r1 ? r1.querySelector('.who').textContent : '',
     sub1: r1 && r1.querySelector('.who .sub') ? r1.querySelector('.who .sub').textContent : '',
     src1: r1 && r1.querySelector('.who .src') ? r1.querySelector('.who .src').textContent : '',
+    badge1: !!(r1 && r1.querySelector('.who .src')), badge2: !!(r2 && r2.querySelector('.who .src')),
+    tags1: r1 ? [...r1.querySelectorAll('.ms.tg')].map(e => e.textContent) : [],
+    tags2: r2 ? [...r2.querySelectorAll('.ms.tg')].map(e => e.textContent) : [],
     dep1: cellLines(r1, 1), depRed1: cellRed(r1, 1),
     fix1: cellLines(r1, 4), div1: cellLines(r1, 5), divRed1: cellRed(r1, 5),
     sub2: r2 && r2.querySelector('.who .sub') ? r2.querySelector('.who .sub').textContent : '',
@@ -9051,8 +9057,10 @@ def _ten_probs(tag, cid, n, exp_reds, r, is_mobile=False):
         bad("구분선이 그려지지 않았습니다")
     if not r.get("orderOk"):
         bad("순서가 «최우선 기준 → 가로 구분선 → 기준일 → 표»가 아닙니다")
-    if (r.get("unit") or "") != "(단위:만원)":
-        bad("«(단위:만원)»이 «%s»로 다릅니다" % (r.get("unit") or ""))
+    if (r.get("unit") or "") != "(단위:천원)":
+        bad("«(단위:천원)»이 «%s»로 다릅니다" % (r.get("unit") or ""))
+    if r.get("srcBadge"):
+        bad("이름 칸에 옛 중복 출처 딱지(.src)가 남아 있습니다(2026-12-29 B안 v4 삭제)")
     if r.get("dks") != ["*최선순위설정일", "*경매개시일", "*배당요구종기일"]:
         bad("기준일 3칸 이름이 다릅니다: %s" % (r.get("dks"),))
     dvs = r.get("dvs") or []
@@ -9120,7 +9128,7 @@ def _ten_modal_probs(tag, cid, n, m):
         bad("팝업의 비고가 «%s»입니다" % (m.get("cnote") or ""))
     if not _ten_red_ok(m.get("cnoteColor")):
         bad("팝업의 비고가 빨간 글씨가 아닙니다(%s)" % (m.get("cnoteColor") or ""))
-    if (m.get("unit") or "") != "(단위:만원)":
+    if (m.get("unit") or "") != "(단위:천원)":
         bad("팝업의 단위가 «%s»입니다" % (m.get("unit") or ""))
     if m.get("dks") != ["*최선순위설정일", "*경매개시일", "*배당요구종기일"]:
         bad("팝업의 기준일 3칸 이름이 다릅니다: %s" % (m.get("dks"),))
@@ -9234,13 +9242,20 @@ def search_tenantNewForm(ctx):
                     out.append(("공란 원칙", "원본이 공란인 칸에 «미상»·«출처 미확인»이 나옵니다: %s" % (syn.get("text") or "")[:80]))
                 if syn.get("rowCount") != 3:
                     out.append(("2줄·합계", "시험용 3명 표의 사람 줄이 %s줄입니다" % syn.get("rowCount")))
-                if syn.get("sub1") != "401호/주거임차인" or syn.get("src1") != "등기/현황":
-                    out.append(("호실·권원·출처", "«%s»·«%s»가 «401호/주거임차인»·«등기/현황»이 아닙니다" % (syn.get("sub1"), syn.get("src1"))))
-                if syn.get("sub2") != "1층 101호/점포임차인" or syn.get("src2") != "등기/권리":
-                    out.append(("호실·권원·출처", "«%s»·«%s»가 «1층 101호/점포임차인»·«등기/권리»가 아닙니다" % (syn.get("sub2"), syn.get("src2"))))
+                if syn.get("sub1") != "401호/주거임차인":
+                    out.append(("호실·권원", "«%s»가 «401호/주거임차인»이 아닙니다" % (syn.get("sub1"),)))
+                if syn.get("sub2") != "1층 101호/점포임차인":
+                    out.append(("호실·권원", "«%s»가 «1층 101호/점포임차인»이 아닙니다" % (syn.get("sub2"),)))
+                # 2026-12-29 (시트1 325~328행 B안 v4): 이름 칸 중복 딱지(.src) 삭제 · 값 옆 출처 꼬리표(.ms.tg)
+                if syn.get("badge1") or syn.get("badge2"):
+                    out.append(("출처 딱지 삭제", "이름 칸에 옛 중복 출처 딱지(.src)가 남아 있습니다"))
+                if "(등기)" not in (syn.get("tags1") or []) or "(목록)" not in (syn.get("tags1") or []):
+                    out.append(("값 옆 출처 꼬리표", "홍길동 값 옆 출처 꼬리표에 «(등기)»·«(목록)»가 없습니다: %s" % (syn.get("tags1"),)))
+                if "(등기/권리)" not in (syn.get("tags2") or []):
+                    out.append(("값 옆 출처 꼬리표", "김철수 값 옆 출처 꼬리표가 «(등기/권리)»가 아닙니다: %s" % (syn.get("tags2"),)))
                 dep1 = syn.get("dep1") or []
-                if len(dep1) != 2 or "5,000" not in dep1[0] or "3,000" not in dep1[1]:
-                    out.append(("출처 간 불일치 2줄", "보증금 불일치가 «큰 금액 5,000 / 작은 금액 3,000» 두 줄이 아닙니다: %s" % (dep1,)))
+                if len(dep1) != 2 or "50,000" not in dep1[0] or "30,000" not in dep1[1]:
+                    out.append(("출처 간 불일치 2줄", "보증금 불일치가 «큰 금액 50,000 / 작은 금액 30,000» 두 줄이 아닙니다: %s" % (dep1,)))
                 if syn.get("depRed1"):
                     out.append(("출처 간 불일치 2줄", "다른 쪽 금액에 빨간 글씨가 붙었습니다: %s" % (syn.get("depRed1"),)))
                 fix1 = syn.get("fix1") or []
@@ -9252,8 +9267,8 @@ def search_tenantNewForm(ctx):
                 if len(syn.get("divRed1") or []) != 2:
                     out.append(("빨간 날짜", "종기일(2026.01.21) 이후 배당요구일이 빨간 글씨가 아닙니다: %s" % (syn.get("divRed1"),)))
                 tc = syn.get("totCells") or []
-                if len(tc) < 2 or tc[0] != "계 3명" or "15,000" not in tc[1] or "공란 1명 제외" not in tc[1]:
-                    out.append(("합계(큰 금액 기준)", "합계가 «계 3명 · 15,000(공란 1명 제외)»가 아닙니다: %s" % (tc[:3],)))
+                if len(tc) < 2 or tc[0] != "계 3명" or "150,000" not in tc[1] or "공란 1명 제외" not in tc[1]:
+                    out.append(("합계(큰 금액 기준)", "합계가 «계 3명 · 150,000(공란 1명 제외)»가 아닙니다: %s" % (tc[:3],)))
                 if (syn.get("dep3") or [""])[0] or (syn.get("move3") or [""])[0]:
                     out.append(("공란 원칙", "원본 공란(보증금·전입일)에 글씨가 들어갔습니다: %s / %s" % (syn.get("dep3"), syn.get("move3"))))
                 if (syn.get("fix3") or [""])[0] != "-" or (syn.get("div3") or [""])[0] != "-":
@@ -13931,6 +13946,9 @@ _TEN_SAFE_DOM_JS = r"""() => {
     bodyText: body ? body.textContent : '',
     whoSub: Array.from(it.querySelectorAll('td.who .sub')).map(function (e) { return e.textContent; }),
     whoSrc: Array.from(it.querySelectorAll('td.who .src')).map(function (e) { return e.textContent; }),
+    /* 2026-12-29 (시트1 325~328행 B안 v4): 값 옆 출처 꼬리표(.ms.tg)로 정보출처를 보여준다 */
+    tags: Array.from(it.querySelectorAll('table.v16-ten tbody td .ms.tg')).map(function (e) { return e.textContent; }),
+    srcBadge: it.querySelectorAll('td.who .src').length,
     moves: Array.from(it.querySelectorAll('tbody tr.data td.dt')).map(function (e) { return e.textContent.replace(/\s+/g, ' ').trim(); }),
     rows: rows
   };
@@ -14005,9 +14023,11 @@ def search_tenNoDepSafe(ctx):
                     out.append(("2025타경22180 화면", "②번 항목 머리줄을 찾지 못했습니다"))
                 if "점포임차인" not in (dom.get("whoSub") or []):
                     out.append(("2025타경22180 화면", "점유자 칸에 «점포임차인»이 표시되지 않았습니다(%s)" % (dom.get("whoSub"),)))
-                if "현황조사" not in (dom.get("whoSrc") or []):
-                    out.append(("2025타경22180 화면", "점유자 칸에 «현황조사» 정보출처 표시가 없습니다(%s)" % (dom.get("whoSrc"),)))
-                if "미전입" not in (dom.get("moves") or []):
+                if not any("현황조사" in x for x in (dom.get("tags") or [])):
+                    out.append(("2025타경22180 화면", "값 옆 정보출처 꼬리표에 «(현황조사)»가 없습니다(%s)" % (dom.get("tags"),)))
+                if dom.get("srcBadge"):
+                    out.append(("2025타경22180 화면", "이름 칸에 옛 중복 출처 딱지(.src)가 남아 있습니다(2026-12-29 B안 v4 삭제)"))
+                if not any("미전입" in m for m in (dom.get("moves") or [])):
                     out.append(("2025타경22180 화면", "전입일/사업자등록일 칸에 «미전입»이 표시되지 않았습니다(%s)" % (dom.get("moves"),)))
         if errs:
             out.append(("콘솔", "브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:80])))
@@ -14273,6 +14293,9 @@ _BATCH_READ_JS = r"""() => {
       subBefore: who && who.querySelector('.sub') ? getComputedStyle(who.querySelector('.sub'), '::before').content : null,
       srcBefore: who && who.querySelector('.src') ? getComputedStyle(who.querySelector('.src'), '::before').content : null,
       srcTxt: txt(who && who.querySelector('.src')), subTxt: txt(who && who.querySelector('.sub')),
+      /* 2026-12-29 (시트1 325~328행 B안 v4): 이름 칸 중복 딱지(.src) 삭제 → 값 옆 출처 꼬리표(.ms.tg) */
+      tags: Array.from(ten.querySelectorAll('.v16-ten tbody td .ms.tg')).map(txt),
+      srcBadge: !!(who && who.querySelector('.src')),
       moveTxt: txt(ten.querySelector('.v16-ten tbody tr.data td.dt')),
       dates: Array.from(ten.querySelectorAll('.v16-tendates .v16-dv')).map(txt),
       dsub: txt(ten.querySelector('.v16-tendates .v16-dsub')),
@@ -14508,10 +14531,10 @@ def search_3pBatch261221(ctx):
                 out.append(("② 표시", "②번 임차인 칸에 «%s»가 없습니다(«%s» / «%s»)" % (tok, tn.get("whoTxt"), tn.get("moveTxt"))))
         if "권원" not in (tn.get("subBefore") or ""):
             out.append(("② 표시", "점유의 권원 이름표가 없습니다(%s)" % tn.get("subBefore")))
-        if "정보출처" not in (tn.get("srcBefore") or ""):
-            out.append(("② 표시", "정보출처 구분 이름표가 없습니다(%s)" % tn.get("srcBefore")))
-        if "-" in (tn.get("srcTxt") or ""):
-            out.append(("② 표시", "정보출처 값에 «-»가 남아 있습니다(%s)" % tn.get("srcTxt")))
+        if tn.get("srcBadge"):
+            out.append(("② 표시", "이름 칸에 옛 중복 출처 딱지(.src)가 남아 있습니다(2026-12-29 B안 v4 삭제)"))
+        if not any("현황조사" in x for x in (tn.get("tags") or [])):
+            out.append(("② 표시", "값 옆 정보출처 꼬리표에 «(현황조사)»가 없습니다(%s)" % (tn.get("tags"),)))
         dv = tn.get("dates") or []
         if not dv or " ".join(str(dv[0] or "").split()) != "2011.09.28. 근저당권 등":
             out.append(("최선순위 두 날짜", "최선순위설정일이 2개 이상일 때 빨간 깜빡임 «날짜 + 권리 + 등»(2011.09.28. 근저당권 등)이 아닙니다(%s)" % (dv[:1],)))
@@ -16313,7 +16336,8 @@ def search_3pFix4_261223(ctx):
         raw = ""
     for tok, nm in (
         ("return A[1] - B[1];", "임차인 안정 정렬"),
-        ("|| isDae(t);", "대항력 임차인 전입일 빨간색"),
+        ("!!(fr && mv2.n < fr.n);", "빨간 기준 ① — 건물 최선순위설정일보다 엄격히 빠른 전입일만(같은 날 검정)"),
+        ("!!(fr && mv.n < fr.n)", "빨간 기준 ① — 출처별 줄 전입일"),
         ("'<span class=\"seq\">'", "팝업 일련번호"),
         ("v17-tenpdf", "팝업 «인쇄 PDF» 단추"),
         ("v17-tenprint", "팝업만 인쇄 @media print"),
@@ -16324,6 +16348,8 @@ def search_3pFix4_261223(ctx):
     ):
         if tok not in raw:
             out.append(("파일", "«%s»가 파일에 없습니다" % nm))
+    if "|| isDae(t);" in raw:
+        out.append(("파일", "옛 «대항력 있으면 전입일 빨강(|| isDae(t))» 규칙이 남아 있습니다 — 2026-12-29 B안 v4 빨간 기준 3가지에 없습니다"))
     if "dep.pct === '10%' ? '최저매각가의 10%' : '최저매각가의 20% · 재매각'" in raw:
         out.append(("파일", "4페이지 입찰보증금 «20% · 재매각» 고정 표기가 남아 있습니다"))
     try:
@@ -16350,7 +16376,9 @@ def search_3pFix4_261223(ctx):
                      col: mv ? getComputedStyle(mv).color : '' };
           });
           const etc = document.querySelector('#v16-root table.v16-ten tr.etc td.who');
-          return { rows: out, etc: etc ? etc.innerText : '', hdr: (document.querySelector('#v16-root .v16-hdr') || {}).innerText || '' };
+          return { rows: out, etc: etc ? etc.innerText : '', hdr: (document.querySelector('#v16-root .v16-hdr') || {}).innerText || '',
+                   tags: Array.from(document.querySelectorAll('#v16-root table.v16-ten tbody td .ms.tg')).map(e => e.textContent),
+                   badge: !!document.querySelector('#v16-root table.v16-ten td.who .src') };
         }""")
         names = [x["name"] for x in (r1.get("rows") or [])]
         if "2026타경99887" not in r1.get("hdr", ""):
@@ -16361,18 +16389,23 @@ def search_3pFix4_261223(ctx):
             if names != exp:
                 out.append(("① 정렬", "다수 임차인 순서가 %s입니다(대항력 우선→보증금 내림차순→같으면 원래 순서: %s 기대 — 기타 «%s»)" % (names, exp, r1.get("etc"))))
             for x in (r1.get("rows") or []):
-                if x["name"] in ("나대항", "라대항"):
-                    if not x["red"] or x["col"] != "rgb(210, 43, 30)":
-                        out.append(("① 빨간 전입일", "대항력 있는 임차인 «%s» 전입일(%s)이 빨간색이 아닙니다(cls red %s · 색 %s)" % (x["name"], x["mv"], x["red"], x["col"])))
-                else:
-                    if x["red"]:
-                        out.append(("① 빨간 전입일", "대항력 없는 임차인 «%s» 전입일이 빨간색입니다" % x["name"]))
+                # 2026-12-29 B안 v4: 빨간 기준 ①은 건물 최선순위설정일보다 «엄격히 빠른» 전입일만.
+                # 이 합성 사건은 최선순위설정일 2022.01.01보다 전입일(2023·2024)이 모두 뒤라 전부 검정이어야 한다.
+                if x["red"]:
+                    out.append(("① 빨간 전입일", "«%s» 전입일(%s)이 빨간색입니다 — 최선순위설정일(2022.01.01)보다 뒤라 B안 v4 기준 ①이면 검정이어야 합니다(cls red %s · 색 %s)" % (x["name"], x["mv"], x["red"], x["col"])))
                 if x["seq"]:
                     out.append(("② 일련번호", "본문 ② 표에 일련번호(.seq)가 붙었습니다 — 별도 팝업에만 붙어야 합니다"))
+            if r1.get("badge"):
+                out.append(("출처 딱지 삭제", "이름 칸에 옛 중복 출처 딱지(.src)가 남아 있습니다(2026-12-29 B안 v4 삭제)"))
+            if "(현황조사)" not in (r1.get("tags") or []):
+                out.append(("값 옆 출처 꼬리표", "값 옆 출처 꼬리표에 «(현황조사)»가 없습니다: %s" % ((r1.get("tags") or [])[:6],)))
             if r1.get("etc") != "기타 1명":
                 out.append(("① 정렬", "4명 사건의 «기타» 줄이 «%s»입니다(«기타 1명» 기대)" % r1.get("etc")))
-            if "대항력 있는 임차인의 전입일도 빨간색" not in pg.evaluate("() => (document.querySelector('#v16-root .v16-tennote') || {}).innerText || ''"):
-                out.append(("① 빨간 전입일", "빨간 날짜 공통 주석에 «대항력 있는 임차인의 전입일도 빨간색» 안내가 없습니다"))
+            _nt = pg.evaluate("() => (document.querySelector('#v16-root .v16-tennote') || {}).innerText || ''")
+            if "최선순위설정일보다 빠른 전입일·사업자등록일" not in _nt or "배당요구종기일보다 늦은 배당요구신청일" not in _nt or "최선순위설정일이 2개 이상" not in _nt:
+                out.append(("① 빨간 기준 각주", "빨간 날짜 각주가 B안 v4 기준 3가지 문구가 아닙니다(«%s»)" % _nt[:120]))
+            if "대항력 있는 임차인의 전입일" in _nt:
+                out.append(("① 빨간 기준 각주", "옛 «대항력 있는 임차인의 전입일도 빨간색» 문구가 남아 있습니다"))
         # 별도 팝업
         pg.evaluate("""() => { const b = document.querySelector('#v16-item-ten .v16-tenbtn button'); if (b) b.click(); }""")
         pg.wait_for_timeout(180)
@@ -16850,15 +16883,16 @@ _TEN_REGCOL_EXPECT = [
 ]
 
 #  «다른 열이 한 칸씩 밀리지 않았음» 값 대조 — 앞 6칸(이름·보증금·월세·전입일·확정일자·배당요구신청일) 기대값
+#  2026-12-29 (시트1 325~328행 B안 v4): (단위:천원) + 값 옆 출처 꼬리표(예: 52,680(등기/현황/권리))
 _TEN_REGCOL_COLS = [
-    ("2025타경5339", 0, ["5,268", "36", "2022.08.08", "2022.07.06등기", "2026.04.16"]),
-    ("2025타경5339", 1, ["100", "44", "2026.02.10", "-", "-"]),
-    ("2025타경8582", 0, ["16,000", "-", "2019.08.26", "2021.08.30등기2019.08.09", "-"]),
-    ("2023타경126956", 0, ["13,500", "-", "2021.10.29", "2021.10.06", "2023.12.13"]),
-    ("2025타경65139", 1, ["7,000", "-", "2015.02.27", "2015.02.27", "2026.03.12"]),
-    ("2025타경65139", 2, ["7,000", "-", "2023.02.27", "2023.02.27", "2026.02.20"]),
-    ("2025타경41795", 0, ["15,000", "-", "2024.05.17", "2024.05.13", "2025.06.10"]),
-    ("2025타경12296", 2, ["13,000", "-", "2023.09.18", "2023.07.27등기", "2025.04.24"]),
+    ("2025타경5339", 0, ["52,680(등기/현황/권리)", "360(등기/현황/권리)", "2022.08.08(등기/현황/권리)", "2022.07.06(등기)", "2026.04.16(등기/현황/권리)"]),
+    ("2025타경5339", 1, ["1,000(현황조사)", "440(현황조사)", "2026.02.10(현황조사)", "-", "-"]),
+    ("2025타경8582", 0, ["160,000(등기/현황)", "-", "2019.08.26(등기/현황)", "2021.08.30(등기)2019.08.09(등기/현황)", "-"]),
+    ("2023타경126956", 0, ["135,000(등기/권리)", "-", "2021.10.29(등기/권리)", "2021.10.06(등기/권리)", "2023.12.13(등기/권리)"]),
+    ("2025타경65139", 1, ["70,000(현황조사)", "-", "2015.02.27(현황조사)", "2015.02.27(현황조사)", "2026.03.12(현황조사)"]),
+    ("2025타경65139", 2, ["70,000(현황조사)", "-", "2023.02.27(현황조사)", "2023.02.27(현황조사)", "2026.02.20(현황조사)"]),
+    ("2025타경41795", 0, ["150,000(현황조사)", "-", "2024.05.17(현황조사)", "2024.05.13(현황조사)", "2025.06.10(현황조사)"]),
+    ("2025타경12296", 2, ["130,000(등기/현황/권리)", "-", "2023.09.18(등기/현황/권리)", "2023.07.27(등기)", "2025.04.24(등기/현황/권리)"]),
 ]
 
 #  별도 팝업(«전체 임차인 보기», all=true) — 이름과 맨 끝 칸 값
@@ -16975,8 +17009,9 @@ def search_3pLeaseRegCol261223(ctx):
         raw = open(path, encoding="utf-8", errors="ignore").read()
     except Exception:
         raw = ""
-    for tok, nm in (("<col class=\"c7\">", "colgroup c7"), (".v16-ten col.c7 { width: 12.00%; }", "CSS col.c7"),
-                    (".v16-tendates { display: grid; grid-template-columns: 21.50% 12.50% 6.50% 15.50% 14.00% 18.00% 12.00%;", "CSS 기준일 격자 7열"),
+    for tok, nm in (("<col class=\"c7\">", "colgroup c7"), (".v16-ten col.c7 { width: 10.50%; }", "CSS col.c7"),
+                    (".v16-tendates { display: grid; grid-template-columns: 15.80% 14.00% 11.00% 16.10% 16.50% 16.10% 10.50%;", "CSS 기준일 격자 7열"),
+                    ("data-ten-form=\"2026-12-29.v4\"", "확정 양식 표식 data-ten-form v4"),
                     ("function regLeaseDates16(c)", "regLeaseDates16"),
                     ("<th class=\"dt\">임차권등기일</th>", "② 표 헤더 임차권등기일"),
                     ("tenLinesCell([{ t: p.regdate || '-' }], '임차권등기일', 'dt')", "② 표 행 칸"),
@@ -18413,6 +18448,57 @@ def home_signupReturn(ctx):
     return out
 
 
+# ── 2026-12-29 문지기 3종 잠금장치 ③ — 점유자(임차인) 현황 표 «확정 양식 버전 자물쇠» ──
+#   사장님 지시 #120459 · 시트1 324행 · 대장 items/점유자표_확정.json
+#   index.html 의 표식(data-ten-form="…")이 대장의 «확정버전»과 다르면 차단한다.
+#   · 지금은 «반영상태: 대기»(12-25 v2 확정 양식이 아직 본화면에 안 들어감)라서
+#     표식이 없어도 경고만 남기고 통과시킨다 — 지금 «무조건 차단»으로 넣으면 index.html 을
+#     건드리는 모든 push 와 GitHub Actions «Gate Check»(ci_full_sweep)가 즉시 실패한다.
+#   · «반영상태»가 «반영»이 되거나 화면 표식이 «확정버전»과 다르면 그때부터 차단(exit 1).
+def search_tenFormLock_261229(ctx):
+    """점유자(임차인) 현황 표 확정 양식 버전 자물쇠 (2026-12-29 사장님 지시 #120459).
+
+    대장: items/점유자표_확정.json (확정버전·반영상태·현재본화면버전)
+    표식: index.html 의 data-ten-form="…"
+      ⓐ 표식 == 확정버전 → 통과
+      ⓑ 표식 없음 + 반영상태 == «대기» → 경고만(통과) — v2 미반영 동안 기존 운영·CI 보호
+      ⓒ 표식 != 확정버전, 또는 반영상태 != «대기» 인데 표식 없음 → 차단
+      ⓓ 대장 파일이 없거나 깨짐 → 차단(확인할 수 없으면 안 올린다)
+    """
+    import re as _re
+    path = ctx["path"]
+    try:
+        raw = open(path, encoding="utf-8", errors="ignore").read()
+    except Exception as e:
+        return [("표식", "index.html 을 읽지 못해 확정 양식 버전을 확인하지 못했습니다: %s" % str(e)[:80])]
+    cands = [os.path.join(os.path.dirname(os.path.abspath(path)), "items", "점유자표_확정.json"),
+             os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "items", "점유자표_확정.json")]
+    led = None
+    for f in cands:
+        if os.path.exists(f):
+            try:
+                led = json.load(open(f, encoding="utf-8"))
+            except Exception:
+                led = None
+            break
+    if not isinstance(led, dict) or not led.get("확정버전"):
+        return [("대장", "확정 양식 대장(items/점유자표_확정.json)이 없거나 «확정버전»이 비어 있습니다 — 버전 자물쇠를 확인할 수 없어 차단합니다")]
+    want = str(led.get("확정버전")).strip()
+    state = str(led.get("반영상태") or "").strip()
+    cur = str(led.get("현재본화면버전") or "").strip() or "?"
+    m = _re.search(r'data-ten-form\s*=\s*["\']([^"\']+)["\']', raw)
+    got = m.group(1).strip() if m else None
+    if got == want:
+        _note(ctx, "확정 양식 버전 자물쇠: 확정 %s == index.html 표식 data-ten-form=\"%s\" — 일치" % (want, got))
+        return []
+    if got is None and state == "대기":
+        _note(ctx, "확정 양식 버전 자물쇠: 확정 %s · index.html 표식 data-ten-form 없음(현재본화면버전 %s) · 반영상태 대기 → 경고만(차단 아님). 12-25 v2 본화면 반영 뒤 표식을 넣고 대장의 반영상태를 «반영»으로 바꾸면 그때부터 다르면 차단" % (want, cur))
+        return []
+    if got is None:
+        return [("표식 없음", "확정 양식 버전 자물쇠 차단 — 대장 확정버전 %s 인데 index.html 에 data-ten-form 표식이 없습니다(반영상태 %s · 현재본화면버전 %s). 확정 양식을 본화면에 반영하고 표식을 넣거나, 대장의 반영상태를 «대기»로 맞추십시오" % (want, state or "?", cur))]
+    return [("표식 불일치", "확정 양식 버전 자물쇠 차단 — 대장 확정버전 %s · index.html 표식 data-ten-form=\"%s\" (반영상태 %s) — 확정 양식과 다릅니다" % (want, got, state or "?"))]
+
+
 FUNCS.update({
     "home_doc": (home_doc, True),
     "home_noBadge": (home_noBadge, True),
@@ -18427,6 +18513,7 @@ FUNCS.update({
     "home_topbarRight": (home_topbarRight, True),
     "home_signupReturn": (home_signupReturn, True),
     "search_3pClaim261226": (search_3pClaim261226, True),
+    "search_tenFormLock_261229": (search_tenFormLock_261229, True),
 })
 
 

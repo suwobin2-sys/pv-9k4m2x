@@ -4933,14 +4933,18 @@ body.hide-qa .v10-mark { outline: none !important; }
 :is(#v16-root, #v17-tenmodal) .v16-crit td.cc-note { border-bottom: 1.6px solid #2A3A55; }
 :is(#v16-root, #v17-tenmodal) .v16-crit td.cc-note { color: #C0392B; font-weight: 800; font-size: 13px; line-height: 1.4; border-left: 1px solid #C9D6EC; }
 :is(#v16-root, #v17-tenmodal) .v16-tenhr { height: 0; border: 0; border-top: 1px solid #A9A292; margin: 34px 0 14px; }
-:is(#v16-root, #v17-tenmodal) .v16-tendates { display: grid; grid-template-columns: 21.50% 12.50% 6.50% 15.50% 14.00% 18.00% 12.00%; align-items: end; margin: 0; }
-:is(#v16-root, #v17-tenmodal) .v16-tendates .unit { grid-column: 1 / 4; align-self: end; text-align: left; font-size: 12.5px; color: #222; padding: 0 0 3px 2px; }
+:is(#v16-root, #v17-tenmodal) .v16-tendates { display: grid; grid-template-columns: 15.80% 14.00% 11.00% 16.10% 16.50% 16.10% 10.50%; align-items: end; margin: 0; }
+/* 2026-12-29 (시트1 325~328행 B안 v4): 맨 오른쪽 위 (단위:천원) · 맨 왼쪽 위 «전체 임차인 보기 (N명)» 버튼 */
+:is(#v16-root, #v17-tenmodal) .v16-tendates .unit { grid-column: 7; align-self: end; text-align: right; font-size: 12.5px; color: #222; padding: 0 2px 3px 2px; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-tendates .v16-tenbtn { grid-column: 1 / 4; align-self: center; justify-self: start; margin: 0 0 4px; }
+:is(#v16-root, #v17-tenmodal) .v16-tendates .v16-tenbtn button { white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-dc { text-align: center; padding: 0 2px; min-width: 0; }
 :is(#v16-root, #v17-tenmodal) .v16-dc.d4 { grid-column: 4; }
 :is(#v16-root, #v17-tenmodal) .v16-dc.d5 { grid-column: 5; }
 :is(#v16-root, #v17-tenmodal) .v16-dc.d6 { grid-column: 6; }
-:is(#v16-root, #v17-tenmodal) .v16-dk { font-size: 12.4px; font-weight: 700; line-height: 1.3; color: #1d1d1d; white-space: nowrap; }
-:is(#v16-root, #v17-tenmodal) .v16-dv { font-size: 14.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+:is(#v16-root, #v17-tenmodal) .v16-dk { font-size: 12.4px; font-weight: 700; line-height: 1.25; color: #1d1d1d; white-space: nowrap; }
+/* 2026-12-29 B안 v4 (시트1 328행): 기준일 제목↔날짜 4px 밀착 */
+:is(#v16-root, #v17-tenmodal) .v16-dv { margin-top: 4px; font-size: 14.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 { font-size: 11.8px; letter-spacing: -0.04em; line-height: 1.5; }
 :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 .v16-fr16 { display: inline-block; font-style: normal; }
 :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 .v16-frsep { display: inline-block; }
@@ -4960,20 +4964,17 @@ body.hide-qa .v10-mark { outline: none !important; }
 @media print { :is(#v16-root, #v17-tenmodal) .v16-frblink { animation: none !important; opacity: 1 !important; } }
 :is(#v16-root, #v17-tenmodal) .v16-tenscroll { overflow-x: auto; }
 :is(#v16-root, #v17-tenmodal) .v16-ten { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 6px; }
-:is(#v16-root, #v17-tenmodal) .v16-ten col.c1 { width: 21.50%; }
-:is(#v16-root, #v17-tenmodal) .v16-ten col.c2 { width: 12.50%; }
-:is(#v16-root, #v17-tenmodal) .v16-ten col.c3 { width: 6.50%; }
-:is(#v16-root, #v17-tenmodal) .v16-ten col.c4 { width: 15.50%; }
-:is(#v16-root, #v17-tenmodal) .v16-ten col.c5 { width: 14.00%; }
-:is(#v16-root, #v17-tenmodal) .v16-ten col.c6 { width: 18.00%; }
-:is(#v16-root, #v17-tenmodal) .v16-ten col.c7 { width: 12.00%; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c1 { width: 18.00%; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c2 { width: 10.00%; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c3 { width: 5.00%; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c4 { width: 13.00%; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c5 { width: 26.00%; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c6 { width: 14.00%; }
-  :is(#v16-root, #v17-tenmodal) .v16-ten.v16-ten-longfix col.c7 { width: 14.00%; }
+/* 2026-12-29 (시트1 325~328행 B안 v4): 값 옆 (등기)/(현황)/(권리) 꼬리표가 잘리지 않게 열 폭을 맞춘다 — 기준일 격자(.v16-tendates)와 같은 비율 */
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c1 { width: 15.80%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c2 { width: 14.00%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c3 { width: 11.00%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c4 { width: 16.10%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c5 { width: 16.50%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c6 { width: 16.10%; }
+:is(#v16-root, #v17-tenmodal) .v16-ten col.c7 { width: 10.50%; }
+  /* 2026-12-29 B안 v4: 긴 확정일자 메모(예: «2018.06.04 (165,000,000원 증액)»)가 있는 줄은 열 폭을 바꾸지 않는다 —
+     기준일 3칸과 표 열의 1:1 세로 정렬을 지키기 위해 그 줄만 칸 안에서 줄을 바꾼다(.ml.lw). */
+  :is(#v16-root, #v17-tenmodal) .v16-ten td .ml.lw { white-space: normal; word-break: keep-all; }
 :is(#v16-root, #v17-tenmodal) .v16-ten th { background: #DFE6F7; font-size: 13.6px; font-weight: 700; color: #141414; padding: 8px 3px; border-top: 1.8px solid #111; border-bottom: 1.2px solid #111; border-left: 0; border-right: 0; text-align: center; line-height: 1.3; word-break: keep-all; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td { border: 0; border-bottom: 1px dotted #5a5a5a; padding: 7px 4px; text-align: center; font-size: 14px; line-height: 1.32; vertical-align: middle; word-break: keep-all; color: #141414; }
 :is(#v16-root, #v17-tenmodal) .v16-ten th.who { text-align: center; }
@@ -4982,8 +4983,7 @@ body.hide-qa .v10-mark { outline: none !important; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who .nm { display: block; font-size: 14px; font-weight: 700; line-height: 1.32; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who .sub { display: block; font-size: 11.2px; font-weight: 600; color: #2f2f2f; line-height: 1.34; margin-top: 0; word-break: keep-all; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who .sub::before { content: "점유의 권원 "; font-weight: 800; font-size: 9.8px; color: #5b6474; letter-spacing: -0.01em; }
-:is(#v16-root, #v17-tenmodal) .v16-ten td.who .src { display: inline-block; margin-top: 0; font-size: 10.4px; font-weight: 800; color: #2b4a8a; background: #EEF3FD; border: 1px solid #C9D6EF; border-radius: 5px; padding: 0 5px; line-height: 1.5; white-space: nowrap; }
-:is(#v16-root, #v17-tenmodal) .v16-ten td.who .src::before { content: "정보출처 구분 "; font-weight: 800; font-size: 9.6px; color: #2b4a8a; letter-spacing: -0.01em; }
+/* 2026-12-29 (시트1 325행 B안 v4): 이름 아래 중복 출처 딱지(.src) 삭제 — 출처는 값 옆 꼬리표(.ms.tg)로만 */
 :is(#v16-root, #v17-tenmodal) .v16-ten td.who .regflag { display: inline-block; margin: 2px 0 0; font-size: 10.2px; font-weight: 800; color: #C0392B; background: #FFF3F1; border: 1px solid #E5B5AE; border-radius: 5px; padding: 0 5px; line-height: 1.5; white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .vl { display: inline-block; text-align: center; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .ml { display: block; line-height: 1.32; }
@@ -4991,6 +4991,11 @@ body.hide-qa .v10-mark { outline: none !important; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .mv { display: inline; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .mv.sml { font-size: 10.8px; color: #666; font-weight: 400; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .ms { font-size: 10.2px; color: #5b6474; font-weight: 500; margin-left: 2px; }
+/* 2026-12-29 (시트1 325~328행 B안 v4): 값 옆 출처 꼬리표 (등기)/(현황)/(권리) — 값과 바짝 붙이고 기본색(검정) */
+:is(#v16-root, #v17-tenmodal) .v16-ten td .ms.tg { font-size: 10px; color: #141414; font-weight: 700; margin-left: 0; letter-spacing: -0.01em; }
+/* B안 v4 한 사람이 출처 수만큼 2~3줄: 첫 줄 tr.data.hasc + 이어지는 출처 줄 tr.tencont (이름 칸 rowspan) */
+:is(#v16-root, #v17-tenmodal) .v16-ten tr.data.hasc td { border-bottom: 0; padding-bottom: 2px; }
+:is(#v16-root, #v17-tenmodal) .v16-ten tr.tencont td { padding-top: 2px; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .mv.red { color: #D22B1E; font-weight: 900; }
 :is(#v16-root, #v17-tenmodal) .v16-ten td .sm { display: block; font-size: 10.8px; color: #777; font-weight: 400; margin-top: 1px; }
 :is(#v16-root, #v17-tenmodal) .v16-ten tr.etc td { color: #333; }
@@ -5011,7 +5016,8 @@ body.hide-qa .v10-mark { outline: none !important; }
   color: #7A7364; font-family: inherit; font-size: 11px; font-weight: 900; line-height: 14px;
   cursor: pointer; text-align: center;
 }
-#v17-tenmodal .v17-tenmodal-in { max-width: 860px; }
+/* 2026-12-29 B안 v4: 열 폭(값 옆 출처 꼬리표)에 맞춰 «전체 임차인 보기» 팝업 폭을 860 → 920px */
+#v17-tenmodal .v17-tenmodal-in { max-width: 920px; }
 #v17-tenmodal .v17-tenmodal-hd { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 4px; }
 #v17-tenmodal .v17-tenmodal-hd h2 { margin: 0; font-size: 17px; }
 #v17-tenmodal .v17-x {
@@ -5048,6 +5054,12 @@ body.hide-qa .v10-mark { outline: none !important; }
   :is(#v16-root, #v17-tenmodal) .v16-tenhr { margin: 26px 0 12px; }
   :is(#v16-root, #v17-tenmodal) .v16-tendates { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 0; }
   :is(#v16-root, #v17-tenmodal) .v16-tendates .unit { grid-column: 1 / 4; text-align: right; padding: 0; }
+  :is(#v16-root, #v17-tenmodal) .v16-tendates .v16-tenbtn { grid-column: 1 / 4; justify-self: start; margin: 0 0 4px; }
+  /* B안 v4 모바일: 한 사람의 이어지는 출처 줄은 같은 카드로 이어 붙인다 */
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.data.hasc { margin-bottom: 0; border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 3px; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tencont { margin: 0; border-top: 0; border-radius: 0; padding-top: 2px; padding-bottom: 2px; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tencont.tend { margin-bottom: 8px; border-radius: 0 0 8px 8px; padding-bottom: 7px; }
+  :is(#v16-root, #v17-tenmodal) .v16-ten tr.tot { margin-top: 0; }
   :is(#v16-root, #v17-tenmodal) .v16-dc { border: 1px solid #DCE3F2; border-radius: 7px; background: #F7F9FE; padding: 5px 3px; }
   :is(#v16-root, #v17-tenmodal) .v16-dc.d4, :is(#v16-root, #v17-tenmodal) .v16-dc.d5, :is(#v16-root, #v17-tenmodal) .v16-dc.d6 { grid-column: auto; }
   :is(#v16-root, #v17-tenmodal) .v16-dk { font-size: 11px; white-space: normal; }
@@ -25719,6 +25731,8 @@ function warnSum16(c, n) {
     return !t || t === '-' || /^(미상|미확인|불명|거부|확인\s*필요)$/.test(t);
   }
   function tenMw(v) { return Math.round(Number(v || 0) / 10000).toLocaleString('ko-KR'); }
+  /* 2026-12-29 (시트1 327행 B안 v3): 점유자(임차인) 표 전용 천원 단위 — 기준표 5곳이 쓰는 tenMw(만원)는 건드리지 않는다 */
+  function tenCheon(v) { return Math.round(Number(v || 0) / 1000).toLocaleString('ko-KR'); }
   function tenDot(s) { var d = pd(s); return d ? d.y + '.' + ('0' + d.m).slice(-2) + '.' + ('0' + d.d).slice(-2) : '-'; }
   function tenAmt(s) { var v = wonOf(s); return v == null ? null : tenMw(v); }
 
@@ -26021,7 +26035,7 @@ function warnSum16(c, n) {
     }
     return '';
   }
-  function tenDatesHtml(c) {
+  function tenDatesHtml(c, btnN) {
     var fi = frInfo16(c);
     var first = fi.primary || firstRight16(c) || c.firstRight || (c.v15doc && c.v15doc.firstRight) || '';
     var start = c.startDate || c.openDate || (c.v15doc && c.v15doc.startDate) || '';
@@ -26042,7 +26056,11 @@ function warnSum16(c, n) {
     } else {
       d4 = '<div class="v16-dc d4"><div class="v16-dk">*최선순위설정일</div><div class="v16-dv">' + ESC(tenDot(first)) + '</div></div>';
     }
-    return '<div class="v16-tendates"><div class="unit">(단위:만원)</div>' + d4 +
+    /* 2026-12-29 (시트1 325~328행 B안 v4): 맨 왼쪽 위 «전체 임차인 보기 (N명)» 버튼(4명 이상) · 맨 오른쪽 위 (단위:천원) */
+    var btn = (btnN && btnN >= 4)
+      ? '<div class="v16-tenbtn"><button type="button" class="btn sm" onclick="v17TenAll()">전체 임차인 보기 (' + btnN + '명)</button></div>'
+      : '';
+    return '<div class="v16-tendates">' + btn + '<div class="unit">(단위:천원)</div>' + d4 +
       '<div class="v16-dc d5"><div class="v16-dk">*경매개시일</div><div class="v16-dv">' + tenDot(start) + '</div></div>' +
       '<div class="v16-dc d6"><div class="v16-dk">*배당요구종기일</div><div class="v16-dv">' + tenDot(end) + '</div></div></div>';
   }
@@ -26078,102 +26096,176 @@ function warnSum16(c, n) {
     var src = '';
     var sv = t && (t.src || t.tags);
     if (sv) src = tenSrc16(sv);
+    var rv = wonOf(t && t.rent);
 
-    var d1 = wonOf(t && t.dep), d2 = wonOf(t && t.dep2);
-    var depLines = [], depMax = null;
-    if (d1 != null || d2 != null) {
-      if (d1 != null && d2 != null && d1 !== d2) {
-        var big = Math.max(d1, d2), sml = Math.min(d1, d2);
-        depLines.push({ t: tenMw(big), src: (big === d1 ? (t.depSrc || '') : (t.dep2Src || '')) });
-        depLines.push({ t: tenMw(sml), src: (sml === d1 ? (t.depSrc || '') : (t.dep2Src || '')) });
-        depMax = big;
+    /* 2026-12-29 (시트1 325~328행 B안 v4): 출처별 줄 만들기
+       · 매각물건명세서 PDF 출처별 원문(t.r)이 있으면 출처(등기·현황·권리) 수만큼 줄을 만든다(한 사람 1~3줄).
+       · t.r 이 없으면(옛 사건·CASES 41건) 지금까지처럼 1줄에 값 그대로.
+       · 값 옆에는 출처를 바짝 붙인다: 60,000(등기) · 값이 «-» 인 칸은 «-» 그대로(꼬리표 없음).
+       · 빨간색은 기준 3가지뿐: ① 건물 최선순위설정일보다 빠른 전입일(같은 날 검정) ② 배당요구종기일보다 늦은 배당요구신청일 ③ 최선순위설정일 2개 이상(최선순위 날짜 쪽에서 표시). */
+    var rowsR = (t && Object.prototype.toString.call(t.r) === '[object Array]') ? t.r : null;
+    var lines = [], depMax = null;
+    var maxDep = function (v) { if (v != null && (depMax == null || v > depMax)) depMax = v; };
+    if (rowsR && rowsR.length) {
+      rowsR.forEach(function (rw) {
+        rw = rw || {};
+        var sn = String(rw.s || '').trim();
+        var ln = { tag: sn, depLines: [], rentLine: { t: '-' }, moveLine: { t: '-' }, fixLines: [], divLines: [] };
+        var dps = (rw.dp && rw.dp.length) ? rw.dp : [];
+        if (dps.length) {
+          var big = 0;
+          dps.forEach(function (x) { var n = Number(x) || 0; if (n > big) big = n; });
+          ln.depLines.push({ t: tenCheon(big), tag: sn });
+          maxDep(big);
+        } else if (rw.dt) {
+          ln.depLines.push({ t: String(rw.dt), tag: sn });
+        } else {
+          ln.depLines.push({ t: '' });
+        }
+        var rtx = rw.rt;
+        if (rtx != null && String(rtx).trim() !== '') {
+          if (typeof rtx === 'number') ln.rentLine = { t: tenCheon(rtx), tag: sn };
+          else {
+            var rs0 = String(rtx).trim();
+            if (/무상/.test(rs0)) ln.rentLine = { t: rs0, tag: sn };
+            else { var rv0 = wonOf(rs0); if (rv0 != null) ln.rentLine = { t: tenCheon(rv0), tag: sn }; }
+          }
+        }
+        var mv = pd(rw.mv);
+        if (mv) ln.moveLine = { t: tenDot(rw.mv), tag: sn, red: !!(fr && mv.n < fr.n) };
+        else if (rw.mr) ln.moveLine = { t: String(rw.mr).trim(), tag: sn };
+        (rw.fx || []).forEach(function (f) {
+          var iso = f && f[0];
+          if (!pd(iso)) return;
+          var note = String((f && f[1]) || '').trim();
+          ln.fixLines.push({ t: tenDot(iso) + (note ? ' ' + note : ''), tag: sn });
+        });
+        if (!ln.fixLines.length) ln.fixLines.push({ t: '-' });
+        var dv = pd(rw.dv);
+        if (dv) ln.divLines.push({ t: tenDot(rw.dv), tag: sn, red: !!(end && dv.n > end.n) });
+        else if (rw.dr) ln.divLines.push({ t: String(rw.dr).trim(), tag: sn });
+        else ln.divLines.push({ t: '-' });
+        lines.push(ln);
+      });
+    } else {
+      /* 옛 자료(출처별 원문 없음): 1줄 — 값 옆에 정보출처 문자열을 꼬리표로 붙인다(예: (등기/현황/권리)) */
+      var tagO = src;
+      var depLines = [];
+      var d1 = wonOf(t && t.dep), d2 = wonOf(t && t.dep2);
+      if (d1 != null || d2 != null) {
+        if (d1 != null && d2 != null && d1 !== d2) {
+          var bigD = Math.max(d1, d2), smlD = Math.min(d1, d2);
+          depLines.push({ t: tenCheon(bigD), tag: (bigD === d1 ? (t.depSrc || tagO) : (t.dep2Src || tagO)) });
+          depLines.push({ t: tenCheon(smlD), tag: (smlD === d1 ? (t.depSrc || tagO) : (t.dep2Src || tagO)) });
+          depMax = bigD;
+        } else {
+          depMax = d1 != null ? d1 : d2;
+          depLines.push({ t: tenCheon(depMax), tag: (d1 != null ? (t.depSrc || tagO) : (t.dep2Src || tagO)) });
+        }
       } else {
-        depMax = d1 != null ? d1 : d2;
-        depLines.push({ t: tenMw(depMax), src: (d1 != null ? (t.depSrc || '') : (t.dep2Src || '')) });
+        depLines.push({ t: '' });
       }
-    } else {
-      depLines.push({ t: '' });
+      var rawRent = String((t && t.rent) || '').trim();
+      var rentLine = { t: (/무상/.test(rawRent)) ? rawRent : (rv == null ? '-' : tenCheon(rv)) };
+      if (rentLine.t !== '-' && rentLine.t !== '') rentLine.tag = tagO;
+
+      var mv2 = pd(t && t.move), wk = pd(t && t.work);
+      var moveLine = { t: '', red: false };
+      if (mv2) {
+        moveLine.t = tenDot(t.move);
+        /* 2026-12-29 B안 v4: 빨간색 기준 ①만 — 건물 최선순위설정일보다 엄격히 빠를 때(같은 날 검정). «대항력 있으면 빨강» 규칙 제거 */
+        moveLine.red = !!(fr && mv2.n < fr.n);
+        if (tagO) moveLine.tag = tagO;
+        if (wk && tenDot(t.work) !== moveLine.t) moveLine.src = '사업자등록일 ' + tenDot(t.work);
+      } else if (wk) {
+        moveLine.t = tenDot(t.work);
+        moveLine.src = '사업자등록일';
+        moveLine.red = !!(fr && wk.n < fr.n);
+        if (tagO) moveLine.tag = tagO;
+      } else {
+        var rawMv = String((t && t.move) || '').trim();
+        if (/미전입|미등록|사업자등록\s*없/.test(rawMv)) { moveLine.t = rawMv; if (tagO) moveLine.tag = tagO; }
+      }
+
+      var fixLines = [];
+      var flPdf = (t && t.fixLines) || [];
+      if (flPdf.length) {
+        /* 2026-12-29 (시트1 321행): 점유자(임차인) 현황 표 날짜 끝 점(.) 제거 — YYYY.MM.DD(연도·월 뒤에만 점, 일 뒤 점 없음) */
+        fixLines = flPdf.map(function (s) {
+          var v = String(s == null ? '' : s).trim().replace(/^(\d{4}\.\d{1,2}\.\d{1,2})\./, '$1');
+          var o = { t: v.replace(/\.+$/, '') };
+          if (tagO) o.tag = tagO;
+          return o;
+        });
+      } else {
+        var f1 = pd(t && t.fix), f2 = pd(t && t.fix2), f3 = pd(t && t.fix3);
+        var fixSets = [];
+        [[f1, 0], [f2, 1], [f3, 2]].forEach(function (q) {
+          if (!q[0]) return;
+          if (fixSets.some(function (z) { return z.n === q[0].n; })) return;
+          fixSets.push({ y: q[0].y, m: q[0].m, d: q[0].d, n: q[0].n,
+            src: (q[1] === 0 ? (t.fixSrc || '') : (q[1] === 1 ? (t.fix2Src || '') : (t.fix3Src || ''))) });
+        });
+        fixSets.sort(function (a, b) { return b.n - a.n; });
+        fixLines = fixSets.map(function (z) {
+          var o = { t: z.y + '.' + ('0' + z.m).slice(-2) + '.' + ('0' + z.d).slice(-2) };
+          var tg = z.src || tagO;
+          if (tg) o.tag = tg;
+          return o;
+        });
+        if (!fixLines.length) fixLines.push({ t: '-' });
+      }
+
+      var v1 = pd(t && t.div), v2 = pd(t && t.div2);
+      var divLines = [];
+      if (v1 && v2 && v1.n !== v2.n) {
+        var da = v1.n >= v2.n ? v1 : v2, db = v1.n >= v2.n ? v2 : v1;
+        var tgA = (da === v1 ? (t.divSrc || tagO) : (t.div2Src || tagO));
+        var tgB = (db === v1 ? (t.divSrc || tagO) : (t.div2Src || tagO));
+        divLines.push({ t: tenDot(da.y + '.' + ('0' + da.m).slice(-2) + '.' + ('0' + da.d).slice(-2)), tag: tgA, red: !!(end && da.n > end.n) });
+        divLines.push({ t: tenDot(db.y + '.' + ('0' + db.m).slice(-2) + '.' + ('0' + db.d).slice(-2)), tag: tgB, red: !!(end && db.n > end.n) });
+      } else if (v1) divLines.push({ t: tenDot(t.div), tag: t.divSrc || tagO, red: !!(end && v1.n > end.n) });
+      else if (v2) divLines.push({ t: tenDot(t.div2), tag: t.div2Src || tagO, red: !!(end && v2.n > end.n) });
+      else divLines.push({ t: '-' });
+
+      lines.push({ tag: tagO, depLines: depLines, rentLine: rentLine, moveLine: moveLine, fixLines: fixLines, divLines: divLines });
     }
-    var rawRent = String((t && t.rent) || '').trim();
-    var rv = wonOf(rawRent);
-    var rentTxt = (/무상/.test(rawRent)) ? rawRent : (rv == null ? '-' : tenMw(rv));
 
-    var mv = pd(t && t.move), wk = pd(t && t.work);
-    var moveLine = { t: '', red: false };
-    if (mv) {
-      moveLine.t = tenDot(t.move);
-      /* 2026-12-23 (시트1 370행): 대항력 있는 임차인의 전입일은 기준일보다 뒤여도 빨간색 */
-      moveLine.red = !!(fr && mv.n < fr.n) || isDae(t);
-      if (wk && tenDot(t.work) !== moveLine.t) moveLine.src = '사업자등록일 ' + tenDot(t.work);
-    } else if (wk) {
-      moveLine.t = tenDot(t.work);
-      moveLine.src = '사업자등록일';
-      moveLine.red = !!(fr && wk.n < fr.n) || isDae(t);
-    } else {
-      var rawMv = String((t && t.move) || '').trim();
-      if (/미전입|미등록|사업자등록\s*없/.test(rawMv)) moveLine.t = rawMv;
-    }
-
-    var fixLines = [];
-    var flPdf = (t && t.fixLines) || [];
-    if (flPdf.length) {
-      /* 2026-12-29 (시트1 321행): 점유자(임차인) 현황 표 날짜 끝 점(.) 제거 — YYYY.MM.DD(연도·월 뒤에만 점, 일 뒤 점 없음) */
-      fixLines = flPdf.map(function (s) {
-        var v = String(s == null ? '' : s).trim().replace(/^(\d{4}\.\d{1,2}\.\d{1,2})\./, '$1');
-        return { t: v.replace(/\.+$/, '') };
-      });
-    } else {
-      var f1 = pd(t && t.fix), f2 = pd(t && t.fix2), f3 = pd(t && t.fix3);
-      var fixSets = [];
-      [[f1, 0], [f2, 1], [f3, 2]].forEach(function (q) {
-        if (!q[0]) return;
-        if (fixSets.some(function (z) { return z.n === q[0].n; })) return;
-        fixSets.push({ y: q[0].y, m: q[0].m, d: q[0].d, n: q[0].n,
-          src: (q[1] === 0 ? (t.fixSrc || '') : (q[1] === 1 ? (t.fix2Src || '') : (t.fix3Src || ''))) });
-      });
-      fixSets.sort(function (a, b) { return b.n - a.n; });
-      fixLines = fixSets.map(function (z) {
-        return { t: z.y + '.' + ('0' + z.m).slice(-2) + '.' + ('0' + z.d).slice(-2), src: z.src };
-      });
-      if (!fixLines.length) fixLines.push({ t: '-' });
-    }
-
-    var v1 = pd(t && t.div), v2 = pd(t && t.div2);
-    var divLines = [];
-    if (v1 && v2 && v1.n !== v2.n) {
-      var da = v1.n >= v2.n ? v1 : v2, db = v1.n >= v2.n ? v2 : v1;
-      divLines.push({ t: tenDot(da.y + '.' + ('0' + da.m).slice(-2) + '.' + ('0' + da.d).slice(-2)), src: (da === v1 ? (t.divSrc || '') : (t.div2Src || '')), red: !!(end && da.n > end.n) });
-      divLines.push({ t: tenDot(db.y + '.' + ('0' + db.m).slice(-2) + '.' + ('0' + db.d).slice(-2)), src: (db === v1 ? (t.divSrc || '') : (t.div2Src || '')), red: !!(end && db.n > end.n) });
-    } else if (v1) divLines.push({ t: tenDot(t.div), src: t.divSrc || '', red: !!(end && v1.n > end.n) });
-    else if (v2) divLines.push({ t: tenDot(t.div2), src: t.div2Src || '', red: !!(end && v2.n > end.n) });
-    else divLines.push({ t: '-' });
-
-    return { name: nm, sub: sub, src: src, depLines: depLines, depMax: depMax, rent: rv, rentTxt: rentTxt,
-      moveLine: moveLine, fixLines: fixLines, divLines: divLines };
+    return { name: nm, sub: sub, src: src, lines: lines, depMax: depMax, rent: rv };
   }
 
   function tenLinesCell(lines, label, cls) {
     var inner = lines.map(function (ln) {
       var c = 'mv' + (ln.red ? ' red' : '') + (ln.small ? ' sml' : '');
-      return '<span class="ml"><span class="' + c + '">' + ESC(ln.t) + '</span>' +
+      /* 2026-12-29 B안 v4: 긴 글(14자 초과, 주로 확정일자 메모)은 칸 안에서 줄을 바꾼다(열 폭 고정 · 세로 정렬 유지) */
+      var lw = String(ln.t == null ? '' : ln.t).length > 14 ? ' lw' : '';
+      return '<span class="ml' + lw + '"><span class="' + c + '">' + ESC(ln.t) + '</span>' +
+        (ln.tag ? '<span class="ms tg">(' + ESC(ln.tag) + ')</span>' : '') +
         (ln.src ? '<span class="ms">' + ESC(ln.src) + '</span>' : '') + '</span>';
     }).join('');
     return '<td class="' + (cls || 'num') + '" data-l="' + label + '"><span class="vl">' + inner + '</span></td>';
   }
-  function tenWhoTd(p, seq) {
+  function tenWhoTd(p, seq, rowspan) {
     /* 2026-12-23 (시트1 367행): 별도 임차인 팝업(all)에서만 임차인 앞에 1번부터 순차 일련번호 */
-    return '<td class="who" data-l="점유자(임차인)"><span class="nm">' + (seq != null ? '<span class="seq">' + seq + '</span>' : '') + ESC(p.name) + '</span>' +
+    /* 2026-12-29 (시트1 325행 B안 v4): 중복 출처 딱지(.src) 삭제 · 이름 칸은 사람의 출처 줄 수만큼 rowspan */
+    return '<td class="who" data-l="점유자(임차인)"' + (rowspan && rowspan > 1 ? ' rowspan="' + rowspan + '"' : '') + '><span class="nm">' + (seq != null ? '<span class="seq">' + seq + '</span>' : '') + ESC(p.name) + '</span>' +
       (p.sub ? '<span class="sub">' + tenWbr(p.sub) + '</span>' : '') +
-      (p.src ? '<span class="src">' + ESC(p.src) + '</span>' : '') +
       (p.regflag ? '<span class="regflag">' + ESC(p.regflag) + '</span>' : '') + '</td>';
   }
   function tenRowHtml(p, seq) {
-    return '<tr class="data">' + tenWhoTd(p, seq) + tenLinesCell(p.depLines, '보증금', 'num') +
-      '<td class="num" data-l="월세"><span class="vl"><span class="ml"><span class="mv">' + ESC(p.rentTxt) + '</span></span></span></td>' +
-      tenLinesCell([p.moveLine], '전입일/사업자등록일', 'dt') +
-      tenLinesCell(p.fixLines, '확정일자', 'dt') +
-      tenLinesCell(p.divLines, '배당요구신청일', 'dt') +
-      tenLinesCell([{ t: p.regdate || '-' }], '임차권등기일', 'dt') + '</tr>';
+    var lines = p.lines || [];
+    var h = '';
+    lines.forEach(function (ln, i) {
+      var cls = i === 0 ? ('data' + (lines.length > 1 ? ' hasc' : '')) : ('tencont' + (i === lines.length - 1 ? ' tend' : ''));
+      h += '<tr class="' + cls + '">' + (i === 0 ? tenWhoTd(p, seq, lines.length) : '') +
+        tenLinesCell(ln.depLines, '보증금', 'num') +
+        tenLinesCell([ln.rentLine], '월세', 'num') +
+        tenLinesCell([ln.moveLine], '전입일/사업자등록일', 'dt') +
+        tenLinesCell(ln.fixLines, '확정일자', 'dt') +
+        tenLinesCell(ln.divLines, '배당요구신청일', 'dt') +
+        tenLinesCell([{ t: p.regdate || '-' }], '임차권등기일', 'dt') + '</tr>';
+    });
+    return h;
   }
   function tenSum(people) {
     var s = 0, blank = 0, rent = 0, rblank = 0;
@@ -26185,11 +26277,11 @@ function warnSum16(c, n) {
   }
   function tenSumDepCell(s, label) {
     var known = s.n - s.blank;
-    var txt = known > 0 ? tenMw(s.dep) + (s.blank ? '<span class="sm">(공란 ' + s.blank + '명 제외)</span>' : '') : '';
+    var txt = known > 0 ? tenCheon(s.dep) + (s.blank ? '<span class="sm">(공란 ' + s.blank + '명 제외)</span>' : '') : '';
     return '<td class="num" data-l="' + label + '"><span class="vl"><span class="ml"><span class="mv">' + txt + '</span></span></span></td>';
   }
   function tenSumRentCell(s) {
-    var txt = (s.n - s.rblank) > 0 ? tenMw(s.rent) : '-';
+    var txt = (s.n - s.rblank) > 0 ? tenCheon(s.rent) : '-';
     return '<td class="num" data-l="월세"><span class="vl"><span class="ml"><span class="mv">' + txt + '</span></span></span></td>';
   }
   function tenDashCells(tot) {
@@ -26214,8 +26306,8 @@ function warnSum16(c, n) {
       return p;
     });
     var rows = all ? ppl : ppl.slice(0, 3);
-    var longFix = ppl.some(function (p) { return (p.fixLines || []).some(function (l) { return String(l.t || '').length > 14; }); });
-    var h = '<div class="v16-tenscroll"><table class="v16-ten' + (longFix ? ' v16-ten-longfix' : '') + '"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"></colgroup><thead><tr>' +
+    var longFix = ppl.some(function (p) { return (p.lines || []).some(function (ln) { return (ln.fixLines || []).some(function (l) { return String(l.t || '').length > 14; }); }); });
+    var h = '<div class="v16-tenscroll"><table class="v16-ten' + (longFix ? ' v16-ten-longfix' : '') + '" data-ten-form="2026-12-29.v4"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"></colgroup><thead><tr>' +
       '<th class="who">점유자(임차인)</th><th class="num">보증금</th><th class="num">월세</th>' +
       '<th class="dt">전입일/<wbr>사업자등록일</th><th class="dt">확정일자</th><th class="dt">배당요구신청일</th><th class="dt">임차권등기일</th></tr></thead><tbody>';
     rows.forEach(function (p, i) { h += tenRowHtml(p, all ? (i + 1) : null); });
@@ -26231,7 +26323,8 @@ function warnSum16(c, n) {
     return h;
   }
   function tenNoteHtml(info) {
-    return '<p class="v16-tennote">* 빨간색 날짜는 기준일보다 앞선 날이며, 실제 대항력은 점유 여부 등에 따라 달라질 수 있습니다. 대항력 있는 임차인의 전입일도 빨간색으로 표시합니다.</p>';
+    /* 2026-12-29 (시트1 326행 B안 v2): 빨간색 기준 3가지만 — 대항력 임차인 전입일 빨강 규칙은 없앴다 */
+    return '<p class="v16-tennote">* 빨간색 날짜는 기준일보다 앞선 날이며, 실제 대항력은 점유 여부 등에 따라 달라질 수 있습니다. 빨간색은 ① 최선순위설정일보다 빠른 전입일·사업자등록일(같은 날은 검정) ② 배당요구종기일보다 늦은 배당요구신청일 ③ 최선순위설정일이 2개 이상일 때(빨간 글씨 + 등)에만 표시합니다.</p>';
   }
   function tenDedupNote16(info) {
     if (!(info && info.deduped > 0)) return '';
@@ -26343,13 +26436,11 @@ function warnSum16(c, n) {
     return t ? '<p class="v16-regwarn">' + ESC(t) + '</p>' : '';
   }
   function tenDetailHtml(c, info) {
+    /* 2026-12-29 (시트1 325~328행 B안 v4): «전체 임차인 보기 (N명)» 버튼은 기준일 줄 맨 왼쪽 위로 옮겼다(tenDatesHtml) */
     return '<div class="v16-tenwrap">' +
       '<div class="v16-tenttl">점유자(임차인) 현황</div>' +
-      tenCritHtml(c) + tenHrHtml() + tenDatesHtml(c) +
+      tenCritHtml(c) + tenHrHtml() + tenDatesHtml(c, info.all.length) +
       tenTableHtml(c, info, false) + tenNoteHtml(info) + tenDedupNote16(info) + tenRegWarnHtml(c) + tenTaxWarnHtml(c) +
-      (info.all.length > 3
-        ? '<div class="v16-tenbtn"><button type="button" class="btn sm" onclick="v17TenAll()">전체 임차인 보기 (' + info.all.length + '명)</button></div>'
-        : '') +
       '</div>';
   }
 
@@ -31444,7 +31535,9 @@ function warnSum16(c, n) {
         move: x.mv || '',
         fix: fx[0] || '', fix2: fx[1] || '', fix3: fx[2] || '', fixLines: x.fl || [],
         div: dv.length ? dv[dv.length - 1] : '', div2: (dv.length > 1 ? dv[dv.length - 2] : ''),
-        usage: '', gwon: x.gw || '', src: x.sv || '', resist: x.rs || '대항력없음'
+        usage: '', gwon: x.gw || '', src: x.sv || '', resist: x.rs || '대항력없음',
+        /* 2026-12-29 (시트1 325~328행 B안 v4): 매각물건명세서 PDF 출처별 원문(rows → r)을 그대로 넘긴다 */
+        r: (Object.prototype.toString.call(x.r) === '[object Array]' && x.r.length) ? x.r : null
       });
     }
     return out;
