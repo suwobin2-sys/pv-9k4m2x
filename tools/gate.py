@@ -8,6 +8,7 @@
     python3 tools/gate.py items/pre.json <검사할 파일> --full           # 전수(기본값과 같음 — 기존 호출 그대로)
     python3 tools/gate.py items/pre.json <검사할 파일> --from 1 --to 25 # 항목표 번호 N~M(양끝 포함)만 실행
     python3 tools/gate.py --auto <검사할 파일> [--quick|--full]
+    python3 tools/gate.py --holiday-check          # 공휴일 대체 표 ↔ 정본 계산식(dm_holidays.py) 자가 시험
 
 항목표 형식:
 {
@@ -462,30 +463,149 @@ def dm_noMartialLaw(ctx):
     return out
 
 
-# 한국 공휴일 (2025~2027 법정공휴일·대체공휴일)
+# ── 한국 공휴일 — 정본 계산식(tools/dm_holidays.py) 우선, 없으면 대체 표 KR_HOLIDAYS ──────────────
+#   정본: tools/dm_holidays.py 의 holidays(year) — 「관공서의 공휴일에 관한 규정」(대통령령 제36290호)을
+#         계산식으로 푼 것(2025 19일 · 2026 22일 · 2027 24일 · 2028 18일).
+#   대체 표 KR_HOLIDAYS: 2025~2028. 정본 계산식 결과와 한 날짜도 다르지 않게 맞춘 표다(2026-12-29).
+#     · tools/gate.py 처럼 같은 폴더에 dm_holidays.py 가 있으면 언제나 계산식 결과를 쓴다.
+#     · pv-deploy/tools/ (GitHub Actions Gate Check)에는 dm_holidays.py 가 없어 이 표로 떨어진다.
+#     · 표가 계산식과 어긋나거나 해가 지나 올해·내년을 못 덮으면 _holidayTableIssues() 가 잡는다.
 KR_HOLIDAYS = {
-    "2025-01-01", "2025-01-27", "2025-01-28", "2025-01-29", "2025-01-30",
-    "2025-03-01", "2025-03-03", "2025-05-05", "2025-05-06", "2025-06-06",
-    "2025-08-15", "2025-10-03", "2025-10-05", "2025-10-06", "2025-10-07", "2025-10-08", "2025-10-09", "2025-12-25",
+    "2025-01-01", "2025-01-27", "2025-01-28", "2025-01-29", "2025-01-30", "2025-03-01",
+    "2025-03-03", "2025-05-05", "2025-05-06", "2025-06-03", "2025-06-06", "2025-08-15",
+    "2025-10-03", "2025-10-05", "2025-10-06", "2025-10-07", "2025-10-08", "2025-10-09",
+    "2025-12-25",
+    # ↑ 2025년 19일 (2025-06-03 대통령 선거일 더함)
     "2026-01-01", "2026-02-16", "2026-02-17", "2026-02-18", "2026-03-01", "2026-03-02",
-    "2026-05-05", "2026-05-24", "2026-05-25", "2026-06-03", "2026-06-06",
-    "2026-08-15", "2026-08-17", "2026-09-24", "2026-09-25", "2026-09-26",
+    "2026-05-01", "2026-05-05", "2026-05-24", "2026-05-25", "2026-06-03", "2026-06-06",
+    "2026-07-17", "2026-08-15", "2026-08-17", "2026-09-24", "2026-09-25", "2026-09-26",
     "2026-10-03", "2026-10-05", "2026-10-09", "2026-12-25",
-    "2027-01-01", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09",
-    "2027-03-01", "2027-05-05", "2027-05-13", "2027-06-06", "2027-06-07",
-    "2027-08-15", "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16",
+    # ↑ 2026년 22일 (2026-05-01 노동절 · 2026-07-17 제헌절 더함)
+    "2027-01-01", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-03-01",
+    "2027-05-01", "2027-05-03", "2027-05-05", "2027-05-13", "2027-06-06", "2027-07-17",
+    "2027-07-19", "2027-08-15", "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16",
     "2027-10-03", "2027-10-04", "2027-10-09", "2027-10-11", "2027-12-25", "2027-12-27",
+    # ↑ 2027년 24일 (2027-05-01·05-03·07-17·07-19 더함 / 대체공휴일 대상 아님인 2027-06-07 뺌)
+    "2028-01-01", "2028-01-26", "2028-01-27", "2028-01-28", "2028-03-01", "2028-04-12",
+    "2028-05-01", "2028-05-02", "2028-05-05", "2028-06-06", "2028-07-17", "2028-08-15",
+    "2028-10-02", "2028-10-03", "2028-10-04", "2028-10-05", "2028-10-09", "2028-12-25",
+    # ↑ 2028년 18일 (전에 0일)
 }
+KR_HOLIDAY_YEARS = (2025, 2026, 2027, 2028)        # 대체 표가 담은 해
+
+_DM_HOLIDAYS_STATE = {"tried": False, "mod": None}
+_HOLIDAY_YEAR_SETS = {}
+
+
+def _dm_holidays_module():
+    """정본 공휴일 계산식 — gate.py 와 같은 폴더의 dm_holidays.py 를 불러온다(없으면 None)."""
+    if _DM_HOLIDAYS_STATE["tried"]:
+        return _DM_HOLIDAYS_STATE["mod"]
+    _DM_HOLIDAYS_STATE["tried"] = True
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dm_holidays.py")
+    mod = None
+    if os.path.exists(f):
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("dm_holidays", f)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+        except Exception:
+            mod = None
+    _DM_HOLIDAYS_STATE["mod"] = mod
+    return mod
+
+
+def _holiday_set_for_year(year):
+    """그 해 공휴일(ISO 날짜) 집합 — 계산식 dm_holidays.holidays(year) 우선, 없으면 대체 표."""
+    if year in _HOLIDAY_YEAR_SETS:
+        return _HOLIDAY_YEAR_SETS[year]
+    s = None
+    H = _dm_holidays_module()
+    if H is not None:
+        try:
+            s = {d.isoformat() for d in H.holidays(year)}
+        except Exception:
+            s = None
+    if s is None:
+        pre = "%04d-" % year
+        s = {x for x in KR_HOLIDAYS if x.startswith(pre)}
+    _HOLIDAY_YEAR_SETS[year] = s
+    return s
 
 
 def _is_offday(iso_str):
     y, m, d = map(int, iso_str.split("-"))
     wd = datetime.date(y, m, d).weekday()
-    return wd >= 5 or iso_str in KR_HOLIDAYS
+    return wd >= 5 or iso_str in _holiday_set_for_year(y)
+
+
+def _holidayTableIssues(today=None):
+    """공휴일 대체 표 재발 방지 검사 — 문제 설명 글 목록(없으면 []).
+
+    ① 대체 표가 담은 해(2025~2028)마다 정본 계산식 dm_holidays.holidays(year) 와 한 날짜씩 대조한다
+       (계산식을 부를 수 없는 pv-deploy/tools/ 에서는 이 대조를 건너뛴다).
+    ② 대체 표가 «올해»와 «내년»을 덮는지 본다 — 해가 지나 표에 그 해가 없으면 알린다.
+    """
+    out = []
+    H = _dm_holidays_module()
+    if H is not None:
+        for y in KR_HOLIDAY_YEARS:
+            try:
+                calc = {d.isoformat() for d in H.holidays(y)}
+            except Exception as e:
+                out.append("%d년 — 정본 계산식 dm_holidays.holidays(%d)를 계산하지 못함: %s" % (y, y, str(e)[:80]))
+                continue
+            table = {x for x in KR_HOLIDAYS if x.startswith("%04d-" % y)}
+            miss = sorted(calc - table)
+            extra = sorted(table - calc)
+            if miss or extra:
+                out.append("%d년 대체 표가 계산식(dm_holidays)과 다름 — 빠짐 %d일(%s) · 잘못 들어 있음 %d일(%s)"
+                           % (y, len(miss), ", ".join(miss[:4]) or "없음",
+                              len(extra), ", ".join(extra[:4]) or "없음"))
+    today = today or datetime.date.today()
+    for y in (today.year, today.year + 1):
+        if not any(x.startswith("%04d-" % y) for x in KR_HOLIDAYS):
+            out.append("대체 표 KR_HOLIDAYS 에 %d년이 없음 — tools/dm_holidays.py holidays(%d) 결과로 표를 채워야 함"
+                       % (y, y))
+    return out
+
+
+def holidayTableSelfcheck(verbose=True):
+    """공휴일 대체 표 자가 시험 — python3 tools/gate.py --holiday-check (0 = 통과 / 1 = 문제)."""
+    H = _dm_holidays_module()
+    issues = _holidayTableIssues()
+    if verbose:
+        print("=" * 70)
+        print("공휴일 대체 표 점검 | 정본 계산식 dm_holidays.py: %s"
+              % ("있음 — 같은 폴더" if H is not None else "없음 — 대체 표 KR_HOLIDAYS 만 씀"))
+        for y in KR_HOLIDAY_YEARS:
+            tbl = sorted(x for x in KR_HOLIDAYS if x.startswith("%04d-" % y))
+            line = "  %d년 대체 표 %d일" % (y, len(tbl))
+            if H is not None:
+                try:
+                    c = {d.isoformat() for d in H.holidays(y)}
+                    line += " · 계산식 %d일 — %s" % (len(c), "일치" if c == set(tbl) else "불일치")
+                except Exception as e:
+                    line += " · 계산식 오류 %s" % str(e)[:60]
+            print(line)
+        print("  오늘 %s · 대체 표가 담은 해: %s" % (datetime.date.today().isoformat(),
+                                                ", ".join(str(y) for y in KR_HOLIDAY_YEARS)))
+        if issues:
+            print("문제 %d건:" % len(issues))
+            for x in issues:
+                print("  ✗ " + x)
+        else:
+            print("통과 — 문제 0건")
+        print("=" * 70)
+    return 1 if issues else 0
 
 
 def dm_holidayDate(ctx):
     """각 날짜의 1차·2차·대금납부일이 주말·공휴일에 걸리지 않는지 검증"""
+    tbl_bad = _holidayTableIssues()
+    if tbl_bad:
+        return [("공휴일표", "공휴일 대체 표 점검 실패 — " + " / ".join(tbl_bad))]
     dates = sorted(d for d in ctx["groups"].keys() if re.match(r"^\d{4}-\d{2}-\d{2}$", d))
     if not dates:
         return []
@@ -13612,9 +13732,99 @@ def _name_line_ref(parties, seed="", clean=False):
     return head + " 귀하"
 
 
-_NAME_SEED_CALL = "nameLine(it.parties, it.case || it.caseNo || it.key || '')"
-_NAME_TAIL_SEED_CALL = "nameLine(it.parties, it.case || it.caseNo || it.key || '')"
+# ⑫ 이름표 호출부 — «호출부가 몇 곳인지»를 상수로 박지 않고(전에는 10곳 고정) 실제 소스에서 센다(2026-12-29).
+#   nameLine(parties, seed) 를 부르는 자리가 하나 늘어도 seed만 넘기면 통과, seed 없이 부르는 자리가
+#   하나라도 있으면 차단, 호출부가 0곳이면 확인할 수 없어 차단한다. 주석·문자열 안의 nameLine( 은 호출부가 아니다.
+_NAME_HIDE_RE = re.compile(
+    r"<!--.*?-->|/\*.*?\*/|//[^\n]*|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`", re.S)
+_NAME_CALL_RE = re.compile(r"(?<![A-Za-z0-9_$.])nameLine\s*\(")
 PRE_ISBTYPE_FROM = "2026-12-22"      # 매각 범위·공유자 전원 이름 규칙은 이 개시일 이후 신규 건부터 (기존 935건 소급 없음)
+
+
+def _nameLine_calls(src):
+    """화면 소스에서 «실제로 불리는» nameLine( 호출부를 찾는다 — 주석(HTML <!-- -->·JS /* */·//)과
+    문자열('…' "…" `…`) 안의 nameLine( 은 호출부에서 뺀다.
+
+    돌려줌: [{"pos": 위치, "line": 줄 번호, "args": [인자…], "seed": bool, "text": "nameLine(…)"}]
+      · 함수 선언 «function nameLine(parties, seed){» 은 호출부에서 뺀다.
+      · seed 는 둘째 인자(사건번호). 둘째 인자가 없거나 빈 글자('' "" ``) · null · undefined 면 seed=False.
+    """
+    import bisect
+    spans = []
+    for m in _NAME_HIDE_RE.finditer(src):
+        g = m.group(0)
+        if g.startswith("//") and len(g) > 4000:
+            continue      # 줄바꿈 없이 이어진 긴 // — 주석으로 보기 어려워 숨기지 않는다
+        spans.append((m.start(), m.end()))
+    starts = [s[0] for s in spans]
+
+    def _hidden(p):
+        i = bisect.bisect_right(starts, p) - 1
+        return i >= 0 and spans[i][0] <= p < spans[i][1]
+
+    calls = []
+    n = len(src)
+    for m in _NAME_CALL_RE.finditer(src):
+        pos = m.start()
+        if _hidden(pos):
+            continue
+        if re.search(r"function\s+$", src[max(0, pos - 40):pos]):
+            continue                                   # 함수 선언
+        k = m.end() - 1                                # 여는 괄호 자리
+        depth, q = 0, None
+        while k < n:
+            ch = src[k]
+            if q:
+                if ch == "\\":
+                    k += 2
+                    continue
+                if ch == q:
+                    q = None
+            else:
+                if ch in "'\"`":
+                    q = ch
+                elif ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+            k += 1
+        inner = src[m.end():k] if k < n else ""
+        args, buf, d2, q2 = [], [], 0, None
+        i2 = 0
+        while i2 < len(inner):
+            ch = inner[i2]
+            if q2:
+                buf.append(ch)
+                if ch == "\\" and i2 + 1 < len(inner):
+                    buf.append(inner[i2 + 1])
+                    i2 += 2
+                    continue
+                if ch == q2:
+                    q2 = None
+            elif ch in "'\"`":
+                q2 = ch
+                buf.append(ch)
+            elif ch in "([{":
+                d2 += 1
+                buf.append(ch)
+            elif ch in ")]}":
+                d2 -= 1
+                buf.append(ch)
+            elif ch == "," and d2 == 0:
+                args.append("".join(buf).strip())
+                buf = []
+            else:
+                buf.append(ch)
+            i2 += 1
+        if buf or args:
+            args.append("".join(buf).strip())
+        seed_arg = args[1].strip() if len(args) >= 2 else ""
+        seed_ok = bool(seed_arg) and seed_arg not in ("''", '""', "``", "null", "undefined")
+        calls.append({"pos": pos, "line": src.count("\n", 0, pos) + 1, "args": args,
+                      "seed": seed_ok, "text": "nameLine(%s)" % inner[:70].replace("\n", " ")})
+    return calls
 
 
 def dm_partyRule(ctx):
@@ -13622,7 +13832,7 @@ def dm_partyRule(ctx):
 
     IF (3명 이하를 바꿈 / 4명 이상에서 3글자 개인 이름이 남의 자리를 밀림 / 법인이 3명 자리를 차지함 /
         같은 사건번호로 두 번 인쇄했을 때 다른 3명이 나옴 / seed 없이 부르면 오류 / 인쇄면 이름표가 규칙과 다름 /
-        이름표 호출부가 사건번호를 seed로 넘기지 않음 / 실데이터 표시가 규칙과 다름) → 차단.
+        이름표 호출부가 0곳이거나 사건번호를 seed로 넘기지 않음 / 실데이터 표시가 규칙과 다름) → 차단.
     """
     out = []
     src = ""
@@ -13639,11 +13849,19 @@ def dm_partyRule(ctx):
                       ("ordered.slice(0,3)", "3명 자르기(ordered.slice(0,3)) 없음")):
         if need not in blk:
             out.append(("전체", "받는 사람 이름표에 %s" % why))
-    calls = src.count(_NAME_SEED_CALL)
-    if calls != 10:
-        out.append(("전체", "이름표 호출부가 사건번호를 seed로 넘긴 곳이 %d곳(기대 10곳) — 빠진 자리가 있음" % calls))
+    # 이름표 호출부 — 개수를 상수로 박지 않는다(⑫ 2026-12-29). 실제 호출부 수로 세고, seed 누락·0곳이면 차단.
+    nl_calls = _nameLine_calls(src)
+    nl_no_seed = [c for c in nl_calls if not c["seed"]]
+    if not nl_calls:
+        out.append(("전체", "이름표 호출부(nameLine(…))가 0곳 — 화면에서 nameLine 호출을 찾지 못해 확인할 수 없음"))
+    elif nl_no_seed:
+        out.append(("전체", "이름표 호출부 %d곳 가운데 사건번호를 seed로 넘기지 않는 자리 %d곳(줄 %s): %s"
+                    % (len(nl_calls), len(nl_no_seed),
+                       ", ".join(str(c["line"]) for c in nl_no_seed[:6]),
+                       " / ".join(c["text"] for c in nl_no_seed[:3]))))
     if out:
         return out
+    _note(ctx, "이름표 호출부 %d곳 모두 사건번호(it.case || it.caseNo || it.key || '')를 seed로 넘김" % len(nl_calls))
 
     tests = [
         ("3명 이하 그대로", "김철수, (주)대한건설, 이영희"),
@@ -18537,6 +18755,9 @@ def run(items_path, target, only_from=None, only_to=None):
     if not os.path.exists(target):
         print("파일 없음:", target)
         return 2
+    # 공휴일 대체 표 점검 — 어긋나거나 해가 지났으면 이 검사에서 알린다(dm_holidayDate 는 차단).
+    for _msg in _holidayTableIssues():
+        print("  ⚠ 공휴일 대체 표: " + _msg)
     if spec.get("대상") == "proof_pdf":
         ctx = {"path": target, "items": [], "groups": {}}
     elif spec.get("대상") == "dm_fixed_html":
@@ -18888,6 +19109,8 @@ def _parse_flags(args):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args and args[0] == "--holiday-check":
+        sys.exit(holidayTableSelfcheck())
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         sys.exit(2)
