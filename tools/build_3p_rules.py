@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""3페이지 「판정 조견표」·「신호등 조견표」 주입 스크립트 (2026-12-22 · 2026-12-30 관리자 ② 탭까지)
+"""3페이지 「판정 조견표」·「신호등 조견표」 주입 스크립트 (2026-12-22 · 2026-12-30 관리자 ② 탭·④ 탭 ① 드롭다운 검사까지)
 
 쓰는 법:
   python3 tools/build_3p_rules.py
@@ -15,6 +15,9 @@
 
   python3 tools/build_3p_rules.py --check
       파일을 쓰지 않고 «주입 내용이 JSON과 같은지» index.html + 관리자 원본 둘 다 검사한다. 다르면 exit 1.
+      관리자 원본은 ② 신호등 설정표 6곳과 ④ 탭 드롭다운(var OPTGROUPS) «① 입찰 전 꼭 확인» 그룹을 함께 본다 —
+      신호등_조견표.json 이 항목 1 의 세부 번호(1-1 … 1-N, 대표 줄 1-0 제외)가 «① N) …» 줄로 하나도 빠짐없이
+      있는지 대조해 누락·중복·번호 불일치가 있으면 exit 1 (gate.py adm_srcRulesSync 도 같은 함수로 차단한다).
 
   python3 tools/build_3p_rules.py --rules tmp/x.json --out tmp/x.html
       변이 시험용 — 다른 JSON/다른 HTML 사본에 같은 방식으로 주입한다(원본 불변).
@@ -59,6 +62,10 @@ RE_ADM_BADGE = re.compile(r'(?P<pre><button[^>]*\bdata-tab="signal"[^>]*>[^<]*<s
 RE_ADM_CFT = re.compile(r'(?P<pre><div class="cft">[^<]*<span class="sm">)(?P<val>[^<]*)(?P<post></span>)')
 RE_ADM_FOOT = re.compile(r"(?P<pre><div class=\"foot-note\">※ 사장님 확정본 )(?P<val>\d+줄)(?P<post>이 기본값입니다\.)")
 RE_ADM_TOT = re.compile(r"(?P<pre>var h = '<span class=\"cc tot\">)(?P<val>[^<]*)(?P<post></span>';)")
+
+# 관리자 ④ 탭 드롭다운(var OPTGROUPS) ① 그룹 — 조견표 JSON 항목 1 세부 번호와 대조 (2026-12-30)
+RE_OPTGRP_START = re.compile(r"var\s+OPTGROUPS\s*=\s*\[")
+RE_OPT_ITEM = re.compile(r"^\s*①\s*(\d+)\)\s*\S")
 
 ADM_SPOTS = (
     (RE_ADM_CONFIRMED, "confirmed", "var CONFIRMED"),
@@ -235,6 +242,122 @@ def _items_diff(got_txt, exp_txt):
     return " · ".join(parts) if parts else "내용이 다름"
 
 
+def _nos_text(nos):
+    """번호 목록을 «1~15» 처럼 짧게 적는다 — 이어지지 않으면 쉼표로 나열한다."""
+    if not nos:
+        return "없음"
+    xs = sorted(nos)
+    if len(xs) > 1 and xs == list(range(xs[0], xs[-1] + 1)):
+        return "%d~%d" % (xs[0], xs[-1])
+    return ", ".join(str(x) for x in xs)
+
+
+def optgroups_read(html):
+    """관리자 원본 ④ 탭 드롭다운(var OPTGROUPS = [...])을 JSON 처럼 읽어 돌려준다 — 없거나 모양이 어긋나면 None."""
+    m = RE_OPTGRP_START.search(html)
+    if not m:
+        return None
+    i = m.end() - 1
+    depth, in_str, esc, j, n = 0, False, False, i, len(html)
+    while j < n:
+        ch = html[j]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    if j >= n:
+        return None
+    try:
+        data = json.loads(html[i:j + 1])
+    except Exception:
+        return None
+    return data if isinstance(data, list) else None
+
+
+def optgroup1_items(groups):
+    """OPTGROUPS 에서 «① …» 그룹의 항목 목록을 돌려준다 — 없으면 None."""
+    for g in groups or []:
+        if (isinstance(g, list) and len(g) == 2 and isinstance(g[0], str)
+                and g[0].strip().startswith("①") and isinstance(g[1], list)):
+            return g[1]
+    return None
+
+
+def signal_item1_numbers(signal):
+    """신호등_조견표.json 항목 1 의 세부 번호(1-1, 1-2, … · 대표 줄 1-0 제외)를 오름차순으로 돌려준다."""
+    nos = set()
+    for c in (signal.get("조건") or []):
+        if str(c.get("항목")) != "1":
+            continue
+        m = re.match(r"^1-(\d+)$", str(c.get("id") or ""))
+        if m and int(m.group(1)) != 0:
+            nos.add(int(m.group(1)))
+    return sorted(nos)
+
+
+def optgroups_problems(html, signal):
+    """④ 탭 드롭다운 ① 그룹이 조견표 JSON 항목 1 의 세부 번호를 빠짐없이 담았는지 대조한다 — 어긋난 곳을 사람이 읽는 문장으로 돌려준다([] 이면 일치)."""
+    exp = signal_item1_numbers(signal)
+    groups = optgroups_read(html)
+    if groups is None:
+        return ["④ 탭 드롭다운(var OPTGROUPS)을 관리자 원본에서 읽지 못했습니다 — 목록 형식이 바뀌었는지 확인하십시오"]
+    items = optgroup1_items(groups)
+    if items is None:
+        return ["④ 탭 드롭다운(var OPTGROUPS)에서 «① 입찰 전 꼭 확인» 그룹을 찾지 못했습니다"]
+    out = []
+    seen = {}
+    for it in items:
+        m = RE_OPT_ITEM.match(it) if isinstance(it, str) else None
+        if not m:
+            out.append("④ 탭 드롭다운 ① 그룹의 «%s» 줄이 «① N) …» 형식이 아니어서 번호를 읽지 못했습니다"
+                       % _short(str(it), 30))
+            continue
+        seen.setdefault(int(m.group(1)), []).append(it)
+    for no in sorted(seen):
+        if len(seen[no]) > 1:
+            out.append("④ 탭 드롭다운 ① 그룹에 «① %d)» 번호가 %d번 나옵니다 — 번호마다 한 줄이어야 합니다"
+                       % (no, len(seen[no])))
+    miss = [no for no in exp if no not in seen]
+    if miss:
+        out.append("④ 탭 드롭다운 ① 그룹에 «① %s)» 번호가 빠져 있습니다 — 신호등_조견표.json 항목 1 의 세부 줄 %d개(%s) 중 %d개만 있습니다 — «① N) …» 줄을 OPTGROUPS 에 넣으십시오"
+                   % (", ① ".join(str(x) for x in miss), len(exp), _nos_text(exp), len(exp) - len(miss)))
+    extra = [no for no in sorted(seen) if no not in exp]
+    if extra:
+        out.append("④ 탭 드롭다운 ① 그룹의 «① %s)» 번호는 신호등_조견표.json 항목 1 의 세부 번호(%s)에 없습니다 — 번호가 조견표 JSON 과 다릅니다"
+                   % (", ① ".join(str(x) for x in extra), _nos_text(exp)))
+    return out
+
+
+def optgroups_summary(html, signal):
+    """--check 가 보여 줄 한 줄 — «① 그룹 15줄(① 1)~① 15)) · 기대 15줄(1~15) · 전체 OPTGROUPS 30줄». 읽지 못하면 None."""
+    groups = optgroups_read(html)
+    items = optgroup1_items(groups) if groups is not None else None
+    if items is None:
+        return None
+    nos = []
+    for it in items:
+        m = RE_OPT_ITEM.match(it) if isinstance(it, str) else None
+        if m:
+            nos.append(int(m.group(1)))
+    total = sum(len(g[1]) for g in groups
+                if isinstance(g, list) and len(g) == 2 and isinstance(g[1], list))
+    exp = signal_item1_numbers(signal)
+    got_txt = ("① %d)~① %d)" % (min(nos), max(nos))) if nos else "번호 없음"
+    return "① 그룹 %d줄(%s) · 기대 %d줄(%s) · 전체 OPTGROUPS %d줄" % (len(items), got_txt, len(exp), _nos_text(exp), total)
+
+
 def admin_problems(html, rules, signal):
     """관리자 원본 HTML 을 조견표 JSON 과 대조해 어긋난 곳을 사람이 읽을 수 있는 문장 목록으로 돌려준다 — [] 이면 일치."""
     out = []
@@ -256,6 +379,7 @@ def admin_problems(html, rules, signal):
         elif mm.group("val") != exp[key]:
             out.append("라벨 %s: 지금 «%s» — JSON 기준 «%s» 이어야 합니다"
                        % (what, mm.group("val")[:60], exp[key][:60]))
+    out.extend(optgroups_problems(html, signal))
     return out
 
 
@@ -353,7 +477,10 @@ def main():
             print("관리자 원본 검사: 불일치 — 파일이 없습니다: %s" % a.admin)
         else:
             probs = admin_problems(admin, rules, signal)
-            print("관리자 원본 검사(② 신호등 설정표):", "일치" if not probs else "불일치 %d곳" % len(probs))
+            print("관리자 원본 검사(② 신호등 설정표·④ 탭 ① 드롭다운):", "일치" if not probs else "불일치 %d곳" % len(probs))
+            info = optgroups_summary(admin, signal)
+            if info:
+                print("  · ④ 탭 ① 드롭다운: " + info)
             for p in probs:
                 ok = False
                 print("  - " + p)
