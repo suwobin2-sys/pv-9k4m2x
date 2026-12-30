@@ -145,7 +145,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         fi
     done
 
-    # 자주 묻는 질문 공통 데이터 — owner-sample.html·faq.html 이 함께 읽는다 (2026-12-24 통합).
+    # 자주 묻는 질문 공통 데이터 — owner-sample.html·faq.html·index.html 이 함께 읽는다 (2026-12-24 통합 · index.html 2026-12-30 QNA16 통합).
     #   창고 전체 검사는 html 만 꺼내므로, 이 파일도 함께 꺼내야 «데이터 파일이 없다»는 거짓 차단이 나지 않는다.
     if git cat-file -e "$local_sha:faq-data.js" 2>/dev/null; then
         git show "$local_sha:faq-data.js" > "$work/faq-data.js" || {
@@ -250,9 +250,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
                 | grep -Ev '^(tools|\.github)/' \
                 | grep -Ev -- '-before-|-v[0-9]+\.html$' || true)
             # 연결 파일 — 바뀐 공통 파일을 읽는 화면도 함께 잰다
-            #   faq-data.js → faq.html · owner-sample.html (2026-12-24 통합)
+            #   faq-data.js → faq.html · owner-sample.html · index.html (2026-12-24 통합 · index.html 2026-12-30 QNA16 통합)
             if printf '%s\n' "$CHANGED" | grep -qE '^faq-data\.js$'; then
-                TARGET=$(printf '%s\n%s\n' "$TARGET" "faq.html" "owner-sample.html")
+                TARGET=$(printf '%s\n%s\n' "$TARGET" "faq.html" "owner-sample.html" "index.html")
             fi
             #   assets/home/* → 홈페이지 16장(assets/home 을 읽는 화면 전부)
             if printf '%s\n' "$CHANGED" | grep -qE '^assets/home/'; then

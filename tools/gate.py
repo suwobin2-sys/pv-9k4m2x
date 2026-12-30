@@ -8272,6 +8272,7 @@ _AICHAT_READ_JS = r"""() => {
         return {cls: String(m.className || ''), txt: txt(b), hits: hits, nohit: txt(m.querySelector('.ac-nohit')), src: txt(m.querySelector('.ac-src'))};
       }),
       qnaN: qna ? qna.length : -1,
+      faqN: (window.FAQ_DATA && window.FAQ_DATA.items) ? window.FAQ_DATA.items.length : -1,
       qnaBad: qna ? qna.filter(function (x) { return !x || !x[0] || !x[1] || !x[2]; }).length : -1
     };
   } catch (e) { return {err: String(e).slice(0, 200)}; }
@@ -8295,7 +8296,7 @@ def _aichat_in_qna(h, qna):
 
 
 def search_result3pAiChat(ctx):
-    """3페이지 «AI · 카톡 1차 상담창 (1안)» — 버튼 1개(라벨 AI · 카톡 상담) 클릭 시 상담창 열림 · 내장 Q&A 154건 검색(최대 3건·출처 표시·없으면 안내) · 빠른 질문 칩 4개 · 답변 아래 카톡·전화 버튼 · 닫기(✕·ESC·바깥) · 인쇄 숨김을 PC 1400·모바일 390에서 실측."""
+    """3페이지 «AI · 카톡 1차 상담창 (1안)» — 버튼 1개(라벨 AI · 카톡 상담) 클릭 시 상담창 열림 · 내장 Q&A 검색(공용 faq-data.js 와 같은 건수·최대 3건·출처 표시·없으면 안내) · 빠른 질문 칩 4개 · 답변 아래 카톡·전화 버튼 · 닫기(✕·ESC·바깥) · 인쇄 숨김을 PC 1400·모바일 390에서 실측."""
     out = []
     path = ctx["path"]
     url = "file://" + os.path.abspath(path)
@@ -8339,10 +8340,20 @@ def search_result3pAiChat(ctx):
             except Exception:
                 qna_ref = -1
             break
+    # 2026-12-30 index.html 이 공용 faq-data.js(자주 묻는 질문 원본 1개)에서 QNA16 을 만들면
+    #   화면 옆 같은 폴더의 faq-data.js 문항 수와 내장 Q&A 건수를 대조한다.
+    faq_ref = 0
+    _faqjs = os.path.join(os.path.dirname(os.path.abspath(path)), "faq-data.js")
+    if os.path.isfile(_faqjs):
+        try:
+            faq_ref = len(re.findall(r'"num"\s*:', open(_faqjs, encoding="utf-8").read()))
+        except Exception:
+            faq_ref = -1
     try:
         _get_page(path)
     except Exception as e:
         return out + [("AI 상담창", "브라우저를 열지 못했습니다: %s" % str(e)[:120])]
+    nq_seen = -1
     for tag, w, h, mob in (("PC 1400", 1400, 1000, False), ("모바일 390", 390, 844, True)):
         pg = None
         try:
@@ -8423,9 +8434,15 @@ def search_result3pAiChat(ctx):
                 if a1.get("note") != "참고용 1차 안내입니다 · 최종 판단은 변호사 상담을 권합니다":
                     bad("상담창 고지 1줄이 다릅니다(«%s»)" % a1.get("note"))
                 nq = int(a1.get("qnaN") or -1)
+                nq_seen = nq
                 if nq < 100 or a1.get("qnaBad") != 0:
                     bad("내장 Q&A 데이터가 부족하거나 빈칸이 있습니다(건수 %s · 빈칸 %s)" % (nq, a1.get("qnaBad")))
-                if qna_ref > 0 and nq != qna_ref:
+                if faq_ref > 0:
+                    if a1.get("faqN") != faq_ref:
+                        bad("공용 faq-data.js(%d)를 읽지 않았습니다(화면 FAQ_DATA %s건)" % (faq_ref, a1.get("faqN")))
+                    if nq != faq_ref:
+                        bad("내장 Q&A 건수(%d)가 공용 faq-data.js(%d)와 다릅니다" % (nq, faq_ref))
+                elif qna_ref > 0 and nq != qna_ref:
                     bad("내장 Q&A 건수(%d)가 정본 qna_final.json(%d)과 다릅니다" % (nq, qna_ref))
                 if a1.get("hint") != "자주 묻는 질문 %d건에서 답을 찾아 드려요" % nq:
                     bad("안내 문구가 내장 건수와 다릅니다(«%s» · 내장 %d건)" % (a1.get("hint"), nq))
@@ -8631,7 +8648,7 @@ def search_result3pAiChat(ctx):
                     bad("상담창을 여닫는 동안 새 창(카카오톡 등)이 열렸습니다(%d개)" % len(pg.context.pages))
             if errs:
                 out.append((tag + " 콘솔", "브라우저 오류 %d건 — %s" % (len(errs), str(errs[0])[:100])))
-            _note(ctx, "AI · 카톡 상담창 실측(%s): 버튼 라벨 «AI · 카톡 상담» · 클릭 시 상담창 · 내장 Q&A %s건 · 칩 4개 · 직접 질문 2건 · ⑦ 카톡(왼쪽)·⑧ 전화(오른쪽) 버튼 한 줄 나란히(위·높이 같음·폭 반반·글씨 한 줄) · 닫기(✕·ESC·바깥) · 인쇄 숨김 · 콘솔 오류 %d건" % (tag, qna_ref if qna_ref > 0 else "?", len(errs)))
+            _note(ctx, "AI · 카톡 상담창 실측(%s): 버튼 라벨 «AI · 카톡 상담» · 클릭 시 상담창 · 내장 Q&A %s건 · 칩 4개 · 직접 질문 2건 · ⑦ 카톡(왼쪽)·⑧ 전화(오른쪽) 버튼 한 줄 나란히(위·높이 같음·폭 반반·글씨 한 줄) · 닫기(✕·ESC·바깥) · 인쇄 숨김 · 콘솔 오류 %d건" % (tag, nq_seen if nq_seen > 0 else (faq_ref if faq_ref > 0 else (qna_ref if qna_ref > 0 else "?")), len(errs)))
         except Exception as e:
             out.append((tag, "AI 상담창을 열어 재지 못했습니다: %s" % str(e).splitlines()[0][:160]))
         finally:
