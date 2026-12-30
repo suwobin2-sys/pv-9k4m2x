@@ -10,6 +10,7 @@
     python3 tools/gate.py --auto <검사할 파일> [--quick|--full]
     python3 tools/gate.py --holiday-check          # 공휴일 대체 표 ↔ 정본 계산식(dm_holidays.py) 자가 시험
     python3 tools/gate.py --dup-check [폴더] [--strict-dup]  # 공용 부품 복사 금지(no_dup_shared) — 옛 보관본 제외, 기존 부채는 안내만
+    python3 tools/gate.py --layout-check <html파일> [--strict-layout]  # 화면 줄맞춤·빈 공간 배치 검사(layout_guard) — 360·390·1280px 실제 렌더링
 
 항목표 형식:
 {
@@ -3353,9 +3354,24 @@ def _owner_forward_to_workday(d):
     return d
 
 
+def _subway_shared_txt(ctx):
+    """2026-12-30 노선도 공용 파일 통합 — HTML 과 assets/subway.css·assets/subway.js 를 합쳐서 읽는다.
+    (owner_sample 이 공용 파일을 불러 쓰므로, 노선도 소스 검사는 두 파일을 합친 글씨로 본다.)"""
+    txt = open(ctx["path"], encoding="utf-8").read()
+    base = os.path.dirname(os.path.abspath(ctx["path"]))
+    for rel in ("assets/subway.css", "assets/subway.js"):
+        if rel in txt:
+            try:
+                with open(os.path.join(base, rel), encoding="utf-8", errors="ignore") as f:
+                    txt += "\n" + f.read()
+            except OSError:
+                pass
+    return txt
+
+
 def owner_soldHoliday(ctx):
     """낙찰 건 4~6번 역이 주말·공휴일을 건너뛰는지(12-17 낙찰 → 6번 역 2027. 01. 04) 실제 화면으로 검사"""
-    txt = open(ctx["path"], encoding="utf-8").read()
+    txt = _subway_shared_txt(ctx)
     need = [
         ("공휴일 조회 함수 없음(kdHolOf)", "function kdHolOf(d)"),
         ("공휴일 판정 함수 없음(isOff)", "function isOff(d)"),
@@ -3421,7 +3437,7 @@ def owner_soldHoliday(ctx):
 
 def owner_objectionBlink(ctx):
     """4번 역 «(1차 이의신청)»·5번 역 «(2차 이의신청)»이 그 역일 때만 빨갛게 깜빡이는지 실제 화면으로 검사"""
-    txt = open(ctx["path"], encoding="utf-8").read()
+    txt = _subway_shared_txt(ctx)
     miss = []
     for lbl, s in [
         ("괄호 글씨 틀(obj-paren) 없음", "class=\"obj-paren\""),
@@ -3641,7 +3657,7 @@ def owner_bidFields(ctx):
 
 def owner_preGreen(ctx):
     """경매개시일(낙찰 전) 사건은 1~5번 역에서도 회생·파산 공을 주는지 검사"""
-    txt = open(ctx["path"], encoding="utf-8").read()
+    txt = _subway_shared_txt(ctx)
     if "function isPreCase()" not in txt or "['red', 'orange', 'green']" not in txt:
         return [("전체", "개시일 사건 1~5번 역 회생·파산 공 미제공")]
     return []
@@ -3712,7 +3728,7 @@ def owner_srcSplit(ctx):
 
 def owner_expectLabel(ctx):
     """노선도·기본정보의 «(예정)»을 «(예상)»으로 통일했는지 검사"""
-    txt = open(ctx["path"], encoding="utf-8").read()
+    txt = _subway_shared_txt(ctx)
     miss = []
     if re.search(r'class="plan">\(예정\)', txt):
         miss.append("역 이름에 (예정) 남음")
@@ -5002,7 +5018,7 @@ def owner_qaGoBtn(ctx):
 
 def owner_trainBub(ctx):
     """경매개시 건 주황·녹색 공에서 기차를 지우고, 말풍선을 그 역 옆에 펼치는지 검사"""
-    txt = open(ctx["path"], encoding="utf-8").read()
+    txt = _subway_shared_txt(ctx)
     miss = []
     if ".map-card.train-off #rails .train{display:none;}" not in txt:
         miss.append("기차 숨김 규칙 없음")
@@ -5019,7 +5035,7 @@ def owner_trainBub(ctx):
 
 def owner_stn8Gap(ctx):
     """8번 역 «(예정)»이 오른쪽 빨간 점선에 닿지 않게 왼쪽으로 물렸는지 검사"""
-    txt = open(ctx["path"], encoding="utf-8").read()
+    txt = _subway_shared_txt(ctx)
     m = re.search(r'\.stn\[data-k="8"\] \.lbl\{padding-right:(\d+)px;\}', txt)
     if not m:
         return [("전체", "8번 역 «(예정)» 왼쪽으로 물리는 규칙 없음")]
@@ -5046,7 +5062,7 @@ def owner_decisionBlink(ctx):
 def owner_vidClose(ctx):
     """역 영상 안내 창(#cam-pop)에 닫기 단추와 ‘바깥 누르면 닫힘’ 처리가 있는지 검사"""
     try:
-        txt = open(ctx["path"], encoding="utf-8").read()
+        txt = _subway_shared_txt(ctx)
     except Exception as e:
         return [("전체", "화면 읽기 실패: %s" % e)]
     miss = []
@@ -18759,7 +18775,7 @@ _DUP_OLD_RE = re.compile(r"(?:-v\d+|_v\d+)\.html$", re.I)   # 옛 보관본 이�
 _DUP_CORE_MARKERS = ("지금 내리실 역", "경매 사건 진행 과정", "map-badge")
 _DUP_HOL_FIXED = frozenset(("01-01", "03-01", "05-05", "06-06", "08-15", "10-03", "10-09", "12-25"))
 #  기존 부채 — 설치 시점(2026-12-30) 실측. 공용 파일로 통합하기 전까지 «안내만» 한다.
-_DUP_CORE_DEBT = {("index.html", "owner-sample.html")}   # ② 노선도 — 1쌍
+_DUP_CORE_DEBT = set()   # ② 노선도 — 2026-12-30 공용 파일(assets/subway.css·subway.js) 통합으로 해소(0쌍)
 _DUP_HOLIDAY_DEBT = set()                                # ① 공휴일표 — 현재 없음(index.html 한 곳에만 날짜표)
 #  ③ 30줄 이상 동일 코드 복붙 — 설치 시점(2026-12-30)에 이미 있던 «기존 부채» 줄 해시(12자).
 #    (파일쌍) → (이름, «줄해시 줄해시 …»). 같은 쌍이라도 이 목록에 없는 새 줄이 섞이면 차단한다.
@@ -19082,6 +19098,335 @@ def dup_check_cli(folder=None, strict=False):
         print("차단 — 폴더가 없습니다: %s" % folder)
         return 2
     return dup_shared_report(dup_shared_scan(folder), strict)
+
+
+# ── 화면 줄맞춤·빈 공간 배치 검사(layout_guard) — 2026-12-30 시트1 400행 ──────────
+#  ⚠ 이 검사는 기존 표 검사·--dup-check 와 별도 CLI 다. 기존 검사 함수·항목표는 건드리지 않는다.
+#  사용: python3 tools/gate.py --layout-check <html파일> [--strict-layout]
+#  360·390·1280px 세 폭을 실제로 띄워 ① 오른쪽 잘림·가로 넘침(FAIL) ② 점·아이콘 세로 중심 어긋남(WARN)
+#  ③ 버튼 1개만 단독 줄 + 오른쪽 40%↑ 빈 공간(WARN)을 px 수치로 잰다. --strict-layout 이면 경고도 차단.
+LAYOUT_WIDTHS = ((360, 800), (390, 844), (1280, 900))
+
+LAYOUT_JS = r"""
+() => {
+  window.scrollTo(0, 0);
+  const ivw = window.innerWidth;
+  const de = document.documentElement;
+  const docSW = de.scrollWidth;
+  const out = {vw: ivw, docSW: docSW, docOverflow: null, overflow: [], centerMismatch: [], singleButton: []};
+
+  const tagOf = (el) => el.tagName.toLowerCase();
+  const txtOf = (el, n) => {
+    let t = String((el.innerText !== undefined ? el.innerText : el.textContent) || '').replace(/\s+/g, ' ').trim();
+    if (!t && el.value) t = String(el.value);
+    if (!t && el.getAttribute && el.getAttribute('aria-label')) t = el.getAttribute('aria-label');
+    return t.slice(0, n || 40);
+  };
+  const descOf = (el) => {
+    let s = tagOf(el);
+    if (el.id) s += '#' + el.id;
+    if (el.classList && el.classList.length) s += '.' + Array.from(el.classList).slice(0, 2).join('.');
+    const t = txtOf(el, 28);
+    if (t) s += ' «' + t + '»';
+    return s;
+  };
+  const isVis = (el) => {
+    if (!el || el.nodeType !== 1) return false;
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity || '1') === 0) return false;
+    if (el.getClientRects().length === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const r2 = (v) => Math.round(v * 10) / 10;
+  const posOf = (r) => ({x: r2(r.left + window.scrollX), y: r2(r.top + window.scrollY)});
+
+  // ① 오른쪽 잘림·가로 넘침 — 문서 자체와 보이는 버튼·입력 요소
+  if (docSW > ivw + 1) {
+    const culprits = [];
+    const bodyEl = document.body;
+    if (bodyEl) {
+      for (const el of bodyEl.querySelectorAll('*')) {
+        if (!isVis(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.right > ivw + 1) {
+          culprits.push({el: descOf(el), right: r2(r.right), over: r2(r.right - ivw), pos: posOf(r)});
+        }
+      }
+    }
+    culprits.sort((a, b) => b.over - a.over);
+    out.docOverflow = {diff: r2(docSW - ivw), sw: docSW, vw: ivw, culprits: culprits.slice(0, 5)};
+  }
+  const CTRL_SEL = 'button, input:not([type="hidden"]), select, textarea, [role="button"], a.btn, .btn';
+  const ctrlSeen = new Set();
+  for (const el of document.querySelectorAll(CTRL_SEL)) {
+    if (ctrlSeen.has(el) || !isVis(el)) continue;
+    ctrlSeen.add(el);
+    const r = el.getBoundingClientRect();
+    if (r.right > ivw + 1) {
+      out.overflow.push({el: descOf(el), right: r2(r.right), over: r2(r.right - ivw), pos: posOf(r)});
+    }
+  }
+
+  // ② 같은 행(flex/grid) 안에서 작은 점·아이콘과 바로 옆 글자·라벨의 세로 중심 차이
+  const isFlexGrid = (d) => d === 'flex' || d === 'inline-flex' || d === 'grid' || d === 'inline-grid';
+  const FORM_CTRL = new Set(['INPUT', 'SELECT', 'TEXTAREA', 'OPTION']);
+  const rowSeen = new Set();
+  for (const box of document.querySelectorAll('*')) {
+    if (!isVis(box)) continue;
+    const cs = getComputedStyle(box);
+    if (!isFlexGrid(cs.display)) continue;
+    const units = [];
+    for (const node of box.childNodes) {
+      if (node.nodeType === 1) {
+        if (!isVis(node)) continue;
+        const r = node.getBoundingClientRect();
+        units.push({node: node, isText: false, r: r, c: r.top + r.height / 2});
+      } else if (node.nodeType === 3 && node.nodeValue.trim()) {
+        const rg = document.createRange();
+        rg.selectNodeContents(node);
+        const r = rg.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) units.push({node: node, isText: true, r: r, c: r.top + r.height / 2});
+      }
+    }
+    if (units.length < 2) continue;
+    // 가로 한 줄 안에서만 비교 — 세로로 겹치는 것끼리 묶는다
+    const rows = [];
+    for (const u of units) {
+      let hit = null;
+      for (const row of rows) {
+        const ov = Math.min(row.b, u.r.bottom) - Math.max(row.t, u.r.top);
+        const minH = Math.min(row.b - row.t, u.r.height);
+        if (ov > Math.max(0, minH * 0.2) || Math.abs(row.cy - u.c) <= 2) { hit = row; break; }
+      }
+      if (!hit) { hit = {items: [], t: u.r.top, b: u.r.bottom, cy: u.c}; rows.push(hit); }
+      hit.items.push(u);
+      hit.t = Math.min(hit.t, u.r.top); hit.b = Math.max(hit.b, u.r.bottom);
+      hit.cy = (hit.t + hit.b) / 2;
+    }
+    for (const row of rows) {
+      if (row.items.length < 2) continue;
+      row.items.sort((a, b) => a.r.left - b.r.left);
+      for (let i = 0; i < row.items.length - 1; i++) {
+        const a = row.items[i], b = row.items[i + 1];
+        const gap = b.r.left - a.r.right;
+        if (gap < -4 || gap > 40) continue;
+        const aSmall = !a.isText && a.r.width <= 16 && a.r.height <= 16;
+        const bSmall = !b.isText && b.r.width <= 16 && b.r.height <= 16;
+        let small = null, label = null, labelTxt = '';
+        if (aSmall && !bSmall) {
+          small = a; label = b;
+          labelTxt = b.isText ? b.node.nodeValue.replace(/\s+/g, ' ').trim() : txtOf(b.node, 40);
+        } else if (bSmall && !aSmall) {
+          small = b; label = a;
+          labelTxt = a.isText ? a.node.nodeValue.replace(/\s+/g, ' ').trim() : txtOf(a.node, 40);
+        }
+        if (!small || !labelTxt) continue;
+        if (!label.isText && FORM_CTRL.has(label.node.tagName)) continue;
+        const diff = Math.abs(small.c - label.c);
+        if (diff >= 4) {
+          const key = r2(small.r.left) + ',' + r2(small.r.top) + '|' + labelTxt;
+          if (rowSeen.has(key)) continue;
+          rowSeen.add(key);
+          out.centerMismatch.push({
+            icon: small.isText ? small.node.nodeValue.trim().slice(0, 24) : descOf(small.node),
+            label: labelTxt.slice(0, 30),
+            diff: r2(diff),
+            pos: posOf(small.r),
+            container: descOf(box)
+          });
+        }
+      }
+    }
+  }
+
+  // ③ 버튼 1개만 덜렁 새 줄을 차지하고 오른쪽 40%↑가 빈 공간인 줄
+  const BTN_SEL = 'button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], a.btn, .btn';
+  const btnSeen = new Set();
+  const ownText = (el) => {
+    for (const cn of el.childNodes) {
+      if (cn.nodeType === 3 && cn.nodeValue.trim()) return true;
+    }
+    return false;
+  };
+  const contentBox = (el) => {
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    const bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0;
+    const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    const l = r.left + bl + pl, rr = r.right - br - pr;
+    return {l: l, r: rr, w: Math.max(0, rr - l)};
+  };
+  const sameRow = (r1, r2) => {
+    const ov = Math.min(r1.bottom, r2.bottom) - Math.max(r1.top, r2.top);
+    if (ov <= 1) return false;
+    const minH = Math.min(r1.height, r2.height);
+    return ov >= Math.max(1, minH * 0.25);
+  };
+  for (const B of document.querySelectorAll(BTN_SEL)) {
+    if (btnSeen.has(B) || !isVis(B)) continue;
+    btnSeen.add(B);
+    const br = B.getBoundingClientRect();
+    let C = B.parentElement;
+    while (C && C !== document.documentElement) {
+      const d = getComputedStyle(C).display;
+      if (d !== 'inline' && d !== 'contents') break;
+      C = C.parentElement;
+    }
+    if (!C) continue;
+    const box = contentBox(C);
+    if (box.w <= 0) continue;
+    // 같은 줄에 다른 버튼이 있으면 «버튼 1개만»이 아니다
+    let otherBtn = false;
+    for (const O of C.querySelectorAll(BTN_SEL)) {
+      if (O === B || B.contains(O) || O.contains(B)) continue;
+      if (!isVis(O)) continue;
+      if (sameRow(br, O.getBoundingClientRect())) { otherBtn = true; break; }
+    }
+    if (otherBtn) continue;
+    // 같은 줄에 다른 글자·칸·메뉴가 있으면 «새 줄을 버튼만 차지»한 것이 아니다
+    let otherContent = false;
+    if (C.childNodes) {
+      for (const cn of C.childNodes) {
+        if (cn.nodeType !== 3 || !cn.nodeValue.trim()) continue;
+        const rg = document.createRange();
+        rg.selectNodeContents(cn);
+        const tr = rg.getBoundingClientRect();
+        if (tr.width > 0 && sameRow(br, tr)) { otherContent = true; break; }
+      }
+    }
+    if (!otherContent) {
+      for (const el of C.querySelectorAll('*')) {
+        if (el === B || B.contains(el) || el.contains(B)) continue;
+        if (!isVis(el)) continue;
+        const er = el.getBoundingClientRect();
+        if (!sameRow(br, er)) continue;
+        const tg = el.tagName;
+        let atom = false;
+        if (ownText(el)) atom = true;
+        else if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA' || tg === 'IMG' || tg === 'SVG' || tg === 'CANVAS' || tg === 'VIDEO' || tg === 'IFRAME') atom = true;
+        else if (tg === 'A' || tg === 'BUTTON' || el.getAttribute('role') === 'button') atom = true;
+        if (atom) { otherContent = true; break; }
+      }
+    }
+    if (otherContent) continue;
+    const gap = Math.max(0, box.r - br.right);
+    const ratio = gap / box.w;
+    if (ratio >= 0.40) {
+      out.singleButton.push({
+        el: descOf(B), pos: posOf(br), ratio: r2(ratio * 100),
+        gap: r2(gap), boxW: r2(box.w), container: descOf(C)
+      });
+    }
+  }
+  return out;
+}
+"""
+
+
+def layout_check_cli(path, strict=False):
+    """«--layout-check <html파일> [--strict-layout]» — 360·390·1280px 실제 렌더링 배치 검사.
+
+    종료 코드: 0 통과 / 1 차단(오른쪽 넘침, 또는 --strict-layout 에서 경고) / 2 파일·렌더 실패
+    """
+    if not os.path.isfile(path):
+        print("차단 — 파일이 없습니다: %s" % path)
+        return 2
+    abs_p = os.path.abspath(path)
+    try:
+        from pathlib import Path
+        url = Path(abs_p).as_uri()
+    except Exception:
+        url = "file://" + abs_p
+    results, error = [], None
+    pw = None
+    browser = None
+    try:
+        from playwright.sync_api import sync_playwright
+        pw = sync_playwright().start()
+        browser = _launch(pw)
+        for w, h in LAYOUT_WIDTHS:
+            pg = browser.new_page(viewport={"width": w, "height": h})
+            try:
+                pg.goto(url, wait_until="load", timeout=30000)
+                pg.wait_for_timeout(350)
+                res = pg.evaluate(LAYOUT_JS)
+                res["width"] = w
+                results.append(res)
+            finally:
+                pg.close()
+    except Exception as e:
+        error = "%s: %s" % (type(e).__name__, e)
+    finally:
+        if browser is not None:
+            try:
+                browser.close()
+            except Exception:
+                pass
+        if pw is not None:
+            try:
+                pw.stop()
+            except Exception:
+                pass
+    if error:
+        print("차단 — 화면을 렌더링하지 못했습니다: %s" % error)
+        return 2
+
+    fails = warns = 0
+    for res in results:
+        if res.get("docOverflow"):
+            fails += 1
+        fails += len(res.get("overflow") or [])
+        warns += len(res.get("centerMismatch") or [])
+        warns += len(res.get("singleButton") or [])
+    blocked = fails + (warns if strict else 0)
+
+    print("=" * 70)
+    print("화면 배치 검사 (layout_guard) — %s" % path)
+    print("  폭: %s · 실제 렌더링(Playwright)%s"
+          % (" · ".join("%dpx" % w for w, _ in LAYOUT_WIDTHS),
+             " · 엄격 모드(--strict-layout: 경고도 차단)" if strict else ""))
+    print("=" * 70)
+    for res in results:
+        w = res["width"]
+        print("[%dpx]" % w)
+        dof = res.get("docOverflow")
+        if dof:
+            print("  ✗ 오른쪽 잘림·가로 넘침(문서): scrollWidth %dpx > 화면 %dpx (+%.0fpx)"
+                  % (dof["sw"], dof["vw"], dof["diff"]))
+            for c in dof.get("culprits") or []:
+                p = c["pos"]
+                print("      · %s — 오른쪽 %.0fpx (+%.0fpx · x=%.0f, y=%.0f)"
+                      % (c["el"], c["right"], c["over"], p["x"], p["y"]))
+        ovs = res.get("overflow") or []
+        for it in ovs[:20]:
+            p = it["pos"]
+            print("  ✗ 오른쪽 잘림(버튼·입력): %s — 오른쪽 %.0fpx (+%.0fpx · x=%.0f, y=%.0f)"
+                  % (it["el"], it["right"], it["over"], p["x"], p["y"]))
+        if len(ovs) > 20:
+            print("      … 그 밖 %d건" % (len(ovs) - 20))
+        cms = res.get("centerMismatch") or []
+        for it in cms[:20]:
+            p = it["pos"]
+            print("  ⚠ 세로 중심 어긋남 %.1fpx: 점·아이콘 %s ↔ 글자·라벨 «%s» (x=%.0f, y=%.0f · 컨테이너 %s)"
+                  % (it["diff"], it["icon"], it["label"], p["x"], p["y"], it["container"]))
+        if len(cms) > 20:
+            print("      … 그 밖 %d건" % (len(cms) - 20))
+        sbs = res.get("singleButton") or []
+        for it in sbs[:20]:
+            p = it["pos"]
+            print("  ⚠ 버튼 1개 단독 줄 + 오른쪽 빈 공간 %.1f%% (%.0fpx / 컨테이너 %.0fpx): %s (x=%.0f, y=%.0f · 컨테이너 %s)"
+                  % (it["ratio"], it["gap"], it["boxW"], it["el"], p["x"], p["y"], it["container"]))
+        if len(sbs) > 20:
+            print("      … 그 밖 %d건" % (len(sbs) - 20))
+        if not dof and not ovs and not cms and not sbs:
+            print("  · 문제 없음")
+    print("-" * 70)
+    if strict and warns:
+        print("합계: 오류(차단) %d건 · 경고 %d건 → --strict-layout: 경고도 차단으로 세어 차단" % (fails, warns))
+    else:
+        print("합계: 오류(차단) %d건 · 경고 %d건 → %s" % (fails, warns, "차단" if blocked else "통과"))
+    return 1 if blocked else 0
 
 
 FUNCS.update({
@@ -19470,6 +19815,13 @@ if __name__ == "__main__":
     if args and args[0] == "--dup-check":
         _rest = [a for a in args[1:] if a != "--strict-dup"]
         sys.exit(dup_check_cli(_rest[0] if _rest else None, "--strict-dup" in args[1:]))
+    if "--layout-check" in args:
+        _strict = "--strict-layout" in args
+        _rest = [a for a in args if a not in ("--layout-check", "--strict-layout")]
+        if len(_rest) != 1:
+            print("사용법: python3 tools/gate.py --layout-check <html파일> [--strict-layout]")
+            sys.exit(2)
+        sys.exit(layout_check_cli(_rest[0], _strict))
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         sys.exit(2)

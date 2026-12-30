@@ -334,10 +334,16 @@ def check_local(root, cfg=None):
         with open(owner_path, encoding='utf-8', errors='replace') as f:
             owner_text = f.read()
         facts['owner_bytes'] = os.path.getsize(owner_path)
+        # 2026-12-30 노선도 공용 파일 통합 — 남색이 owner-sample.html 에서 assets/subway.css 로 옮겨졌다.
+        #   화면이 직접 부르는 같은 폴더 CSS(assets/subway.css)와 합쳐서 센다.
         n_navy = owner_text.count(c['navy'])
+        subway_css = os.path.join(root, 'assets', 'subway.css')
+        if 'assets/subway.css' in owner_text and os.path.isfile(subway_css):
+            with open(subway_css, encoding='utf-8', errors='replace') as f:
+                n_navy += f.read().count(c['navy'])
         facts['navy'] = n_navy
         add('owner-navy', n_navy >= int(c['navy_min']),
-            '%s 안 «%s»(진한 남색) — %d곳 이상이어야 함, 실측 %d곳'
+            '%s + assets/subway.css 안 «%s»(진한 남색) — %d곳 이상이어야 함, 실측 %d곳'
             % (c['owner'], c['navy'], int(c['navy_min']), n_navy))
         mo = re.search(r'<title[^>]*>(.*?)</title>', owner_text, re.S | re.I)
         facts['owner_title'] = re.sub(r'\s+', ' ', mo.group(1)).strip() if mo else ''
