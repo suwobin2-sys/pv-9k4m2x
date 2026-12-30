@@ -9,6 +9,7 @@
     python3 tools/gate.py items/pre.json <검사할 파일> --from 1 --to 25 # 항목표 번호 N~M(양끝 포함)만 실행
     python3 tools/gate.py --auto <검사할 파일> [--quick|--full]
     python3 tools/gate.py --holiday-check          # 공휴일 대체 표 ↔ 정본 계산식(dm_holidays.py) 자가 시험
+    python3 tools/gate.py --dup-check [폴더] [--strict-dup]  # 공용 부품 복사 금지(no_dup_shared) — 옛 보관본 제외, 기존 부채는 안내만
 
 항목표 형식:
 {
@@ -25,6 +26,7 @@
 import base64
 import datetime
 import glob
+import hashlib
 import json
 import os
 import re
@@ -18743,6 +18745,345 @@ def search_tenFormLock_261229(ctx):
     return [("표식 불일치", "확정 양식 버전 자물쇠 차단 — 대장 확정버전 %s · index.html 표식 data-ten-form=\"%s\" (반영상태 %s) — 확정 양식과 다릅니다" % (want, got, state or "?"))]
 
 
+# ══ 2026-12-30 공용 부품 복사 금지 — no_dup_shared (사장님 지시 #123161·#123173 · 시트1 397행 «고정») ══
+#   «두 곳 이상에서 쓰는 화면·계산식·공휴일표는 복사해 붙여 넣지 않고 공용 파일 1개만 불러 쓴다.»
+#   · 대상: 운영 폴더의 *.html 중 «현재 운영» 파일 — 옛 보관본(-vNN.html · _vNN.html · -before-)은 뺀다.
+#   · ① 공휴일표 중복      — 하드코딩 공휴일 날짜표(연도별 날짜 키 대량)가 현재 HTML 2개 이상에 박혀 있으면 차단
+#   · ② 핵심 화면 블록 중복 — 노선도 표식(지금 내리실 역·경매 사건 진행 과정·map-badge)이 2개 이상 HTML에 인라인으로 있으면 차단
+#   · ③ 30줄 이상 동일 코드 — 서로 다른 HTML 2개 이상에서 공백 정리 뒤 30줄 이상 «완전히 같은» <script>/<style> 줄 덩어리 → 차단
+#   · 설치 시점(2026-12-30)에 이미 있던 중복은 «기존 부채» 대장에 줄 해시로 고정한다 — 그 줄이면 안내(_note)만,
+#     새 덩어리·새 쌍·새 파일이면 즉시 차단(exit 1).  --strict-dup 이면 기존 부채도 차단으로 센다.
+#   · «--auto» 로 HTML 을 잴 때는 표 검사 뒤에 이 검사를 이어서 하고, 단독으로는 «--dup-check [폴더] [--strict-dup]».
+_DUP_LINE_MIN = 30                     # ③ «30줄 이상»
+_DUP_OLD_RE = re.compile(r"(?:-v\d+|_v\d+)\.html$", re.I)   # 옛 보관본 이름
+_DUP_CORE_MARKERS = ("지금 내리실 역", "경매 사건 진행 과정", "map-badge")
+_DUP_HOL_FIXED = frozenset(("01-01", "03-01", "05-05", "06-06", "08-15", "10-03", "10-09", "12-25"))
+#  기존 부채 — 설치 시점(2026-12-30) 실측. 공용 파일로 통합하기 전까지 «안내만» 한다.
+_DUP_CORE_DEBT = {("index.html", "owner-sample.html")}   # ② 노선도 — 1쌍
+_DUP_HOLIDAY_DEBT = set()                                # ① 공휴일표 — 현재 없음(index.html 한 곳에만 날짜표)
+#  ③ 30줄 이상 동일 코드 복붙 — 설치 시점(2026-12-30)에 이미 있던 «기존 부채» 줄 해시(12자).
+#    (파일쌍) → (이름, «줄해시 줄해시 …»). 같은 쌍이라도 이 목록에 없는 새 줄이 섞이면 차단한다.
+_DUP_LONG_DEBT_RAW = {
+    ('4p-sample.html', 'index.html'): ('메모장 시트 연결 코드 복사 — script 32줄',
+        '1b35c377d334 1bb5cf4c4933 22e2b8e3d6cf 2729ab2d5801 2e970b018a15 36b2007e91ce 468c7aaa416d 56a71ef2ef6c 67c580b75336 7491358777f3 765a62aa40fe 8a9ad02f677c b5e4e2913241 bbef19786c08 bcce5c9e7088 c0c97e22db50 c6bbd85927ed c741541a4881 cbb184dd8e05 cbb41e046ca2 cefb442a581d d5eeb0b11300 e4f06a18f4ad e6565a832525 ea6bbaeb3d49 efaed018b67c f1f2a578086f fe4b1b7b1004'),
+    ('4p-sample.html', 'owner-sample.html'): ('메모장 패널(pv-tools) 복사 — script 218줄 + style 68줄',
+        '000c5a5e1d43 006867961161 0110a1631eab 0121952d5511 03ffb4652329 04e752dff4cb 0742c57198c3 08a68c076bd4 0d2afd671982 0d753e1e29b2 0f979dbb5b6a 1062a0b328bc 10d14920d7a8 11f56028c6a8 12c2a3cce0da 15f21852675a 1668cbce2d53 16a0d6d1c8a8 19a38e91dd21 1acf84b9c928 1b35c377d334 1b752c1e5ee3 1bb5cf4c4933 1c145b4219bb 1e1cc78bd04a 1e736083ef3c 20c7640876c6 22e2b8e3d6cf 2318baeb6aa9 25491ec90a7c 2627bdee76c8 2729ab2d5801 275ad00f25b5 284f4fe5fbb6 2926b2efcafa 298f80fe69e2 2a6fb148a30b 2dc1895de865 2e970b018a15 315c856a8568 34c896005e03 36b2007e91ce 370c0a1eaa0b 39d42990d373 3a8acd933ad3 3aa2e073d7c9 3c94442c5efb 3cda977e70f6 3ce8d32ce68e 3e91096933f0 402fba1b0080 435dd47354ff 4448a9374602 447a03491885 457bcb193617 45d15b9921e5 467cf7d71554 468c7aaa416d 47e430953294 48c21c9c441f 492c2b8c9751 4ba0f289dd9a 4c057555dfb3 4d2afe6f5e27 4d61bc76aea0 4db73af5a179 4df76ac005d2 505b97969baa 50dfd0972da6 5346eb9c3760 537372e373b2 548399b40d41 557c4e866f67 56a71ef2ef6c 5a368a49e7e0 5bf3a901f4fe 5e63bfcaea93 5e79dd843147 5f0ab653eac3 639d7f6fde3a 645a3fe971b5 6679220c1fd7 66cc114c0e8e 672743e6d5c3 6797fe970f7a 67c580b75336 697fedc8e2cf 69bc537db295 69cd44fc7dca 6aa721ffb622 6b2804cab63e 6b8df3bbb7f8 6c226036902a 6c4328c5afd0 6d33fdae7666 6e376d0da9b3 6f9435161383 6fd2996bbfb8 723c9a918456 730b0aba4b40 7394f31a1521 73ad1695c3c5 7476ee6292af 7491358777f3 74b169a079cc 753437041d35 765a62aa40fe 767586dda029 773777a8ac8c 77cbe38d0b05 77f0720739b5 78f08eb7c230 7a57d782a144 7b08fc90ceb1 7b8b96d0dd83 7d3da98e941b 7f4a40993a59 7f6c875de99c 80050c0ebd9c 802dba1298d5 8073661d5c8d 80a254696cf9 80b0f63ed68e 81a391056644 83e6f0dc5c6d 841853cc275b 84577150d480 84d53d4ececc 850c10696089 89bc46e0d8a9 8a3c1e787a76 8a9ad02f677c 8b72409da3bd 8d504a67c21f 8e7a896595b6 9013376ebcde 902d4f5c7566 912ca3c05529 950f80b3a07b 960f821d46e3 9bdfd04dfbb2 9c7a279bb288 9ff7da0b7c18 a1b7e4cf6509 a1e97bf3384c a2c7c2e61f6f a31b378641c7 a39ef2cad59a a5245b91e577 a8bb9d9c657a a97dd908ac25 a9ca2f83f1fd ab86a4aa9322 abf7f6321d6e b0881ee92820 b0e28e199b41 b153105f7b18 b1d75c244ca5 b25b6ca0fe25 b2fb8e9e2a6f b417ff20e536 b5e4e2913241 b68c0b649099 b6913a5cbd94 b99f5eb97eb3 bbef19786c08 bc3f4023008a bcce5c9e7088 bcdfadc8d797 bdb0443de6b6 bf9488a764e4 c0789c78e3ff c0c97e22db50 c18d37f1701d c288d843f21d c2e6b8423ab8 c4609c42296d c5478f90f2b8 c60aed85abf8 c6bbd85927ed c6e9ca50bf36 c707aafe27a4 c711f0241c95 c72cd9019813 c741541a4881 c8413ba62f57 c8ec7ae15c44 c964bb4d8d81 ca7f20f45f07 cbb184dd8e05 cbb41e046ca2 cc3812236b87 cd832f24d497 ce588b0c593a cefb442a581d cf044be0cf93 cf6460049fbd d16ebc771a4a d3d6de19b6e5 d465b6f80d81 d5eeb0b11300 d688dae5298a d724e88c57e1 d8726081cdcc d9842a555c66 d9ba50ceaa3b da6d110dcb37 db9524738cf6 dd19e61141ed de7a418597e5 dedd437d5cfe df465af6b3ea e0f60b699f0c e1a2075c04a9 e2b9dcaffed7 e4f06a18f4ad e5229a8b1156 e6565a832525 e862da5384ee e8bb3926b428 e9ecbded2956 ea6bbaeb3d49 ea8e426db68d eaad9dfa6911 eadde0789cf9 eb1e72024ecb ebcb4fd4033f ec9b59d5a4d1 ee6f31368163 ef4db9ed244a efaed018b67c f1f2a578086f f265c0a3c893 f3db12b180d2 f3e180290f90 f5ad019b1fe4 f81cc5c6e00b fae8038be6ff fb1e62a6fc65 fb33e853200d fbaa28855248 fc0e19a087ec fc1aae397872 fe4b1b7b1004 fe8c0bf1c5ca fed7855e4e3b'),
+    ('4p-sample.html', 'registry-sample.html'): ('메모장 패널(pv-tools) 복사 — script 222줄 + style 69줄',
+        '000c5a5e1d43 006867961161 0110a1631eab 0121952d5511 03ffb4652329 04e752dff4cb 0742c57198c3 08a68c076bd4 0b2e601ae03f 0d2afd671982 0d753e1e29b2 0f979dbb5b6a 1062a0b328bc 10d14920d7a8 11f56028c6a8 12c2a3cce0da 15f21852675a 1668cbce2d53 16a0d6d1c8a8 19a38e91dd21 1acf84b9c928 1b35c377d334 1b752c1e5ee3 1bb5cf4c4933 1c145b4219bb 1e1cc78bd04a 1e736083ef3c 20c7640876c6 22e2b8e3d6cf 2318baeb6aa9 24b872f7cb96 25491ec90a7c 2627bdee76c8 2729ab2d5801 275ad00f25b5 284f4fe5fbb6 2926b2efcafa 298f80fe69e2 2a6fb148a30b 2dc1895de865 2e970b018a15 315c856a8568 34c896005e03 36b2007e91ce 370c0a1eaa0b 39d42990d373 3a8acd933ad3 3aa2e073d7c9 3c94442c5efb 3cda977e70f6 3ce8d32ce68e 3e91096933f0 402fba1b0080 435dd47354ff 4448a9374602 447a03491885 457bcb193617 45d15b9921e5 467cf7d71554 468c7aaa416d 47e430953294 48c21c9c441f 492c2b8c9751 4ba0f289dd9a 4c057555dfb3 4d2afe6f5e27 4d61bc76aea0 4db73af5a179 4df76ac005d2 505b97969baa 50dfd0972da6 5346eb9c3760 537372e373b2 548399b40d41 555d5dfb6b26 557c4e866f67 56a71ef2ef6c 5a368a49e7e0 5bf3a901f4fe 5e63bfcaea93 5e79dd843147 5f0ab653eac3 614ebac63353 639d7f6fde3a 645a3fe971b5 6679220c1fd7 66cc114c0e8e 672743e6d5c3 6797fe970f7a 67c580b75336 697fedc8e2cf 69bc537db295 69cd44fc7dca 6aa721ffb622 6b2804cab63e 6b8df3bbb7f8 6c226036902a 6c4328c5afd0 6d33fdae7666 6e376d0da9b3 6f9435161383 6fd2996bbfb8 723c9a918456 730b0aba4b40 7394f31a1521 73ad1695c3c5 7476ee6292af 7491358777f3 74b169a079cc 753437041d35 765a62aa40fe 767586dda029 773777a8ac8c 77cbe38d0b05 77f0720739b5 78f08eb7c230 7a57d782a144 7b08fc90ceb1 7b8b96d0dd83 7d3da98e941b 7f4a40993a59 7f6c875de99c 80050c0ebd9c 802dba1298d5 8073661d5c8d 80a254696cf9 80b0f63ed68e 81a391056644 83e6f0dc5c6d 841853cc275b 84577150d480 84d53d4ececc 850c10696089 89bc46e0d8a9 8a3c1e787a76 8a9ad02f677c 8b72409da3bd 8d504a67c21f 8e7a896595b6 9013376ebcde 902d4f5c7566 912ca3c05529 9323d74b53dd 950f80b3a07b 960f821d46e3 9bdfd04dfbb2 9c7a279bb288 9ff7da0b7c18 a1b7e4cf6509 a1e97bf3384c a2c7c2e61f6f a31b378641c7 a39ef2cad59a a5245b91e577 a8bb9d9c657a a97dd908ac25 a9ca2f83f1fd ab86a4aa9322 abf7f6321d6e b0881ee92820 b0e28e199b41 b153105f7b18 b1d75c244ca5 b25b6ca0fe25 b2fb8e9e2a6f b417ff20e536 b5e4e2913241 b68c0b649099 b6913a5cbd94 b99f5eb97eb3 bbef19786c08 bc3f4023008a bcce5c9e7088 bcdfadc8d797 bdb0443de6b6 bf9488a764e4 c0789c78e3ff c0c97e22db50 c18d37f1701d c288d843f21d c2e6b8423ab8 c4609c42296d c5478f90f2b8 c60aed85abf8 c6bbd85927ed c6e9ca50bf36 c707aafe27a4 c711f0241c95 c72cd9019813 c741541a4881 c8413ba62f57 c8ec7ae15c44 c964bb4d8d81 ca7f20f45f07 cbb184dd8e05 cbb41e046ca2 cc3812236b87 cd832f24d497 ce588b0c593a cefb442a581d cf044be0cf93 cf6460049fbd d16ebc771a4a d3d6de19b6e5 d465b6f80d81 d5eeb0b11300 d688dae5298a d724e88c57e1 d8726081cdcc d9842a555c66 d9ba50ceaa3b da6d110dcb37 db9524738cf6 dd19e61141ed de7a418597e5 dedd437d5cfe df465af6b3ea e0f60b699f0c e1a2075c04a9 e2b9dcaffed7 e4f06a18f4ad e5229a8b1156 e6565a832525 e862da5384ee e8bb3926b428 e9ecbded2956 ea6bbaeb3d49 ea8e426db68d eaad9dfa6911 eadde0789cf9 eb1e72024ecb ebcb4fd4033f ec9b59d5a4d1 ee6f31368163 ef4db9ed244a efaed018b67c f1f2a578086f f265c0a3c893 f3db12b180d2 f3e180290f90 f5ad019b1fe4 f81cc5c6e00b fae8038be6ff fb1e62a6fc65 fb33e853200d fbaa28855248 fc0e19a087ec fc1aae397872 fe4b1b7b1004 fe8c0bf1c5ca fed7855e4e3b'),
+    ('adm-9k4m2x-lock.html', 'dm-bid.html'): ('잠금 화면 JS 복사 — script 35줄',
+        '0f8a280746e4 133196625443 1ddb2dd75123 1eab0b663bf7 1ec15fedd0d7 218d30418fd5 2b2332897daf 2baf17ea2324 2ddf5062aaec 3328374528ce 5036be027ca9 5fcf7ad0bfc1 6cb35231011d 90278126459b 9572b4ec3bdc 9a928e5ff0bf b7273f119161 ba21a1094fe5 ba560f1530f6 bbddb126d936 c53d5d757549 c5677a7f02d7 cbb184dd8e05 d45fd943644b db0f704bde25 e5d19de4ecdf e6ab4c41eaef eb741180c74b f8450f82b649'),
+    ('adm-9k4m2x-lock.html', 'dm-pre.html'): ('잠금 화면 JS 복사 — script 35줄',
+        '0f8a280746e4 133196625443 1ddb2dd75123 1eab0b663bf7 1ec15fedd0d7 218d30418fd5 2b2332897daf 2baf17ea2324 2ddf5062aaec 3328374528ce 5036be027ca9 5fcf7ad0bfc1 6cb35231011d 90278126459b 9572b4ec3bdc 9a928e5ff0bf b7273f119161 ba21a1094fe5 ba560f1530f6 bbddb126d936 c53d5d757549 c5677a7f02d7 cbb184dd8e05 d45fd943644b db0f704bde25 e5d19de4ecdf e6ab4c41eaef eb741180c74b f8450f82b649'),
+    ('dm-bid.html', 'dm-pre.html'): ('비밀번호 잠금 화면 복사 — script 79줄 + style 48줄',
+        '0079ae40e560 04810e34f905 06d1949754af 078f1a1db4dc 083f17b59c52 0a379b0ad99f 0dd9035201eb 0f8a280746e4 0f98f2a44898 133196625443 15f3728dfc72 1ddb2dd75123 1eab0b663bf7 1ec15fedd0d7 218d30418fd5 2544620a99ce 27230a5eb749 2a592806a394 2b2332897daf 2b27454dbea1 2baf17ea2324 2ddf5062aaec 3328374528ce 38f1316eb81f 3b013f55d30d 3fa8ee0a061e 4810fc6866ca 488ff717e335 4cf460085b75 5036be027ca9 527dcfe0c769 5ab639c8b68c 5ccdedb1d51d 5ee66d0f7096 5fcf7ad0bfc1 611cae8db4a5 61ac7e3fa3ee 66fa3fb07f22 68bb631672ee 68d60b2f38ab 696ceec1d6aa 6a26bf4714be 6b05af41543e 6cb35231011d 6cf6c98c432a 6eff715d5785 72c054d84b65 76cfd9f7c2a4 7a27a1d026ba 7cc279e621a6 8030e8026b7b 81eb5addd585 83f73cfb4683 8437a11dfc96 87bd753bd646 8d8fffa8f282 90278126459b 9572b4ec3bdc 9a928e5ff0bf 9d182a21a57f 9d3a17f54be0 a358bb9f5dd2 a4181cc094cb ace6b66481b6 af47b131d4de b068b231edb7 b48caef42bde b716573087b6 b7273f119161 b8d96a58ffa6 ba21a1094fe5 ba560f1530f6 bb59752027db bb903ccf687a bbddb126d936 bd60f4504719 c0c97e22db50 c2bd1e4d9fe6 c534d5d3c90a c53d5d757549 c5677a7f02d7 cab3b20142f8 caef0354cdd8 cb3c2ca5b779 cbb184dd8e05 cc0726dfe5ef ce0ef618dafa d15e8bad431c d40c51bc4001 d45fd943644b d855e705e4e2 d93373456268 db0f704bde25 dcdfe9174847 ddaa283d6fb0 ddf227b95759 e1a2075c04a9 e5d19de4ecdf e6ab4c41eaef ea50d3198da3 eb741180c74b f205ed877b08 f51258455263 f6685e7640a1 f6d042659241 f769b2db1a93 f788f2316c6e f8450f82b649 fb1f704b2c0a'),
+    ('index.html', 'owner-sample.html'): ('메모장 시트 연결 코드 복사 — script 32줄',
+        '1b35c377d334 1bb5cf4c4933 22e2b8e3d6cf 2729ab2d5801 2e970b018a15 36b2007e91ce 468c7aaa416d 56a71ef2ef6c 67c580b75336 7491358777f3 765a62aa40fe 8a9ad02f677c b5e4e2913241 bbef19786c08 bcce5c9e7088 c0c97e22db50 c6bbd85927ed c741541a4881 cbb184dd8e05 cbb41e046ca2 cefb442a581d d5eeb0b11300 e4f06a18f4ad e6565a832525 ea6bbaeb3d49 efaed018b67c f1f2a578086f fe4b1b7b1004'),
+    ('index.html', 'registry-sample.html'): ('메모장 시트 연결 코드 복사 — script 32줄',
+        '1b35c377d334 1bb5cf4c4933 22e2b8e3d6cf 2729ab2d5801 2e970b018a15 36b2007e91ce 468c7aaa416d 56a71ef2ef6c 67c580b75336 7491358777f3 765a62aa40fe 8a9ad02f677c b5e4e2913241 bbef19786c08 bcce5c9e7088 c0c97e22db50 c6bbd85927ed c741541a4881 cbb184dd8e05 cbb41e046ca2 cefb442a581d d5eeb0b11300 e4f06a18f4ad e6565a832525 ea6bbaeb3d49 efaed018b67c f1f2a578086f fe4b1b7b1004'),
+    ('owner-sample.html', 'registry-sample.html'): ('메모장 패널(pv-tools) 복사 — script 218줄 + style 68줄',
+        '000c5a5e1d43 006867961161 0110a1631eab 0121952d5511 03ffb4652329 04e752dff4cb 0742c57198c3 08a68c076bd4 0d2afd671982 0d753e1e29b2 0f979dbb5b6a 1062a0b328bc 10d14920d7a8 11f56028c6a8 12c2a3cce0da 15f21852675a 1668cbce2d53 16a0d6d1c8a8 19a38e91dd21 1acf84b9c928 1b35c377d334 1b752c1e5ee3 1bb5cf4c4933 1c145b4219bb 1e1cc78bd04a 1e736083ef3c 20c7640876c6 22e2b8e3d6cf 2318baeb6aa9 25491ec90a7c 2627bdee76c8 2729ab2d5801 275ad00f25b5 284f4fe5fbb6 2926b2efcafa 298f80fe69e2 2a6fb148a30b 2dc1895de865 2e970b018a15 315c856a8568 34c896005e03 36b2007e91ce 370c0a1eaa0b 39d42990d373 3a8acd933ad3 3aa2e073d7c9 3c94442c5efb 3cda977e70f6 3ce8d32ce68e 3e91096933f0 402fba1b0080 435dd47354ff 4448a9374602 447a03491885 457bcb193617 45d15b9921e5 467cf7d71554 468c7aaa416d 47e430953294 48c21c9c441f 492c2b8c9751 4ba0f289dd9a 4c057555dfb3 4d2afe6f5e27 4d61bc76aea0 4db73af5a179 4df76ac005d2 505b97969baa 50dfd0972da6 5346eb9c3760 537372e373b2 548399b40d41 557c4e866f67 56a71ef2ef6c 5a368a49e7e0 5bf3a901f4fe 5e63bfcaea93 5e79dd843147 5f0ab653eac3 639d7f6fde3a 645a3fe971b5 6679220c1fd7 66cc114c0e8e 672743e6d5c3 6797fe970f7a 67c580b75336 697fedc8e2cf 69bc537db295 69cd44fc7dca 6aa721ffb622 6b2804cab63e 6b8df3bbb7f8 6c226036902a 6c4328c5afd0 6d33fdae7666 6e376d0da9b3 6f9435161383 6fd2996bbfb8 723c9a918456 730b0aba4b40 7394f31a1521 73ad1695c3c5 7476ee6292af 7491358777f3 74b169a079cc 753437041d35 765a62aa40fe 767586dda029 773777a8ac8c 77cbe38d0b05 77f0720739b5 78f08eb7c230 7a57d782a144 7b08fc90ceb1 7b8b96d0dd83 7d3da98e941b 7f4a40993a59 7f6c875de99c 80050c0ebd9c 802dba1298d5 8073661d5c8d 80a254696cf9 80b0f63ed68e 81a391056644 83e6f0dc5c6d 841853cc275b 84577150d480 84d53d4ececc 850c10696089 89bc46e0d8a9 8a3c1e787a76 8a9ad02f677c 8b72409da3bd 8d504a67c21f 8e7a896595b6 9013376ebcde 902d4f5c7566 912ca3c05529 950f80b3a07b 960f821d46e3 9bdfd04dfbb2 9c7a279bb288 9ff7da0b7c18 a1b7e4cf6509 a1e97bf3384c a2c7c2e61f6f a31b378641c7 a39ef2cad59a a5245b91e577 a8bb9d9c657a a97dd908ac25 a9ca2f83f1fd ab86a4aa9322 abf7f6321d6e b0881ee92820 b0e28e199b41 b153105f7b18 b1d75c244ca5 b25b6ca0fe25 b2fb8e9e2a6f b417ff20e536 b5e4e2913241 b68c0b649099 b6913a5cbd94 b99f5eb97eb3 bbef19786c08 bc3f4023008a bcce5c9e7088 bcdfadc8d797 bdb0443de6b6 bf9488a764e4 c0789c78e3ff c0c97e22db50 c18d37f1701d c288d843f21d c2e6b8423ab8 c4609c42296d c5478f90f2b8 c60aed85abf8 c6bbd85927ed c6e9ca50bf36 c707aafe27a4 c711f0241c95 c72cd9019813 c741541a4881 c8413ba62f57 c8ec7ae15c44 c964bb4d8d81 ca7f20f45f07 cbb184dd8e05 cbb41e046ca2 cc3812236b87 cd832f24d497 ce588b0c593a cefb442a581d cf044be0cf93 cf6460049fbd d16ebc771a4a d3d6de19b6e5 d465b6f80d81 d5eeb0b11300 d688dae5298a d724e88c57e1 d8726081cdcc d9842a555c66 d9ba50ceaa3b da6d110dcb37 db9524738cf6 dd19e61141ed de7a418597e5 dedd437d5cfe df465af6b3ea e0f60b699f0c e1a2075c04a9 e2b9dcaffed7 e4f06a18f4ad e5229a8b1156 e6565a832525 e862da5384ee e8bb3926b428 e9ecbded2956 ea6bbaeb3d49 ea8e426db68d eaad9dfa6911 eadde0789cf9 eb1e72024ecb ebcb4fd4033f ec9b59d5a4d1 ee6f31368163 ef4db9ed244a efaed018b67c f1f2a578086f f265c0a3c893 f3db12b180d2 f3e180290f90 f5ad019b1fe4 f81cc5c6e00b fae8038be6ff fb1e62a6fc65 fb33e853200d fbaa28855248 fc0e19a087ec fc1aae397872 fe4b1b7b1004 fe8c0bf1c5ca fed7855e4e3b'),
+}
+_DUP_LONG_DEBT = {k: (v[0], frozenset(v[1].split())) for k, v in _DUP_LONG_DEBT_RAW.items()}
+_DUP_SCAN_CACHE = {}                   # 같은 프로세스에서 같은 폴더를 거듭 잴 때(ci_full_sweep) 다시 읽지 않게
+
+
+def _dup_current_html(folder):
+    """운영 폴더의 «현재 운영» HTML 이름 목록 — 옛 보관본(-vNN.html·_vNN.html·-before-)은 따로 센다."""
+    cur, old = [], []
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return cur, old
+    for n in sorted(names):
+        if not n.lower().endswith((".html", ".htm")):
+            continue
+        if _DUP_OLD_RE.search(n) or "-before-" in n:
+            old.append(n)
+        else:
+            cur.append(n)
+    return cur, old
+
+
+def _dup_blocks(text):
+    """<script>/<style> 안의 빈 줄을 뺀 «공백 정리» 줄 목록 — [(kind, [줄…], [줄해시…])]."""
+    out = []
+    for m in re.finditer(r"<(script|style)([^>]*)>(.*?)</\1\s*>", text, flags=re.I | re.S):
+        kind = m.group(1).lower()
+        lines = []
+        for ln in m.group(3).splitlines():
+            s = re.sub(r"\s+", " ", ln).strip()
+            if s:
+                lines.append(s)
+        if lines:
+            out.append((kind, lines,
+                        [hashlib.md5(x.encode("utf-8")).hexdigest()[:12] for x in lines]))
+    return out
+
+
+def _dup_holiday_cluster(dates):
+    """날짜 덩어리 하나가 «공휴일 날짜표»인지 — (날짜 수, 첫해, 끝해) 또는 None."""
+    if len(dates) < 25:
+        return None
+    years = {d[:4] for d in dates}
+    if len(years) < 3:
+        return None
+    if len({d[5:] for d in dates} & _DUP_HOL_FIXED) < 5:
+        return None
+    return (len(dates), min(years), max(years))
+
+
+def _dup_holiday_table(text):
+    """① 하드코딩 «공휴일 날짜표» 인지 — (날짜 수, 첫해, 끝해) 또는 None.
+
+    날짜(YYYY-MM-DD)가 24자 안 간격으로 이어 붙은 덩어리가 25개 이상 · 3개 연도 이상 ·
+    고정 공휴일(1/1·3/1·5/5·6/6·8/15·10/3·10/9·12/25) 5종 이상이면 공휴일 날짜 사전/목록으로 본다.
+    """
+    best, cluster, last_end = None, [], None
+    for m in re.finditer(r"20\d{2}-\d{2}-\d{2}", text):
+        d = m.group(0)
+        if last_end is not None and m.start() - last_end <= 24:
+            cluster.append(d)
+        else:
+            if cluster:
+                hit = _dup_holiday_cluster(cluster)
+                if hit and (best is None or hit[0] > best[0]):
+                    best = hit
+            cluster = [d]
+        last_end = m.end()
+    if cluster:
+        hit = _dup_holiday_cluster(cluster)
+        if hit and (best is None or hit[0] > best[0]):
+            best = hit
+    return best
+
+
+def _dup_core_markers(text):
+    """② 노선도 표식(인라인으로 들어 있는 것) — 있는 표식 이름 목록."""
+    return [mk for mk in _DUP_CORE_MARKERS if mk in text]
+
+
+def _dup_long_runs(files_data, k=_DUP_LINE_MIN):
+    """③ 서로 다른 파일 2개 이상에서 k줄 이상 «완전히 같은» <script>/<style> 줄 덩어리.
+
+    files_data: {파일이름: _dup_blocks(글)}.  같은 종류(script↔script, style↔style)끼리만 비교한다.
+    돌려줌: [{"a","b","kind","n","hashes"(줄해시 집합),"first"(첫 줄)}]
+    """
+    from collections import defaultdict
+    win = defaultdict(list)
+    for f, blocks in files_data.items():
+        for bi, (kind, lines, hl) in enumerate(blocks):
+            for i in range(len(hl) - k + 1):
+                win[tuple(hl[i:i + k])].append((f, bi, i))
+    cands = {}
+    for locs in win.values():
+        fl = sorted({x[0] for x in locs})
+        if len(fl) < 2:
+            continue
+        for x in range(len(fl)):
+            for y in range(x + 1, len(fl)):
+                fa, fb = fl[x], fl[y]
+                for (_, bi, i) in [t for t in locs if t[0] == fa]:
+                    for (_, bj, j) in [t for t in locs if t[0] == fb]:
+                        if files_data[fa][bi][0] != files_data[fb][bj][0]:
+                            continue
+                        la, lb = files_data[fa][bi][1], files_data[fb][bj][1]
+                        L = k
+                        while i + L < len(la) and j + L < len(lb) and la[i + L] == lb[j + L]:
+                            L += 1
+                        key = (fa, bi, fb, bj, i, j)
+                        if cands.get(key, 0) < L:
+                            cands[key] = L
+    # 가장 긴 덩어리부터 받고, 그 안에 들어가는 짧은 조각(같은 덩어리의 꼬리)은 버린다.
+    runs = []
+    for (fa, bi, fb, bj, i, j), L in sorted(cands.items(), key=lambda kv: -kv[1]):
+        inside = False
+        for r in runs:
+            if (r["a"] == fa and r["b"] == fb and r["bi"] == bi and r["bj"] == bj
+                    and r["i"] <= i and i + L <= r["i"] + r["n"]):
+                inside = True
+                break
+        if inside:
+            continue
+        runs.append({"a": fa, "b": fb, "bi": bi, "bj": bj, "i": i, "n": L,
+                     "kind": files_data[fa][bi][0],
+                     "hashes": set(files_data[fa][bi][2][i:i + L]),
+                     "first": files_data[fa][bi][1][i]})
+    return runs
+
+
+def dup_shared_scan(folder):
+    """① 공휴일표 ② 핵심 화면 블록 ③ 30줄 이상 동일 코드 복붙 — 한 폴더를 잰다.
+
+    돌려줌: {"folder","files","old","debt":[…기존 부채…],"new":[…새 중복(차단)…]}
+    """
+    cur, old = _dup_current_html(folder)
+    texts = {}
+    for n in cur:
+        try:
+            texts[n] = open(os.path.join(folder, n), encoding="utf-8", errors="ignore").read()
+        except OSError:
+            pass
+    debt, new = [], []
+
+    # ① 공휴일표 중복 — 날짜표가 박힌 현재 HTML 이 2개 이상
+    hol = {}
+    for n, t in texts.items():
+        h = _dup_holiday_table(t)
+        if h:
+            hol[n] = h
+    if len(hol) >= 2:
+        fs = sorted(hol)
+        detail = "공휴일 날짜표가 %d개 파일에 따로 박혀 있음 — %s" % (
+            len(fs), ", ".join("%s(%d개·%s~%s)" % (n, hol[n][0], hol[n][1], hol[n][2]) for n in fs))
+        item = {"kind": "①", "title": "① 공휴일표 중복", "detail": detail, "files": fs}
+        (debt if tuple(fs) in _DUP_HOLIDAY_DEBT else new).append(item)
+
+    # ② 핵심 화면 블록(노선도) 중복 — 표식이 인라인으로 박힌 현재 HTML 이 2개 이상
+    core = {}
+    for n, t in texts.items():
+        mk = _dup_core_markers(t)
+        if mk:
+            core[n] = mk
+    if len(core) >= 2:
+        fs = sorted(core)
+        detail = "노선도 표식이 인라인으로 들어 있음 — %s" % ", ".join(
+            "%s(%s)" % (n, "·".join(core[n])) for n in fs)
+        item = {"kind": "②", "title": "② 핵심 화면 블록 중복", "detail": detail, "files": fs}
+        (debt if tuple(fs) in _DUP_CORE_DEBT else new).append(item)
+
+    # ③ 30줄 이상 동일 코드 복붙
+    blocks = {n: _dup_blocks(t) for n, t in texts.items()}
+    for r in _dup_long_runs(blocks):
+        pair = tuple(sorted((r["a"], r["b"])))
+        item = {"kind": "③", "title": "③ 30줄 이상 동일 코드 복붙", "files": list(pair), "pair": pair,
+                "detail": "%s ↔ %s · <%s> %d줄 완전히 같음 · 첫 줄 «%s»"
+                          % (pair[0], pair[1], r["kind"], r["n"], r["first"][:60])}
+        base = _DUP_LONG_DEBT.get(pair)
+        if base is not None and r["hashes"] <= base[1]:
+            item["debt_name"] = base[0]
+            debt.append(item)
+        else:
+            new.append(item)
+
+    return {"folder": os.path.abspath(folder), "files": cur, "old": old, "debt": debt, "new": new}
+
+
+def _dup_scan_cached(folder):
+    """같은 폴더를 같은 내용일 때는 다시 읽지 않는다 — ci_full_sweep(26개 화면)에서 한 번만 잰다."""
+    sig = []
+    for n in _dup_current_html(folder)[0]:
+        try:
+            st = os.stat(os.path.join(folder, n))
+            sig.append((n, st.st_size, int(st.st_mtime)))
+        except OSError:
+            pass
+    sig = tuple(sig)
+    hit = _DUP_SCAN_CACHE.get(folder)
+    if hit is not None and hit[0] == sig:
+        return hit[1]
+    res = dup_shared_scan(folder)
+    _DUP_SCAN_CACHE[folder] = (sig, res)
+    return res
+
+
+def _dup_deploy_dir():
+    """운영 HTML 폴더 — 뿌리에 index.html·owner-sample.html 이 있으면 뿌리(GitHub 창고),
+    없으면 뿌리/pv-deploy (작업 상자)."""
+    for cand in (_ROOT, os.path.join(_ROOT, "pv-deploy")):
+        if (os.path.isfile(os.path.join(cand, "index.html"))
+                and os.path.isfile(os.path.join(cand, "owner-sample.html"))):
+            return cand
+    return None
+
+
+def _dup_auto_dir(path):
+    """«--auto» 로 잰 파일이 이 검사를 이어서 받을 대상인지 — 운영 폴더면 그 폴더.
+
+    pre-push 는 커밋에서 꺼낸 화면 1개만 임시 폴더($work)에 두고 gate.py --auto 를 부른다.
+    그때 파일 이름이 운영 폴더에 있는 화면 이름과 같으면 운영 폴더를 잰다.
+    첨부 파일(메일로 보내는 downloads/ 등)은 이 검사와 상관없으므로 None.
+    """
+    dep = _dup_deploy_dir()
+    if dep is None:
+        return None
+    folder = os.path.dirname(os.path.abspath(path))
+    if os.path.abspath(folder) == os.path.abspath(dep):
+        return dep
+    if os.path.basename(path) in _dup_current_html(dep)[0]:
+        return dep
+    return None
+
+
+def _dup_shared_auto(path):
+    """«--auto» 뒤에 잇는 공용 부품 복사 금지 검사 — 0 통과 / 1 차단(새 중복)."""
+    d = _dup_auto_dir(path)
+    if d is None:
+        return 0
+    res = _dup_scan_cached(d)
+    print("  · 공용 부품 복사 금지(no_dup_shared): 현재 운영 HTML %d개(옛 보관본 %d개 제외) · 기존 부채 안내 %d건 · 새 중복 %d건"
+          % (len(res["files"]), len(res["old"]), len(res["debt"]), len(res["new"])))
+    for it in res["debt"]:
+        print("      기존 부채(통합 전 안내만) [%s] %s%s"
+              % (it["title"], it["detail"], (" — " + it["debt_name"]) if it.get("debt_name") else ""))
+    if res["new"]:
+        for it in res["new"]:
+            print("  ✗ [공용 부품 복사 금지 · %s] %s" % (it["title"], it["detail"]))
+        print("  공용 부품 복사 금지 차단 %d건 — 같은 화면·계산식·공휴일표를 복사해 붙여 넣지 말고 공용 파일 1개만 불러 쓰십시오."
+              % len(res["new"]))
+        return 1
+    return 0
+
+
+def no_dup_shared(ctx):
+    """검사표에서 부르는 «공용 부품 복사 금지» 검사(no_dup_shared).
+
+    화면 한 개(자리표시 파일)만 재는 다른 검사와 달리 운영 폴더의 현재 HTML 전체를 견주어
+    ① 공휴일표 ② 핵심 화면 블록 ③ 30줄 이상 동일 코드 복붙 을 잡는다.
+    기존 부채는 _note 로 안내만 하고, 새 중복만 차단으로 돌려준다.
+    """
+    path = ctx.get("path", "")
+    d = _dup_auto_dir(path) or os.path.dirname(os.path.abspath(path))
+    res = _dup_scan_cached(d)
+    for it in res["debt"]:
+        _note(ctx, "공용 부품 복사 금지 · 기존 부채(통합 전 안내만) [%s] %s%s"
+              % (it["title"], it["detail"], (" — " + it["debt_name"]) if it.get("debt_name") else ""))
+    return [("공용 부품 복사 금지", "%s — %s" % (it["title"], it["detail"])) for it in res["new"]]
+
+
+def dup_shared_report(res, strict=False):
+    """«--dup-check» 사람이 읽는 출력 — 기존 부채는 안내, 새 중복은 차단. 종료 코드 0 통과 / 1 차단."""
+    print("=" * 70)
+    print("공용 부품 복사 금지 검사 (no_dup_shared) — %s" % res["folder"])
+    print("  현재 운영 HTML %d개 · 옛 보관본 %d개 제외" % (len(res["files"]), len(res["old"])))
+    print("=" * 70)
+    for it in res["debt"]:
+        print("  · 기존 부채(통합 전 안내만) [%s] %s%s"
+              % (it["title"], it["detail"], (" — " + it["debt_name"]) if it.get("debt_name") else ""))
+    if res["new"]:
+        print("\n새 중복 %d건 — 차단:" % len(res["new"]))
+        for it in res["new"]:
+            print("  ✗ [%s] %s" % (it["title"], it["detail"]))
+    if strict and res["debt"]:
+        print("\n--strict-dup: 기존 부채 %d건도 차단으로 셉니다." % len(res["debt"]))
+    bad = len(res["new"]) + (len(res["debt"]) if strict else 0)
+    print("\n기존 부채 안내 %d건 · 새 중복 %d건 → %s"
+          % (len(res["debt"]), len(res["new"]), "차단" if bad else "통과"))
+    return 1 if bad else 0
+
+
+def dup_check_cli(folder=None, strict=False):
+    """«--dup-check [폴더] [--strict-dup]» — 폴더를 안 주면 운영 폴더(pv-deploy)를 잰다."""
+    if folder is None:
+        folder = _dup_deploy_dir()
+        if folder is None:
+            print("차단 — 운영 폴더(pv-deploy)를 찾지 못했습니다.")
+            return 2
+    if not os.path.isdir(folder):
+        print("차단 — 폴더가 없습니다: %s" % folder)
+        return 2
+    return dup_shared_report(dup_shared_scan(folder), strict)
+
+
 FUNCS.update({
     "home_doc": (home_doc, True),
     "home_noBadge": (home_noBadge, True),
@@ -18758,6 +19099,7 @@ FUNCS.update({
     "home_signupReturn": (home_signupReturn, True),
     "search_3pClaim261226": (search_3pClaim261226, True),
     "search_tenFormLock_261229": (search_tenFormLock_261229, True),
+    "no_dup_shared": (no_dup_shared, True),
 })
 
 
@@ -18985,6 +19327,9 @@ def auto_check(path):
         log_result(path, spec, 3)
         return 3
     rc = run(spec, path)
+    if rc == 0 and path.lower().endswith((".html", ".htm")):
+        # 2026-12-30 시트1 397행 — 표 검사를 통과한 HTML 은 «공용 부품 복사 금지»(no_dup_shared)도 이어서 잰다.
+        rc = _dup_shared_auto(path)
     log_result(path, spec, rc)
     return rc
 
@@ -19122,6 +19467,9 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "--holiday-check":
         sys.exit(holidayTableSelfcheck())
+    if args and args[0] == "--dup-check":
+        _rest = [a for a in args[1:] if a != "--strict-dup"]
+        sys.exit(dup_check_cli(_rest[0] if _rest else None, "--strict-dup" in args[1:]))
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         sys.exit(2)
