@@ -19219,6 +19219,72 @@ def dup_check_cli(folder=None, strict=False):
     return dup_shared_report(dup_shared_scan(folder), strict)
 
 
+# ══ 2026-12-30 DM 공용 블록 자동 체크 (encrypt_dm.py · gate.py 연결) ══════════════
+#   두 DM 원본 HTML(downloads/DM발송_낙찰용_2026-12-17_최종.html · downloads/DM발송_경매개시일용_2026-12-14_최종.html)의
+#   공용 블록(/*:DM_SHARED_BEGIN*/ … /*:DM_SHARED_END*/)이 tools/dm_shared/dm-core.js 와 1글자라도 다르면
+#   tools/build_dm_shared.py --check 가 exit 1 을 돌려준다 → 이 검사가 gate 를 차단(exit 1)한다.
+#   · 부르는 곳: ① run() — items/bid.json · items/pre.json 검사(«--auto» 로 DM발송_*.html 을 잴 때도 이 표를 쓴다)
+#                ② «--dup-check»
+#   · tools/build_dm_shared.py 가 있는 곳(작업 뿌리 또는 그 위 tools/)에서만 돈다.
+#   · GitHub Actions 처럼 downloads/DM발송_*.html 원본이 없는 환경에서는 SKIP — 거짓 실패로 막지 않는다.
+_DM_SHARED_TOOL = os.path.join("tools", "build_dm_shared.py")
+_DM_SHARED_GLOBS = ("DM발송_낙찰용_*.html", "DM발송_경매개시일용_*.html")
+_DM_SHARED_STD = ("DM발송_낙찰용_2026-12-17_최종.html", "DM발송_경매개시일용_2026-12-14_최종.html")
+
+
+def _dm_shared_ctx():
+    """(script, root, skip_reason) — build_dm_shared.py --check 를 돌릴 수 있는지."""
+    script = root = None
+    for base in (_ROOT, os.path.dirname(_ROOT)):
+        p = os.path.join(base, _DM_SHARED_TOOL)
+        if os.path.isfile(p):
+            script, root = p, base
+            break
+    if script is None:
+        return None, None, "도구 없음(tools/build_dm_shared.py 가 이 환경에 없음 — GitHub Actions 등 저장소 밖)"
+    dl = os.path.join(root, "downloads")
+    if not any(glob.glob(os.path.join(dl, g)) for g in _DM_SHARED_GLOBS):
+        return script, root, "원본 없음(downloads/DM발송_*.html 원본이 이 환경에 없음 — GitHub Actions 등)"
+    return script, root, None
+
+
+def dm_shared_check(target=None):
+    """DM 공용 블록 자동 체크 — 돌려줌: (rc, 머리줄, 세부줄목록). rc 0 = PASS·SKIP / 1 = FAIL(차단).
+
+    target: 지금 검사 중인 HTML. 표준 두 파일 밖의 사본이면 그 사본도 --target 으로 함께 대조한다(시험용).
+    """
+    script, root, why = _dm_shared_ctx()
+    if why:
+        return 0, "SKIP — %s — 거짓 실패로 막지 않습니다" % why, []
+    cmds = [[sys.executable, script, "--check"]]
+    if target:
+        t = os.path.abspath(target)
+        std = [os.path.abspath(os.path.join(root, "downloads", n)) for n in _DM_SHARED_STD]
+        if t not in std:
+            cmds.append([sys.executable, script, "--check", "--target", t])
+    details, rc = [], 0
+    for cmd in cmds:
+        try:
+            p = subprocess.run(cmd, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               text=True, timeout=120)
+        except Exception as e:
+            return 1, "FAIL — build_dm_shared.py 를 돌리지 못했습니다: %s" % str(e)[:120], details
+        out = (p.stdout or "").strip()
+        if p.returncode != 0:
+            rc = 1
+            details.extend(out.splitlines())
+    if rc:
+        return 1, ("FAIL — 두 DM 파일의 공용 블록(/*:DM_SHARED_BEGIN*/ … /*:DM_SHARED_END*/)이 "
+                   "tools/dm_shared/dm-core.js 와 다릅니다 — python3 tools/build_dm_shared.py --apply 로 다시 박은 뒤 검사하십시오"), details
+    return 0, "PASS — 두 DM 파일 공용 블록이 tools/dm_shared/dm-core.js 와 바이트 단위 일치 (build_dm_shared.py --check exit 0)", details
+
+
+def _print_dm_shared(rc, head, details):
+    print("  %s DM 공용 블록 자동 체크(build_dm_shared.py --check): %s" % ("·" if rc == 0 else "✗", head))
+    for _l in details:
+        print("      " + _l)
+
+
 # ── 화면 줄맞춤·빈 공간 배치 검사(layout_guard) — 2026-12-30 시트1 400행 ──────────
 #  ⚠ 이 검사는 기존 표 검사·--dup-check 와 별도 CLI 다. 기존 검사 함수·항목표는 건드리지 않는다.
 #  사용: python3 tools/gate.py --layout-check <html파일> [--strict-layout]
@@ -19572,6 +19638,11 @@ def run(items_path, target, only_from=None, only_to=None):
     if not os.path.exists(target):
         print("파일 없음:", target)
         return 2
+    # 2026-12-30 — DM 두 표(bid.json · pre.json)를 잴 때는 표 검사 뒤에 «DM 공용 블록 자동 체크»도 잰다.
+    #   어긋나면(exit 1) 차단으로 센다 — 원본이 없는 환경(GitHub Actions)은 SKIP 이라 거짓 실패가 없다.
+    _dm_rc, _dm_head, _dm_detail = 0, None, []
+    if os.path.basename(items_path) in ("bid.json", "pre.json"):
+        _dm_rc, _dm_head, _dm_detail = dm_shared_check(target)
     # 공휴일 대체 표 점검 — 어긋나거나 해가 지났으면 이 검사에서 알린다(dm_holidayDate 는 차단).
     for _msg in _holidayTableIssues():
         print("  ⚠ 공휴일 대체 표: " + _msg)
@@ -19656,6 +19727,10 @@ def run(items_path, target, only_from=None, only_to=None):
     print("=" * 70)
     for _n in (ctx.get("_notes") or []):
         print("  · " + _n)
+    if _dm_head is not None:
+        _print_dm_shared(_dm_rc, _dm_head, _dm_detail)
+        if _dm_rc:
+            blocked.append((0, "DM 공용 블록 자동 체크", _dm_head))
     for no, nm, line in warned:
         print("  · 경고 [%s] %s" % (nm, line))
     if blocked:
@@ -19933,7 +20008,11 @@ if __name__ == "__main__":
         sys.exit(holidayTableSelfcheck())
     if args and args[0] == "--dup-check":
         _rest = [a for a in args[1:] if a != "--strict-dup"]
-        sys.exit(dup_check_cli(_rest[0] if _rest else None, "--strict-dup" in args[1:]))
+        _rc = dup_check_cli(_rest[0] if _rest else None, "--strict-dup" in args[1:])
+        # 2026-12-30 — «--dup-check» 도 «DM 공용 블록 자동 체크»를 함께 잰다(원본 없는 환경은 SKIP).
+        _dm_rc, _dm_head, _dm_detail = dm_shared_check()
+        _print_dm_shared(_dm_rc, _dm_head, _dm_detail)
+        sys.exit(_rc if _rc != 0 else _dm_rc)
     if "--layout-check" in args:
         _strict = "--strict-layout" in args
         _rest = [a for a in args if a not in ("--layout-check", "--strict-layout")]
