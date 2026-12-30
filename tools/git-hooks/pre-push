@@ -309,6 +309,41 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         echo "🔴 pre-push: 검사기를 찾지 못했습니다($PF_GATE) — 확인 없이 올릴 수 없어 push 를 막습니다."
         fail=1
     fi
+
+    # ── 5) DM 공용 원본 체크 (사장님 지시 2026-12-30 #125024 · «pre-push 훅에도 DM 공용 체크 넣어줘»)
+    #   dm-bid.html · dm-pre.html 이 이번에 바뀐 파일($TARGET)에 들어 있으면 tools/build_dm_shared.py --check 를
+    #   자동으로 돌려, downloads/DM발송_*.html 두 원본의 공용 블록(/*:DM_SHARED_BEGIN*/ … /*:DM_SHARED_END*/)이
+    #   tools/dm_shared/dm-core.js 와 바이트 그대로 같은지 대조한다(실측 0.27초).
+    #   · dm-bid.html · dm-pre.html 은 그 두 원본을 encrypt_dm.py 로 암호화한 결과물이라,
+    #     암호화 뒤에 로컬 원본만 따로 틀어 놓은 채 올리는 마지막 문턱 실수를 push 전에 잡는다.
+    #   · 도구(tools/build_dm_shared.py)나 원본 두 파일(downloads/DM발송_*.html)이 이 컴퓨터에 없으면
+    #     (GitHub 서버 등) 거짓 실패 없이 SKIP 안내만 찍고 통과한다.
+    #   · 통과해도 암호문 속 내용은 풀어 보지 않는다 — 로컬 원본 두 파일만 다시 대조한다.
+    #   · 환경값 PF_DM_SHARED(tools/build_dm_shared.py 경로) · PF_DM_DOWNLOADS(downloads 폴더)로 시험할 수 있다.
+    if printf '%s\n' "${TARGET:-}" | grep -qE '^dm-(bid|pre)\.html$'; then
+        DM_TOOL="${PF_DM_SHARED:-/workspace/tools/build_dm_shared.py}"
+        DM_DL="${PF_DM_DOWNLOADS:-/workspace/downloads}"
+        DM_BID="$DM_DL/DM발송_낙찰용_2026-12-17_최종.html"
+        DM_PRE="$DM_DL/DM발송_경매개시일용_2026-12-14_최종.html"
+        if [ ! -f "$DM_TOOL" ] || [ ! -f "$DM_BID" ] || [ ! -f "$DM_PRE" ]; then
+            echo "  · ⏭ DM 공용 원본 체크 SKIP — 도구나 DM 원본 두 파일이 이 컴퓨터에 없어 건너뜁니다(거짓 차단 없음)."
+        else
+            echo "  · DM 공용 원본 체크 — build_dm_shared.py --check"
+            dm_t0=$(date +%s%N 2>/dev/null || echo 0)
+            "$PY" "$DM_TOOL" --check
+            dm_rc=$?
+            dm_t1=$(date +%s%N 2>/dev/null || echo 0)
+            dm_cs=$(( (dm_t1 - dm_t0) / 10000000 ))
+            dm_time=$(printf '%d.%02d초' $((dm_cs / 100)) $((dm_cs % 100)))
+            if [ "$dm_rc" -ne 0 ]; then
+                fail=1
+                echo "  🔴 DM 공용 원본 체크에서 걸렸습니다 (${dm_time}) — 올리지 않습니다."
+                echo "     고치기: python3 tools/build_dm_shared.py --apply  →  encrypt_dm.py 로 dm-bid.html · dm-pre.html 다시 만들기"
+            else
+                echo "  🟢 DM 공용 원본 체크 통과 (${dm_time})"
+            fi
+        fi
+    fi
 done
 
 if [ "$checked" -eq 0 ]; then
