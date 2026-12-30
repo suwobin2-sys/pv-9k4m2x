@@ -12764,51 +12764,137 @@ def fx_noPlain(ctx):
     return out
 
 
-def fx_noCdn(ctx):
-    """③ 바깥(CDN)에서 불러오는 것이 하나도 없어야 한다 — 인터넷 없이도 열려야 한다."""
+# ── 2026-12-30 잠금 화면 공용 파일 통합(assets/lock.css·assets/lock.js) ──────────
+#   세 잠금 화면(dm-bid.html·dm-pre.html·adm-9k4m2x-lock.html)이 인라인 <style>·<script> 대신
+#   같은 폴더의 assets/lock.css·assets/lock.js 1벌을 불러 쓰고, 화면마다 다른 값
+#   (ITER·SALT·IV·AAD·STORE·POPOUT)은 HTML 안 window.__LOCK_CFG__ 에만 남긴다.
+#   암호 규격처럼 코드 글씨를 보는 검사는 노선도(_subway_shared_txt)처럼 두 글씨를 합쳐서 본다.
+LOCK_SHARED_FILES = ("assets/lock.css", "assets/lock.js")
+LOCK_LOCAL_SCRIPTS = ("assets/lock.js",)
+LOCK_LOCAL_STYLES = ("assets/lock.css",)
+
+
+def _lock_shared_part(ctx, rel):
+    """화면이 부르는 공용 파일 하나의 글씨 — 그 파일을 부르지 않거나 파일이 없으면 빈 글씨."""
+    s = ctx.get("html") or ""
+    if rel not in s:
+        return ""
+    base = os.path.dirname(os.path.abspath(ctx["path"]))
+    try:
+        with open(os.path.join(base, rel), encoding="utf-8", errors="ignore") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def _lock_shared_txt(ctx):
+    """HTML 과 공용 파일 assets/lock.css·assets/lock.js 를 합쳐서 읽는다(_subway_shared_txt 와 같은 방식)."""
+    txt = ctx.get("html") or ""
+    for rel in LOCK_SHARED_FILES:
+        part = _lock_shared_part(ctx, rel)
+        if part:
+            txt += "\n" + part
+    return txt
+
+
+def _lock_cfg_text(s):
+    """HTML 안 window.__LOCK_CFG__ = { ... } 설정 글씨 — 페이지마다 다른 값은 여기서만 읽는다."""
+    m = re.search(r"window\.__LOCK_CFG__\s*=\s*\{([^}]*)\}", s or "", re.S)
+    return m.group(1) if m else ""
+
+
+def _lock_cfg_field(s, name):
+    m = re.search(r'\b%s\s*:\s*"([^"]*)"' % name, _lock_cfg_text(s))
+    return m.group(1) if m else ""
+
+
+def _lock_shared_external(ctx):
+    """공용 파일(assets/lock.css·assets/lock.js) 안에 바깥 주소·바깥 불러오기가 있는가."""
+    hits = []
+    for rel in LOCK_SHARED_FILES:
+        part = _lock_shared_part(ctx, rel)
+        if not part:
+            continue
+        hits += re.findall(r'(?:src|href)\s*=\s*["\']([^"\']+)["\']', part, re.I)
+        hits += re.findall(r"url\(\s*[\"']?(?:https?:)?//[^)]+", part, re.I)
+        if "http://" in part or "https://" in part:
+            hits.append(rel + " 안 http(s) 주소")
+    return hits
+
+
+def _lock_noCdn_core(ctx):
+    """③ 바깥(CDN) 불러오기 검사 — 공용 assets/lock.css·assets/lock.js 만 허용, http(s) 는 0곳."""
     s = ctx["html"]
     out = []
-    ext_script = re.findall(r"<script[^>]*\bsrc\s*=", s, re.I)
-    if ext_script:
-        out.append(("전체", "바깥 스크립트를 불러옵니다(<script src=>) %d곳" % len(ext_script)))
+    srcs = re.findall(r"<script[^>]*\bsrc\s*=\s*[\"']?([^\"'\s>]+)", s, re.I)
+    bad_script = [u for u in srcs if u not in LOCK_LOCAL_SCRIPTS]
+    if bad_script:
+        out.append(("전체", "바깥 스크립트를 불러옵니다(<script src=>) %d곳: %s"
+                    % (len(bad_script), ", ".join(bad_script[:3]))))
+    if "assets/lock.js" not in srcs:
+        out.append(("전체", "잠금 해제 공용 스크립트(assets/lock.js)를 불러오지 않습니다"))
+    hrefs = re.findall(r"<link[^>]*\bhref\s*=\s*[\"']?([^\"'\s>]+)", s, re.I)
+    bad_link = [u for u in hrefs if u not in LOCK_LOCAL_STYLES]
+    if bad_link:
+        out.append(("전체", "바깥 스타일을 불러옵니다(<link href=>) %d곳: %s"
+                    % (len(bad_link), ", ".join(bad_link[:3]))))
+    if "assets/lock.css" not in hrefs:
+        out.append(("전체", "잠금 화면 공용 스타일(assets/lock.css)을 불러오지 않습니다"))
     ext_link = re.findall(r"(?:src|href)\s*=\s*[\"']?https?://", s, re.I)
     if ext_link:
         out.append(("전체", "바깥 주소를 불러옵니다(src·href=http) %d곳" % len(ext_link)))
-    plain = s.count("http://") + s.count("https://")
+    both = _lock_shared_txt(ctx)
+    plain = both.count("http://") + both.count("https://")
     if plain:
-        i = s.find("http://")
-        j = s.find("https://")
+        i = both.find("http://")
+        j = both.find("https://")
         pos = min(x for x in (i, j) if x >= 0)
-        out.append(("전체", "바깥 주소 글씨(http://·https://) %d곳 — 예: %r" % (plain, s[pos:pos + 40])))
-    _note(ctx, "외부 불러오기: <script src=> %d곳 · http 주소 %d곳" % (len(ext_script), plain))
+        out.append(("전체", "바깥 주소 글씨(http://·https://) %d곳 — 예: %r" % (plain, both[pos:pos + 40])))
+    sh_ext = _lock_shared_external(ctx)
+    if sh_ext:
+        out.append(("전체", "공용 파일 안에 바깥 불러오기 %d곳: %s" % (len(sh_ext), ", ".join(sh_ext[:3]))))
+    _note(ctx, "외부 불러오기: <script src=> %d곳(%s) · <link href=> %d곳(%s) · http 주소 %d곳 · 공용 파일 %s"
+          % (len(srcs), ", ".join(srcs) if srcs else "없음", len(hrefs), ", ".join(hrefs) if hrefs else "없음",
+             plain, "합쳐 읽음" if _lock_shared_part(ctx, "assets/lock.js") else "없음"))
     return out
 
 
-def fx_crypto(ctx):
-    """④ 암호 규격이 약속대로인가 — PBKDF2 200,000회 → AES-256-GCM, 화면별 AAD, 암호문 길이."""
+def fx_noCdn(ctx):
+    """③ 바깥(CDN)에서 불러오는 것이 하나도 없어야 한다 — 인터넷 없이도 열려야 한다.
+    2026-12-30 잠금 화면 공용 파일 통합 — <script src>·<link href> 는 같은 폴더의 공용 파일
+    assets/lock.js·assets/lock.css 만 허용하고, 인터넷 주소(http/https)는 여전히 0곳이어야 한다."""
+    return _lock_noCdn_core(ctx)
+
+
+def _lock_crypto_core(ctx, aad, store, min_bytes):
+    """④ 암호 규격 공통 검사 — 코드 글씨는 HTML + 공용 assets/lock.js 를 합쳐서 보고,
+    페이지별 값(ITER·SALT·IV·AAD·STORE)은 이 HTML 의 window.__LOCK_CFG__ 설정에서 읽는다."""
     s = ctx["html"]
-    k = ctx.get("kind")
+    t = _lock_shared_txt(ctx)
     out = []
-    if "PBKDF2" not in s:
+    if "PBKDF2" not in t:
         out.append(("전체", "PBKDF2(비밀번호→열쇠)가 없습니다"))
-    if not re.search(r"ITER\s*=\s*200000\b", s):
-        out.append(("전체", "PBKDF2 반복 횟수가 200,000회가 아닙니다"))
-    if "AES-GCM" not in s:
+    if "AES-GCM" not in t:
         out.append(("전체", "AES-GCM(암호 방식)이 없습니다"))
-    if not re.search(r"length:\s*256", s):
+    if not re.search(r"length:\s*256", t):
         out.append(("전체", "AES-256(열쇠 길이 256)이 아닙니다"))
-    salt = re.search(r'SALT\s*=\s*"([0-9a-fA-F]+)"', s)
-    iv = re.search(r'IV\s*=\s*"([0-9a-fA-F]+)"', s)
+    cfg_txt = _lock_cfg_text(s)
+    if not cfg_txt:
+        out.append(("전체", "화면 설정(window.__LOCK_CFG__)이 없습니다"))
+    it = re.search(r"\bITER\s*:\s*(\d+)", cfg_txt)
+    if not it or int(it.group(1)) != 200000:
+        out.append(("전체", "PBKDF2 반복 횟수가 200,000회가 아닙니다%s"
+                    % ("" if not it else " (%s회)" % it.group(1))))
+    salt = re.search(r'\bSALT\s*:\s*"([0-9a-fA-F]+)"', cfg_txt)
+    iv = re.search(r'\bIV\s*:\s*"([0-9a-fA-F]+)"', cfg_txt)
     if not salt or len(salt.group(1)) != 32:
         out.append(("전체", "소금(SALT)이 16바이트(32자리)가 아닙니다"))
     if not iv or len(iv.group(1)) != 24:
         out.append(("전체", "초기값(IV)이 12바이트(24자리)가 아닙니다"))
-    if k:
-        cfg = FX_KINDS[k]
-        if ('AAD = "%s"' % cfg["aad"]) not in s and ("AAD = '%s'" % cfg["aad"]) not in s:
-            out.append(("전체", "화면 구분표시(AAD)가 %s 가 아닙니다" % cfg["aad"]))
-        if cfg["store"] not in s:
-            out.append(("전체", "기억하기 저장 이름(%s)이 없습니다" % cfg["store"]))
+    if not re.search(r'\bAAD\s*:\s*"%s"' % re.escape(aad), cfg_txt):
+        out.append(("전체", "화면 구분표시(AAD)가 %s 가 아닙니다" % aad))
+    if not re.search(r'\bSTORE\s*:\s*"%s"' % re.escape(store), cfg_txt):
+        out.append(("전체", "기억하기 저장 이름(%s)이 없습니다" % store))
     ct = re.search(r'<script type="text/plain" id="ct">(.*?)</script>', s, re.S)
     size = 0
     if not ct:
@@ -12825,13 +12911,25 @@ def fx_crypto(ctx):
             except Exception as e:
                 out.append(("전체", "암호문이 손상되었습니다(base64): %s" % e))
             else:
-                if size < 1000000:
+                if size < min_bytes:
                     out.append(("전체", "암호문이 너무 짧습니다(풀린 바이트 %s) — 본문이 덜 들어갔을 수 있습니다"
                                 % format(size, ",")))
-    _note(ctx, "암호 규격: PBKDF2 200,000회 → AES-256-GCM · AAD %s · 암호문 %s바이트(base64 %s자)"
-          % ((FX_KINDS[k]["aad"] if k else "?"), format(size, ","),
-             format(len(re.sub(r'\s+', '', ct.group(1))) if ct else 0, ",")))
+    _note(ctx, "암호 규격: PBKDF2 %s회 → AES-256-GCM · AAD %s · 암호문 %s바이트(base64 %s자) · 공용 lock.js %s"
+          % (format(int(it.group(1)) if it else 0, ","), aad, format(size, ","),
+             format(len(re.sub(r'\s+', '', ct.group(1))) if ct else 0, ","),
+             "합쳐 읽음" if _lock_shared_part(ctx, "assets/lock.js") else "없음"))
     return out
+
+
+def fx_crypto(ctx):
+    """④ 암호 규격이 약속대로인가 — PBKDF2 200,000회 → AES-256-GCM, 화면별 AAD, 암호문 길이.
+    2026-12-30 잠금 화면 공용 파일 통합 — 코드는 assets/lock.js, 페이지별 값은 HTML 설정에서 읽는다."""
+    s = ctx["html"]
+    k = ctx.get("kind")
+    cfg = FX_KINDS.get(k) if k else None
+    aad = cfg["aad"] if cfg else _lock_cfg_field(s, "AAD")
+    store = cfg["store"] if cfg else _lock_cfg_field(s, "STORE")
+    return _lock_crypto_core(ctx, aad, store, 1000000)
 
 
 def fx_wrongPw(ctx):
@@ -12967,66 +13065,15 @@ def adm_noPlain(ctx):
 
 
 def adm_noCdn(ctx):
-    """③ 바깥(CDN)에서 불러오는 것이 하나도 없어야 한다 — 인터넷 없이도 열려야 한다."""
-    s = ctx["html"]
-    out = []
-    ext_script = re.findall(r"<script[^>]*\bsrc\s*=", s, re.I)
-    if ext_script:
-        out.append(("전체", "바깥 스크립트를 불러옵니다(<script src=>) %d곳" % len(ext_script)))
-    ext_link = re.findall(r"(?:src|href)\s*=\s*[\"']?https?://", s, re.I)
-    if ext_link:
-        out.append(("전체", "바깥 주소를 불러옵니다(src·href=http) %d곳" % len(ext_link)))
-    plain = s.count("http://") + s.count("https://")
-    if plain:
-        out.append(("전체", "바깥 주소 글씨(http://·https://) %d곳" % plain))
-    _note(ctx, "외부 불러오기: <script src=> %d곳 · http 주소 %d곳" % (len(ext_script), plain))
-    return out
+    """③ 바깥(CDN)에서 불러오는 것이 하나도 없어야 한다 — 인터넷 없이도 열려야 한다.
+    2026-12-30 잠금 화면 공용 파일 통합 — 공용 assets/lock.js·assets/lock.css 만 허용, http(s) 0곳."""
+    return _lock_noCdn_core(ctx)
 
 
 def adm_crypto(ctx):
-    """④ 암호 규격이 약속대로인가 — PBKDF2 200,000회 → AES-256-GCM, AAD, 암호문 길이."""
-    s = ctx["html"]
-    out = []
-    if "PBKDF2" not in s:
-        out.append(("전체", "PBKDF2(비밀번호→열쇠)가 없습니다"))
-    if not re.search(r"ITER\s*=\s*200000\b", s):
-        out.append(("전체", "PBKDF2 반복 횟수가 200,000회가 아닙니다"))
-    if "AES-GCM" not in s:
-        out.append(("전체", "AES-GCM(암호 방식)이 없습니다"))
-    if not re.search(r"length:\s*256", s):
-        out.append(("전체", "AES-256(열쇠 길이 256)이 아닙니다"))
-    salt = re.search(r'SALT\s*=\s*"([0-9a-fA-F]+)"', s)
-    iv = re.search(r'IV\s*=\s*"([0-9a-fA-F]+)"', s)
-    if not salt or len(salt.group(1)) != 32:
-        out.append(("전체", "소금(SALT)이 16바이트(32자리)가 아닙니다"))
-    if not iv or len(iv.group(1)) != 24:
-        out.append(("전체", "초기값(IV)이 12바이트(24자리)가 아닙니다"))
-    if ('AAD = "%s"' % ADM_AAD) not in s and ("AAD = '%s'" % ADM_AAD) not in s:
-        out.append(("전체", "화면 구분표시(AAD)가 %s 가 아닙니다" % ADM_AAD))
-    if ADM_STORE not in s:
-        out.append(("전체", "기억하기 저장 이름(%s)이 없습니다" % ADM_STORE))
-    ct = re.search(r'<script type="text/plain" id="ct">(.*?)</script>', s, re.S)
-    size = 0
-    if not ct:
-        out.append(("전체", "암호문(ct)이 없습니다"))
-    else:
-        body = re.sub(r"\s+", "", ct.group(1))
-        if not body:
-            out.append(("전체", "암호문이 비어 있습니다"))
-        else:
-            try:
-                if len(body) % 4 or not re.fullmatch(r"[A-Za-z0-9+/]+=*", body):
-                    raise ValueError("base64 형식이 아님")
-                size = len(base64.b64decode(body, validate=True))
-            except Exception as e:
-                out.append(("전체", "암호문이 손상되었습니다(base64): %s" % e))
-            else:
-                if size < 40000:
-                    out.append(("전체", "암호문이 너무 짧습니다(풀린 바이트 %s) — 본문이 덜 들어갔을 수 있습니다"
-                                % format(size, ",")))
-    _note(ctx, "암호 규격: PBKDF2 200,000회 → AES-256-GCM · AAD %s · 암호문 %s바이트(base64 %s자)"
-          % (ADM_AAD, format(size, ","), format(len(re.sub(r'\s+', '', ct.group(1))) if ct else 0, ",")))
-    return out
+    """④ 암호 규격이 약속대로인가 — PBKDF2 200,000회 → AES-256-GCM, AAD, 암호문 길이.
+    2026-12-30 잠금 화면 공용 파일 통합 — 코드는 공용 assets/lock.js, 페이지별 값은 HTML 설정에서 읽는다."""
+    return _lock_crypto_core(ctx, ADM_AAD, ADM_STORE, 40000)
 
 
 def adm_wrongPw(ctx):
@@ -18796,14 +18843,10 @@ _DUP_HOLIDAY_DEBT = set()                                # ① 공휴일표 — 
 #  ③ 30줄 이상 동일 코드 복붙 — 설치 시점(2026-12-30)에 이미 있던 «기존 부채» 줄 해시(12자).
 #    (파일쌍) → (이름, «줄해시 줄해시 …»). 같은 쌍이라도 이 목록에 없는 새 줄이 섞이면 차단한다.
 #    2026-12-30 메모장 패널 공용 파일 통합(assets/memo-panel.css·memo-panel.js)으로 메모장 패널 6건과
-#      메모장 시트 연결 3건(4p·registry·owner ↔ index)이 해소됐다 → 남은 부채는 잠금 화면 4건(3쌍)뿐.
+#      메모장 시트 연결 3건(4p·registry·owner ↔ index)이 해소됐다 → 남은 부채는 잠금 화면 4건(3쌍)뿐이었다.
+#    2026-12-30 잠금 화면 공용 파일 통합(assets/lock.css·assets/lock.js)으로 잠금 화면 4건(3쌍: dm-bid↔dm-pre 2건 ·
+#      adm-9k4m2x-lock↔dm-bid·dm-pre 2건)도 해소됐다 → 기존 부채 0건.
 _DUP_LONG_DEBT_RAW = {
-    ('adm-9k4m2x-lock.html', 'dm-bid.html'): ('잠금 화면 JS 복사 — script 35줄',
-        '0f8a280746e4 133196625443 1ddb2dd75123 1eab0b663bf7 1ec15fedd0d7 218d30418fd5 2b2332897daf 2baf17ea2324 2ddf5062aaec 3328374528ce 5036be027ca9 5fcf7ad0bfc1 6cb35231011d 90278126459b 9572b4ec3bdc 9a928e5ff0bf b7273f119161 ba21a1094fe5 ba560f1530f6 bbddb126d936 c53d5d757549 c5677a7f02d7 cbb184dd8e05 d45fd943644b db0f704bde25 e5d19de4ecdf e6ab4c41eaef eb741180c74b f8450f82b649'),
-    ('adm-9k4m2x-lock.html', 'dm-pre.html'): ('잠금 화면 JS 복사 — script 35줄',
-        '0f8a280746e4 133196625443 1ddb2dd75123 1eab0b663bf7 1ec15fedd0d7 218d30418fd5 2b2332897daf 2baf17ea2324 2ddf5062aaec 3328374528ce 5036be027ca9 5fcf7ad0bfc1 6cb35231011d 90278126459b 9572b4ec3bdc 9a928e5ff0bf b7273f119161 ba21a1094fe5 ba560f1530f6 bbddb126d936 c53d5d757549 c5677a7f02d7 cbb184dd8e05 d45fd943644b db0f704bde25 e5d19de4ecdf e6ab4c41eaef eb741180c74b f8450f82b649'),
-    ('dm-bid.html', 'dm-pre.html'): ('비밀번호 잠금 화면 복사 — script 79줄 + style 48줄',
-        '0079ae40e560 04810e34f905 06d1949754af 078f1a1db4dc 083f17b59c52 0a379b0ad99f 0dd9035201eb 0f8a280746e4 0f98f2a44898 133196625443 15f3728dfc72 1ddb2dd75123 1eab0b663bf7 1ec15fedd0d7 218d30418fd5 2544620a99ce 27230a5eb749 2a592806a394 2b2332897daf 2b27454dbea1 2baf17ea2324 2ddf5062aaec 3328374528ce 38f1316eb81f 3b013f55d30d 3fa8ee0a061e 4810fc6866ca 488ff717e335 4cf460085b75 5036be027ca9 527dcfe0c769 5ab639c8b68c 5ccdedb1d51d 5ee66d0f7096 5fcf7ad0bfc1 611cae8db4a5 61ac7e3fa3ee 66fa3fb07f22 68bb631672ee 68d60b2f38ab 696ceec1d6aa 6a26bf4714be 6b05af41543e 6cb35231011d 6cf6c98c432a 6eff715d5785 72c054d84b65 76cfd9f7c2a4 7a27a1d026ba 7cc279e621a6 8030e8026b7b 81eb5addd585 83f73cfb4683 8437a11dfc96 87bd753bd646 8d8fffa8f282 90278126459b 9572b4ec3bdc 9a928e5ff0bf 9d182a21a57f 9d3a17f54be0 a358bb9f5dd2 a4181cc094cb ace6b66481b6 af47b131d4de b068b231edb7 b48caef42bde b716573087b6 b7273f119161 b8d96a58ffa6 ba21a1094fe5 ba560f1530f6 bb59752027db bb903ccf687a bbddb126d936 bd60f4504719 c0c97e22db50 c2bd1e4d9fe6 c534d5d3c90a c53d5d757549 c5677a7f02d7 cab3b20142f8 caef0354cdd8 cb3c2ca5b779 cbb184dd8e05 cc0726dfe5ef ce0ef618dafa d15e8bad431c d40c51bc4001 d45fd943644b d855e705e4e2 d93373456268 db0f704bde25 dcdfe9174847 ddaa283d6fb0 ddf227b95759 e1a2075c04a9 e5d19de4ecdf e6ab4c41eaef ea50d3198da3 eb741180c74b f205ed877b08 f51258455263 f6685e7640a1 f6d042659241 f769b2db1a93 f788f2316c6e f8450f82b649 fb1f704b2c0a'),
 }
 _DUP_LONG_DEBT = {k: (v[0], frozenset(v[1].split())) for k, v in _DUP_LONG_DEBT_RAW.items()}
 _DUP_SCAN_CACHE = {}                   # 같은 프로세스에서 같은 폴더를 거듭 잴 때(ci_full_sweep) 다시 읽지 않게

@@ -1,0 +1,50 @@
+/* 2026-12-30 비밀번호 잠금 화면 공용 CSS 1벌 — dm-bid.html · dm-pre.html · adm-9k4m2x-lock.html 이 함께 읽는다.
+   (세 화면에 복사돼 있던 잠금 화면 스타일을 한 파일로 옮김 — 2026-12-30 잠금 화면 공용 통합) */
+  :root { --navy:#0F1B2D; --line:#d8dee8; --red:#c0392b; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px 14px; background:var(--navy); color:#1a1a1a;
+    font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    -webkit-text-size-adjust:100%;
+    word-break:keep-all; overflow-wrap:break-word;
+  }
+  .card {
+    width:100%; max-width:560px; background:#fff; border-radius:18px;
+    padding:38px 34px 30px; box-shadow:0 18px 60px rgba(0,0,0,.45);
+  }
+  h1 { font-size:30px; line-height:1.35; margin:4px 0 16px; text-align:center; letter-spacing:-.5px; }
+  .guide { font-size:18px; line-height:1.65; color:#333; margin:0 0 26px; text-align:center; }
+  .guide b { color:#0B3D91; }
+  input[type=password] {
+    width:100%; font-size:24px; padding:16px 18px; border:2px solid var(--line);
+    border-radius:12px; outline:none; letter-spacing:2px;
+  }
+  input[type=password]:focus { border-color:#0B3D91; box-shadow:0 0 0 4px rgba(11,61,145,.12); }
+  button {
+    width:100%; margin-top:14px; font-size:23px; font-weight:700; padding:17px 0;
+    border:0; border-radius:12px; background:#0B3D91; color:#fff; cursor:pointer;
+    font-family:inherit;
+  }
+  button:hover { background:#0a3479; }
+  button:disabled { background:#8a97ab; cursor:wait; }
+  .mem { display:flex; align-items:center; gap:11px; margin-top:20px; font-size:18px; color:#333; cursor:pointer; line-height:1.45; }
+  .mem input { width:26px; height:26px; flex:0 0 auto; }
+  .hint { margin:10px 0 0; font-size:15px; line-height:1.6; color:#5b6880; }
+  .err { margin:16px 0 0; font-size:18px; color:var(--red); font-weight:700; text-align:center; }
+  .stat { margin:14px 0 0; font-size:16px; color:#5b6880; text-align:center; min-height:22px; }
+  .foot { margin:26px 0 0; padding-top:16px; border-top:1px solid var(--line); font-size:14px; color:#7a8699; text-align:center; line-height:1.6; }
+  .hide { display:none !important; }
+  /* 휴대폰(외출 시) — 손가락으로 누르기 좋게, 화면을 넘지 않게 */
+  @media (max-width:520px) {
+    body { align-items:flex-start; padding:18px 12px; }
+    .card { padding:26px 18px 22px; border-radius:16px; }
+    h1 { font-size:24px; margin:2px 0 12px; }
+    .guide { font-size:16.5px; margin-bottom:20px; }
+    input[type=password] { font-size:20px; padding:15px 14px; }
+    button { font-size:21px; padding:17px 0; }
+    .mem { font-size:16.5px; }
+    .hint { font-size:14.5px; }
+    .foot { margin-top:20px; font-size:13px; }
+  }
