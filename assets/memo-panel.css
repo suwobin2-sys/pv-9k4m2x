@@ -1,0 +1,71 @@
+/* 2026-12-30 메모장 패널 공용 CSS 1벌 — 4p-sample.html · registry-sample.html · owner-sample.html 이 함께 읽는다.
+   (관리자 «📝 메모장» 단추·«작업중» 메뉴·메모장 대화상자(#pv-memo-bg) — 화면마다 복사돼 있던 것을 한 파일로) */
+.pv-tools{display:flex;align-items:center;gap:16px;justify-content:flex-end;font-family:"Noto Serif KR","Nanum Myeongjo",serif;}
+.pv-tools[hidden]{display:none !important;}
+html:not(.pkh-admin) #pv-tools{display:none !important;}
+.pv-tools.fixed{position:fixed;top:10px;right:12px;z-index:80;background:#FFFFFF;border:1px solid #E3DCCD;border-radius:10px;padding:5px 13px;box-shadow:0 6px 20px rgba(15,34,56,0.12);}
+.pv-tools.inline{margin-left:auto;gap:16px;flex-wrap:wrap;}
+.pv-tools.bar{max-width:210mm;margin:0 auto;padding:0 0 9px;}
+.pv-memo-btn,.pv-work-btn{appearance:none;-webkit-appearance:none;background:none;border:0;border-bottom:1.4px solid #18222F;border-radius:0;font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:16px;font-weight:800;color:#18222F;letter-spacing:-0.01em;line-height:1.15;padding:2px 1px 3px;margin:0;white-space:nowrap;cursor:pointer;}
+.pv-memo-btn:hover,.pv-work-btn:hover{color:#000;border-bottom-color:#000;}
+.pv-memo-btn:focus-visible,.pv-work-btn:focus-visible{outline:2px solid #0F2238;outline-offset:3px;}
+.pv-work{position:relative;display:inline-flex;align-items:center;}
+.pv-panel{position:absolute;top:calc(100% + 14px);right:-6px;width:308px;max-height:calc(100vh - 120px);overflow-y:auto;background:#FFFFFF;border:1px solid #E3DCCD;border-radius:14px;box-shadow:0 24px 60px rgba(15,34,56,0.18),0 2px 8px rgba(15,34,56,0.07);padding:14px 15px 12px;z-index:70;text-align:left;font-family:"Noto Serif KR","Nanum Myeongjo",serif;}
+.pv-panel[hidden]{display:none !important;}
+.pv-panel::before{content:"";position:absolute;top:-7px;right:20px;width:12px;height:12px;background:#FFFFFF;border-left:1px solid #E3DCCD;border-top:1px solid #E3DCCD;transform:rotate(45deg);}
+.pv-p-head{display:flex;align-items:baseline;gap:8px;padding:0 0 9px;border-bottom:1px solid #F0EBDF;}
+.pv-p-head b{font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:16px;font-weight:800;color:#0F2238;letter-spacing:0.02em;}
+.pv-p-head span{font-size:10.5px;font-weight:700;color:#9A9488;}
+.pv-p-close{margin-left:auto;align-self:flex-start;background:none;border:0;cursor:pointer;color:#8A8577;font-size:13px;line-height:1;padding:3px 2px;}
+.pv-p-close:hover{color:#0F2238;}
+.pv-p-sec{margin:12px 0 6px;font-size:10px;font-weight:900;letter-spacing:0.16em;color:#A0968A;}
+.pv-p-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.pv-p-tab{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 8px;border:1px solid #E3DCCD;border-radius:8px;background:#FCFBF7;color:#243449;font-size:12.2px;font-weight:800;line-height:1.28;text-align:center;text-decoration:none;}
+.pv-p-tab:hover{background:#F5F2EA;border-color:#C9C1B0;color:#0F2238;}
+.pv-p-foot{margin-top:12px;padding-top:9px;border-top:1px solid #F0EBDF;font-size:11px;font-weight:700;color:#8A8577;}
+.pv-memo-bg{position:fixed;inset:0;z-index:90;padding:16px;background:rgba(15,34,56,0.55);display:flex;align-items:center;justify-content:center;}
+.pv-memo-bg[hidden]{display:none !important;}
+.pv-memo{background:#FFFFFF;width:100%;max-width:1000px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;border-radius:14px;border-top:3px solid #0F2238;box-shadow:0 24px 64px rgba(0,0,0,0.30);font-family:"Noto Serif KR","Nanum Myeongjo",serif;}
+.pv-memo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 18px 11px;border-bottom:1px solid #E6E2D8;background:#FBF9F4;}
+.pv-memo-ttl{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.pv-memo-ttl b{font-size:17px;color:#0F2238;}
+.pv-memo-ttl span{font-size:12px;color:#5F6B7A;}
+.pv-memo-hr{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+.pv-memo-x{appearance:none;background:none;border:1px solid #DCD5C7;border-radius:8px;width:30px;height:30px;font-size:14px;color:#18222F;cursor:pointer;}
+.pv-memo-x:hover{border-color:#0F2238;}
+.pv-memo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 18px 6px;overflow:auto;}
+.pv-pane{display:flex;flex-direction:column;min-width:0;}
+.pv-pane-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.pv-pane-h b{font-size:15px;color:#0F2238;}
+.pv-pane-h span{font-size:11.5px;color:#5F6B7A;}
+.pv-list{min-height:96px;max-height:34vh;overflow:auto;background:#FBF9F4;border-radius:8px;padding:7px 10px;}
+.pv-item{padding:5px 0;border-bottom:1px dashed #E3DCCD;}
+.pv-item:last-child{border-bottom:0;}
+.pv-item .t{display:block;font-size:10.5px;color:#7A8494;font-variant-numeric:tabular-nums;}
+.pv-item .m{font-size:13px;color:#18222F;line-height:1.5;white-space:pre-wrap;word-break:break-word;}
+.pv-empty{font-size:12.5px;color:#8A94A3;padding:22px 2px;text-align:center;}
+.pv-more{font-size:11px;color:#8A94A3;padding:6px 2px 2px;text-align:center;}
+.pv-lbl{display:block;margin:9px 0 4px;font-size:11.5px;color:#5F6B7A;}
+.pv-ta{width:100%;min-height:74px;padding:8px 10px;border:1px solid #DCD5C7;border-radius:8px;font-family:inherit;font-size:13.5px;line-height:1.55;color:#18222F;background:#FFFFFF;resize:vertical;}
+.pv-ta:focus{outline:none;border-color:#0F2238;box-shadow:0 0 0 2px rgba(15,34,56,0.10);}
+.pv-row{display:flex;align-items:center;gap:8px;margin-top:7px;}
+.pv-hint{font-size:11.5px;color:#9E6B00;min-height:15px;flex:1 1 auto;}
+.pv-save{appearance:none;margin-left:auto;min-height:36px;padding:7px 20px;border:1px solid #0F2238;border-radius:8px;background:#0F2238;color:#FFFFFF;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.pv-save:hover{background:#1B3654;}
+.pv-save[disabled]{opacity:0.55;cursor:default;}
+.pv-memo-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 18px 12px;border-top:1px solid #E6E2D8;font-size:11.5px;color:#5F6B7A;}
+.pv-refresh{appearance:none;border:1px solid #DCD5C7;background:#FFFFFF;border-radius:8px;padding:5px 11px;font-family:inherit;font-size:11.5px;font-weight:700;color:#18222F;cursor:pointer;white-space:nowrap;}
+.pv-refresh:hover{border-color:#0F2238;}
+@media (max-width:820px){
+.pv-tools{gap:12px;}
+.pv-memo-btn,.pv-work-btn{font-size:14.5px;}
+.pv-panel{width:280px;right:-4px;}
+.pv-memo-bg{padding:8px;}
+.pv-memo-grid{grid-template-columns:1fr;gap:12px;padding:11px 13px 4px;}
+.pv-memo-ttl b{font-size:15.5px;}
+.pv-memo-ttl span{display:none;}
+.pv-list{max-height:20vh;}
+.pv-ta{min-height:58px;}
+.pv-memo-foot{padding:7px 13px 9px;font-size:11px;flex-wrap:wrap;}
+}
+@media print{.pv-tools,.pv-memo-bg,.kakao-float,.pvb-bg,.pvb-veil,.pvn-bg,.pvn-veil{display:none !important;}}

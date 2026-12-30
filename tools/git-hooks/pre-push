@@ -169,7 +169,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 
     # 노선도 공용 파일 — owner-sample.html·index.html 이 assets/subway.css·assets/subway.js 를 직접 부른다 (2026-12-30 통합).
     #   창고 전체 검사는 HTML만 꺼내므로, 이 두 파일도 함께 꺼내야 «Subway is not defined»·«파일이 없다»는 거짓 실패가 나지 않는다.
-    for sf in assets/subway.css assets/subway.js; do
+    # 메모장 패널 공용 파일 — 4p-sample.html·registry-sample.html·owner-sample.html 이 assets/memo-panel.css·assets/memo-panel.js 를 직접 부른다 (2026-12-30 통합).
+    #   owner-sample 검사의 인쇄 숨김 규칙(@media print)을 공용 CSS 와 합쳐 읽으므로 이 두 파일도 함께 꺼낸다.
+    for sf in assets/subway.css assets/subway.js assets/memo-panel.css assets/memo-panel.js; do
         if git cat-file -e "$local_sha:$sf" 2>/dev/null; then
             mkdir -p "$work/assets" 2>/dev/null || true
             git show "$local_sha:$sf" > "$work/$sf" || {
@@ -255,6 +257,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
                 for hf in $( (cd "$TOP" && grep -l 'assets/home' ./*.html 2>/dev/null | sed 's|^\./||') || true ); do
                     TARGET=$(printf '%s\n%s\n' "$TARGET" "$hf")
                 done
+            fi
+            #   assets/memo-panel.* → 메모장 패널을 불러 쓰는 3개 화면 (2026-12-30 공용 통합)
+            if printf '%s\n' "$CHANGED" | grep -qE '^assets/memo-panel\.'; then
+                TARGET=$(printf '%s\n%s\n' "$TARGET" "4p-sample.html" "registry-sample.html" "owner-sample.html")
             fi
             #   items/* · tools/build_3p_rules.py · tools/gate.py → index.html (조견표·채점기 기준 화면)
             if printf '%s\n' "$CHANGED" | grep -qE '^(items/|tools/build_3p_rules\.py$|tools/gate\.py$)'; then
