@@ -13158,6 +13158,58 @@ def adm_commentZero(ctx):
     return out
 
 
+def adm_srcRulesSync(ctx):
+    """⑦ ② 신호등 설정표 조견표 동기 (2026-12-30) — 관리자 원본의 CONFIRMED·ITEMS·라벨 4곳 == items/*.json.
+
+    잠긴 배포 파일(pv-deploy/adm-9k4m2x-lock.html)은 풀 수 없으므로 «관리자 원본»
+    (_소스_관리자페이지_261221/adm-9k4m2x-lock.html)을 조견표 JSON 과 대조한다.
+    원본은 pv-deploy 저장소 밖이라 GitHub Actions·저장소 검사 환경에는 없다 — 그때는 SKIP 안내만 남기고 통과시킨다.
+    대조 규칙은 tools/build_3p_rules.py(admin_problems)를 그대로 불러 쓴다 — 사람이 두 곳에 따로 적지 않는다.
+    """
+    out = []
+    path = ctx["path"]
+    d = os.path.dirname(os.path.abspath(path))
+    _root, f_rules, f_sig, _d_rules, _d_sig = _rules_paths(path)
+    cands = [
+        os.path.join(os.path.dirname(d), "_소스_관리자페이지_261221", "adm-9k4m2x-lock.html"),
+        os.path.join(_ROOT, "_소스_관리자페이지_261221", "adm-9k4m2x-lock.html"),
+    ]
+    src = next((p for p in cands if os.path.isfile(p)), None)
+    if src is None:
+        _note(ctx, "② 신호등 설정표 조견표 동기: SKIP — 관리자 원본(_소스_관리자페이지_261221/adm-9k4m2x-lock.html)이 이 환경에 없습니다(저장소 밖 · GitHub Actions). 로컬 검사에서만 잰다")
+        return out
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import build_3p_rules as _b3
+    except Exception as e:
+        out.append(("조견표 동기", "tools/build_3p_rules.py 를 불러오지 못했습니다: %s" % str(e)[:100]))
+        return out
+    try:
+        rules = json.load(open(f_rules, encoding="utf-8"))
+        sig = json.load(open(f_sig, encoding="utf-8"))
+    except Exception as e:
+        out.append(("조견표 동기", "조견표 JSON 을 읽지 못했습니다: %s" % str(e)[:100]))
+        return out
+    try:
+        admin = open(src, encoding="utf-8", errors="ignore").read()
+    except Exception as e:
+        out.append(("조견표 동기", "관리자 원본을 읽지 못했습니다: %s" % str(e)[:100]))
+        return out
+    try:
+        probs = _b3.admin_problems(admin, rules, sig)
+    except Exception as e:
+        out.append(("조견표 동기", "관리자 원본과 조견표 JSON 을 대조하지 못했습니다: %s" % str(e)[:100]))
+        return out
+    for p in probs:
+        out.append(("조견표 동기", "관리자 원본 ② 신호등 설정표가 조견표 JSON 과 다릅니다 — %s (tools/build_3p_rules.py 를 다시 돌리세요)" % p))
+    if not probs:
+        _note(ctx, "관리자 원본 ② 신호등 설정표 조견표 동기: 조건 %d줄(버전 %s)·판정 조견표 ①~⑦ 제목 → CONFIRMED·ITEMS·라벨 4곳 일치 — 대조한 원본 %s"
+              % (len(sig.get("조건") or []), sig.get("버전"), src))
+    return out
+
+
 # ── LED 자동차 계기판 샘플 (2026-12-18) ────────────────────────────────────────
 # 사장님 지시 «계기판 샘플 하나 작업 시작해»로 나간 별도 시험용 화면.
 # 파일 글씨(색값·애니메이션 코드)와 실제 화면(브라우저로 열어 바늘 각도·버튼·넘침)을 함께 잰다.
@@ -17566,6 +17618,7 @@ FUNCS = {
     "adm_crypto": (adm_crypto, True),
     "adm_wrongPw": (adm_wrongPw, True),
     "adm_commentZero": (adm_commentZero, True),
+    "adm_srcRulesSync": (adm_srcRulesSync, True),
     "ui_noTempText": (ui_noTempText, True),
     "ui_noBoxLines": (ui_noBoxLines, True),
     "ui_centerAlign": (ui_centerAlign, True),

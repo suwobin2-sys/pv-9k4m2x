@@ -37,6 +37,12 @@
       "이름": "코드 주석 0개 (HTML 주석 <!-- --> 0곳·CSS/JS 덩어리 주석 /* */ 0곳)",
       "검사": "adm_commentZero",
       "차단": true
+    },
+    {
+      "번호": 7,
+      "이름": "② 신호등 설정표 조견표 동기 — 관리자 원본의 CONFIRMED·ITEMS·라벨 4곳(탭 «확정본 N줄»·«신호등_조견표.json 버전 · N줄 그대로 기본값 탑재»·꼬리말 «사장님 확정본 N줄이 기본값입니다»·설정 수 합계 «N줄») == items/신호등_조견표.json·items/3페이지_판정_조견표.json. 잠긴 파일은 풀 수 없어 원본 _소스_관리자페이지_261221/adm-9k4m2x-lock.html 을 잰다(저장소 밖 — GitHub Actions 에서는 SKIP, 로컬·pre-push 에서만). tools/build_3p_rules.py 다시 돌리기",
+      "검사": "adm_srcRulesSync",
+      "차단": true
     }
   ]
 }

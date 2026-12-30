@@ -268,9 +268,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
             if printf '%s\n' "$CHANGED" | grep -qE '^assets/lock\.'; then
                 TARGET=$(printf '%s\n%s\n' "$TARGET" "dm-bid.html" "dm-pre.html" "adm-9k4m2x-lock.html")
             fi
-            #   items/* · tools/build_3p_rules.py · tools/gate.py → index.html (조견표·채점기 기준 화면)
+            #   items/* · tools/build_3p_rules.py · tools/gate.py → index.html + adm-9k4m2x-lock.html
+            #   (index.html ③ 조견표 주입 · 관리자 페이지 ② 신호등 설정표 — 7번 검사가 관리자 원본과 조견표 JSON 을 대조, 2026-12-30)
             if printf '%s\n' "$CHANGED" | grep -qE '^(items/|tools/build_3p_rules\.py$|tools/gate\.py$)'; then
-                TARGET=$(printf '%s\n%s\n' "$TARGET" "index.html")
+                TARGET=$(printf '%s\n%s\n%s\n' "$TARGET" "index.html" "adm-9k4m2x-lock.html")
             fi
             #   비어 있는 줄 · 겹침 제거, 커밋에 실제로 있는 나가는 파일만 남긴다
             TARGET=$(printf '%s\n' "$TARGET" | grep '[^[:space:]]' | sort -u | while IFS= read -r t; do
