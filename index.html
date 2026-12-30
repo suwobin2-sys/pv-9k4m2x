@@ -4948,6 +4948,8 @@ body.hide-qa .v10-mark { outline: none !important; }
 /* 2026-12-29 B안 v4 (시트1 328행): 기준일 제목↔날짜 4px 밀착 */
 :is(#v16-root, #v17-tenmodal) .v16-dv { margin-top: 4px; font-size: 14.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
 :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 { font-size: 11.8px; letter-spacing: -0.04em; line-height: 1.5; }
+/* 2026-12-30 (병합·지분별 2줄 배당요구종기): 날짜칸 안에 원문 두 줄을 줄바꿈(<br>) 그대로 보여 준다 */
+:is(#v16-root, #v17-tenmodal) .v16-dv.v16-dvml { white-space: normal; font-size: 11.6px; letter-spacing: -0.03em; line-height: 1.32; word-break: keep-all; }
 :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 .v16-fr16 { display: inline-block; font-style: normal; }
 :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 .v16-frsep { display: inline-block; }
 :is(#v16-root, #v17-tenmodal) .v16-dsub { font-size: 10.2px; font-weight: 700; color: #6F6858; line-height: 1.2; margin-top: 1px; white-space: nowrap; }
@@ -5067,6 +5069,7 @@ body.hide-qa .v10-mark { outline: none !important; }
   :is(#v16-root, #v17-tenmodal) .v16-dk { font-size: 11px; white-space: normal; }
   :is(#v16-root, #v17-tenmodal) .v16-dv { font-size: 13.2px; }
   :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dv2 { font-size: 10.8px; white-space: normal; line-height: 1.3; }
+  :is(#v16-root, #v17-tenmodal) .v16-dv.v16-dvml { font-size: 10.6px; line-height: 1.3; }
   :is(#v16-root, #v17-tenmodal) .v16-dsub { font-size: 9.4px; white-space: normal; }
   :is(#v16-root, #v17-tenmodal) .v16-ten { display: block; width: 100%; min-width: 0; font-size: 12.8px; }
   :is(#v16-root, #v17-tenmodal) .v16-ten colgroup, :is(#v16-root, #v17-tenmodal) .v16-ten thead { display: none; }
@@ -21872,7 +21875,7 @@ function removeBatchCase(uid, ev) {
       '</div>' +
       '<div class="sf" id="v15-docparsed">추출 항목 — ' +
         '최선순위 설정일 <b>' + ESC(d.firstRight || '서류 미기재') + '</b> · ' +
-        '배당요구종기일 <b>' + ESC(d.divEnd || '서류 미기재') + '</b> · ' +
+        '배당요구종기일 <b>' + ESC(d.divEnd || '서류 미기재').replace(/\r?\n/g, '<br>') + '</b> · ' +
         '임차인 <b>' + (d.tenCount || 0) + '명</b> · ' +
         '소재지 <b>' + ESC((d.addr || c.addr || '').slice(0, 30)) + '</b></div>' +
       '<div class="sf">명세서에 없는 항목은 「서류 미기재」로 표시됩니다. 스캔본·사진은 글자가 없어 OCR(유료)이 필요합니다.</div>' +
@@ -25301,9 +25304,14 @@ function warnSum16(c, n) {
     var btn = (btnN && btnN >= 4)
       ? '<div class="v16-tenbtn"><button type="button" class="btn sm" onclick="v17TenAll()">전체 임차인 보기 (' + btnN + '명)</button></div>'
       : '';
+    /* 2026-12-30 (병합·지분별 2줄 배당요구종기): end 에 줄바꿈이 있으면 법원 원문 두 줄을 그대로 <br> 로 나눠 보여 준다.
+       예) «이한주 지분: 2026. 2. 9.<br>김선희 지분: 2026. 2. 23.» — 줄바꿈이 없는 일반 사건(날짜 1개)은 종전 그대로 tenDot(end) 한 줄. */
+    var d6v = (String(end).indexOf('\n') >= 0)
+      ? '<div class="v16-dv v16-dvml">' + ESC(String(end).replace(/\r/g, '')).replace(/\n+/g, '<br>') + '</div>'
+      : '<div class="v16-dv">' + tenDot(end) + '</div>';
     return '<div class="v16-tendates">' + btn + '<div class="unit">(단위:천원)</div>' + d4 +
       '<div class="v16-dc d5"><div class="v16-dk">*경매개시일</div><div class="v16-dv">' + tenDot(start) + '</div></div>' +
-      '<div class="v16-dc d6"><div class="v16-dk">*배당요구종기일</div><div class="v16-dv">' + tenDot(end) + '</div></div></div>';
+      '<div class="v16-dc d6"><div class="v16-dk">*배당요구종기일</div>' + d6v + '</div></div>';
   }
 
   function tenWbr(s) { return ESC(String(s || '')).replace(/\)/g, ')<wbr>'); }
@@ -26046,7 +26054,7 @@ function warnSum16(c, n) {
       '<div class="sb">' + ESC(d.name || '') + (d.pages ? ' · ' + d.pages + '쪽' : '') +
       ' · 사건번호 <b>' + ESC(c.id) + '</b> · 추출 글자 <b>' + (d.chars || 0).toLocaleString('ko-KR') + '자</b></div>' +
       '<div class="sf">최선순위 설정일 <b>' + ESC(d.firstRight || '서류 미기재') + '</b> · 배당요구종기일 <b>' +
-      ESC(d.divEnd || '서류 미기재') + '</b> · 임차인 <b>' + (d.tenCount || 0) + '명</b> — 명세서에 없는 항목은 「서류 미기재」로 표시됩니다.</div>' +
+      ESC(d.divEnd || '서류 미기재').replace(/\r?\n/g, '<br>') + '</b> · 임차인 <b>' + (d.tenCount || 0) + '명</b> — 명세서에 없는 항목은 「서류 미기재」로 표시됩니다.</div>' +
       '</div>';
   }
 
@@ -30137,6 +30145,10 @@ function warnSum16(c, n) {
     lines.push('[사건] ' + (c.id || '') + ' · 물건 ' + itemNo);
     var frTxt = String(sp.fr || '').replace(/\s+/g, ' ').trim();
     var deDot = bidDot(sp.de);
+    /* 2026-12-30 (병합·지분별 2줄 배당요구종기): 단일 날짜가 아니면 원문 두 줄을 « / » 로 이어 한 줄에 남긴다 */
+    if (!deDot && sp.de && String(sp.de).indexOf('\n') >= 0) {
+      deDot = String(sp.de).replace(/\r/g, '').split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return !!s; }).join(' / ');
+    }
     lines.push('[최선순위 설정] ' + (frTxt || '서류 미기재') + (deDot ? ' · 배당요구종기 ' + deDot : ''));
     lines.push('[등기된 부동산에 관한 권리] ' + (noRights ? '기재 없음' : rr));
     lines.push('[점유자 표] ' + ((c.tenants || []).length ? '임차인 ' + c.tenants.length + '명 (아래 ② 임차인 현황)' : '조사된 임차내역없음'));
