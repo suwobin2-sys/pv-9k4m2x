@@ -1,6 +1,7 @@
 /* 2026-12-30 메모장 패널 공용 스크립트 1벌 — 4p-sample.html · registry-sample.html · owner-sample.html 이 함께 읽는다.
    화면 차이는 <script> 속성 4개로만 가른다: data-page(저장 페이지 이름) · data-variant(bar|inline|fixed) ·
-   data-admin(pkh|off) · data-owner-link(admin 이면 «작업중» 메뉴의 소유자 화면 칸에 ?admin=1) */
+   data-admin(pkh|off) · data-owner-link(admin 이면 «작업중» 메뉴의 소유자 화면 칸에 ?admin=1)
+   MEMO_URL·시트 통신(post)·pageKey·norm·timeText 같은 메모장 공통 부분은 assets/memo-core.js(PVMemoCore) 1벌을 불러 쓴다. */
 (function () {
   'use strict';
   var CS = document.currentScript || (function () { var a = document.getElementsByTagName('script'); return a[a.length - 1]; })();
@@ -9,7 +10,8 @@
   var VARIANT = cfg('data-variant', 'fixed');
   var ADMIN = (cfg('data-admin', 'pkh') === 'off') ? false : !!window.PKH_ADMIN;
   var OWNER_LINK = cfg('data-owner-link', '') === 'admin' ? 'owner-sample.html?admin=1' : 'owner-sample.html';
-  var MEMO_URL = 'https://script.google.com/macros/s/AKfycbz_GiJwaZUziPh2M8viNBR-SWnsxwH6jZFHeOgVAo4YjplXQNmncVfEzT4oQxXPIOp7tQ/exec';
+  var CORE = window.PVMemoCore;
+  var MEMO_URL = CORE.URL;
   var ALWAYS = false;
   var EMBED = true;
   try { EMBED = window.self !== window.top; } catch (e) { EMBED = true; }
@@ -62,46 +64,7 @@
   else { document.body.insertAdjacentHTML('afterbegin', TOOLBAR_HTML); }
   document.body.insertAdjacentHTML('beforeend', DIALOG_HTML);
 
-  function byId(id) { return document.getElementById(id); }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-  function two(n) { return ('0' + n).slice(-2); }
-
-  function pageKey(p) {
-    var raw = String(p == null ? '' : p).trim();
-    var s = raw.replace(/\s+/g, '');
-    if (!s || /^(공통|공통메모|공통메모장|common|all|전체)$/i.test(s)) return '공통';
-    s = s.replace(/페이지$/, '');
-    if (/^[1-5]$/.test(s)) return s + '페이지';
-    if (/^등기부등본(보기|분석표|요약)?$/.test(s)) return '등기부등본 보기';
-    if (/^소유자(노선도|·채무자화면|채무자화면)(샘플)?(v[0-9]{0,2})?$/.test(s)) return '소유자·채무자 화면';
-    return raw;
-  }
-
-  function norm(it) {
-    if (it == null) return null;
-    if (typeof it === 'string') return { page: '공통', memo: it, time: '', row: 0 };
-    if (Object.prototype.toString.call(it) === '[object Array]') {
-      return { page: String(it[0] || ''), memo: String(it[1] || ''), time: String(it[2] || ''), row: 0 };
-    }
-    var page = it.page != null ? it.page : (it['페이지'] != null ? it['페이지'] : '');
-    var memo = it.memo != null ? it.memo
-      : (it['메모'] != null ? it['메모']
-        : (it.content != null ? it.content : (it.text != null ? it.text : (it['내용'] != null ? it['내용'] : ''))));
-    var time = it.time != null ? it.time
-      : (it['시간'] != null ? it['시간']
-        : (it.date != null ? it.date : (it.at != null ? it.at : (it.timestamp != null ? it.timestamp : ''))));
-    return { page: String(page), memo: String(memo), time: String(time), row: parseInt(it.row, 10) || 0 };
-  }
-
-  function timeText(t) {
-    var s = String(t || '').trim();
-    if (!s) return '';
-    var d = new Date(s);
-    if (!isNaN(d.getTime())) return two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
-    return s.length > 20 ? s.slice(0, 20) : s;
-  }
+  var byId = CORE.byId, esc = CORE.esc, two = CORE.two, pageKey = CORE.pageKey, norm = CORE.norm, timeText = CORE.timeText;
 
   function drawList(id, list, limit) {
     var box = byId(id);
@@ -159,40 +122,7 @@
       });
   }
 
-  function post(payload) {
-    var body = JSON.stringify(payload);
-    function resendNoCors() {
-      return fetch(MEMO_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: body
-      }).then(function () { return { ok: null, unverified: true }; });
-    }
-    return fetch(MEMO_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: body,
-      redirect: 'follow'
-    }).then(function (r) {
-      return r.text().then(function (t) { return { status: r.status, text: t }; });
-    }, function () {
-      return null;
-    }).then(function (o) {
-      if (!o) return resendNoCors();
-      if (!o.status || o.status >= 400) throw new Error('시트 응답 HTTP ' + o.status);
-      var j = null;
-      try { j = JSON.parse(o.text); } catch (e) { }
-      if (!j) {
-        var m = String(o.text || '').match(/Exception:[^<]{0,300}/);
-        var msg = m ? m[0].replace(/\s+/g, ' ').split('Required permissions')[0].trim() : '시트가 저장을 받지 못했습니다(응답 형식 오류)';
-        if (msg.length > 120) msg = msg.slice(0, 120) + '…';
-        throw new Error(msg);
-      }
-      if (j.ok === false) throw new Error(j.error ? ('시트: ' + j.error) : '시트가 저장을 거부했습니다');
-      return j;
-    });
-  }
+  var post = CORE.post;
 
   function taEl(w) { return byId(w === 'common' ? 'pv-ta-common' : 'pv-ta-page'); }
   function hintEl(w) { return byId(w === 'common' ? 'pv-hint-common' : 'pv-hint-page'); }
