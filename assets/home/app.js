@@ -23,7 +23,7 @@
   function readNext() { try { return sessionStorage.getItem('pkh_next') || ''; } catch (e) { return ''; } }
   function clearNext() { try { sessionStorage.removeItem('pkh_next'); } catch (e) { } }
   var PUBLIC_3P = 'https://suwobin2-sys.github.io/pv-9k4m2x/index.html';
-  var SAMPLE_KEYS = ['2024-11092-1', '2026-600689-1', '2026-600689-2', '2024-28005-1', '2026-30754-1', '2026-74-1', '2026-30034-1', '2026-30702-1'];
+  var SAMPLE_KEYS = ['2024-11092-1', '2026-600689-1', '2026-600689-2', '2024-28005-1', '2026-30754-1', '2026-74-1', '2026-30034-1', '2026-30702-1', '2024-54460-1', '2025-104332-1', '2026-600076-1', '2026-50019-1', '2024-112019-1', '2025-103674-1', '2023-53772-1', '2025-725-1', '2025-103511-1', '2025-100730-1'];
 
   /* ── 사용자·상태 ─────────────────────────────────────────── */
   function user() { var u = LS.get('pkh_user', null); return (u && u.loggedIn) ? u : null; }
@@ -236,7 +236,7 @@
     var backUrl = sp.get('sample') ? 'search-result.html?sample=1' : ('search-result.html?q=' + q);
     var sameNo = rows.every(function (r) { return r.no === rows[0].no && r.court === rows[0].court; });
     var headTxt = sp.get('sample')
-      ? '<b>예시</b> <span class="cnt">' + rows.length + '건</span><span class="note">— 낙찰 후 3건 + 낙찰 전 5건, 실제 사건 8건 (사건번호를 직접 검색해 보세요)</span>'
+      ? '<b>예시</b> <span class="cnt">' + rows.length + '건</span><span class="note">— 낙찰 후 3건 + 낙찰 전 15건, 실제 사건 18건 (사건번호를 직접 검색해 보세요)</span>'
       : '<b>' + (sameNo && rows.length > 1 ? '동일 사건번호' : '검색 결과') + '</b> <span class="cnt">' + rows.length + '건</span>' +
       (sameNo && rows.length > 1 ? ' <span class="note">(물건 ' + rows.length + '곳)</span>' : '') +
       '<span class="note">— 원하시는 법원·물건을 선택해 주세요</span>';

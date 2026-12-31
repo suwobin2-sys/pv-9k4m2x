@@ -18494,17 +18494,27 @@ def home_overflow(ctx):
 
 
 def home_data86(ctx):
-    """2026-12-25 — 낙찰 86건(#bid= 86) + 낙찰 전 5건(#pre= 5) = 91건."""
+    """2026-12-25 — 낙찰 86건(#bid= 86) + 낙찰 전 5건(#pre= 5) = 91건.
+    2027-01-01 — 낙찰·낙찰 전 데이터가 매일 늘어(PKH_CASES 170→180 …) 고정 숫자 대신 «합 규칙»으로 잰다:
+      · PKH_CASES 건수 == #bid= 해시 건수 + #pre= 해시 건수 (해시 빠진 항목 0)
+      · #bid= 해시 있음 · #pre= 해시 있음 (둘 다 1건 이상)"""
     i = ctx["info"]
     if not i["assets"]:
         return []
     out = []
-    if i["cases"] != 91:
-        out.append(("실데이터", "낙찰 86건 + 낙찰 전 5건 = 91건이 아님 (%s건)" % i["cases"]))
-    if i["casesH"] != 86:
-        out.append(("3페이지 해시", "#bid= 해시가 붙은 건수가 86건이 아님 (%s건)" % i["casesH"]))
-    if i.get("casesPre") != 5:
-        out.append(("낙찰 전 연결", "#pre= 해시가 붙은 건수가 5건이 아님 (%s건)" % i.get("casesPre")))
+    n, h, pre = i["cases"], i["casesH"], i.get("casesPre")
+    if not isinstance(n, int) or n <= 0:
+        out.append(("실데이터", "PKH_CASES 가 비어 있음 (%s건)" % (n,)))
+        return out
+    if not isinstance(h, int) or not isinstance(pre, int) or h < 0 or pre < 0:
+        out.append(("실데이터", "PKH_CASES 해시 건수를 세지 못함 (#bid= %s · #pre= %s)" % (h, pre)))
+        return out
+    if h + pre != n:
+        out.append(("실데이터", "PKH_CASES %d건 ≠ #bid= %d건 + #pre= %d건 (해시 없는 항목 %d건)" % (n, h, pre, n - h - pre)))
+    if h <= 0:
+        out.append(("3페이지 해시", "#bid= 해시가 붙은 건이 없음 (%d건)" % h))
+    if pre <= 0:
+        out.append(("낙찰 전 연결", "#pre= 해시가 붙은 건이 없음 (%d건)" % pre))
     return out
 
 
@@ -18543,13 +18553,26 @@ def home_result3p(ctx):
     «결제하기» → 32번 분기 팝업(#purposeModal.on) → «닫기» → 다시 열고 «입찰자·낙찰자» → checkout.html?k=… →
     테스트 결제 → checkout-complete.html → «바로 권리분석 3페이지 보기» → index.html#bid=… 도착 →
     검색 결과로 돌아오면 결제한 1건만 «분석 보기» 로 바뀜.
-    (2026-12-24 이전 검사는 «로그인 직후 분석 보기»를 기대했는데, 그건 샘플 결제 시드 때문이었다 — 사장님 지시로 바꿈)"""
+    (2026-12-24 이전 검사는 «로그인 직후 분석 보기»를 기대했는데, 그건 샘플 결제 시드 때문이었다 — 사장님 지시로 바꿈)
+    2027-01-01 — 예시 목록이 8건 → 18건(SAMPLE_KEYS 8→18)으로 늘어, 고정 8 대신 app.js 의 SAMPLE_KEYS 개수를 N 으로 읽어
+    rows==N · pay==N · cart==N · 결제 후 open==1 · pay==N-1 을 잰다."""
     i = ctx["info"]
     if i["name"] != "search-result.html":
         return []
     if not i["assets"]:
         return []
     out = []
+    app_path = os.path.join(os.path.dirname(os.path.abspath(ctx["path"])), "assets", "home", "app.js")
+    try:
+        app_txt = open(app_path, encoding="utf-8", errors="ignore").read()
+    except Exception as e:
+        return [("샘플 개수", "app.js 를 읽지 못해 SAMPLE_KEYS 개수를 확인하지 못함: %s" % str(e)[:80])]
+    mk = re.search(r"var\s+SAMPLE_KEYS\s*=\s*\[(.*?)\]\s*;", app_txt, re.S)
+    if not mk:
+        return [("샘플 개수", "app.js 에서 SAMPLE_KEYS 를 찾지 못함")]
+    sample_n = len(re.findall(r"'([^']+)'|\"([^\"]+)\"", mk.group(1)))
+    if sample_n <= 0:
+        return [("샘플 개수", "SAMPLE_KEYS 가 비어 있음")]
     pg = _get_page(ctx["path"])
     base = "file://" + os.path.abspath(ctx["path"])
     try:
@@ -18568,12 +18591,12 @@ def home_result3p(ctx):
             paid: (function () { try { return JSON.parse(localStorage.getItem('pkh_paid') || 'null'); } catch (e) { return 'err'; } })(),
             saved: (function () { try { return JSON.parse(localStorage.getItem('pkh_saved') || 'null'); } catch (e) { return 'err'; } })()
         })""")
-        if st["rows"] != 8:
-            out.append(("샘플 8건", "«샘플 보기» 결과가 8건이 아님 (%d건)" % st["rows"]))
+        if st["rows"] != sample_n:
+            out.append(("샘플 %d건" % sample_n, "«샘플 보기» 결과가 %d건이 아님 (%d건)" % (sample_n, st["rows"])))
         if st["open"] != 0:
             out.append(("결제 전", "로그인 직후 «분석 보기» 단추가 %d개 — 샘플이 이미 결제된 것으로 보임" % st["open"]))
-        if st["pay"] != 8 or st["cart"] != 8:
-            out.append(("결제하기", "«결제하기» %d개 · «장바구니» %d개 — 8건 모두 결제 전 단추여야 함" % (st["pay"], st["cart"])))
+        if st["pay"] != sample_n or st["cart"] != sample_n:
+            out.append(("결제하기", "«결제하기» %d개 · «장바구니» %d개 — %d건 모두 결제 전 단추여야 함" % (st["pay"], st["cart"], sample_n)))
         if st["paid"]:
             out.append(("결제 시드", "로그인 직후 pkh_paid 가 빈 목록이 아님: %s" % (st["paid"],)))
         if st["saved"]:
@@ -18616,8 +18639,8 @@ def home_result3p(ctx):
             open: document.querySelectorAll('[data-open]').length,
             pay: document.querySelectorAll('[data-pay]').length
         })""")
-        if st2["open"] != 1 or st2["pay"] != 7:
-            out.append(("결제 후", "결제한 1건만 «분석 보기»여야 하는데 분석 보기 %d개 · 결제하기 %d개" % (st2["open"], st2["pay"])))
+        if st2["open"] != 1 or st2["pay"] != sample_n - 1:
+            out.append(("결제 후", "결제한 1건만 «분석 보기»여야 하는데 분석 보기 %d개 · 결제하기 %d개 (기대 1 · %d)" % (st2["open"], st2["pay"], sample_n - 1)))
     except Exception as e:
         out.append(("결제·분기 흐름", "흐름을 확인하지 못함: %s" % str(e)[:120]))
     finally:
@@ -18892,6 +18915,126 @@ def search_tenFormLock_261229(ctx):
     if got is None:
         return [("표식 없음", "확정 양식 버전 자물쇠 차단 — 대장 확정버전 %s 인데 index.html 에 data-ten-form 표식이 없습니다(반영상태 %s · 현재본화면버전 %s). 확정 양식을 본화면에 반영하고 표식을 넣거나, 대장의 반영상태를 «대기»로 맞추십시오" % (want, state or "?", cur))]
     return [("표식 불일치", "확정 양식 버전 자물쇠 차단 — 대장 확정버전 %s · index.html 표식 data-ten-form=\"%s\" (반영상태 %s) — 확정 양식과 다릅니다" % (want, got, state or "?"))]
+
+
+# ══ 2026-12-31 낙찰 후 3페이지(#bid=) 최저매각가·면적 원본 대조 — search_pkhCasesRecent_261231 ══
+#   사장님 12-31 지시: 낙찰 후 3페이지 Ⅰ의 최저매각가·면적이 «미확인»으로 뜨는 문제를 data.js 자동 박기로 고치고
+#   프로그램이 막게 넣는다 → data.js 의 window.PKH_CASES·window.PKH_SITE 를 «최신 worklist 두 날짜» 원자료와 대조.
+#     ⓐ 최신 worklist(auction_pre_dm/worklist_bid_YYYYMMDD.json 중 가장 늦은 두 날짜)의 매각 건마다
+#        PKH_CASES 에 같은 key 항목이 있어야 한다(없으면 차단)
+#     ⓑ 그 항목의 mn(최저매각가) == worklist lowest (다르면 차단)
+#     ⓒ PKH_SITE[uid] 의 build·land == worklist area (없거나 다르면 차단 · uid = PKH court + '|' + no + 괄호 물건번호)
+#   원자료 폴더(auction_pre_dm)가 없는 곳(GitHub Actions)은 건너뛴다(거짓 차단 0).
+
+def _pkh_area_parts(s):
+    """worklist area «건물 183㎡ (55평) l 토지 117㎡ (36평)» → (build, land). 토지 칸이 없는 건은 land=""."""
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    build = land = ""
+    for part in s.split(" l "):
+        part = part.strip()
+        if part.startswith("건물"):
+            build = part[2:].strip()
+        elif part.startswith("토지"):
+            land = part[2:].strip()
+    return build, land
+
+
+def search_pkhCasesRecent_261231(ctx):
+    """2026-12-31 — PKH_CASES 에 최근 낙찰(최신 worklist 두 날짜)이 다 들어 있고 mn 이 원본 lowest 와 같은가,
+    PKH_SITE 의 면적이 원본 area 와 같은가. 다르면 차단. 원자료가 없는 곳(CI)은 건너뜀."""
+    path = ctx["path"]
+    d = os.path.dirname(os.path.abspath(path))
+    data_path = os.path.join(d, "assets", "home", "data.js")
+    if not os.path.exists(data_path):
+        return [("파일", "data.js 가 없습니다: %s" % data_path)]
+    wls = []
+    for start in (d, os.path.dirname(os.path.abspath(__file__))):
+        cur = start
+        for _ in range(5):
+            wd = os.path.join(cur, "auction_pre_dm")
+            if os.path.isdir(wd):
+                wls = sorted(glob.glob(os.path.join(wd, "worklist_bid_*.json")))
+                if wls:
+                    break
+            nxt = os.path.dirname(cur)
+            if nxt == cur:
+                break
+            cur = nxt
+        if wls:
+            break
+    if not wls:
+        _note(ctx, "PKH_CASES 최근 낙찰 대조: auction_pre_dm/worklist_bid_*.json 원자료가 없는 곳이라 건너뜀")
+        return []
+    try:
+        cases = _js_literal_value(data_path, "window.PKH_CASES=", "[", "]")
+        site = _js_literal_value(data_path, "window.PKH_SITE=", "{", "}") or {}
+    except Exception as e:
+        return [("파일", "data.js 를 읽지 못했습니다: %s" % str(e)[:80])]
+    if not isinstance(cases, list) or not cases:
+        return [("파일", "data.js 에서 window.PKH_CASES 를 읽지 못했습니다")]
+    dated = []
+    for f in wls:
+        m = re.search(r"worklist_bid_(\d{8})\.json$", os.path.basename(f))
+        if m:
+            dated.append((m.group(1), f))
+    dated.sort()
+    picked = dated[-2:] if len(dated) >= 2 else dated
+    out = []
+    n_items = n_ok = 0
+    for d8, f in picked:
+        try:
+            wl = json.load(open(f, encoding="utf-8"))
+        except Exception as e:
+            out.append((d8, "worklist 를 읽지 못했습니다: %s" % str(e)[:80]))
+            continue
+        for w in wl.get("items") or []:
+            n_items += 1
+            base = "%s-%s" % (w.get("case_no"), w.get("mul_no"))
+            court_short = str(w.get("court") or "")
+            cand = [c for c in cases if isinstance(c, dict) and
+                    (str(c.get("k") or "") == base or str(c.get("k") or "").startswith(base + "@"))]
+            if len(cand) > 1:
+                at = [c for c in cand if "@" in str(c.get("k") or "")
+                      and str(c.get("k") or "").split("@", 1)[1] == court_short]
+                if len(at) == 1:
+                    cand = at
+            if not cand:
+                out.append((d8, "PKH_CASES 에 최근 낙찰이 빠졌습니다: %s (key %s)" % (w.get("case"), base)))
+                continue
+            if len(cand) > 1:
+                out.append((d8, "PKH_CASES 에 같은 key 항목이 %d개입니다: %s" % (len(cand), base)))
+                continue
+            c = cand[0]
+            want_mn = int(w.get("lowest") or 0)
+            got_mn = int(c.get("mn") or 0)
+            if want_mn <= 0:
+                out.append((d8, "worklist lowest 가 비어 있습니다: %s" % w.get("case")))
+                continue
+            if got_mn != want_mn:
+                out.append((d8, "최저매각가(mn)가 원본 lowest 와 다릅니다: %s PKH_CASES %s원 ≠ worklist %s원"
+                            % (w.get("case"), format(got_mn, ","), format(want_mn, ","))))
+                continue
+            # 면적 — PKH_SITE[uid], uid = court + '|' + no(+'(물건번호)' 괄호 물건)
+            ident = str(c.get("no") or "") + (("(%d)" % int(w.get("mul_no") or 1)) if w.get("bracket") else "")
+            uid = str(c.get("court") or "") + "|" + ident
+            ps = site.get(uid) if isinstance(site, dict) else None
+            if not isinstance(ps, dict):
+                out.append((d8, "PKH_SITE 에 면적이 없습니다: %s (uid %s)" % (w.get("case"), uid)))
+                continue
+            want_build, want_land = _pkh_area_parts(w.get("area"))
+            if want_build and str(ps.get("build") or "") != want_build:
+                out.append((d8, "건물면적이 원본 area 와 다릅니다: %s PKH_SITE «%s» ≠ worklist «%s»"
+                            % (w.get("case"), ps.get("build"), want_build)))
+                continue
+            if str(ps.get("land") or "") != want_land:
+                out.append((d8, "토지면적이 원본 area 와 다릅니다: %s PKH_SITE «%s» ≠ worklist «%s»"
+                            % (w.get("case"), ps.get("land"), want_land)))
+                continue
+            n_ok += 1
+    if not out:
+        _note(ctx, "PKH_CASES 최근 낙찰 대조: PKH_CASES %d건 · 최신 worklist %s → %d건 모두 있음 · mn=lowest %d/%d · PKH_SITE 면적 %d/%d 일치"
+              % (len(cases), "+".join(a for a, _ in picked), n_items, n_ok, n_items, n_ok, n_items))
+    return out
 
 
 # ══ 2026-12-30 공용 부품 복사 금지 — no_dup_shared (사장님 지시 #123161·#123173 · 시트1 397행 «고정») ══
@@ -19687,6 +19830,86 @@ def layout_check_cli(path, strict=False):
     return 1 if blocked else 0
 
 
+
+# ══ 2027-01-01 예시 목록 SAMPLE_KEYS ↔ PKH_CASES · PKH_PRE 대조 — search_sampleKeys_270101 ══
+#   사장님 01-01 지시: 예시 목록(app.js SAMPLE_KEYS) 8건 뒤에 낙찰 전(매각기일 2027-01~02 · 주택 · 임차인 다수) 10건을 더했다.
+#   · app.js 의 SAMPLE_KEYS 전건이 data.js window.PKH_CASES 에 그 key(k) 로 있어야 한다(없으면 차단).
+#   · 그 항목의 h 가 '#pre=<key>' 이면 window.PKH_PRE[<key>].case 도 있어야 한다(낙찰 전 3페이지 #pre= 브리지 입력).
+#   · SAMPLE_KEYS 안에 같은 키가 두 번 있으면 차단.
+#   · 머리글 «낙찰 후 N건 + 낙찰 전 M건, 실제 사건 K건» 숫자가 SAMPLE_KEYS 구성(해시 #bid=/#pre= 개수)과 같은지도 잰다.
+
+def search_sampleKeys_270101(ctx):
+    """2027-01-01 — 예시 목록 SAMPLE_KEYS 전건이 PKH_CASES 에 있고, 낙찰 전 항목은 PKH_PRE 에도 있는가.
+    2027-01-01 — pre-push 훅은 커밋에서 꺼낸 것을 임시 폴더에 두고 재는데 그 폴더에는 app.js 를 넣지 않는다(홈 16장
+    브라우저 검사를 훅에서 돌리지 않으려고). app.js 가 대상 폴더에 없으면 검사 41 의 «원자료 없는 곳 건너뜀» 처럼
+    _note 만 남기고 건너뛴다. data.js 가 없으면 지금처럼 차단. 실제 pv-deploy·GitHub Actions 에서는 전건 잰다."""
+    path = ctx["path"]
+    home = os.path.join(os.path.dirname(os.path.abspath(path)), "assets", "home")
+    data_path = os.path.join(home, "data.js")
+    app_path = os.path.join(home, "app.js")
+    if not os.path.exists(data_path):
+        return [("파일", "assets/home/data.js 가 없습니다: %s" % home)]
+    if not os.path.exists(app_path):
+        _note(ctx, "예시 목록 SAMPLE_KEYS 검사: app.js 가 없는 곳(pre-push 임시 폴더)이라 건너뜀 — 전체 검사는 pv-deploy·GitHub Actions 가 잰다")
+        return []
+    out = []
+    try:
+        app_txt = open(app_path, encoding="utf-8", errors="ignore").read()
+    except Exception as e:
+        return [("파일", "app.js 를 읽지 못했습니다: %s" % str(e)[:80])]
+    m = re.search(r"var\s+SAMPLE_KEYS\s*=\s*\[(.*?)\]\s*;", app_txt, re.S)
+    if not m:
+        return [("파일", "app.js 에서 SAMPLE_KEYS 를 찾지 못했습니다")]
+    keys = re.findall(r"'([^']+)'|\"([^\"]+)\"", m.group(1))
+    keys = [a or b for a, b in keys]
+    if not keys:
+        return [("SAMPLE_KEYS", "SAMPLE_KEYS 가 비어 있습니다")]
+    try:
+        cases = _js_literal_value(data_path, "window.PKH_CASES=", "[", "]")
+        pre = _js_literal_value(data_path, "window.PKH_PRE=", "{", "}") or {}
+    except Exception as e:
+        return [("파일", "data.js 를 읽지 못했습니다: %s" % str(e)[:80])]
+    if not isinstance(cases, list) or not cases:
+        return [("파일", "data.js 에서 window.PKH_CASES 를 읽지 못했습니다")]
+    by_k = {}
+    for c in cases:
+        if isinstance(c, dict) and c.get("k"):
+            by_k.setdefault(str(c.get("k")), c)
+    dup = sorted({k for k in keys if keys.count(k) > 1})
+    if dup:
+        out.append(("SAMPLE_KEYS", "SAMPLE_KEYS 에 같은 키가 두 번 있습니다: %s" % ", ".join(dup)))
+    n_bid = n_pre = 0
+    for k in keys:
+        c = by_k.get(k)
+        if c is None:
+            out.append(("SAMPLE_KEYS", "SAMPLE_KEYS «%s» 가 PKH_CASES 에 없습니다" % k))
+            continue
+        h = str(c.get("h") or "")
+        if h.startswith("#pre="):
+            n_pre += 1
+            pk = h[5:]
+            if pk != k:
+                out.append(("SAMPLE_KEYS", "«%s» 의 h «%s» 가 키와 다릅니다" % (k, h[:40])))
+            elif not (isinstance(pre.get(pk), dict) and pre[pk].get("case")):
+                out.append(("SAMPLE_KEYS", "낙찰 전 «%s» 가 PKH_PRE 에 없습니다" % k))
+        elif h.startswith("#bid="):
+            n_bid += 1
+        else:
+            out.append(("SAMPLE_KEYS", "«%s» 의 h 가 #bid=/#pre= 가 아닙니다: %s" % (k, h[:40])))
+    mh = re.search(r"낙찰 후 (\d+)건 \+ 낙찰 전 (\d+)건, 실제 사건 (\d+)건", app_txt)
+    if not mh:
+        out.append(("머리글", "app.js 에서 예시 목록 머리글 숫자(«낙찰 후 N건 + 낙찰 전 M건, 실제 사건 K건»)를 찾지 못했습니다"))
+    else:
+        nb, npr, nk = int(mh.group(1)), int(mh.group(2)), int(mh.group(3))
+        if (nb, npr, nk) != (n_bid, n_pre, len(keys)):
+            out.append(("머리글", "머리글 숫자 낙찰 후 %d · 낙찰 전 %d · 실제 사건 %d ≠ SAMPLE_KEYS 구성 %d · %d · %d"
+                        % (nb, npr, nk, n_bid, n_pre, len(keys))))
+    if not out:
+        _note(ctx, "예시 목록 SAMPLE_KEYS %d건 모두 PKH_CASES 에 있음 · 낙찰 전 %d건 PKH_PRE 확인 · 머리글 숫자 일치"
+              % (len(keys), n_pre))
+    return out
+
+
 FUNCS.update({
     "home_doc": (home_doc, True),
     "home_noBadge": (home_noBadge, True),
@@ -19702,6 +19925,8 @@ FUNCS.update({
     "home_signupReturn": (home_signupReturn, True),
     "search_3pClaim261226": (search_3pClaim261226, True),
     "search_tenFormLock_261229": (search_tenFormLock_261229, True),
+    "search_pkhCasesRecent_261231": (search_pkhCasesRecent_261231, True),
+    "search_sampleKeys_270101": (search_sampleKeys_270101, True),
     "no_dup_shared": (no_dup_shared, True),
 })
 

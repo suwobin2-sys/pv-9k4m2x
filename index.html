@@ -21466,13 +21466,20 @@ function removeBatchCase(uid, ev) {
     '창원지방법원 거창지원|2025타경10334': {"acc": "2계", "no": "", "jimok": "미확인"}
   };
 
+  /* 2026-12-31 — 낙찰 후(#bid=)는 W.v12.site 에 없다 → data.js 의 window.PKH_SITE[c.uid] {build, land, jimok} 를 읽는다 (없으면 종전처럼 null). */
   function site15(c) {
-    try { return (W.v12 && W.v12.site && W.v12.site[c.uid]) || null; } catch (e) { return null; }
+    try {
+      var s = (W.v12 && W.v12.site && W.v12.site[c.uid]) || null;
+      if (!s && W.PKH_SITE && c && c.uid) s = W.PKH_SITE[c.uid] || null;
+      return s;
+    } catch (e) { return null; }
   }
   function meta15(c) {
     if (META15[c.uid]) return META15[c.uid];
-    if (c.v15test) return { acc: c.v15acc || '-', no: '', jimok: '미확인' };
-    return { acc: '-', no: '', jimok: '미확인' };
+    var ps = null;
+    try { ps = (W.PKH_SITE && c && c.uid && W.PKH_SITE[c.uid]) || null; } catch (e) { ps = null; }
+    if (c.v15test) return { acc: c.v15acc || '-', no: '', jimok: (ps && ps.jimok) || '미확인' };
+    return { acc: '-', no: '', jimok: (ps && ps.jimok) || '미확인' };
   }
   function basic15(c) {
     try { return W.v5BasicOf ? W.v5BasicOf(c) : { jibun: c.addr, road: '', lotExtra: 0, sale: '토지 + 건물 일괄매각' }; }

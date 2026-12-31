@@ -810,7 +810,11 @@
 #subway-root.sw-bid .card-hold,#subway-root.sw-bid .replay,#subway-root.sw-bid .qa-pair{display:none !important;}
 
 /* ── mode: bid (낙찰 후 3페이지, 좁은 폭 890px) ── */
-#subway-root.sw-bid .srow.top{grid-template-columns:0.74fr 0.76fr 0.74fr 1.50fr 1.50fr 0.86fr 1.16fr;}
+/* 2027-01-01 — «3번 칸 = 5번 칸» 규칙을 두 모드 모두에 같이 (3→4 = 4→5): sw-bid 3번 칸 0.74fr → 1.50fr (5번 칸과 같음) */
+#subway-root.sw-bid .srow.top{grid-template-columns:0.74fr 0.76fr 1.50fr 1.50fr 1.50fr 0.86fr 1.16fr;}
+/* 3번 칸이 1.50fr로 넓어지며 1·2번 칸이 좁아져 날짜 글이 붙어 보임 → 1·2번 날짜 글씨만 13.4 → 12px */
+#subway-root.sw-bid .srow.top .stn[data-k="1"] .when,
+#subway-root.sw-bid .srow.top .stn[data-k="2"] .when{font-size:12px !important;}
 #subway-root.sw-bid .srow.bot{grid-template-columns:0.62fr 0.72fr 0.95fr 0.95fr 1.12fr 1.00fr 1.20fr;}
 #subway-root.sw-bid .stn .nm3{font-size:12.8px;}
 #subway-root.sw-bid .stn .items{max-width:170px;}
