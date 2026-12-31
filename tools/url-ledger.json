@@ -1,6 +1,7 @@
 {
   "note": "웹 주소 검수 대장 — 정본은 이 파일 하나뿐이다(워크스페이스 tools/url-ledger.json 은 이 파일을 가리키는 링크). 주소를 하나 더할 때는 entries 에 항목 하나만 붙이면 tools/check_urls.py 가 그대로 검사한다. (정책자금 사이트도 같은 방식)",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
+  "note_2026-12-31_m2": "2026-12-31 M2 — 운영 화면 4개를 감시 대장에 새로 넣어 7 → 11개가 됐다. policy-fund-b2b·4p-sample 은 글 그대로(title·주요 구역·단추 문구), dm-bid·dm-pre 는 암호화 HTML이라 암호를 풀지 않고 잠금 화면에서 읽히는 title·잠금 안내·잠금 장치 표시(id=lockCard·id=ct·__LOCK_CFG__·assets/lock.js)·구분값(AAD)만 본다.",
   "note_2026-12-24_faqdata": "2026-12-24 커밋 c15e315 로 질문 246개 데이터가 owner-sample.html 안에서 faq-data.js 1개 공통 파일로 분리됐다. 그래서 owner-sample 항목은 «src=\"faq-data.js\"»(이 화면이 공통 파일을 실제로 부르는가)로 보고, 질문 데이터가 살아 있는지는 새 항목 faq-data 가 faq-data.js 안 «\"id\":\"q2guide\"» 로 본다. 옛 기준(owner-sample.html 안 «\"id\":\"q2guide\"»)은 분리 직후 0곳이 되어 FAIL 로 헛울렸다.",
   "note_2026-12-30_subwayshared": "2026-12-30 노선도 공용 파일 통합으로 노선도 CSS·JS가 owner-sample.html 안에서 assets/subway.css·assets/subway.js 1벌로 옮겨졌다. 그래서 owner-sample 항목은 «assets/subway.css»·«assets/subway.js»를 실제로 부르는지로 보고, 남색(#0F1B2D)과 노선도 역 CSS(.stn{)가 살아 있는지는 새 항목 assets/subway.css·assets/subway.js 가 본다. 옛 기준(owner-sample.html 안 #0F1B2D·.stn{)은 분리 직후 0곳이 되어 FAIL 로 헛울렸다.",
   "note_2026-12-30_memocore": "2026-12-30 메모장·핀·음성·사진 공용 통합으로 index.html·관리자 페이지(adm-9k4m2x-lock.html 원본)·assets/memo-panel.js 에 각각 복사돼 있던 MEMO_URL·시트 통신(post·v29Ready)·사진 압축·음성입력·화면 핀·저장/수정/삭제가 assets/memo-core.js 1벌(PVMemoCore)로 옮겨졌다. 새 항목 memo-core 가 memo-core.js 가 배포되는지와 «PVMemoCore» 노출·«script.google.com/macros/s/» 한 곳을 본다. 잠금 파일(adm-9k4m2x-lock.html) 안 글씨는 암호문이라 검사하지 않는다.",
@@ -130,6 +131,82 @@
         "contains": [
           {"text": "PVMemoCore", "min": 1, "label": "메모장 공용 객체 PVMemoCore 노출"},
           {"text": "script.google.com/macros/s/", "min": 1, "label": "MEMO_URL(구글 메모장 시트 주소) 1곳"}
+        ]
+      }
+    },
+    {
+      "id": "policy-fund-b2b",
+      "name": "정책자금 B2B — 검색 · 마이페이지",
+      "url": "https://suwobin2-sys.github.io/pv-9k4m2x/policy-fund-b2b.html",
+      "file": "policy-fund-b2b.html (정책자금 B2B 검색·마이페이지 화면)",
+      "required": true,
+      "note_2026-12-31_m2": "2026-12-31 M2 — 운영 화면 주소 감시에 새로 넣음. <title>과 화면 머리 이름표, 마이페이지 주요 단추(QR 반송 스캔·내 자료 올리기·봉투·속지)가 글에 살아 있는지 본다. 검색 결과 건수처럼 자료에 따라 바뀌는 숫자는 보지 않는다.",
+      "expect": {
+        "status": 200,
+        "title_contains": ["정책자금 B2B", "검색 · 마이페이지"],
+        "contains": [
+          {"text": "<div class=\"brand\">정책자금 B2B", "min": 1, "label": "화면 머리 이름표(정책자금 B2B)"},
+          {"text": "QR 반송 스캔", "min": 1, "label": "마이페이지 QR 반송 스캔 단추"},
+          {"text": "내 자료 올리기", "min": 1, "label": "마이페이지 내 자료 올리기 단추"},
+          {"text": "봉투·속지", "min": 1, "label": "마이페이지 봉투·속지 단추"}
+        ]
+      }
+    },
+    {
+      "id": "4p-sample",
+      "name": "4페이지 권리분석 리포트 (샘플)",
+      "url": "https://suwobin2-sys.github.io/pv-9k4m2x/4p-sample.html",
+      "file": "4p-sample.html (경매 부동산 권리분석 리포트 샘플)",
+      "required": true,
+      "note_2026-12-31_m2": "2026-12-31 M2 — 운영 화면 주소 감시에 새로 넣음. <title>과 발행 주체(법률사무소 문곡), 리포트의 주요 구역 이름(핵심 결론·입찰 전 꼭 볼 핵심 주의사항·다음 입찰일)이 살아 있는지 본다. 금액·날짜처럼 자료에 따라 바뀌는 값은 보지 않는다.",
+      "expect": {
+        "status": 200,
+        "title_contains": ["경매 부동산 권리분석 리포트", "2025타경22180"],
+        "contains": [
+          {"text": "법률사무소 문곡", "min": 1, "label": "발행 주체(법률사무소 문곡)"},
+          {"text": "핵심 결론", "min": 1, "label": "1 핵심 결론 구역"},
+          {"text": "입찰 전 꼭 볼 핵심 주의사항", "min": 1, "label": "2 입찰 전 꼭 볼 핵심 주의사항 구역"},
+          {"text": "다음 입찰일", "min": 1, "label": "물건 기본 정보의 다음 입찰일"}
+        ]
+      }
+    },
+    {
+      "id": "dm-bid",
+      "name": "우편물 고정 화면 — 낙찰용 (암호 잠금)",
+      "url": "https://suwobin2-sys.github.io/pv-9k4m2x/dm-bid.html",
+      "file": "dm-bid.html (낙찰용 우편물 고정 화면 · 암호 잠금)",
+      "required": true,
+      "note_2026-12-31_m2": "2026-12-31 M2 — 암호화 HTML이라 내용(이름·주소)은 암호문이라 풀지 않고 검사하지 않는다. 잠금 화면에서 글자 그대로 읽히는 <title>·잠금 안내·잠금 장치 표시(id=lockCard·id=ct·__LOCK_CFG__·assets/lock.js)·낙찰용 구분값(AAD pv-dm-bid|v1)만 본다. 자료 갱신 시각처럼 자주 바뀌는 글은 보지 않는다.",
+      "expect": {
+        "status": 200,
+        "title_contains": ["🔒 우편물 고정 화면", "낙찰용"],
+        "contains": [
+          {"text": "id=\"lockCard\"", "min": 1, "label": "비밀번호 잠금 화면"},
+          {"text": "id=\"ct\"", "min": 1, "label": "암호문 저장 칸(암호문 본문)"},
+          {"text": "window.__LOCK_CFG__", "min": 1, "label": "잠금 해제 설정"},
+          {"text": "AAD: \"pv-dm-bid|v1\"", "min": 1, "label": "낙찰용 잠금 구분값"},
+          {"text": "assets/lock.js", "min": 1, "label": "잠금 해제 스크립트 연결"},
+          {"text": "이름·주소는 암호로 잠겨 있습니다", "min": 1, "label": "암호 잠금 안내 문구"}
+        ]
+      }
+    },
+    {
+      "id": "dm-pre",
+      "name": "우편물 고정 화면 — 경매개시일용 (암호 잠금)",
+      "url": "https://suwobin2-sys.github.io/pv-9k4m2x/dm-pre.html",
+      "file": "dm-pre.html (경매개시일용 우편물 고정 화면 · 암호 잠금)",
+      "required": true,
+      "note_2026-12-31_m2": "2026-12-31 M2 — dm-bid 와 같은 암호화 HTML 기준. 내용은 풀지 않고 <title>·잠금 안내·잠금 장치 표시(id=lockCard·id=ct·__LOCK_CFG__·assets/lock.js)·경매개시일용 구분값(AAD pv-dm-pre|v1)만 본다.",
+      "expect": {
+        "status": 200,
+        "title_contains": ["🔒 우편물 고정 화면", "경매개시일용"],
+        "contains": [
+          {"text": "id=\"lockCard\"", "min": 1, "label": "비밀번호 잠금 화면"},
+          {"text": "id=\"ct\"", "min": 1, "label": "암호문 저장 칸(암호문 본문)"},
+          {"text": "window.__LOCK_CFG__", "min": 1, "label": "잠금 해제 설정"},
+          {"text": "AAD: \"pv-dm-pre|v1\"", "min": 1, "label": "경매개시일용 잠금 구분값"},
+          {"text": "assets/lock.js", "min": 1, "label": "잠금 해제 스크립트 연결"},
+          {"text": "이름·주소는 암호로 잠겨 있습니다", "min": 1, "label": "암호 잠금 안내 문구"}
         ]
       }
     }
