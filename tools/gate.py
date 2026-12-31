@@ -18896,21 +18896,26 @@ def search_tenFormLock_261229(ctx):
 
 # ══ 2026-12-30 공용 부품 복사 금지 — no_dup_shared (사장님 지시 #123161·#123173 · 시트1 397행 «고정») ══
 #   «두 곳 이상에서 쓰는 화면·계산식·공휴일표는 복사해 붙여 넣지 않고 공용 파일 1개만 불러 쓴다.»
-#   · 대상: 운영 폴더의 *.html 중 «현재 운영» 파일 — 옛 보관본(-vNN.html · _vNN.html · -before-)은 뺀다.
-#   · ① 공휴일표 중복      — 하드코딩 공휴일 날짜표(연도별 날짜 키 대량)가 현재 HTML 2개 이상에 박혀 있으면 차단
-#   · ② 핵심 화면 블록 중복 — 노선도 표식(지금 내리실 역·경매 사건 진행 과정·map-badge)이 2개 이상 HTML에 인라인으로 있으면 차단
-#   · ③ 30줄 이상 동일 코드 — 서로 다른 HTML 2개 이상에서 공백 정리 뒤 30줄 이상 «완전히 같은» <script>/<style> 줄 덩어리 → 차단
+#   · 대상: 운영 폴더의 *.html 중 «현재 운영» 파일 + 공용 부품 파일(assets/*.js · assets/*.css · assets/home/*.js).
+#     옛 보관본(-vNN.html · _vNN.html · -before-)은 뺀다.
+#     2026-12-31 M3 보강 — 공용 부품 파일은 «자기 자신»과는 견주지 않고, 다른 파일(HTML 인라인 <script>/<style> 또는
+#     다른 부품 파일)이 그 내용을 복사해 붙인 경우에만 잡힌다.
+#   · ① 공휴일표 중복      — 하드코딩 공휴일 날짜표(연도별 날짜 키)가 2개 이상 파일에 박혀 있으면 차단
+#     (2026-12-31 M3 보강 — 한 해 치 24일짜리 날짜표까지 잡도록 «날짜 10개↑ · 연도 1개↑ · 고정 공휴일 4종↑»)
+#   · ② 핵심 화면 블록 중복 — 노선도 표식(지금 내리실 역·경매 사건 진행 과정·map-badge)이 2개 이상 «HTML»에 인라인으로 있으면 차단
+#   · ③ 15줄 이상 동일 코드 — 서로 다른 파일 2개 이상에서 공백 정리 뒤 15줄 이상 «완전히 같은» <script>/<style> 줄 덩어리 → 차단
+#     (2026-12-31 M3 보강 — 30줄 → 15줄, 비교 대상에 공용 부품 파일 assets/*.js · assets/*.css · assets/home/*.js 포함)
 #   · 설치 시점(2026-12-30)에 이미 있던 중복은 «기존 부채» 대장에 줄 해시로 고정한다 — 그 줄이면 안내(_note)만,
 #     새 덩어리·새 쌍·새 파일이면 즉시 차단(exit 1).  --strict-dup 이면 기존 부채도 차단으로 센다.
 #   · «--auto» 로 HTML 을 잴 때는 표 검사 뒤에 이 검사를 이어서 하고, 단독으로는 «--dup-check [폴더] [--strict-dup]».
-_DUP_LINE_MIN = 30                     # ③ «30줄 이상»
+_DUP_LINE_MIN = 15                     # ③ «15줄 이상»
 _DUP_OLD_RE = re.compile(r"(?:-v\d+|_v\d+)\.html$", re.I)   # 옛 보관본 이름
 _DUP_CORE_MARKERS = ("지금 내리실 역", "경매 사건 진행 과정", "map-badge")
 _DUP_HOL_FIXED = frozenset(("01-01", "03-01", "05-05", "06-06", "08-15", "10-03", "10-09", "12-25"))
 #  기존 부채 — 설치 시점(2026-12-30) 실측. 공용 파일로 통합하기 전까지 «안내만» 한다.
 _DUP_CORE_DEBT = set()   # ② 노선도 — 2026-12-30 공용 파일(assets/subway.css·subway.js) 통합으로 해소(0쌍)
-_DUP_HOLIDAY_DEBT = set()                                # ① 공휴일표 — 현재 없음(index.html 한 곳에만 날짜표)
-#  ③ 30줄 이상 동일 코드 복붙 — 설치 시점(2026-12-30)에 이미 있던 «기존 부채» 줄 해시(12자).
+_DUP_HOLIDAY_DEBT = set()                                # ① 공휴일표 — 2026-12-31 실측: 운영 HTML·부품 파일 어디에도 날짜표 없음(0건)
+#  ③ 15줄 이상 동일 코드 복붙 — 설치 시점(2026-12-30)에 이미 있던 «기존 부채» 줄 해시(12자).
 #    (파일쌍) → (이름, «줄해시 줄해시 …»). 같은 쌍이라도 이 목록에 없는 새 줄이 섞이면 차단한다.
 #    2026-12-30 메모장 패널 공용 파일 통합(assets/memo-panel.css·memo-panel.js)으로 메모장 패널 6건과
 #      메모장 시트 연결 3건(4p·registry·owner ↔ index)이 해소됐다 → 남은 부채는 잠금 화면 4건(3쌍)뿐이었다.
@@ -18955,14 +18960,57 @@ def _dup_blocks(text):
     return out
 
 
+def _dup_asset_targets(folder):
+    """③ 비교에 함께 넣는 공용 부품 파일 — [(이름, 경로, kind)].
+
+    assets/*.js(script) · assets/*.css(style) · assets/home/*.js(script) 중 «있는 파일»만.
+    이름은 HTML 이름과 겹치지 않게 «assets/…» 상대 이름을 쓴다.
+    """
+    out = []
+    adir = os.path.join(folder, "assets")
+    if not os.path.isdir(adir):
+        return out
+    for n in sorted(os.listdir(adir)):
+        p = os.path.join(adir, n)
+        if not os.path.isfile(p):
+            continue
+        low = n.lower()
+        if low.endswith(".js"):
+            out.append(("assets/" + n, p, "script"))
+        elif low.endswith(".css"):
+            out.append(("assets/" + n, p, "style"))
+    hdir = os.path.join(adir, "home")
+    if os.path.isdir(hdir):
+        for n in sorted(os.listdir(hdir)):
+            p = os.path.join(hdir, n)
+            if os.path.isfile(p) and n.lower().endswith(".js"):
+                out.append(("assets/home/" + n, p, "script"))
+    return out
+
+
+def _dup_asset_blocks(text, kind):
+    """부품 파일(.js·.css) 전체를 <script>/<style> 블록 하나로 본다 — _dup_blocks 와 같은 «공백 정리» 줄."""
+    lines = []
+    for ln in text.splitlines():
+        s = re.sub(r"\s+", " ", ln).strip()
+        if s:
+            lines.append(s)
+    if not lines:
+        return []
+    return [(kind, lines, [hashlib.md5(x.encode("utf-8")).hexdigest()[:12] for x in lines])]
+
+
 def _dup_holiday_cluster(dates):
-    """날짜 덩어리 하나가 «공휴일 날짜표»인지 — (날짜 수, 첫해, 끝해) 또는 None."""
-    if len(dates) < 25:
+    """날짜 덩어리 하나가 «공휴일 날짜표»인지 — (날짜 수, 첫해, 끝해) 또는 None.
+
+    2026-12-31 M3 보강 — 날짜 10개↑(한 해 치 24일짜리 날짜표) · 연도 1개↑ · 고정 공휴일 4종↑.
+    """
+    if len(dates) < 10:
         return None
     years = {d[:4] for d in dates}
-    if len(years) < 3:
+    if len(years) < 1:
         return None
-    if len({d[5:] for d in dates} & _DUP_HOL_FIXED) < 5:
+    if len({d[5:] for d in dates} & _DUP_HOL_FIXED) < 4:
         return None
     return (len(dates), min(years), max(years))
 
@@ -18970,8 +19018,8 @@ def _dup_holiday_cluster(dates):
 def _dup_holiday_table(text):
     """① 하드코딩 «공휴일 날짜표» 인지 — (날짜 수, 첫해, 끝해) 또는 None.
 
-    날짜(YYYY-MM-DD)가 24자 안 간격으로 이어 붙은 덩어리가 25개 이상 · 3개 연도 이상 ·
-    고정 공휴일(1/1·3/1·5/5·6/6·8/15·10/3·10/9·12/25) 5종 이상이면 공휴일 날짜 사전/목록으로 본다.
+    날짜(YYYY-MM-DD)가 24자 안 간격으로 이어 붙은 덩어리가 10개 이상 · 1개 연도 이상 ·
+    고정 공휴일(1/1·3/1·5/5·6/6·8/15·10/3·10/9·12/25) 4종 이상이면 공휴일 날짜 사전/목록으로 본다.
     """
     best, cluster, last_end = None, [], None
     for m in re.finditer(r"20\d{2}-\d{2}-\d{2}", text):
@@ -19047,20 +19095,38 @@ def _dup_long_runs(files_data, k=_DUP_LINE_MIN):
 
 
 def dup_shared_scan(folder):
-    """① 공휴일표 ② 핵심 화면 블록 ③ 30줄 이상 동일 코드 복붙 — 한 폴더를 잰다.
+    """① 공휴일표 ② 핵심 화면 블록 ③ 15줄 이상 동일 코드 복붙 — 한 폴더를 잰다.
 
-    돌려줌: {"folder","files","old","debt":[…기존 부채…],"new":[…새 중복(차단)…]}
+    대상: 현재 운영 HTML + 공용 부품 파일(assets/*.js · assets/*.css · assets/home/*.js).
+    ①은 그 대상 전체, ②는 HTML만, ③은 HTML의 <script>/<style> + 부품 파일 전체를 견준다.
+    부품 파일은 자기 자신과는 견주지 않고(다른 파일끼리만), 다른 파일이 그 내용을 복사해 붙인 경우에만 잡힌다.
+
+    돌려줌: {"folder","files","assets","old","debt":[…기존 부채…],"new":[…새 중복(차단)…]}
     """
     cur, old = _dup_current_html(folder)
-    texts = {}
+    texts = {}          # HTML + 공용 부품 파일 — ① 공휴일표는 이 전체를 잰다
+    html_texts = {}     # 현재 운영 HTML — ② 핵심 화면 블록은 HTML만 잰다(공용 subway.css·subway.js 자체는 표식 보유가 정상)
+    blocks = {}         # ③ 동일 코드 — HTML <script>/<style> + 부품 파일 전체
     for n in cur:
         try:
-            texts[n] = open(os.path.join(folder, n), encoding="utf-8", errors="ignore").read()
+            t = open(os.path.join(folder, n), encoding="utf-8", errors="ignore").read()
         except OSError:
-            pass
+            continue
+        texts[n] = t
+        html_texts[n] = t
+        blocks[n] = _dup_blocks(t)
+    asset_names = []
+    for name, p, kind in _dup_asset_targets(folder):
+        try:
+            t = open(p, encoding="utf-8", errors="ignore").read()
+        except OSError:
+            continue
+        texts[name] = t
+        asset_names.append(name)
+        blocks[name] = _dup_asset_blocks(t, kind)
     debt, new = [], []
 
-    # ① 공휴일표 중복 — 날짜표가 박힌 현재 HTML 이 2개 이상
+    # ① 공휴일표 중복 — 날짜표가 박힌 파일(HTML + 공용 부품 파일)이 2개 이상
     hol = {}
     for n, t in texts.items():
         h = _dup_holiday_table(t)
@@ -19075,7 +19141,7 @@ def dup_shared_scan(folder):
 
     # ② 핵심 화면 블록(노선도) 중복 — 표식이 인라인으로 박힌 현재 HTML 이 2개 이상
     core = {}
-    for n, t in texts.items():
+    for n, t in html_texts.items():
         mk = _dup_core_markers(t)
         if mk:
             core[n] = mk
@@ -19086,11 +19152,10 @@ def dup_shared_scan(folder):
         item = {"kind": "②", "title": "② 핵심 화면 블록 중복", "detail": detail, "files": fs}
         (debt if tuple(fs) in _DUP_CORE_DEBT else new).append(item)
 
-    # ③ 30줄 이상 동일 코드 복붙
-    blocks = {n: _dup_blocks(t) for n, t in texts.items()}
+    # ③ 15줄 이상 동일 코드 복붙 — 다른 파일끼리(HTML ↔ HTML · HTML ↔ 부품 파일 · 부품 파일 ↔ 부품 파일)
     for r in _dup_long_runs(blocks):
         pair = tuple(sorted((r["a"], r["b"])))
-        item = {"kind": "③", "title": "③ 30줄 이상 동일 코드 복붙", "files": list(pair), "pair": pair,
+        item = {"kind": "③", "title": "③ 15줄 이상 동일 코드 복붙", "files": list(pair), "pair": pair,
                 "detail": "%s ↔ %s · <%s> %d줄 완전히 같음 · 첫 줄 «%s»"
                           % (pair[0], pair[1], r["kind"], r["n"], r["first"][:60])}
         base = _DUP_LONG_DEBT.get(pair)
@@ -19100,7 +19165,8 @@ def dup_shared_scan(folder):
         else:
             new.append(item)
 
-    return {"folder": os.path.abspath(folder), "files": cur, "old": old, "debt": debt, "new": new}
+    return {"folder": os.path.abspath(folder), "files": cur, "assets": asset_names, "old": old,
+            "debt": debt, "new": new}
 
 
 def _dup_scan_cached(folder):
@@ -19110,6 +19176,12 @@ def _dup_scan_cached(folder):
         try:
             st = os.stat(os.path.join(folder, n))
             sig.append((n, st.st_size, int(st.st_mtime)))
+        except OSError:
+            pass
+    for name, p, _kind in _dup_asset_targets(folder):
+        try:
+            st = os.stat(p)
+            sig.append((name, st.st_size, int(st.st_mtime)))
         except OSError:
             pass
     sig = tuple(sig)
@@ -19155,8 +19227,8 @@ def _dup_shared_auto(path):
     if d is None:
         return 0
     res = _dup_scan_cached(d)
-    print("  · 공용 부품 복사 금지(no_dup_shared): 현재 운영 HTML %d개(옛 보관본 %d개 제외) · 기존 부채 안내 %d건 · 새 중복 %d건"
-          % (len(res["files"]), len(res["old"]), len(res["debt"]), len(res["new"])))
+    print("  · 공용 부품 복사 금지(no_dup_shared): 현재 운영 HTML %d개 · 공용 부품 파일 %d개(옛 보관본 %d개 제외) · 기존 부채 안내 %d건 · 새 중복 %d건"
+          % (len(res["files"]), len(res.get("assets", [])), len(res["old"]), len(res["debt"]), len(res["new"])))
     for it in res["debt"]:
         print("      기존 부채(통합 전 안내만) [%s] %s%s"
               % (it["title"], it["detail"], (" — " + it["debt_name"]) if it.get("debt_name") else ""))
@@ -19172,8 +19244,8 @@ def _dup_shared_auto(path):
 def no_dup_shared(ctx):
     """검사표에서 부르는 «공용 부품 복사 금지» 검사(no_dup_shared).
 
-    화면 한 개(자리표시 파일)만 재는 다른 검사와 달리 운영 폴더의 현재 HTML 전체를 견주어
-    ① 공휴일표 ② 핵심 화면 블록 ③ 30줄 이상 동일 코드 복붙 을 잡는다.
+    화면 한 개(자리표시 파일)만 재는 다른 검사와 달리 운영 폴더의 현재 HTML + 공용 부품 파일(assets/*.js·*.css·home/*.js)을 견주어
+    ① 공휴일표 ② 핵심 화면 블록 ③ 15줄 이상 동일 코드 복붙 을 잡는다.
     기존 부채는 _note 로 안내만 하고, 새 중복만 차단으로 돌려준다.
     """
     path = ctx.get("path", "")
@@ -19189,7 +19261,8 @@ def dup_shared_report(res, strict=False):
     """«--dup-check» 사람이 읽는 출력 — 기존 부채는 안내, 새 중복은 차단. 종료 코드 0 통과 / 1 차단."""
     print("=" * 70)
     print("공용 부품 복사 금지 검사 (no_dup_shared) — %s" % res["folder"])
-    print("  현재 운영 HTML %d개 · 옛 보관본 %d개 제외" % (len(res["files"]), len(res["old"])))
+    print("  현재 운영 HTML %d개 · 공용 부품 파일 %d개 · 옛 보관본 %d개 제외"
+          % (len(res["files"]), len(res.get("assets", [])), len(res["old"])))
     print("=" * 70)
     for it in res["debt"]:
         print("  · 기존 부채(통합 전 안내만) [%s] %s%s"
