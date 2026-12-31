@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 
 index-before-qa-hide.html
+
+# gate.py 가 읽고 쓰는 작업 파일 (2027-01-01) — git 에 올리지 않는다
+work_gate/
+items/preview_o56.json

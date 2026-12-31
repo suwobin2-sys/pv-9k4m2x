@@ -40,7 +40,7 @@
   },
   {
    "번호": 7,
-   "이름": "2026-12-23 낙찰 86건(#bid= 해시 86건) + 2026-12-25 낙찰 전 5건(#pre= 해시 5건) = PKH_CASES 91건 · 낙찰 전 5건은 window.PKH_PRE(key→case·site·basic)에 원자료 자동 변환 (assets/home/data.js · 실제 자리)",
+   "이름": "2027-01-01 기준 PKH_CASES 180건(#bid= 해시 165건) + 낙찰 전 15건(#pre= 해시 15건) · 낙찰 전 15건은 window.PKH_PRE(key→case·site·basic)에 원자료 자동 변환 (assets/home/data.js · 실제 자리)",
    "검사": "home_data86",
    "차단": true
   },
@@ -52,7 +52,7 @@
   },
   {
    "번호": 9,
-   "이름": "검색 결과(search-result.html) — 2026-12-25 샘플 8건(낙찰 후 3 + 낙찰 전 5) · 샘플 결제 시드 제거: 로그인 직후 «샘플 보기» 8건 모두 결제 전(«장바구니»·«결제하기» 8/8 · «분석 보기» 0건 · pkh_paid·pkh_saved 빈 목록) → «결제하기»→32번 분기 팝업→«닫기»→다시 열고 «입찰자·낙찰자»→checkout.html?k=…→테스트 결제→checkout-complete.html→3페이지 보기→index.html#bid=… 도착 → 돌아오면 결제한 1건만 «분석 보기» (실제 자리)",
+   "이름": "검색 결과(search-result.html) — 2027-01-01 샘플 18건(낙찰 후 3 + 낙찰 전 15) · 샘플 결제 시드 제거: 로그인 직후 «샘플 보기» 18건 모두 결제 전(«장바구니»·«결제하기» 18/18 · «분석 보기» 0건 · pkh_paid·pkh_saved 빈 목록) → «결제하기»→32번 분기 팝업→«닫기»→다시 열고 «입찰자·낙찰자»→checkout.html?k=…→테스트 결제→checkout-complete.html→3페이지 보기→index.html#bid=… 도착 → 돌아오면 결제한 1건만 «분석 보기» (실제 자리)",
    "검사": "home_result3p",
    "차단": true
   },
