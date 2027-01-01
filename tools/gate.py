@@ -4229,36 +4229,128 @@ _KF_MEASURE_JS = r"""async (sel) => {
 }"""
 
 
+# ── 2027-01-01 카카오톡 떠 있는 버튼 공용 파일 통합(#130402) ──────────────────────
+#   index.html(#v16-kfloat «AI · 카톡 상담»)과 owner-sample.html(#kakao-float «카카오톡으로 문의하기»)에
+#   따로 2벌로 있던 카카오톡 떠 있는 버튼의 CSS(공용 <style id="kf-shared-style"> 1회 주입) · 카카오 SVG · 접기 · 드래그 ·
+#   스크롤 따라오기 코드를 assets/kakao-float.js 한 파일로 합쳤다. 화면별 차이는 HTML 안 KakaoFloat.mount({...}) 옵션.
+#   소스 글씨를 보는 검사는 노선도(_subway_shared_txt)처럼 HTML + assets/kakao-float.js 를 합쳐서 본다.
+KF_SHARED_FILE = "assets/kakao-float.js"
+KF_CSS_BEGIN = "/* kf-shared-css-begin */"
+KF_CSS_END = "/* kf-shared-css-end */"
+
+
+def _kf_shared_txt(ctx):
+    """HTML 과 공용 파일 assets/kakao-float.js 를 합쳐서 읽는다(_subway_shared_txt 와 같은 방식)."""
+    txt = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    if KF_SHARED_FILE in txt:
+        base = os.path.dirname(os.path.abspath(ctx["path"]))
+        try:
+            with open(os.path.join(base, KF_SHARED_FILE), encoding="utf-8", errors="ignore") as f:
+                txt += "\n" + f.read()
+        except OSError:
+            pass
+    return txt
+
+
+def _kf_shared_probs(ctx):
+    """공용 파일 assets/kakao-float.js 를 불러 쓰는지 · 파일이 있는지 · 화면이 KakaoFloat.mount 로 연결되는지."""
+    out = []
+    html = open(ctx["path"], encoding="utf-8", errors="ignore").read()
+    if KF_SHARED_FILE not in html:
+        out.append(("전체", "카카오톡 버튼 공용 스크립트(%s)를 불러오지 않습니다" % KF_SHARED_FILE))
+    elif not os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(ctx["path"])), KF_SHARED_FILE)):
+        out.append(("전체", "카카오톡 버튼 공용 스크립트 파일이 없습니다: %s" % KF_SHARED_FILE))
+    if "KakaoFloat.mount(" not in html:
+        out.append(("전체", "카카오톡 버튼을 공용 KakaoFloat.mount(...)로 연결하지 않았습니다"))
+    return out
+
+
+def _kf_css_text(txt):
+    """공용 스타일 글씨 — «kf-shared-css-begin» 과 «kf-shared-css-end» 표시 사이만 꺼낸다.
+    (따로 CSS 파일 없이 assets/kakao-float.js 안 KF_CSS 가 <style id="kf-shared-style"> 로 주입된다.)"""
+    if KF_CSS_BEGIN not in txt or KF_CSS_END not in txt:
+        return ""
+    return txt.split(KF_CSS_BEGIN, 1)[1].split(KF_CSS_END, 1)[0]
+
+
+def _kf_css_rules(css):
+    """CSS 글씨 → [(미디어, [선택자…], 선언 글씨)…]. @media 는 안쪽 규칙을 (미디어 머리말, …)으로 펼친다."""
+    out = []
+    i, n = 0, len(css)
+    while i < n:
+        j = css.find("{", i)
+        if j < 0:
+            break
+        head = css[i:j].strip()
+        depth, k = 1, j + 1
+        while k < n and depth:
+            c = css[k]
+            if c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+            k += 1
+        body = css[j + 1:k - 1]
+        if head.startswith("@media"):
+            for (m2, sels, decls) in _kf_css_rules(body):
+                out.append((head if m2 is None else m2, sels, decls))
+        elif head.startswith("@"):
+            pass
+        elif head:
+            out.append((None, [x.strip() for x in head.split(",") if x.strip()], body))
+        i = k
+    return out
+
+
+def _kf_css_decls(rules, sel, media=None):
+    """규칙 목록에서 선택자 목록에 sel 이 든 규칙들의 선언 글씨를 합친다.
+    media=None 이면 @media 밖 규칙만, media='1099' 면 max-width:1099px 블록 안 규칙만."""
+    buf = []
+    for (m, sels, decls) in rules:
+        if sel not in sels:
+            continue
+        if media is None:
+            if m is not None:
+                continue
+        else:
+            flat = (m or "").replace(" ", "")
+            if m is None or "max-width" not in flat or media not in flat:
+                continue
+        buf.append(decls)
+    return " ".join(buf)
+
+
 def _kf_static_probs(txt, kind):
     out = []
+    css = re.sub(r"/\*.*?\*/", "", _kf_css_text(txt), flags=re.S)
+    rules = _kf_css_rules(css)
     if kind == "owner":
-        m = re.search(r'(?:^|\n)\.kakao-float\s*\{([^}]*)\}', txt)
-        mm = re.search(r'@media\s*\(max-width:\s*1099px\)\s*\{\s*\.kakao-float\s*\{([^}]*)\}', txt)
+        sel = ".kakao-float"
         nm = "카카오톡 버튼(.kakao-float)"
-        jsok = ("kb.style.top =" in txt) and ("qa-search-wrap" in txt) and ("classList.toggle('kf-hide'" in txt)
-        jsmsg = "스크롤 때 카카오톡 버튼 top 을 바꾸는 코드·검색창 겹침 숨김(kf-hide) 연결이 없습니다"
+        jsok = (("KakaoFloat.mount(" in txt) and ("el.style.top =" in txt) and ("qa-search-wrap" in txt)
+                and ("classList.toggle('kf-hide'" in txt))
+        jsmsg = "스크롤 때 카카오톡 버튼 top 을 바꾸는 공용 코드(KakaoFloat.mount)·검색창 겹침 숨김(kf-hide) 연결이 없습니다"
     else:
-        m = re.search(r'#v16-root\s+\.v16-kfloat\s*\{([^}]*)\}', txt)
-        mm = re.search(r'@media\s*\(max-width:\s*1099px\)\s*\{[^{}]*?#v16-root\s+\.v16-kfloat\s*\{([^}]*)\}', txt)
+        sel = "#v16-root .v16-kfloat"
         nm = "카카오톡 버튼(#v16-kfloat)"
-        jsok = ("function placeKfloat16()" in txt) and ("el.style.top =" in txt) and (txt.count("placeKfloat16") >= 3)
-        jsmsg = "스크롤 때 카카오톡 버튼 top 을 바꾸는 코드(placeKfloat16)가 없습니다"
-    if not m:
+        jsok = (("KakaoFloat.mount(" in txt) and ("el.style.top =" in txt) and ("acOpen16" in txt))
+        jsmsg = "스크롤 때 카카오톡 버튼 top 을 바꾸는 공용 코드(KakaoFloat.mount) 연결이 없습니다"
+    base = _kf_css_decls(rules, sel)
+    mob = _kf_css_decls(rules, sel, media="1099")
+    if not base:
         return [("전체", "%s 기본 규칙을 찾을 수 없음" % nm)]
-    base = m.group(1)
-    if "position:fixed" not in base.replace(" ", "") and "position: fixed" not in base:
+    if "position:fixed" not in base.replace(" ", ""):
         out.append(("전체", "%s 기본 규칙이 position:fixed 가 아닙니다" % nm))
     if "bottom" in base:
         out.append(("전체", "%s 에 바닥 고정(bottom)이 다시 들어갔습니다" % nm))
     if not re.search(r'transition\s*:[^;]*\btop\b', base):
         out.append(("전체", "%s 이동이 부드럽지 않습니다(top transition 없음)" % nm))
-    if not mm:
+    if not mob:
         out.append(("전체", "%s 휴대폰·태블릿@media (max-width:1099px) 규칙이 없습니다" % nm))
     else:
-        mob = mm.group(1)
         if "bottom" in mob:
             out.append(("전체", "%s 휴대폰·태블릿 규칙에 바닥 고정(bottom:14px)이 다시 들어갔습니다" % nm))
-        if "top:auto" in mob.replace(" ", "") or "top: auto" in mob:
+        if "top:auto" in mob.replace(" ", ""):
             out.append(("전체", "%s 휴대폰·태블릿 규칙에 top:auto 고정이 다시 들어갔습니다" % nm))
     if not jsok:
         out.append(("전체", jsmsg))
@@ -4321,8 +4413,8 @@ def _kf_note(ctx, label, tag, m):
 
 def owner_kakaoScroll(ctx):
     """소유자 화면 카카오톡 버튼이 PC·태블릿·휴대폰에서 스크롤 진행률에 따라 위→아래로 부드럽게 이동하는지 검사"""
-    txt = open(ctx["path"], encoding="utf-8").read()
-    out = _kf_static_probs(txt, "owner")
+    txt = _kf_shared_txt(ctx)
+    out = _kf_static_probs(txt, "owner") + _kf_shared_probs(ctx)
     path = ctx["path"]
     url = "file://" + os.path.abspath(path)
     try:
@@ -4366,8 +4458,8 @@ def owner_kakaoScroll(ctx):
 
 def search_kakaoScroll(ctx):
     """권리분석 3페이지 카카오톡 버튼이 PC·태블릿·휴대폰에서 스크롤 진행률에 따라 위→아래로 부드럽게 이동하는지 검사"""
-    txt = open(ctx["path"], encoding="utf-8").read()
-    out = _kf_static_probs(txt, "search")
+    txt = _kf_shared_txt(ctx)
+    out = _kf_static_probs(txt, "search") + _kf_shared_probs(ctx)
     path = ctx["path"]
     url = "file://" + os.path.abspath(path)
     try:
@@ -4488,8 +4580,8 @@ def _kf_df_static_probs(txt, kind):
 
 def _kf_df_check(ctx, kind):
     """카카오톡 버튼 — 드래그 이동·접기(펼치기)·상태 유지·클릭(권리분석 3페이지는 1차 AI 상담창, 소유자 화면은 카카오 상담 창)을 PC·모바일에서 실측."""
-    txt = open(ctx["path"], encoding="utf-8", errors="ignore").read()
-    out = _kf_df_static_probs(txt, kind)
+    txt = _kf_shared_txt(ctx)
+    out = _kf_df_static_probs(txt, kind) + _kf_shared_probs(ctx)
     label = "권리분석 화면" if kind == "search" else "소유자 화면"
     path = ctx["path"]
     url = "file://" + os.path.abspath(path)

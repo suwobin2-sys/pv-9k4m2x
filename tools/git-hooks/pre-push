@@ -179,7 +179,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     #   이 파일이 없으면 사본 폴더에서 43번이 «case-basic.js 가 없습니다» 로 거짓 차단하므로 함께 꺼낸다.
     # 소유자 화면 데이터 원본 — assets/owner-data.js (2027-01-01 5b · owner-sample.html 이 불러 쓰고 gate.py 소유자 검사 36개가 읽는다).
     #   이 파일이 없으면 사본 폴더에서 owner-sample.html 검사가 «owner-data.js 를 읽지 못함» 으로 거짓 차단하므로 함께 꺼낸다.
-    for sf in assets/subway.css assets/subway.js assets/memo-panel.css assets/memo-panel.js assets/memo-core.js assets/lock.css assets/lock.js assets/case-basic.js assets/owner-data.js; do
+    # 카카오톡 떠 있는 버튼 공용 파일 — assets/kakao-float.js (2027-01-01 · #130402 · index.html · owner-sample.html 이 함께 부른다).
+    #   이 파일이 없으면 사본 폴더에서 카카오톡 버튼 검사가 «공용 스타일 표시 없음» 으로 거짓 차단하므로 함께 꺼낸다.
+    for sf in assets/subway.css assets/subway.js assets/memo-panel.css assets/memo-panel.js assets/memo-core.js assets/lock.css assets/lock.js assets/case-basic.js assets/owner-data.js assets/kakao-float.js; do
         if git cat-file -e "$local_sha:$sf" 2>/dev/null; then
             mkdir -p "$work/assets" 2>/dev/null || true
             git show "$local_sha:$sf" > "$work/$sf" || {
@@ -282,6 +284,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
             #     gate.py 소유자 검사 36개가 owner-sample.html 옆의 이 파일을 읽는다 — 데이터만 바뀌어도 화면을 다시 잰다.
             if printf '%s\n' "$CHANGED" | grep -qE '^assets/owner-data\.js$'; then
                 TARGET=$(printf '%s\n%s\n' "$TARGET" "owner-sample.html")
+            fi
+            #   assets/kakao-float.js → 카카오톡 떠 있는 버튼 공용 파일을 불러 쓰는 index.html · owner-sample.html (2027-01-01 · #130402)
+            if printf '%s\n' "$CHANGED" | grep -qE '^assets/kakao-float\.js$'; then
+                TARGET=$(printf '%s\n%s\n' "$TARGET" "index.html" "owner-sample.html")
             fi
             #   items/* · tools/build_3p_rules.py · tools/gate.py → index.html + adm-9k4m2x-lock.html
             #   (index.html ③ 조견표 주입 · 관리자 페이지 ② 신호등 설정표 — 7번 검사가 관리자 원본과 조견표 JSON 을 대조, 2026-12-30)
