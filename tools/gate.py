@@ -19910,6 +19910,262 @@ def search_sampleKeys_270101(ctx):
     return out
 
 
+# ══ 2027-01-01 물건기본 정보 원본(case-basic.js) · 13역 날짜 — search_caseBasic_270101 (검사 43번) ══
+#   사장님 01-01 지시: Ⅰ. 물건기본 정보 값을 원본 파일 하나(assets/case-basic.js)로 모으고 13역 날짜(d13)를
+#   자동 계산해 넣는다(2단계에서 4화면·노선도가 이 파일을 읽는다). 이 검사가 모는 것:
+#     ⓐ assets/case-basic.js 가 있고 window.CASE_BASIC 이 JSON 꼴이며 키가 5,219건인가
+#        (원본 owner-sample.html #case-db 5,206행 + data.js PKH_CASES 중 case-db에 없는 13건 = 기대 키 집합.
+#         소스가 함께 있으면 기대 집합을 직접 만들어 «빠짐·더함 0» 까지 본다 — 없으면 건수만 본다)
+#     ⓑ 레코드 38개 항목이 빠짐 없이 있고 칸 종류가 맞는가 (문자열/숫자·null/날짜)
+#     ⓒ d13 1~11 은 유효 날짜 또는 null · 12·13 은 {from,to} 유효 날짜(from ≤ to)
+#     ⓓ d13 이 규칙 재계산과 전건 같은가 (subway.js buildState 계산식 그대로 — 공휴일 dm_holidays/KR_HOLIDAYS 표)
+#   변이 3종(d13 날짜 1일 바꿈 · 항목 1개 삭제 · 파일 삭제)은 모두 이 검사가 차단(exit 1)한다.
+
+_CB_FIELDS = ("court", "bub", "gye", "caseNo", "item", "kind", "owner", "debtor",
+              "addr", "jibun", "road", "zip",
+              "areaB", "areaL", "jimok",
+              "first", "lowest", "bid", "fail", "saleDate", "decision", "code", "br",
+              "startDate", "claimDue", "preType", "preShare", "preCred", "claimAmt",
+              "zone", "bcr", "far", "shop", "loan", "buildable",
+              "nextBid", "nextMin", "d13")
+_CB_STR = ("court", "bub", "gye", "caseNo", "kind", "owner", "debtor", "addr", "jibun", "road", "zip",
+           "areaB", "areaL", "jimok", "decision", "code", "preType", "preShare", "preCred",
+           "zone", "bcr", "far", "shop", "buildable")
+_CB_NUM = ("first", "lowest", "bid", "fail", "claimAmt", "nextMin", "br")
+_CB_DATE = ("saleDate", "startDate", "claimDue", "nextBid")
+_CB_TOTAL = 5219
+
+
+def _cb_iso(s):
+    """'YYYY-MM-DD' 꼴이면 datetime.date, 아니면 None."""
+    if not isinstance(s, str):
+        return None
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", s)
+    if not m:
+        return None
+    try:
+        return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def _cb_parse_iso(s):
+    """subway.js parseIso 와 같은 식 — 날짜 셋을 품은 문자열이면 읽는다."""
+    m = re.search(r"(\d{4})\D+(\d{1,2})\D+(\d{1,2})", str(s or ""))
+    if not m:
+        return None
+    try:
+        return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def _cb_add_mon(d, n):
+    """subway.js addMon — 1일로 옮겨 달을 더한 뒤 그 달 마지막 날과 원래 일 중 작은 쪽(말일 클램프)."""
+    if d is None:
+        return None
+    y, m = d.year, d.month + n
+    y += (m - 1) // 12
+    m = (m - 1) % 12 + 1
+    ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
+    last = (datetime.date(ny, nm, 1) - datetime.timedelta(days=1)).day
+    return datetime.date(y, m, min(d.day, last))
+
+
+def _cb_calc_d13(start, due, sale, bid):
+    """13역 날짜 — subway.js buildState(D·PER 계산부) 그대로. 반환은 case-basic.js d13 과 같은 꼴."""
+    d1 = _cb_parse_iso(start)
+    d2 = _cb_parse_iso(due)
+    s = _cb_parse_iso(sale) if str(sale or "").strip() else None
+    base = s if s else (_cb_add_mon(d2, 3) if d2 else None)
+
+    def add(d, n):
+        return None if d is None else d + datetime.timedelta(days=n)
+
+    D = {1: d1, 2: d2, 3: base, 4: add(base, 7), 5: add(base, 14), 6: add(base, 15),
+         7: add(base, 45), 8: add(base, 52), 9: add(base, 72), 10: add(base, 75), 11: add(base, 82)}
+
+    def back(x):
+        n = 0
+        while _is_offday(x.isoformat()) and n < 60:
+            x = x - datetime.timedelta(days=1)
+            n += 1
+        return x
+
+    def fwd(x):
+        n = 0
+        while _is_offday(x.isoformat()) and n < 60:
+            x = x + datetime.timedelta(days=1)
+            n += 1
+        return x
+
+    try:
+        bid_n = float(bid or 0)
+    except (TypeError, ValueError):
+        bid_n = 0
+    if bid_n > 0 and base:
+        D[4] = back(add(base, 7))
+        D[5] = fwd(add(D[4], 7))
+        D[6] = fwd(add(D[5], 1))
+    iso = lambda x: x.isoformat() if x else None
+    out = {str(i): iso(D[i]) for i in range(1, 12)}
+    out["12"] = {"from": iso(_cb_add_mon(D[8], 1)), "to": iso(_cb_add_mon(D[8], 2))}
+    out["13"] = {"from": iso(_cb_add_mon(D[8], 2)), "to": iso(_cb_add_mon(D[8], 3))}
+    return out
+
+
+def _cb_expected_keys(d):
+    """owner-sample.html #case-db + assets/home/data.js PKH_CASES(중 case-db 에 없는 것) → 기대 키 집합."""
+    owner = os.path.join(d, "owner-sample.html")
+    data_path = os.path.join(d, "assets", "home", "data.js")
+    if not (os.path.exists(owner) and os.path.exists(data_path)):
+        return None, "원본(owner-sample.html·assets/home/data.js)이 없는 폴더라 기대 키 집합 대조는 건너뜀"
+    try:
+        html = open(owner, encoding="utf-8", errors="ignore").read()
+    except Exception as e:
+        return None, "owner-sample.html 을 읽지 못함: %s" % str(e)[:60]
+    m = re.search(r'<script id="case-db"[^>]*>(.*?)</script>', html, re.S)
+    if not m:
+        return None, "owner-sample.html 에서 #case-db 를 찾지 못함"
+    try:
+        db = json.loads(m.group(1))
+        courts = db.get("courts") or []
+        by_name = {c[1]: c[2] for c in courts}
+        keys = set()
+        for a in db.get("cases") or []:
+            keys.add("%s|%s|%s" % (courts[a[0]][2], a[1], a[2]))
+        n_db = len(keys)
+        cases = _js_literal_value(data_path, "window.PKH_CASES=", "[", "]") or []
+    except Exception as e:
+        return None, "원본을 읽지 못함: %s" % str(e)[:60]
+    n_extra = 0
+    for c in cases:
+        mm = re.match(r"^(\d{4})타경(\d+)$", str((c or {}).get("no") or ""))
+        bub = by_name.get(str((c or {}).get("court") or ""))
+        if not mm or not bub:
+            continue
+        k = "%s|%s-%s|%s" % (bub, mm.group(1), mm.group(2), c.get("item"))
+        if k not in keys:
+            keys.add(k)
+            n_extra += 1
+    return keys, "원본 대조: case-db %d건 + PKH_CASES 중 case-db에 없는 %d건 = %d건" % (n_db, n_extra, len(keys))
+
+
+def search_caseBasic_270101(ctx):
+    """2027-01-01 — 물건기본 정보 원본(assets/case-basic.js) 키 5,219건 · 필수 항목 38칸 빠짐 0 · d13 모양 ·
+    d13 규칙 재계산 일치를 전건 잰다. 어긋나면 차단."""
+    path = ctx["path"]
+    d = os.path.dirname(os.path.abspath(path))
+    cb_path = os.path.join(d, "assets", "case-basic.js")
+    if not os.path.exists(cb_path):
+        return [("파일", "assets/case-basic.js 가 없습니다: %s" % cb_path)]
+    cb = _js_literal_value(cb_path, "window.CASE_BASIC", "{", "}")
+    if not isinstance(cb, dict) or not cb:
+        return [("파일", "assets/case-basic.js 에서 window.CASE_BASIC(JSON)을 읽지 못했습니다")]
+    out = []
+    expected, note = _cb_expected_keys(d)
+    if expected is None:
+        if len(cb) != _CB_TOTAL:
+            out.append(("키", "case-basic.js 키가 %d건입니다 (기대 %d건)" % (len(cb), _CB_TOTAL)))
+        _note(ctx, "물건기본 원본 검사: %s — 키 %d건" % (note, len(cb)))
+    else:
+        miss = sorted(expected - set(cb))
+        extra = sorted(set(cb) - expected)
+        if miss:
+            out.append(("키", "case-basic.js 에 빠진 키 %d건: %s" % (len(miss), ", ".join(miss[:5]))))
+        if extra:
+            out.append(("키", "case-basic.js 에 기대에 없는 키 %d건: %s" % (len(extra), ", ".join(extra[:5]))))
+        if len(cb) != _CB_TOTAL:
+            out.append(("키", "case-basic.js 키가 %d건입니다 (기대 %d건)" % (len(cb), _CB_TOTAL)))
+
+    bad_field, bad_type, bad_d13, bad_rule = [], [], [], []
+    for k, r in cb.items():
+        if not isinstance(r, dict):
+            bad_type.append("%s: 레코드가 객체가 아님" % k)
+            continue
+        miss_f = [f for f in _CB_FIELDS if f not in r]
+        if miss_f:
+            bad_field.append("%s: %s" % (k, ",".join(miss_f)))
+            continue
+        t_bad = ""
+        for f in _CB_STR:
+            if not isinstance(r[f], str):
+                t_bad = "%s(문자 아님)" % f
+                break
+        if not t_bad:
+            for f in _CB_NUM:
+                v = r[f]
+                if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float))):
+                    t_bad = "%s(숫자·null 아님: %r)" % (f, v)
+                    break
+        if not t_bad:
+            for f in _CB_DATE:
+                v = r[f]
+                if v is not None and _cb_iso(v) is None:
+                    t_bad = "%s(날짜 꼴 아님: %r)" % (f, v)
+                    break
+        if not t_bad and not isinstance(r["loan"], list):
+            t_bad = "loan(목록 아님)"
+        if t_bad:
+            bad_type.append("%s: %s" % (k, t_bad))
+            continue
+
+        d13 = r["d13"]
+        ok = isinstance(d13, dict) and all(str(i) in d13 for i in range(1, 14))
+        reason = "" if ok else "d13 칸 빠짐"
+        if ok:
+            for i in range(1, 12):
+                v = d13[str(i)]
+                if v is not None and _cb_iso(v) is None:
+                    ok = False
+                    reason = "d13[%d] 날짜 꼴 아님: %r" % (i, v)
+                    break
+        if ok:
+            for kk in ("12", "13"):
+                v = d13[kk]
+                if not isinstance(v, dict) or "from" not in v or "to" not in v:
+                    ok = False
+                    reason = "d13[%s] from/to 없음" % kk
+                    break
+                a, b = v.get("from"), v.get("to")
+                if a is not None and _cb_iso(a) is None:
+                    ok = False
+                    reason = "d13[%s].from 날짜 꼴 아님: %r" % (kk, a)
+                    break
+                if b is not None and _cb_iso(b) is None:
+                    ok = False
+                    reason = "d13[%s].to 날짜 꼴 아님: %r" % (kk, b)
+                    break
+                if a is not None and b is not None and a > b:
+                    ok = False
+                    reason = "d13[%s] from>to (%s > %s)" % (kk, a, b)
+                    break
+        if not ok:
+            bad_d13.append("%s: %s" % (k, reason))
+            continue
+
+        want = _cb_calc_d13(r["startDate"], r["claimDue"], r["saleDate"], r["bid"])
+        if want != d13:
+            diff = [kk for kk in want if want.get(kk) != d13.get(kk)]
+            bad_rule.append("%s: %s 기대 %s ≠ 파일 %s"
+                            % (k, ",".join(diff),
+                               json.dumps({x: want[x] for x in diff}, ensure_ascii=False)[:110],
+                               json.dumps({x: d13.get(x) for x in diff}, ensure_ascii=False)[:110]))
+
+    if bad_field:
+        out.append(("필수 항목", "빠진 항목 %d건: %s" % (len(bad_field), "; ".join(bad_field[:5]))))
+    if bad_type:
+        out.append(("칸 종류", "잘못된 칸 %d건: %s" % (len(bad_type), "; ".join(bad_type[:5]))))
+    if bad_d13:
+        out.append(("d13 모양", "잘못된 d13 %d건: %s" % (len(bad_d13), "; ".join(bad_d13[:5]))))
+    if bad_rule:
+        out.append(("d13 규칙", "규칙 재계산과 다른 레코드 %d건: %s" % (len(bad_rule), "; ".join(bad_rule[:5]))))
+    if not out:
+        _note(ctx, "물건기본 원본 case-basic.js %d건 — 키·항목 38칸·d13 모양·d13 규칙 재계산 모두 통과%s"
+              % (len(cb), (" (" + note + ")") if expected is not None else ""))
+    return out
+
+
 FUNCS.update({
     "home_doc": (home_doc, True),
     "home_noBadge": (home_noBadge, True),
@@ -19927,6 +20183,7 @@ FUNCS.update({
     "search_tenFormLock_261229": (search_tenFormLock_261229, True),
     "search_pkhCasesRecent_261231": (search_pkhCasesRecent_261231, True),
     "search_sampleKeys_270101": (search_sampleKeys_270101, True),
+    "search_caseBasic_270101": (search_caseBasic_270101, True),
     "no_dup_shared": (no_dup_shared, True),
 })
 

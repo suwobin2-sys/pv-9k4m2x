@@ -526,28 +526,41 @@ function buildState(CASE) {
   var saleDate = CASE.bidDate || CASE.winDate || CASE.saleDate || null;
   var BASE = saleDate ? parseIso(saleDate) : (CASE.claimDate ? addMon(parseIso(CASE.claimDate), 3) : null);
   function addA(n) { return BASE ? DateU.addDays(BASE, n) : null; }
-  var D = {
-    1: parseIso(CASE.startDate),
-    2: parseIso(CASE.claimDate),
-    3: BASE,
-    4: addA(7),
-    5: addA(14),
-    6: addA(15),
-    7: addA(45),
-    8: addA(52),
-    10: addA(75),
-    9: addA(72),
-    11: addA(82)
-  };
-  if (CASE.bidPrice > 0 && BASE) {
-    D[4] = backToWorkday(addA(7));
-    D[5] = forwardToWorkday(DateU.addDays(D[4], 7));
-    D[6] = forwardToWorkday(DateU.addDays(D[5], 1));
+  /* 2027-01-01 2a — 13역 날짜 정본(dates13 = 물건기본 정보 원본 CASE_BASIC.d13)이 넘어오면 D[1..11]·PER[12,13]을 그 값으로 채운다.
+     없으면 종전 계산(owner-sample.html 이 아직 옛 입력을 넘긴다). */
+  var D13 = CASE.dates13 || null;
+  var D = {}, PER;
+  if (D13) {
+    for (var k13 = 1; k13 <= 11; k13++) D[k13] = parseIso(D13[String(k13)]);
+    PER = {
+      12: { from: (D13['12'] && D13['12'].from) ? parseIso(D13['12'].from) : null, to: (D13['12'] && D13['12'].to) ? parseIso(D13['12'].to) : null },
+      13: { from: (D13['13'] && D13['13'].from) ? parseIso(D13['13'].from) : null, to: (D13['13'] && D13['13'].to) ? parseIso(D13['13'].to) : null }
+    };
+    BASE = D[3] || BASE;
+  } else {
+    D = {
+      1: parseIso(CASE.startDate),
+      2: parseIso(CASE.claimDate),
+      3: BASE,
+      4: addA(7),
+      5: addA(14),
+      6: addA(15),
+      7: addA(45),
+      8: addA(52),
+      10: addA(75),
+      9: addA(72),
+      11: addA(82)
+    };
+    if (CASE.bidPrice > 0 && BASE) {
+      D[4] = backToWorkday(addA(7));
+      D[5] = forwardToWorkday(DateU.addDays(D[4], 7));
+      D[6] = forwardToWorkday(DateU.addDays(D[5], 1));
+    }
+    PER = {
+      12: { from: addMon(addA(52), 1), to: addMon(addA(52), 2) },
+      13: { from: addMon(addA(52), 2), to: addMon(addA(52), 3) }
+    };
   }
-  var PER = {
-    12: { from: addMon(addA(52), 1), to: addMon(addA(52), 2) },
-    13: { from: addMon(addA(52), 2), to: addMon(addA(52), 3) }
-  };
   PER[12].txt = (PER[12].from ? period(PER[12].from, PER[12].to) : '확인 필요');
   PER[13].txt = (PER[13].from ? period(PER[13].from, PER[13].to) : '확인 필요');
 
@@ -1960,19 +1973,21 @@ W.__v16Subway = {
     if (!c || !c.__bid3p) return false;
     var root = document.getElementById('subway-root');
     if (!root) return false;
-    mount({
-      mode: 'bid',
-      root: root,
-      data: {
-        bidDate: c.bidDate || c.winDate,
-        startDate: c.startDate,
-        claimDate: c.endDate || c.claimDate || '',
-        bidPrice: c.bid,
-        firstPrice: c.appraisal,
-        decisionTime: null,
-        isPre: !(Number(c.bid || 0) > 0)
-      }
-    });
+    var data = {
+      bidDate: c.bidDate || c.winDate,
+      startDate: c.startDate,
+      claimDate: c.endDate || c.claimDate || '',
+      bidPrice: c.bid,
+      firstPrice: c.appraisal,
+      decisionTime: null,
+      isPre: !(Number(c.bid || 0) > 0)
+    };
+    /* 2027-01-01 2a — 13역 날짜는 물건기본 정보 원본(CASE_BASIC)의 d13 이 정본이다. 레코드가 없으면 종전 계산. */
+    try {
+      var cbr = (window.__cbOf && window.__cbOf(c)) || null;
+      if (cbr && cbr.d13) data.dates13 = cbr.d13;
+    } catch (e) { }
+    mount({ mode: 'bid', root: root, data: data });
     return true;
   },
   next: function (k) { gotoStation(Number(k) + 1); }

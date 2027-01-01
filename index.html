@@ -5,6 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script>(function(){window.PKH_ADMIN=false;try{localStorage.removeItem("pkh_admin");}catch(e){}document.documentElement.classList.remove("pkh-admin");})();</script>
 <script src="assets/home/data.js"></script>
+<script src="assets/case-basic.js"></script>
+<script id="cb-link-270101">
+/* 2027-01-01 2a — ①#pre·②#bid 3페이지 Ⅰ. 물건기본 정보와 노선도가 읽는 물건기본 정보 원본(window.CASE_BASIC) 연결.
+   CASE_BASIC 키 = <법원 bub 코드>|<사건번호>|<물건번호> (예 250826|2025-52922|1).
+   ② #bid 는 해시 페이로드(it)의 courtBubCd + key, ① #pre 는 법원 bub 코드가 없어 «법원명|사건번호|물건번호» 색인으로 찾는다. */
+(function () {
+  'use strict';
+  var W = window;
+  var IDX = null;
+  function index() {
+    if (IDX) return IDX;
+    IDX = {};
+    var CB = W.CASE_BASIC || {};
+    for (var k in CB) {
+      if (!Object.prototype.hasOwnProperty.call(CB, k)) continue;
+      var r = CB[k];
+      IDX[k] = r;
+      IDX[r.court + '|' + r.caseNo + '|' + r.item] = r;
+    }
+    return IDX;
+  }
+  W.__cbOf = function (c) {
+    if (!c) return null;
+    var key = '';
+    if (c.__bid3p && c.__bid && c.__bid.courtBubCd && c.__bid.key) {
+      var mb = /^(\d{4}-\d+)-(\d+)$/.exec(String(c.__bid.key).split('@')[0]);
+      if (mb) key = String(c.__bid.courtBubCd) + '|' + mb[1] + '|' + Number(mb[2]);
+    } else if (c.__pre3p && c.__preKey) {
+      var m = /^(\d{4}-\d+)-(\d+)$/.exec(String(c.__preKey));
+      if (m) key = c.court + '|' + m[1] + '|' + Number(m[2]);
+    }
+    if (!key) return null;
+    return index()[key] || null;
+  };
+})();
+</script>
 <script src="faq-data.js"></script>
 <script src="assets/memo-core.js"></script>
 
@@ -9066,12 +9102,14 @@ function resetAccordions() {
 function calcBidDeposit(c) {
   const txt = ((c.checks && c.checks.cond) || '') + ' ' + (c.oneLine || '');
   const spc = ((window.__3P_RULES || {})['특별매각조건'] || {});
+  const cbr = (window.__cbOf ? window.__cbOf(c) : null);
+  const lowest = cbr ? Number(cbr.lowest || 0) : Number(c.minPrice || 0);
   const isRebid = /재매각/.test(txt) && !/재매각\s*(?:사건\s*)?(?:은\s*|이\s*)?(?:아님|아니|없음|해당\s*없)/.test(txt);
   const pm = txt.match(new RegExp((spc.매수신청보증금20 || {}).표현 || '매수신청보증금\\s*최저매각가격의\\s*(20|30)\\s*%'));
   const hi = !!(isRebid && pm && pm[1] === '30');
-  if (isRebid) return { amt: Math.round(Number(c.minPrice) * (hi ? 0.3 : 0.2)), pct: hi ? '30%·재매각' : '20%·재매각' };
-  if (pm && pm[1] === '20') return { amt: Math.round(Number(c.minPrice) * 0.2), pct: '20%·' + (spc.표시문구 || '특별매각조건') };
-  return { amt: Math.round(Number(c.minPrice) * Number((spc.매수신청보증금20 || {}).기본비율 || 10) / 100), pct: Number((spc.매수신청보증금20 || {}).기본비율 || 10) + '%' };
+  if (isRebid) return { amt: Math.round(lowest * (hi ? 0.3 : 0.2)), pct: hi ? '30%·재매각' : '20%·재매각' };
+  if (pm && pm[1] === '20') return { amt: Math.round(lowest * 0.2), pct: '20%·' + (spc.표시문구 || '특별매각조건') };
+  return { amt: Math.round(lowest * Number((spc.매수신청보증금20 || {}).기본비율 || 10) / 100), pct: Number((spc.매수신청보증금20 || {}).기본비율 || 10) + '%' };
 }
 
 function buildExtraChecksRows(c, isPrint) {
@@ -21466,24 +21504,32 @@ function removeBatchCase(uid, ev) {
     '창원지방법원 거창지원|2025타경10334': {"acc": "2계", "no": "", "jimok": "미확인"}
   };
 
-  /* 2026-12-31 — 낙찰 후(#bid=)는 W.v12.site 에 없다 → data.js 의 window.PKH_SITE[c.uid] {build, land, jimok} 를 읽는다 (없으면 종전처럼 null). */
+  /* 2027-01-01 2a — ①#pre·②#bid 의 Ⅰ 값은 물건기본 정보 원본(window.CASE_BASIC) 레코드에서만 읽는다.
+     나머지 화면(검색 예시 CASES)은 종전 자료(v12.site) 그대로. */
+  function cbRec15(c) { try { return (W.__cbOf && W.__cbOf(c)) || null; } catch (e) { return null; } }
   function site15(c) {
-    try {
-      var s = (W.v12 && W.v12.site && W.v12.site[c.uid]) || null;
-      if (!s && W.PKH_SITE && c && c.uid) s = W.PKH_SITE[c.uid] || null;
-      return s;
-    } catch (e) { return null; }
+    var r = cbRec15(c);
+    if (r) return { kind: r.kind || '', fail: r.fail || 0, build: r.areaB || '', land: r.areaL || '', jimok: r.jimok || '',
+      zone: r.zone || '', bcr: r.bcr || '', far: r.far || '', shop: r.shop || '', buildable: r.buildable || '', loan: r.loan || [] };
+    try { return (W.v12 && W.v12.site && W.v12.site[c.uid]) || null; } catch (e) { return null; }
   }
   function meta15(c) {
+    var r = cbRec15(c);
+    if (r) return { acc: r.gye || '-', no: '', jimok: r.jimok || '미확인' };
     if (META15[c.uid]) return META15[c.uid];
-    var ps = null;
-    try { ps = (W.PKH_SITE && c && c.uid && W.PKH_SITE[c.uid]) || null; } catch (e) { ps = null; }
-    if (c.v15test) return { acc: c.v15acc || '-', no: '', jimok: (ps && ps.jimok) || '미확인' };
-    return { acc: '-', no: '', jimok: (ps && ps.jimok) || '미확인' };
+    if (c.v15test) return { acc: c.v15acc || '-', no: '', jimok: '미확인' };
+    return { acc: '-', no: '', jimok: '미확인' };
   }
   function basic15(c) {
-    try { return W.v5BasicOf ? W.v5BasicOf(c) : { jibun: c.addr, road: '', lotExtra: 0, sale: '토지 + 건물 일괄매각' }; }
-    catch (e) { return { jibun: c.addr, road: '', lotExtra: 0, sale: '토지 + 건물 일괄매각' }; }
+    var b = null;
+    try { b = W.v5BasicOf ? W.v5BasicOf(c) : null; } catch (e) { b = null; }
+    var r = cbRec15(c);
+    if (r) {
+      b = b || {};
+      return { zip: r.zip || '', jibun: r.jibun || r.addr || '', road: r.road || '', lotExtra: b.lotExtra || 0,
+        sale: b.sale || '토지 + 건물 일괄매각', detail: b.detail || '', warn: !!b.warn, nextBid: r.nextBid || '' };
+    }
+    return b || { jibun: c.addr, road: '', lotExtra: 0, sale: '토지 + 건물 일괄매각' };
   }
   function ownText15(c) {
     var list = c.ownerList || null;
@@ -21496,6 +21542,8 @@ function removeBatchCase(uid, ev) {
   }
 
   function nextMin15(c) {
+    var r = cbRec15(c);
+    if (r) return Number(r.nextMin) || 0;
     try { return W.calcNextMinPrice ? W.calcNextMinPrice(c) : Math.round(c.minPrice * 0.7); }
     catch (e) { return Math.round(c.minPrice * 0.7); }
   }
@@ -21519,10 +21567,16 @@ function removeBatchCase(uid, ev) {
     return d.getFullYear() + '-' + (mm.length < 2 ? '0' + mm : mm) + '-' + (dd.length < 2 ? '0' + dd : dd);
   }
   function nextBid15(c) {
+    var r = cbRec15(c);
+    if (r) return r.nextBid || '';
     var b = basic15(c);
     return (b && b.nextBid) || addDays15(c.bidDate, 14);
   }
-  function pct15(c) { return Math.round((Number(c.minPrice) / Number(c.appraisal)) * 100); }
+  function pct15(c) {
+    var r = cbRec15(c);
+    if (r) return Number(r.first) > 0 ? Math.round((Number(r.lowest) / Number(r.first)) * 100) : 0;
+    return Math.round((Number(c.minPrice) / Number(c.appraisal)) * 100);
+  }
 
   
 
@@ -24405,11 +24459,18 @@ window.__3P_SIGNAL = {
 
 
   function ownerTxt(c) {
+    var cr = (window.__cbOf ? window.__cbOf(c) : null);
+    if (cr) return ESC(maskName(String(cr.owner || '-').replace(/\s*\(([^)]*)\)\s*$/, function (m0, g1) { return g1 === '주' ? m0 : ''; })));
     var list = c.ownerList || null;
     if (list && list.length > 1) return ESC(maskName(list[0])) + ' 외 ' + (list.length - 1) + '명';
     return ESC(maskName(String(c.owner || '-').replace(/\s*\(([^)]*)\)\s*$/, function (m0, g1) { return g1 === '주' ? m0 : ''; })));
   }
   function debtorTxt(c) {
+    var cr = (window.__cbOf ? window.__cbOf(c) : null);
+    if (cr) {
+      var rv = (cr.debtor != null && String(cr.debtor).trim() !== '') ? cr.debtor : String(cr.owner || '-');
+      return ESC(maskName(String(rv).replace(/\s*\(([^)]*)\)\s*$/, function (m0, g1) { return g1 === '주' ? m0 : ''; })));
+    }
     var list = c.ownerList || null;
     var v = (c.debtor != null && String(c.debtor).trim() !== '') ? c.debtor : null;
     if (v == null) {
@@ -24431,10 +24492,18 @@ window.__3P_SIGNAL = {
   }
 
   function hdrRow(c) {
+    var cr = (window.__cbOf ? window.__cbOf(c) : null);
     var m = met(c), s = sit(c);
     var kind = (s && s.kind) || c.v15kind || '-';
-    return '<div class="v16-hdr"><b class="no">' + ESC(c.id) + ESC(m.no || '') + '</b>' +
-      '<span class="ct">' + ESC(c.court) + ' 경매 ' + ESC(m.acc || '-') + '</span>' +
+    var no = String(c.id) + String(m.no || '');
+    var court = c.court;
+    if (cr) {
+      var brk = /\((\d+)\)\s*$/.exec(String(c.id || ''));
+      no = String(cr.caseNo || '').replace('-', '타경') + (brk ? '(' + brk[1] + ')' : ((cr.br === 1 || Number(cr.item) > 1) ? '(' + cr.item + ')' : ''));
+      court = cr.court || court;
+    }
+    return '<div class="v16-hdr"><b class="no">' + ESC(no) + '</b>' +
+      '<span class="ct">' + ESC(court) + ' 경매 ' + ESC(m.acc || '-') + '</span>' +
       (c.dupCase ? '<span class="ct dup">· ' + ESC(c.dupCase) + '</span>' : '') +
       '<span class="kd">' + ESC(kind) + '</span>' +
       '<span class="ow">소유자 <b>' + ownerTxt(c) + '</b> · 채무자 ' + debtorTxt(c) + '</span></div>';
@@ -24489,52 +24558,18 @@ window.__3P_SIGNAL = {
     return (st && en) ? { start: st, end: en } : null;
   }
 
-  /* 2026-12-25 · 낙찰 후(#bid=, c.__bid3p) Ⅰ. 물건기본 정보의 «매각결정확정·대금납부기한» 계산.
-     소유자·채무자 화면(owner-sample.html)과 같은 규칙 — 낙찰일 기준, 매각결정기일은 7일(주말·공휴일이면 그 전 평일),
-     매각결정확정은 그 기일부터 7일(주말·공휴일이면 다음 평일), 대금납부기한은 낙찰일부터 45일. */
-  function bidCalc16(c) {
-    var out = { fixed: '-', due: '-', paid: '해당 사항 없음', delivery: '추후 지정 예정<span class="sm"> (대금 완납 후)</span>' };
-    try {
-      var cal = W.__v16Cal;
-      if (!cal || !(Number(c.bid || 0) > 0)) return out;
-      var base = cal.parse(c.bidDate || c.winDate);
-      if (!base) return out;
-      base.setHours(0, 0, 0, 0);
-      var d4 = cal.back(cal.addDays(base, 7));
-      var d5 = cal.fwd(cal.addDays(d4, 7));
-      var d7 = cal.addDays(base, 45);
-      var today = new Date(); today.setHours(0, 0, 0, 0);
-      out.fixed = wd(cal.isoOf(d5)) + (d5 >= today ? ' <span class="sm">(예상)</span>' : '');
-      out.due = d7.getFullYear() + '. ' + cal.pad2(d7.getMonth() + 1) + '. ' + cal.pad2(d7.getDate()) + ' <span class="sm">(예상)</span>';
-    } catch (e) { }
-    return out;
-  }
 
-  /* 2026-12-26(시트1 411·412행) Ⅰ. 물건기본 정보 «청구금액» — 임의·강제 경매 신청금액 전부 합산(data.js claimAmt).
-     없으면 «확인 중». 낙찰 후(#bid=)는 해시에 없으므로 data.js PKH_CASES 의 같은 key(claimAmt · 최저매각가 mn)에서 읽는다. */
+  /* 2026-12-26(시트1 411·412행) Ⅰ. 물건기본 정보 «청구금액» — 임의·강제 경매 신청금액 전부 합산.
+     2027-01-01 2a — ①#pre·②#bid 는 CASE_BASIC.claimAmt 가 정본(없으면 «확인 중»). 검색 예시는 c.claimAmt 그대로. */
   function claimAmt16(c) {
-    var v = Number(c && c.claimAmt) || 0;
-    if (v > 0) return v;
-    try {
-      var bk = (c && c.__bid && c.__bid.key) || '';
-      var arr = W.PKH_CASES || [];
-      for (var i = 0; bk && i < arr.length; i++) {
-        if (arr[i] && arr[i].k === bk) { v = Number(arr[i].claimAmt) || 0; break; }
-      }
-    } catch (e) { v = 0; }
-    return v > 0 ? v : 0;
+    var cr = (window.__cbOf ? window.__cbOf(c) : null);
+    if (cr) return Number(cr.claimAmt) || 0;
+    return Number(c && c.claimAmt) || 0;
   }
   function minPrice16(c) {
-    var v = Number(c && c.minPrice) || 0;
-    if (v > 0) return v;
-    try {
-      var bk = (c && c.__bid && c.__bid.key) || '';
-      var arr = W.PKH_CASES || [];
-      for (var i = 0; bk && i < arr.length; i++) {
-        if (arr[i] && arr[i].k === bk) { v = Number(arr[i].mn) || 0; break; }
-      }
-    } catch (e) { v = 0; }
-    return v > 0 ? v : 0;
+    var cr = (window.__cbOf ? window.__cbOf(c) : null);
+    if (cr) return Number(cr.lowest) || 0;
+    return Number(c && c.minPrice) || 0;
   }
   function claimTxt16(c) {
     var v = claimAmt16(c);
@@ -24543,45 +24578,46 @@ window.__3P_SIGNAL = {
 
   function pinRows(c) {
     var s = sit(c), m = met(c), b = bas(c), d = dep(c);
+    var cr = (window.__cbOf ? window.__cbOf(c) : null);
+    var d13 = (cr && cr.d13) ? cr.d13 : null;
+    var first = cr ? (Number(cr.first) || 0) : Number(c.appraisal || 0);
     var h = hdrRow(c);
     var jibun = b.jibun || c.addr;
+    /* 2027-01-01 2a — 도로명 값의 출처는 CASE_BASIC.road 이고, 보임/숨김은 1월 1일 조견표 그대로(낙찰 후 ②는 안 보이고 낙찰 전 ①은 보인다). */
+    var road = c.__bid3p ? '' : b.road;
     var addr = ESC(jibun) + (b.lotExtra ? ' 외 ' + b.lotExtra + '필지' : '') +
-      (b.road ? '&nbsp;<span class="road">(' + ESC(b.road) + ')</span>' : '');
+      (road ? '&nbsp;<span class="road">(' + ESC(road) + ')</span>' : '');
     h += fullRow('소재지', addr, '', strip(addr));
     h += cellK('건물면적') + cellV(ESC(s.build || '미확인')) +
       cellK('토지면적') + cellV(ESC(s.land || '미확인') + ' / ' + ESC(m.jimok || '미확인'));
     var bid3p = !!c.__bid3p;
     if (bid3p) {
       /* 2026-12-25 03:18 사장님 지적(최저매각가 칸 없음·낙찰일 오른쪽 빈칸) — 낙찰 후 Ⅰ은 소유자·채무자 화면(owner-sample.html) 확정 모양 그대로:
-         «최초매각가 | 최저매각가» 줄, «낙찰일 | 낙찰 금액 (최초매각가의 ○○%)» 줄. 이 «낙찰일 | 낙찰 금액» 줄까지가 스크롤 고정(pin) 범위다. */
-      var bidMin = Number(c.minPrice || 0);
-      if (!(bidMin > 0)) {
-        /* #bid= 해시 데이터에는 최저매각가가 없다 — 같은 낙찰 건 목록(assets/home/data.js 의 PKH_CASES) «mn»(최저매각가)을 사건 열쇠(key)로 찾는다. 없으면 «미확인». */
-        try {
-          var bc = W.PKH_CASES || [];
-          var bk = (c.__bid && c.__bid.key) || '';
-          for (var bi = 0; bk && bi < bc.length; bi++) {
-            if (bc[bi] && bc[bi].k === bk) { bidMin = Number(bc[bi].mn) || 0; break; }
-          }
-        } catch (e) { bidMin = 0; }
-      }
-      var bidPct = Number(c.appraisal) > 0
-        ? '<span class="sm">(최초매각가의 ' + (Number(c.bid || 0) / Number(c.appraisal) * 100).toFixed(1) + '%)</span>'
+         «최초매각가 | 최저매각가» 줄, «낙찰일 | 낙찰 금액 (최초매각가의 ○○%)» 줄. 이 «낙찰일 | 낙찰 금액» 줄까지가 스크롤 고정(pin) 범위다.
+         2027-01-01 2a — 값은 CASE_BASIC 레코드(first · lowest · saleDate · bid)에서 읽는다. */
+      var bidMin = cr ? (Number(cr.lowest) || 0) : minPrice16(c);
+      var bidFirst = cr ? (Number(cr.first) || 0) : Number(c.appraisal || 0);
+      var bidAmt = cr ? (Number(cr.bid) || 0) : Number(c.bid || 0);
+      var bidDate = cr ? (cr.saleDate || '') : (c.winDate || '');
+      var bidPct = bidFirst > 0
+        ? '<span class="sm">(최초매각가의 ' + (bidAmt / bidFirst * 100).toFixed(1) + '%)</span>'
         : '';
-      h += cellK('최초매각가') + cellV('<span class="fa">' + WON(c.appraisal) + '</span>') +
+      h += cellK('최초매각가') + cellV('<span class="fa">' + WON(bidFirst) + '</span>') +
         cellK('최저매각가') + cellV('<span class="fm">' + (bidMin > 0 ? WON(bidMin) : '미확인') + '</span>');
-      h += cellK('낙찰일') + cellV(ESC(c.winDate || '미정')) +
-        cellK('낙찰 금액') + cellV('<span class="fm">' + WON(c.bid || 0) + '</span>' + bidPct);
+      h += cellK('낙찰일') + cellV(ESC(bidDate || '미정')) +
+        cellK('낙찰 금액') + cellV('<span class="fm">' + WON(bidAmt) + '</span>' + bidPct);
       return h;
     }
-    h += cellK('최초매각가') + cellV('<span class="fa">' + WON(c.appraisal) + '</span>') +
-      cellK('최저매각가') + cellV('<span class="fm">' + WON(c.minPrice) + '</span>' +
+    var preMin = cr ? (Number(cr.lowest) || 0) : Number(c.minPrice || 0);
+    var bidDay = d13 ? d13['3'] : c.bidDate;
+    h += cellK('최초매각가') + cellV('<span class="fa">' + WON(first) + '</span>') +
+      cellK('최저매각가') + cellV('<span class="fm">' + WON(preMin) + '</span>' +
         '<span class="sm">(' + (s.fail || 0) + '회 유찰 / ' + pctOf(c) + '%)</span>');
     var rb = rebidInfo16(c).hit;
     var bt = bidTime16(c);
     var bcls = 'v16-bidred' + (rb ? ' v16-rebidrow' : '');
     h += cellK('입찰일', bcls) +
-      cellV(wd(c.bidDate) + (bt ? '<span class="v16-bidtime"><span>' + ESC(bt.start) + ' 시작</span><span>' + ESC(bt.end) + ' 마감</span></span>' : ''), bcls) +
+      cellV(wd(bidDay) + (bt ? '<span class="v16-bidtime"><span>' + ESC(bt.start) + ' 시작</span><span>' + ESC(bt.end) + ' 마감</span></span>' : ''), bcls) +
       cellK('입찰보증금', bcls) +
       cellV(WON(d.amt) + '<span class="sm">(최저매각가의 ' + ESC(d.pct || '10%') + ')</span>' +
         (rb ? '<span class="v16-rebidline">재매각 사건으로 입찰보증금이 최저매각가의 20%(또는 30%)일 수 있습니다</span>' : ''),
@@ -24591,35 +24627,54 @@ window.__3P_SIGNAL = {
 
   function restRows(c) {
     var s = sit(c);
+    var cr = (window.__cbOf ? window.__cbOf(c) : null);
+    var d13 = (cr && cr.d13) ? cr.d13 : null;
+    var first = cr ? (Number(cr.first) || 0) : Number(c.appraisal || 0);
     var h = '';
     var bid3p = !!c.__bid3p;
     if (!bid3p) {
       h += cellK('다음입찰일') + cellV(wd(nextBid(c))) +
         cellK('다음최저매각가') + cellV(WON(nextMin(c)) +
-          '<span class="sm">(최초대비 ' + Math.round((Number(nextMin(c)) / Number(c.appraisal || 1)) * 100) + '%)</span>');
+          '<span class="sm">(최초대비 ' + Math.round((Number(nextMin(c)) / Number(first || 1)) * 100) + '%)</span>');
     }
-    var dec = '';
-    try {
-      var p = String(c.bidDate || '').split('-');
-      if (p.length === 3) {
-        var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + 7);
-        dec = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+    if (d13) {
+      /* 2027-01-01 2a — ①②의 기일은 CASE_BASIC.d13(13역 날짜)이 정본이다. 매각결정기일=d13[4] · 매각결정확정=d13[5] · 대금납부기한=d13[7]. */
+      if (bid3p) {
+        var t0 = new Date();
+        var todayIso = t0.getFullYear() + '-' + ('0' + (t0.getMonth() + 1)).slice(-2) + '-' + ('0' + t0.getDate()).slice(-2);
+        var fixedTxt = d13['5'] ? (wd(d13['5']) + (d13['5'] >= todayIso ? ' <span class="sm">(예상)</span>' : '')) : '-';
+        var dueTxt = d13['7'] ? (String(d13['7']).split('-').join('. ') + ' <span class="sm">(예상)</span>') : '-';
+        h += cellK('매각결정기일') + cellV(d13['4'] ? wd(d13['4']) : '-') +
+          cellK('매각결정확정') + cellV(fixedTxt);
+        h += cellK('대금납부기한') + cellV(dueTxt) +
+          cellK('대금납부일') + cellV('해당 사항 없음');
+        h += cellK('청구금액') + cellV(claimTxt16(c)) +
+          cellK('인도명령 신청') + cellV('추후 지정 예정<span class="sm"> (대금 완납 후)</span>');
+      } else {
+        h += cellK('청구금액') + cellV(claimTxt16(c)) +
+          cellK('매각결정기일') + cellV(d13['4'] ? wd(d13['4']) : '-');
       }
-    } catch (e) { dec = ''; }
-    if (bid3p) {
-      /* 낙찰 후 — 소유자·채무자 화면(owner-sample.html)의 낙찰 후 칸 그대로: 매각결정확정·대금납부기한·대금납부일·인도명령 신청 */
-      var bc = bidCalc16(c);
-      h += cellK('매각결정기일') + cellV(dec ? wd(dec) : '-') +
-        cellK('매각결정확정') + cellV(bc.fixed);
-      h += cellK('대금납부기한') + cellV(bc.due) +
-        cellK('대금납부일') + cellV(bc.paid);
-      /* 2026-12-26(시트1 412행) — 인도명령 신청을 오른쪽 칸으로 옮기고, 그 자리(왼쪽 칸)에 청구금액 */
-      h += cellK('청구금액') + cellV(claimTxt16(c)) +
-        cellK('인도명령 신청') + cellV(bc.delivery);
     } else {
-      /* 2026-12-26(시트1 411행) — 낙찰 전 화면의 «낙찰일» 칸을 빼고 그 자리에 «청구금액» */
-      h += cellK('청구금액') + cellV(claimTxt16(c)) +
-        cellK('매각결정기일') + cellV(dec ? wd(dec) : '-');
+      /* CASE_BASIC 레코드가 없는 검색 예시 화면 — 종전 계산 그대로 */
+      var dec = '';
+      try {
+        var p = String(c.bidDate || '').split('-');
+        if (p.length === 3) {
+          var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + 7);
+          dec = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+        }
+      } catch (e) { dec = ''; }
+      if (bid3p) {
+        h += cellK('매각결정기일') + cellV(dec ? wd(dec) : '-') +
+          cellK('매각결정확정') + cellV('-');
+        h += cellK('대금납부기한') + cellV('-') +
+          cellK('대금납부일') + cellV('해당 사항 없음');
+        h += cellK('청구금액') + cellV(claimTxt16(c)) +
+          cellK('인도명령 신청') + cellV('추후 지정 예정<span class="sm"> (대금 완납 후)</span>');
+      } else {
+        h += cellK('청구금액') + cellV(claimTxt16(c)) +
+          cellK('매각결정기일') + cellV(dec ? wd(dec) : '-');
+      }
     }
     var bf = (s.bcr || s.far)
       ? '<span class="v16-bf"><span class="val w1">' + ESC(s.bcr || '-') + '</span>' +
@@ -30277,6 +30332,7 @@ function warnSum16(c, n) {
     if (!obj || !obj.case) return false;
     var c = obj.case;
     try {
+      c.__pre3p = true; c.__preKey = key;
       if (obj.site && W.v12 && W.v12.site) W.v12.site[c.uid] = obj.site;
       wrapBasic();
       if (!CASES.some(function (x) { return x.uid === c.uid; })) CASES.push(c);

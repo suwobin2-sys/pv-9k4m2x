@@ -175,7 +175,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     #   잠금 화면 검사(암호 규격·외부 불러오기)가 공용 JS·CSS 와 합쳐 읽고, 틀린 비밀번호 시험(Playwright file://)도 이 두 파일을 찾으므로 함께 꺼낸다.
     # 메모장 공용 코어 — index.html·adm-9k4m2x-lock.html·assets/memo-panel.js(4p·registry·owner) 가 assets/memo-core.js 를 직접 부른다 (2026-12-30 통합).
     #   창고 전체 검사는 HTML만 꺼내므로, 이 파일도 함께 꺼내야 «PVMemoCore is not defined»·«파일이 없다»는 거짓 실패가 나지 않는다.
-    for sf in assets/subway.css assets/subway.js assets/memo-panel.css assets/memo-panel.js assets/memo-core.js assets/lock.css assets/lock.js; do
+    # 물건기본 정보 원본 — assets/case-basic.js (2027-01-01 · 검사 43번 search_caseBasic_270101 이 읽는다).
+    #   이 파일이 없으면 사본 폴더에서 43번이 «case-basic.js 가 없습니다» 로 거짓 차단하므로 함께 꺼낸다.
+    for sf in assets/subway.css assets/subway.js assets/memo-panel.css assets/memo-panel.js assets/memo-core.js assets/lock.css assets/lock.js assets/case-basic.js; do
         if git cat-file -e "$local_sha:$sf" 2>/dev/null; then
             mkdir -p "$work/assets" 2>/dev/null || true
             git show "$local_sha:$sf" > "$work/$sf" || {
