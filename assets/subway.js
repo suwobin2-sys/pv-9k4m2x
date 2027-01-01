@@ -528,6 +528,9 @@ function buildState(CASE) {
   /* 2027-01-01 1단계 — 13역 날짜 정본(dates13 = 물건기본 정보 원본 CASE_BASIC.d13)만 쓴다. 옛 날짜 계산식(else 폴백)은 제거했다.
      dates13 이 없는 호출(방어)은 빈 D·빈 기간으로 두어 화면이 «확인 필요»로 표시된다. */
   var D13 = CASE.dates13 || null;
+  /* 2027-01-02 — 대금납부일(paidDate): CASE_BASIC 레코드 또는 buildState 옵션으로 들어온 실제 완납일. 없으면 null(기존 D[7] 예상 표시 유지). */
+  var paidRaw = CASE.paidDate || (CASE.basic && CASE.basic.paidDate) || null;
+  var PAID = paidRaw ? parseIso(paidRaw) : null;
   var D = {}, PER = { 12: { from: null, to: null }, 13: { from: null, to: null } };
   if (D13) {
     for (var k13 = 1; k13 <= 11; k13++) D[k13] = parseIso(D13[String(k13)]);
@@ -554,9 +557,9 @@ function buildState(CASE) {
   var CUR = 4;
   (function () {
     if (PREBID) {
-      CUR = 1;
-      if (D[2] && TODAY >= D[2]) CUR = 2;
-      if (D[3] && TODAY >= D[3]) CUR = 3;
+      /* 2027-01-02 (시트1 415행) — 낙찰 전도 «다가올 역» 기준: 오늘(포함) 이후 첫 13역 날짜가 «지금 내 자리».
+         낙찰 후와 같은 for 문만 쓰고, 낙찰 후 전용 보정(PASSED1·CUR<4)은 쓰지 않는다. */
+      for (var kp = 1; kp <= 11; kp++) { if (D[kp] && D[kp] >= TODAY) { CUR = kp; break; } }
       return;
     }
     for (var k = 1; k <= 11; k++) { if (D[k] && D[k] >= TODAY) { CUR = k; break; } }
@@ -566,7 +569,8 @@ function buildState(CASE) {
     if (CUR < 4) CUR = 4;
   })();
   var STAGE2 = PASSED1 || CUR >= 5;
-  var BOND_BIG = (bidPrice > 0) ? (STAGE2 ? BOND_MAN : BOND_WON) : '낙찰 후 확정';
+  /* 2027-01-02 (시트1 417행) — 낙찰 전에는 금액을 알 수 없으니 «낙찰금액의 10%»로 표시(0원 카운트업 금지). */
+  var BOND_BIG = (bidPrice > 0) ? (STAGE2 ? BOND_MAN : BOND_WON) : '낙찰금액의 10%';
   var BOND_SMALL = (bidPrice > 0) ? (STAGE2 ? BOND_WON : BOND_MAN) : '';
   var S0 = {
     TODAY: TODAY, bidPrice: bidPrice, firstPrice: firstPrice, BASE: BASE,
@@ -575,6 +579,7 @@ function buildState(CASE) {
     BOND_BIG: BOND_BIG, BOND_SMALL: BOND_SMALL,
     BOND_CH: Math.max(String(BOND_BIG).length, String(BOND_SMALL).length),
     PASSED1: PASSED1, PREBID: PREBID, CUR: CUR, STAGE2: STAGE2,
+    PAID: PAID, paidDate: PAID,
     isPre: !!CASE.isPre, mode: 'owner', root: null, hooks: {},
     ANIM: { off: false }
   };
@@ -623,7 +628,9 @@ function dataOf(x) {
       no: '6', name: '대금 납부 통보',
       body: ['법원이 낙찰자에게 대금 납부를 안내하는 단계입니다. 아직 정리할 시간이 남아 있습니다.'],
       todo: '대금납부기한 확인 · 채권자와 합의 확인',
-      note: { k: '대금납부기한', v: x.D[7] ? fs(x.D[7]) + ' (' + dow(x.D[7]) + ') · 예상' : '확인 필요' }
+      note: x.PAID
+        ? { k: '대금납부일', v: fs(x.PAID) + ' (' + dow(x.PAID) + ')' }
+        : { k: '대금납부기한', v: x.D[7] ? fs(x.D[7]) + ' (' + dow(x.D[7]) + ') · 예상' : '확인 필요' }
     },
     7: {
       no: '7', name: '대금 납부',
@@ -708,18 +715,18 @@ var mtTimer = null;
 function stateOf(k) { return k < S.CUR ? 'past' : (k === S.CUR ? 'now' : 'next'); }
 function whenHtml(k) {
   if (S.PER[k]) return S.PER[k].from ? S.PER[k].txt : '<span class="chk-when">일정 확인중</span>';
-  var d = S.D[k];
+  var d = (Number(k) === 7 && S.PAID) ? S.PAID : S.D[k];
   if (!d) return '<span class="chk-when">일정 확인중</span>';
   return fmtD(d);
 }
 function ddayOf(k) {
-  var d = S.D[k];
+  var d = (Number(k) === 7 && S.PAID) ? S.PAID : S.D[k];
   if (!d) return null;
   var dd = Math.round((d - S.TODAY) / 86400000);
   return dd < 0 ? 0 : dd;
 }
 function DDAY(k) {
-  var d = S.PER[k] ? S.PER[k].from : S.D[k];
+  var d = S.PER[k] ? S.PER[k].from : ((Number(k) === 7 && S.PAID) ? S.PAID : S.D[k]);
   return d ? Math.round((d - S.TODAY) / 86400000) : null;
 }
 function stationName(s) {
@@ -735,6 +742,8 @@ function togCapText() {
 }
 function bondBig(cls) { return '<span class="' + cls + '">' + S.BOND_BIG + '</span>'; }
 function bondSmall(cls) { return S.BOND_SMALL ? '<span class="' + cls + '">(' + S.BOND_SMALL + ')</span>' : ''; }
+/* 공탁금 큰 숫자 칸(상세 카드 5번) — 작은 괄호 금액이 없으면 빈 «()»를 만들지 않는다 */
+function bondNowHtml() { return '<span class="cnow-main">' + S.BOND_BIG + '</span>' + (S.BOND_SMALL ? '<span class="cnow-sub">(' + S.BOND_SMALL + ')</span>' : ''); }
 
 /* 막대·모바일 범례의 일수 — 실제 날짜 차이로 자동 계산 */
 function daySpan(a, b) {
@@ -771,7 +780,7 @@ function stationHtml(s) {
   var cam = (isOwner && s.k === 12)
     ? '<span class="cam" data-cam="1" role="button" tabindex="0" aria-label="강제집행 현장 영상 보기">' + playIc() + '</span>'
     : '';
-  var nm2 = '<span class="nm3">' + stationName(s) + ((s.k > CUR && !(s.k === 2 && isPreCase())) ? '<span class="plan">(예상)</span>' : '') + cam + '</span>';
+  var nm2 = '<span class="nm3">' + stationName(s) + ((s.k > CUR && !(s.k === 2 && isPreCase()) && !(s.k === 7 && S.PAID)) ? '<span class="plan">(예상)</span>' : '') + cam + '</span>';
 
   var camUnder = (isOwner && (s.k === 4 || s.k === 5))
     ? '<span class="cam" data-cam="' + s.k + '" role="button" tabindex="0" aria-label="관련 영상 미리보기">' + playIc() + '</span>'
@@ -797,8 +806,10 @@ function stationHtml(s) {
 
   var dcap = '';
   var showDday = (s.k === CUR) || (CUR === 4 && s.k === 5);
-  if (showDday && S.D[s.k] && S.D[s.k] >= S.TODAY) {
-    var ddLeft = Math.round((S.D[s.k] - S.TODAY) / 86400000);
+  /* 2027-01-02 (시트1 418행) — 대금납부일(paidDate)이 있으면 7역 D-day도 그 날 기준(상세 카드 DDAY와 같은 날) */
+  var ddDate = (Number(s.k) === 7 && S.PAID) ? S.PAID : S.D[s.k];
+  if (showDday && ddDate && ddDate >= S.TODAY) {
+    var ddLeft = Math.round((ddDate - S.TODAY) / 86400000);
     dcap = '<span class="doval">D-' + ddLeft + '일</span>';
   }
 
@@ -968,13 +979,18 @@ function buildMap() {
   var L = measure.getTotalLength ? measure.getTotalLength() : 0;
   svg.removeChild(measure);
 
-  var stopLen = Math.max(0, L - 34);
+  var STOP_BACK = 34;   /* 기차가 역 당구공 중심보다 앞(진행 반대쪽)에 서는 거리 — 다른 역과 같은 기준 */
+  var stopLen = Math.max(0, L - STOP_BACK);
   var START = Math.min(38, Math.max(0, stopLen * 0.2));
   function placeAt(len) {
-    var p = measure.getPointAtLength(Math.min(L, Math.max(0, len)));
-    var p2 = measure.getPointAtLength(Math.min(L, Math.max(0, len) + 1));
-    var ang = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
-    trainG.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') rotate(' + ang.toFixed(1) + ')');
+    var cLen = Math.min(L, Math.max(0, len));
+    var p = measure.getPointAtLength(cLen);
+    var p2 = measure.getPointAtLength(Math.min(L, cLen + 1));
+    var ang = Math.atan2(p2.y - p.y, p2.x - p.x);
+    /* 2027-01-02 (시트1 417행) — 1역(첫 역)은 경로 앞쪽으로 돌아갈 자리가 없으니 진행 방향의 반대쪽으로 34px 물려 세운다.
+       그러면 다른 역과 똑같이 «기차 끝(빔) = 지금 역 당구공»이 된다. */
+    if (len < 0) { p = { x: p.x + Math.cos(ang) * len, y: p.y + Math.sin(ang) * len }; }
+    trainG.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') rotate(' + (ang * 180 / Math.PI).toFixed(1) + ')');
   }
   measure.setAttribute('fill', 'none'); measure.setAttribute('stroke', 'none');
   svg.appendChild(measure);
@@ -984,7 +1000,8 @@ function buildMap() {
   trainG.classList.remove('arrived');
 
   if (reduced || !L || CUR <= 1) {
-    placeAt(stopLen);
+    /* 2027-01-02 (시트1 417행) — CUR=1이면 기차도 1역에(예전엔 경로 끝(2역)에 섰다) */
+    placeAt(CUR <= 1 ? -STOP_BACK : stopLen);
     svg.classList.add('go');
     MAP.ready = true;
     return;
@@ -1029,10 +1046,11 @@ function buildMap() {
    안내 카드(역을 누르면 아래에 나오는 설명)
    ──────────────────────────────────────────────────────────────── */
 function curDateHtml() {
-  var d = S.D[S.CUR];
+  var paidCur = (S.CUR === 7 && S.PAID);
+  var d = paidCur ? S.PAID : S.D[S.CUR];
   if (!d) return '<span class="big" style="color:var(--red-deep)">일정 확인중</span>';
   return '<span class="big">' + fmtD(d) + ' <span class="mdate-dow">(' + dow(d) + ')</span></span>' +
-    (d >= S.TODAY ? '<span class="dc-slot"><span class="warn">예상</span></span>' : '');
+    (paidCur ? '' : (d >= S.TODAY ? '<span class="dc-slot"><span class="warn">예상</span></span>' : ''));
 }
 
 function pdfCard4() {
@@ -1053,7 +1071,7 @@ function pdfCard4() {
     '</div>' +
     '<div class="outcome no blinkB">' +
       '<div class="oh"><b>[법원이 1차 이의신청을 인정해 주지 않으면]</b><span>(최고가매각허가)</span></div>' +
-      '<p>' + (S.D[5] ? fsp(S.D[5]) : '2차 마감일(확인 필요)') + '까지 <b>공탁금 ' + bondBig('hl-main') + bondSmall('hl-sub') + '</b> (낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
+      '<p>' + (S.D[5] ? fsp(S.D[5]) : '2차 마감일(확인 필요)') + '까지 <b>공탁금 ' + bondBig('hl-main') + bondSmall('hl-sub') + '</b>' + (S.PREBID ? '' : ' (낙찰대금의 10%)') + '과 <b>인지대·송달료</b>를 납부하고 ' +
       '마지막 2차 이의신청을 하면, 경매진행이 무조건 일정기간 동안 정지되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
       '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
     '</div>';
@@ -1062,7 +1080,7 @@ function pdfCard4() {
 function pdfCard5() {
   return '' +
     '<div class="pdfbox">' +
-      '<p>' + (S.D[5] ? fsp(S.D[5]) : '2차 마감일(확인 필요)') + '까지 <span class="hl-money">공탁금 ' + bondBig('hl-main') + bondSmall('hl-sub') + '</span> (낙찰대금의 10%)과 <b>인지대·송달료</b>를 납부하고 ' +
+      '<p>' + (S.D[5] ? fsp(S.D[5]) : '2차 마감일(확인 필요)') + '까지 <span class="hl-money">공탁금 ' + bondBig('hl-main') + bondSmall('hl-sub') + '</span>' + (S.PREBID ? '' : ' (낙찰대금의 10%)') + '과 <b>인지대·송달료</b>를 납부하고 ' +
       '마지막 2차 이의신청이 가능합니다.<br>' +
       '마지막 2차 이의신청을 하면, 경매진행이 <b>\'무조건\' 일정기간 동안 정지</b>되는 효과가 있어 그동안 낙찰자는 낙찰대금을 납부하지 못하며, ' +
       '소유자·임차인 등은 계속 거주가 가능합니다.</p>' +
@@ -1100,12 +1118,19 @@ function xferBodyLate() {
 }
 
 function paySteps() {
-  var d = S.D[7] ? fs(S.D[7]) : '확인 필요';
+  /* 2027-01-02 — paidDate(실제 완납일)가 있으면 기한(S.D[7])과 구분해 2~4단계 날짜를 실제 대금납부일로 표시한다. 없으면 기존 그대로. */
+  var due = S.D[7] ? fs(S.D[7]) : '확인 필요';
+  var paid = S.PAID ? fs(S.PAID) : null;
+  var d = paid || due;
+  var paidLabel = paid ? '대금납부일' : '대금납부';
+  var paidDesc = paid
+    ? '낙찰자가 대금을 완납한 날(실제 대금납부일)입니다. 이 날을 기준으로 취하·변제 정리와 소유권 이전이 이뤄집니다.'
+    : '낙찰자가 대금을 완납하는 날입니다. 이 날까지가 취하·변제로 정리할 수 있는 마지막 한계선입니다.';
   return '<div class="steps">' +
-    '<div class="step"><span class="sd">' + d + '<small>대금납부기한</small></span>' +
+    '<div class="step"><span class="sd">' + due + '<small>대금납부기한</small></span>' +
       '<span class="sl">대금납부기한</span><p>법원이 정한 이 날까지 낙찰자가 대금을 내야 합니다. 이 기한이 지나면 낙찰이 취소되고 다시 매각될 수 있습니다.</p></div>' +
-    '<div class="step"><span class="sd">' + d + '<small>대금납부</small></span>' +
-      '<span class="sl">대금납부</span><p>낙찰자가 대금을 완납하는 날입니다. 이 날까지가 취하·변제로 정리할 수 있는 마지막 한계선입니다.</p></div>' +
+    '<div class="step"><span class="sd">' + d + '<small>' + paidLabel + '</small></span>' +
+      '<span class="sl">' + paidLabel + '</span><p>' + paidDesc + '</p></div>' +
     '<div class="step"><span class="sd">' + d + '<small>소유권 이전</small></span>' +
       '<span class="sl">소유권 이전</span><p>대금이 완납되면 소유권이 낙찰자에게 넘어갑니다. 이때부터 집을 되찾는 일은 사실상 어려워집니다.</p></div>' +
     '<div class="step"><span class="sd">' + d + '<small>인도명령 신청</small></span>' +
@@ -1147,21 +1172,24 @@ function card(k) {
       '<span class="dc-slot"><span class="warn">예상 · 변동 가능</span></span></div>';
   } else {
     var n = Number(k);
+    var paidN = (n === 7 && S.PAID);
     var extra = '';
     if (n === S.CUR && DDAY(n) > 0) extra += '<span class="dd">D-' + DDAY(n) + '일</span>';
-    if (n >= 6) extra += '<span class="warn">예상일 · 변동 가능</span>';
+    if (paidN) extra += '<span class="dc-cur">실제 대금납부일</span>';
+    else if (n >= 6) extra += '<span class="warn">예상일 · 변동 가능</span>';
     var cls = st === 'now' ? 'now' : (st === 'past' ? 'past' : (n === 5 ? 'fee' : ''));
-    var dateBig = !S.D[n]
+    var bigDate = paidN ? S.PAID : S.D[n];
+    var dateBig = !bigDate
       ? '<span style="color:var(--red-deep)">확인 필요</span>'
       : (n === 4)
         ? fsp(S.D[4]).replace(/\.$/, '') + ' <span class="mdate-hh' + (S.TM ? '' : ' trial-when') + '">' + S.DEC_HHMM + '</span>'
-        : fsp(S.D[n]).replace(/\.$/, '') + ' <span class="mdate-dow">(' + dow(S.D[n]) + ')</span>';
+        : fsp(bigDate).replace(/\.$/, '') + ' <span class="mdate-dow">(' + dow(bigDate) + ')</span>';
     var counterBox = (n === 5)
       ? '<span class="counter-box" id="bond-count"><span class="cl">공탁금</span>' +
-        '<span class="cnow" id="bond-now" style="display:inline-block;min-width:' + S.BOND_CH + 'ch">0원</span></span>'
+        '<span class="cnow" id="bond-now" style="display:inline-block;min-width:' + S.BOND_CH + 'ch">' + (S.PREBID ? bondNowHtml() : '0원') + '</span></span>'
       : '';
     metaHtml = '<div class="dc-meta ' + cls + '">' +
-      '<span class="lab">' + (n === 1 ? '경매개시일' : (n === 2 ? '배당요구종기' : (n === 4 || n === 5 ? '마감일' : (n === 3 ? '낙찰일' : '예상일')))) + '</span>' +
+      '<span class="lab">' + (paidN ? '대금납부일' : (n === 1 ? '경매개시일' : (n === 2 ? '배당요구종기' : (n === 4 || n === 5 ? '마감일' : (n === 3 ? '낙찰일' : '예상일'))))) + '</span>' +
       '<span class="big">' + dateBig + '</span>' + counterBox +
       '<span class="dc-slot">' + extra + '</span></div>';
   }
@@ -1344,7 +1372,8 @@ function rollFee() {
   el.style.display = 'inline-block';
   el.style.textAlign = 'left';
   el.style.minWidth = String(S.BOND_BIG).length + 'ch';
-  if (S.ANIM.off || S.CUR > 5) { el.textContent = S.BOND_BIG; return; }
+  /* 2027-01-02 (시트1 417행) — 낙찰 전에는 0원부터 세지 않고 «낙찰금액의 10%»를 그대로 보여 준다 */
+  if (S.PREBID || S.ANIM.off || S.CUR > 5) { el.textContent = S.BOND_BIG; return; }
   var to = S.MONEY10, t0 = null, DUR = 3200, my = (W.__v16subFeeToken = (W.__v16subFeeToken || 0) + 1);
   function step(ts) {
     if (my !== W.__v16subFeeToken || !el.isConnected) return;
@@ -1364,7 +1393,7 @@ function fitCounter() {
   var probe = document.createElement('span');
   probe.className = 'cnow';
   probe.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:nowrap;';
-  probe.innerHTML = '<span class="cnow-main">' + S.BOND_BIG + '</span><span class="cnow-sub">(' + S.BOND_SMALL + ')</span>';
+  probe.innerHTML = bondNowHtml();
   out.appendChild(probe);
   var w = probe.getBoundingClientRect().width;
   out.removeChild(probe);
@@ -1378,12 +1407,13 @@ function runCounter() {
   var my = ++timers.countToken;
   var to = S.MONEY10, t0 = null, DUR = 3200;
   box.classList.remove('done');
-  out.textContent = '0원';
-  if (S.ANIM.off) {
-    out.innerHTML = '<span class="cnow-main">' + S.BOND_BIG + '</span><span class="cnow-sub">(' + S.BOND_SMALL + ')</span>';
+  if (S.PREBID || S.ANIM.off) {
+    /* 낙찰 전(금액 미정)·애니메이션 끔 → 0원 없이 바로 최종 글 */
+    out.innerHTML = bondNowHtml();
     box.classList.add('done');
     return;
   }
+  out.textContent = '0원';
   function step(ts) {
     if (my !== timers.countToken) return;
     if (t0 === null) t0 = ts;
@@ -1393,7 +1423,7 @@ function runCounter() {
     out.textContent = money(v) + '원';
     if (p < 1) requestAnimationFrame(step);
     else {
-      out.innerHTML = '<span class="cnow-main">' + S.BOND_BIG + '</span><span class="cnow-sub">(' + S.BOND_SMALL + ')</span>';
+      out.innerHTML = bondNowHtml();
       box.classList.add('done');
     }
   }
@@ -1949,6 +1979,8 @@ W.__v16Subway = {
     if (!c || !c.__bid3p) return false;
     var root = document.getElementById('subway-root');
     if (!root) return false;
+    var cbr = null;
+    try { cbr = (window.__cbOf && window.__cbOf(c)) || null; } catch (e) { cbr = null; }
     var data = {
       bidDate: c.bidDate || c.winDate,
       startDate: c.startDate,
@@ -1956,13 +1988,11 @@ W.__v16Subway = {
       bidPrice: c.bid,
       firstPrice: c.appraisal,
       decisionTime: null,
-      isPre: !(Number(c.bid || 0) > 0)
+      isPre: !(Number(c.bid || 0) > 0),
+      paidDate: (cbr && cbr.paidDate) || c.paidDate || ''
     };
     /* 2027-01-01 2a — 13역 날짜는 물건기본 정보 원본(CASE_BASIC)의 d13 이 정본이다. 레코드가 없으면 종전 계산. */
-    try {
-      var cbr = (window.__cbOf && window.__cbOf(c)) || null;
-      if (cbr && cbr.d13) data.dates13 = cbr.d13;
-    } catch (e) { }
+    try { if (cbr && cbr.d13) data.dates13 = cbr.d13; } catch (e) { }
     mount({ mode: 'bid', root: root, data: data });
     return true;
   },

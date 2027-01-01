@@ -24612,6 +24612,17 @@ window.__3P_SIGNAL = {
     var first = cr ? (Number(cr.first) || 0) : Number(c.appraisal || 0);
     var h = '';
     var bid3p = !!c.__bid3p;
+    /* 2027-01-02 — 대금납부일: CASE_BASIC.paidDate(실제 완납일)가 있으면 YYYY. MM. DD(요일), 없으면 «추후 결정 예정» */
+    var paidTxt = (function () {
+      var raw = (cr && cr.paidDate) || c.paidDate || '';
+      if (!raw) return '추후 결정 예정';
+      var m = String(raw).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+      if (!m) return ESC(String(raw));
+      var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (isNaN(dt.getTime())) return ESC(String(raw));
+      return dt.getFullYear() + '. ' + ('0' + (dt.getMonth() + 1)).slice(-2) + '. ' + ('0' + dt.getDate()).slice(-2) +
+        '(' + '일월화수목금토'.charAt(dt.getDay()) + ')';
+    })();
     if (!bid3p) {
       h += cellK('다음입찰일') + cellV(wd(nextBid(c))) +
         cellK('다음최저매각가') + cellV(WON(nextMin(c)) +
@@ -24627,7 +24638,7 @@ window.__3P_SIGNAL = {
         h += cellK('매각결정기일') + cellV(d13['4'] ? wd(d13['4']) : '-') +
           cellK('매각결정확정') + cellV(fixedTxt);
         h += cellK('대금납부기한') + cellV(dueTxt) +
-          cellK('대금납부일') + cellV('해당 사항 없음');
+          cellK('대금납부일') + cellV(paidTxt);
         h += cellK('청구금액') + cellV(claimTxt16(c)) +
           cellK('인도명령 신청') + cellV('추후 지정 예정<span class="sm"> (대금 완납 후)</span>');
       } else {
@@ -24648,7 +24659,7 @@ window.__3P_SIGNAL = {
         h += cellK('매각결정기일') + cellV(dec ? wd(dec) : '-') +
           cellK('매각결정확정') + cellV('-');
         h += cellK('대금납부기한') + cellV('-') +
-          cellK('대금납부일') + cellV('해당 사항 없음');
+          cellK('대금납부일') + cellV(paidTxt);
         h += cellK('청구금액') + cellV(claimTxt16(c)) +
           cellK('인도명령 신청') + cellV('추후 지정 예정<span class="sm"> (대금 완납 후)</span>');
       } else {

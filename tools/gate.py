@@ -20066,12 +20066,13 @@ def search_sampleKeys_270101(ctx):
 # ══ 2027-01-01 물건기본 정보 원본(case-basic.js) · 13역 날짜 — search_caseBasic_270101 (검사 43번) ══
 #   사장님 01-01 지시: Ⅰ. 물건기본 정보 값을 원본 파일 하나(assets/case-basic.js)로 모으고 13역 날짜(d13)를
 #   자동 계산해 넣는다(2단계에서 4화면·노선도가 이 파일을 읽는다). 이 검사가 모는 것:
-#     ⓐ assets/case-basic.js 가 있고 window.CASE_BASIC 이 JSON 꼴이며 키가 5,219건인가
-#        (원본 owner-sample.html #case-db 5,206행 + data.js PKH_CASES 중 case-db에 없는 13건 = 기대 키 집합.
+#     ⓐ assets/case-basic.js 가 있고 window.CASE_BASIC 이 JSON 꼴이며 키가 5,220건인가
+#        (원본 owner-data.js db 5,207행 + data.js PKH_CASES 중 db에 없는 13건 = 기대 키 집합. 2027-01-02 2024타경50201 1건 추가로 5,219 → 5,220)
 #         소스가 함께 있으면 기대 집합을 직접 만들어 «빠짐·더함 0» 까지 본다 — 없으면 건수만 본다)
 #     ⓑ 레코드 38개 항목이 빠짐 없이 있고 칸 종류가 맞는가 (문자열/숫자·null/날짜)
 #     ⓒ d13 1~11 은 유효 날짜 또는 null · 12·13 은 {from,to} 유효 날짜(from ≤ to)
 #     ⓓ d13 이 규칙 재계산과 전건 같은가 (subway.js buildState 계산식 그대로 — 공휴일 dm_holidays/KR_HOLIDAYS 표)
+#     ⓔ 2027-01-02 (시트1 414행) — nextBid 가 saleDate 와 같거나 이전인 레코드가 0건인가 (빌더가 비워야 함)
 #   변이 3종(d13 날짜 1일 바꿈 · 항목 1개 삭제 · 파일 삭제)은 모두 이 검사가 차단(exit 1)한다.
 
 _CB_FIELDS = ("court", "bub", "gye", "caseNo", "item", "kind", "owner", "debtor",
@@ -20086,7 +20087,7 @@ _CB_STR = ("court", "bub", "gye", "caseNo", "kind", "owner", "debtor", "addr", "
            "zone", "bcr", "far", "shop", "buildable")
 _CB_NUM = ("first", "lowest", "bid", "fail", "claimAmt", "nextMin", "br")
 _CB_DATE = ("saleDate", "startDate", "claimDue", "nextBid")
-_CB_TOTAL = 5219
+_CB_TOTAL = 5220
 
 
 def _cb_iso(s):
@@ -20200,7 +20201,7 @@ def _cb_expected_keys(d):
 
 
 def search_caseBasic_270101(ctx):
-    """2027-01-01 — 물건기본 정보 원본(assets/case-basic.js) 키 5,219건 · 필수 항목 38칸 빠짐 0 · d13 모양 ·
+    """2027-01-01 — 물건기본 정보 원본(assets/case-basic.js) 키 5,220건 · 필수 항목 38칸 빠짐 0 · d13 모양 ·
     d13 규칙 재계산 일치를 전건 잰다. 어긋나면 차단."""
     path = ctx["path"]
     d = os.path.dirname(os.path.abspath(path))
@@ -20231,7 +20232,7 @@ def search_caseBasic_270101(ctx):
         if len(cb) != _CB_TOTAL:
             out.append(("키", "case-basic.js 키가 %d건입니다 (기대 %d건)" % (len(cb), _CB_TOTAL)))
 
-    bad_field, bad_type, bad_d13, bad_rule = [], [], [], []
+    bad_field, bad_type, bad_d13, bad_rule, bad_next = [], [], [], [], []
     for k, r in cb.items():
         if not isinstance(r, dict):
             bad_type.append("%s: 레코드가 객체가 아님" % k)
@@ -20304,6 +20305,10 @@ def search_caseBasic_270101(ctx):
                             % (k, ",".join(diff),
                                json.dumps({x: want[x] for x in diff}, ensure_ascii=False)[:110],
                                json.dumps({x: d13.get(x) for x in diff}, ensure_ascii=False)[:110]))
+        # 2027-01-02 (시트1 414행) — nextBid 가 saleDate 와 같거나 이전이면 안 된다(빌더가 비워야 함).
+        nb, sd = r["nextBid"], r["saleDate"]
+        if nb is not None and sd is not None and nb <= sd:
+            bad_next.append("%s: nextBid %s ≤ saleDate %s" % (k, nb, sd))
 
     if bad_field:
         out.append(("필수 항목", "빠진 항목 %d건: %s" % (len(bad_field), "; ".join(bad_field[:5]))))
@@ -20313,8 +20318,10 @@ def search_caseBasic_270101(ctx):
         out.append(("d13 모양", "잘못된 d13 %d건: %s" % (len(bad_d13), "; ".join(bad_d13[:5]))))
     if bad_rule:
         out.append(("d13 규칙", "규칙 재계산과 다른 레코드 %d건: %s" % (len(bad_rule), "; ".join(bad_rule[:5]))))
+    if bad_next:
+        out.append(("다음입찰일", "nextBid ≤ saleDate 인 레코드 %d건: %s" % (len(bad_next), "; ".join(bad_next[:5]))))
     if not out:
-        _note(ctx, "물건기본 원본 case-basic.js %d건 — 키·항목 38칸·d13 모양·d13 규칙 재계산 모두 통과%s"
+        _note(ctx, "물건기본 원본 case-basic.js %d건 — 키·항목 38칸·d13 모양·d13 규칙 재계산·nextBid>saleDate 모두 통과%s"
               % (len(cb), (" (" + note + ")") if expected is not None else ""))
     return out
 

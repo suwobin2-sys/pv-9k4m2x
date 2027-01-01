@@ -825,8 +825,9 @@
 @media (min-width:1100px){
 /* 5역 «(2차 이의신청)» 이 두 줄로 접힐 때 라벨 높이가 줄어들어 아래 «매각결정 확정기일(예상)» 과 겹치던 문제 — 줄어들지 않게 하고 4·5역 라벨 높이를 같게 둔다 */
 #subway-root.sw-bid .stn .when-line{flex:0 0 auto;}
-#subway-root.sw-bid .srow.top .stn[data-k="4"] .lbl,
-#subway-root.sw-bid .srow.top .stn[data-k="5"] .lbl{height:97px;}
+/* 2027-01-02 (시트1 418행) — 4·5역만 97px이라 윗줄 1~7역 날짜가 16px 어긋났다(4·5역이 위로 붙음).
+   윗줄 전 역 라벨 높이를 97px로 같게 두어 1~7역 날짜(.when)가 한 줄에 정렬되게 한다. */
+#subway-root.sw-bid .srow.top .stn .lbl{height:97px;}
 /* 8~11번 역 이름 + «(예상)» 이 한 줄에 들어가게 해 높이를 같게 정렬 */
 #subway-root.sw-bid .srow.bot .stn .nm3{white-space:nowrap;}
 }
@@ -842,6 +843,12 @@
 #subway-root.sw-owner .stn[data-k="4"] .when-line,#subway-root.sw-owner .stn[data-k="5"] .when-line{gap:2px;}
 #subway-root.sw-owner .stn[data-k="4"] .obj-paren,#subway-root.sw-owner .stn[data-k="5"] .obj-paren{font-size:10.2px;}
 #subway-root.sw-owner .stn[data-k="4"] .doval,#subway-root.sw-owner .stn[data-k="5"] .doval{padding:1px 7px;}
+/* 2027-01-02 (시트1 415·418행) — 낙찰 전 «다가올 역» 기준으로 2역(배당요구종기)처럼 좁은 칸 역이 «지금 내 자리»가 되면
+   D-day 배지가 첫 줄을 차지해 날짜(.when)가 다른 역보다 20px 아래로 내려갔다(2역·6역 칸이 좁다).
+   cur 역(4·5역은 넓어서 종전 그대로)의 when-line 줄 순서를 뒤집어 날짜를 윗줄(다른 역과 같은 줄)에, 배지를 그 아래에 둔다. */
+@media (min-width:1100px){
+#subway-root.sw-owner .stn.now:not([data-k="4"]):not([data-k="5"]) .when-line{flex-wrap:wrap-reverse;}
+}
 
 /* ── 인쇄 규칙 3줄 (두 화면 공통) ── */
 @media print {

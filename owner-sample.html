@@ -1522,15 +1522,25 @@ html.adm .qa-q{padding-left:10px;}
       <div class="l pair2">대금납부일</div>
       <div class="v" data-cell="paiddate"></div>
     </div>
-    <div class="r">
+    <div class="r sold-rest-only">
       <div class="l"><span class="tip2" tabindex="0" data-tip="인도명령 신청은 낙찰자가 대금을 완납한 뒤 법원에 하는 신청입니다. 이 칸은 신청 날짜를 알려 드립니다.">인도명령 신청</span></div>
       <div class="v" data-cell="delivery"></div>
       <div class="l pair2">다음입찰일</div>
       <div class="v" data-cell="nextbid"></div>
     </div>
-    <div class="r">
+    <div class="r sold-rest-only">
       <div class="l">다음최저매각가</div>
       <div class="v" style="grid-column:2 / -1;" data-cell="nextlow"></div>
+    </div>
+    <div class="r prebid-only" style="display:none;">
+      <div class="l">다음입찰일</div>
+      <div class="v" data-cell="pb_nextbid"></div>
+      <div class="l pair2">다음최저매각가</div>
+      <div class="v" data-cell="pb_nextlow"></div>
+    </div>
+    <div class="r prebid-only" style="display:none;">
+      <div class="l"><span class="tip2" tabindex="0" data-tip="인도명령 신청은 낙찰자가 대금을 완납한 뒤 법원에 하는 신청입니다. 이 칸은 신청 날짜를 알려 드립니다.">인도명령 신청</span></div>
+      <div class="v" style="grid-column:2 / -1;" data-cell="pb_delivery"></div>
     </div>
   </div>
 
@@ -1908,6 +1918,10 @@ function setCaseData(rec) {
     claimDate: cb ? (cb.claimDue || null) : (((DATES[rec.court_bub_cd + '|' + rec.case_no] || DATES[rec.case_no] || {}).c) || null),
     saleDate: cb ? (cb.saleDate || null) : (rec.auction || null),
     nextBid: cb ? (cb.nextBid || null) : null,
+    nextMin: cb ? (cb.nextMin ? Number(cb.nextMin) : null) : null,
+    deposit: cb ? (Number(cb.deposit) || null) : (rec.deposit ? Number(rec.deposit) : null),
+    /* 2027-01-02 — 대금납부일(실제 완납일)은 CASE_BASIC 레코드의 paidDate 가 정본. 없으면 빈 값. */
+    paidDate: cb ? (cb.paidDate || null) : (rec.paidDate || null),
     d13: cb ? (cb.d13 || null) : null,
     cb: cb,
     lat: null, lng: null
@@ -1951,7 +1965,7 @@ var SUB = Subway.mount({
   data: {
     bidDate: CASE.saleDate, startDate: CASE.startDate, claimDate: CASE.claimDate,
     bidPrice: CASE.bidPrice, firstPrice: CASE.firstPrice, decisionTime: CASE.decisionTime,
-    isPre: isPreCase(), dates13: CASE.d13
+    isPre: isPreCase(), dates13: CASE.d13, paidDate: CASE.paidDate
   }
 });
 var TODAY = SUB.TODAY, D = SUB.D, CUR = SUB.CUR, TM = SUB.TM, DEC_HHMM = SUB.DEC_HHMM;
@@ -2025,42 +2039,72 @@ function CHK(v) {
   var SOLD = (CASE.bidPrice > 0);   
   
   var preInfo = preInfoFor();
-  var IS_PRE = isPreCase;
-  if (IS_PRE) {
-    var lbBid = document.querySelector('[data-lbl="bid"]'); if (lbBid) lbBid.textContent = '매각기일';
-    var lbAmt = document.querySelector('[data-lbl="bidamt"]'); if (lbAmt) lbAmt.textContent = '청구금액';
+  /* 2027-01-02 — 낙찰 전을 둘로 가른다. ③ 낙찰 전(사진): bid 없음/0 + saleDate·lowest 있음.
+     ⑤ 경매개시: bid 없음/0 + saleDate·lowest 모두 없음(기존 개시일 6칸 그대로). ④ 낙찰 후: bid > 0. */
+  var HAS_SALE = !!CASE.saleDate;
+  var HAS_LOWEST = Number(CASE.minPrice) > 0;
+  var IS_PRE_OPEN = !SOLD && !HAS_SALE && !HAS_LOWEST;
+  var IS_PRE_BID = !SOLD && !IS_PRE_OPEN;
+  var lbBid = document.querySelector('[data-lbl="bid"]');
+  var lbAmt = document.querySelector('[data-lbl="bidamt"]');
+  if (IS_PRE_OPEN) {
+    if (lbBid) lbBid.textContent = '매각기일';
+    if (lbAmt) lbAmt.textContent = '청구금액';
+  } else if (IS_PRE_BID) {
+    if (lbBid) lbBid.textContent = '입찰일';
+    if (lbAmt) lbAmt.textContent = '입찰보증금';
+  } else {
+    if (lbBid) lbBid.textContent = '낙찰일';
+    if (lbAmt) lbAmt.textContent = '낙찰 금액';
   }
 
   
-  cell('bid', D[3] ? fs(D[3]) + dw(D[3]) + (IS_PRE ? ' <span class="tick">(예상)</span>' : '') : chk());
+  cell('bid', D[3] ? fs(D[3]) + dw(D[3]) + (IS_PRE_OPEN ? ' <span class="tick">(예상)</span>' : '') : chk());
   
-  cell('bidamt', IS_PRE
-    ? ((preInfo && preInfo.cl > 0) ? DateU.money(preInfo.cl) + '원' : chk())
-    : (CASE.bidPrice
+  if (IS_PRE_OPEN) {
+    cell('bidamt', (preInfo && preInfo.cl > 0) ? DateU.money(preInfo.cl) + '원' : chk());
+  } else if (IS_PRE_BID) {
+    var dep = Number(CASE.deposit) > 0 ? Number(CASE.deposit) : (Number(CASE.minPrice) > 0 ? Math.round(Number(CASE.minPrice) * 0.1) : 0);
+    cell('bidamt', dep > 0 ? DateU.money(dep) + '원' : chk());
+  } else {
+    cell('bidamt', CASE.bidPrice
       ? DateU.money(CASE.bidPrice) + '원' +
         (CASE.firstPrice ? '<span class="pct">(최초매각가액의 ' + (CASE.bidPrice / CASE.firstPrice * 100).toFixed(1) + '%)</span>' : '')
-      : chk()));
+      : chk());
+  }
   
-  cell('decision', D[4]
-    ? fs(D[4]) + dw(D[4]) + (CUR <= 4
-        ? ' <b class="trial-when tip2" tabindex="0" data-tip="매각결정시간은 법원·사건마다 다릅니다(09:00·10:00·14:00·16:00 등). 1차 이의신청은 그 시간 이전에 하셔야 합니다.">' + (TM ? DEC_HHMM : '(재판 시간 확인)') + '</b>'
-        : '')
-    : chk());
-  cell('fixed', D[5] ? y(5) + (D[5] >= TODAY ? ' <span class="tick">(예상)</span>' : '') : chk());
+  if (IS_PRE_BID) {
+    cell('decision', D[4] ? fs(D[4]) + (D[4] >= TODAY ? ' <span class="tick">(예상)</span>' : '') : chk());
+  } else {
+    cell('decision', D[4]
+      ? fs(D[4]) + dw(D[4]) + (CUR <= 4
+          ? ' <b class="trial-when tip2" tabindex="0" data-tip="매각결정시간은 법원·사건마다 다릅니다(09:00·10:00·14:00·16:00 등). 1차 이의신청은 그 시간 이전에 하셔야 합니다.">' + (TM ? DEC_HHMM : '(재판 시간 확인)') + '</b>'
+          : '')
+      : chk());
+  }
+  cell('fixed', IS_PRE_BID
+    ? (D[5] ? fs(D[5]) + (D[5] >= TODAY ? ' <span class="tick">(예상)</span>' : '') : chk())
+    : (D[5] ? y(5) + (D[5] >= TODAY ? ' <span class="tick">(예상)</span>' : '') : chk()));
   var dcEl = document.querySelector('[data-cell="decision"]');
   var fxEl = document.querySelector('[data-cell="fixed"]');
   if (dcEl) dcEl.classList.toggle('due-now', CUR === 4);
   if (fxEl) fxEl.classList.toggle('due-now', CUR === 5);
   
   cell('paydue', D[7] ? fs(D[7]) + ' <span class="tick">(예상)</span>' : chk());
-  cell('paiddate', '해당 사항 없음');
+  /* 2027-01-02 — 대금납부일: CASE_BASIC.paidDate(실제 완납일)가 있으면 그 날짜, 없으면 «추후 결정 예정» */
+  var paidDateObj = null;
+  if (CASE.paidDate) { try { paidDateObj = DateU.parse(String(CASE.paidDate).slice(0, 10)); } catch (e) { paidDateObj = null; } }
+  var paidTxt = (paidDateObj && !isNaN(paidDateObj.getTime())) ? (fs(paidDateObj) + dw(paidDateObj)) : '추후 결정 예정';
+  cell('paiddate', paidTxt);
   
-  cell('delivery', '추후 지정 예정 <span class="sub">(대금 완납 후)</span>');
+  cell('delivery', IS_PRE_BID ? '추후 결정 예정 <span class="sub">(낙찰대금 완납 후)</span>' : '추후 지정 예정 <span class="sub">(대금 완납 후)</span>');
+  cell('pb_delivery', '추후 결정 예정 <span class="sub">(낙찰대금 완납 후)</span>');
 
   /* 2027-01-01 2b — 다음입찰일 자체 계산(D[5]+91일 평일보정)을 없애고 CASE_BASIC.nextBid(Ⅰ 다음입찰일)를 읽는다 */
   var nb = CASE.nextBid ? DateU.parse(CASE.nextBid) : null;
   
   cell('nextbid', SOLD ? '해당 사항 없음' : (nb ? fs(nb) + dw(nb) + ' <span class="tick">(예상)</span>' : chk()));
+  cell('pb_nextbid', (nb && !isNaN(nb.getTime())) ? (fs(nb) + dw(nb)) : '매각물건명세서의 날짜');
 
   
   /* 2027-01-01 2b — 1월 1일 물건기본정보 조견표: 소유자 화면 ③④⑤ 도로명 «( … )» 는 × (안 보임). 값 출처는 CASE.road(CASE_BASIC)로 바뀌었으나 소재지 글자는 종전 그대로 둔다 */
@@ -2074,29 +2118,33 @@ function CHK(v) {
   cell('addr', '<span class="a-main">' + CHK(addrMain) + '</span>' +
       (roadKnown ? '<span class="a-road">(' + CASE.road + ')</span>' : ''));
   
-  cell('areaB', (IS_PRE && !CASE.areaB) ? '<span class="pre-tbd">확인 중</span>' : CHK(CASE.areaB));
-  cell('areaL', (IS_PRE && !CASE.areaL) ? '<span class="pre-tbd">확인 중</span>' : CHK(CASE.areaL));
+  cell('areaB', (IS_PRE_OPEN && !CASE.areaB) ? '<span class="pre-tbd">확인 중</span>' : CHK(CASE.areaB));
+  cell('areaL', (IS_PRE_OPEN && !CASE.areaL) ? '<span class="pre-tbd">확인 중</span>' : CHK(CASE.areaL));
   
-  cell('first', IS_PRE ? '<span class="pre-tbd">미결정 중</span>' : (CASE.firstPrice ? DateU.money(CASE.firstPrice) + '원' : chk()));
-  cell('lowest', IS_PRE ? '<span class="pre-tbd">미결정 중</span>' : (CASE.minPrice ? DateU.money(CASE.minPrice) + '원' : chk()));
+  cell('first', IS_PRE_OPEN ? '<span class="pre-tbd">미결정 중</span>' : (CASE.firstPrice ? DateU.money(CASE.firstPrice) + '원' : chk()));
+  cell('lowest', IS_PRE_OPEN ? '<span class="pre-tbd">미결정 중</span>' : (CASE.minPrice ? DateU.money(CASE.minPrice) + '원' : chk()));
   var nl = CASE.minPrice ? Math.round(CASE.minPrice * 0.7) : null;
   cell('nextlow', SOLD ? '해당 사항 없음' : (nl
     ? DateU.money(nl) + '원 <span class="sub">(최초대비 ' +
       (nl / CASE.firstPrice * 100).toFixed(1) + '%)</span> <span class="tick">(예상)</span>'
-    : chk()))
+    : chk()));
+  cell('pb_nextlow', Number(CASE.nextMin) > 0 ? DateU.money(Number(CASE.nextMin)) + '원' : '매각물건명세서의 금액');
 
   var p2 = document.querySelector('[data-pin="2"]');
   var p3 = document.querySelector('[data-pin="3"]');
   var p4 = document.querySelector('[data-pin="4"]');
   var restEl = document.getElementById('info');
   var preEls = document.querySelectorAll('.pre-only');
-  if (IS_PRE) {
+  var prebidEls = document.querySelectorAll('.prebid-only');
+  var soldRestEls = document.querySelectorAll('.sold-rest-only');
+  if (IS_PRE_OPEN) {
     
     if (p2) p2.style.display = 'none';
     if (p3) p3.style.display = 'none';
     if (p4) p4.style.display = 'none';
     if (restEl) restEl.style.display = 'none';
     for (var pi = 0; pi < preEls.length; pi++) preEls[pi].style.display = '';
+    for (var pj = 0; pj < prebidEls.length; pj++) prebidEls[pj].style.display = 'none';
     var pOpen = (preInfo && preInfo.o) ? preInfo.o.replace(/-/g, '. ') : (CASE.startDate ? CASE.startDate.replace(/-/g, '. ') : '');
     var pDue = (preInfo && preInfo.d) ? preInfo.d.replace(/-/g, '. ') : (CASE.claimDate ? CASE.claimDate.replace(/-/g, '. ') : '');
     cell('pre_open', pOpen ? '<b style="color:var(--blue, #1D4ED8)">' + pOpen + '</b>' : chk());
@@ -2112,6 +2160,8 @@ function CHK(v) {
     if (p4) p4.style.display = '';
     if (restEl) restEl.style.display = '';
     for (var pi = 0; pi < preEls.length; pi++) preEls[pi].style.display = 'none';
+    for (var pj = 0; pj < prebidEls.length; pj++) prebidEls[pj].style.display = IS_PRE_BID ? '' : 'none';
+    for (var pk = 0; pk < soldRestEls.length; pk++) soldRestEls[pk].style.display = IS_PRE_BID ? 'none' : '';
   };
 })();
 
