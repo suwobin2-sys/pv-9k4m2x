@@ -2358,14 +2358,77 @@ def pre_tempRestore(ctx):
     return out
 
 
+# ── 5b(2027-01-01) 소유자 화면 데이터 원본 assets/owner-data.js 읽기 ───────────────
+#   owner-sample.html 안 인라인 상자 5개(#case-db·#case-geo·#case-dates·#case-area·#case-pre)를
+#   옆 파일 assets/owner-data.js 한 개(window.OWNER_DATA = {db, area, dates, pre, geo})로 옮겼다.
+#   화면과 검사기가 같은 파일을 읽는다. 파일이 없거나 깨졌으면 조용히 빈 값으로 넘어가지 않고
+#   OwnerDataError 로 멈춘다(«차단» — exit 1).
+OWNER_DATA_MARKER = "window.OWNER_DATA"
+OWNER_DATA_KEYS = ("db", "area", "dates", "pre", "geo")
+
+
+class OwnerDataError(Exception):
+    """assets/owner-data.js 가 없거나 깨져 소유자 화면 데이터를 읽을 수 없을 때."""
+    pass
+
+
+_OWNER_DATA_CACHE = {}
+
+
+def _owner_data_path(html_path):
+    """owner-sample.html 옆 assets/owner-data.js 경로."""
+    return os.path.join(os.path.dirname(os.path.abspath(html_path)), "assets", "owner-data.js")
+
+
+def _owner_data_file(jspath):
+    """assets/owner-data.js 하나를 읽어 {db, area, dates, pre, geo} 를 돌려준다.
+    파일이 없거나, 글이 깨졌거나, 5개 키의 모양이 틀리면 OwnerDataError — 빈 값으로 넘어가지 않는다."""
+    ap = os.path.abspath(jspath)
+    if ap in _OWNER_DATA_CACHE:
+        return _OWNER_DATA_CACHE[ap]
+    if not os.path.isfile(ap):
+        raise OwnerDataError("파일이 없습니다: %s" % ap)
+    try:
+        text = open(ap, encoding="utf-8").read()
+    except Exception as e:
+        raise OwnerDataError("파일을 읽지 못함: %s — %s" % (ap, str(e)[:80]))
+    i = text.find(OWNER_DATA_MARKER)
+    if i < 0:
+        raise OwnerDataError("%s 가 없음: %s" % (OWNER_DATA_MARKER, ap))
+    j = text.find("{", i)
+    if j < 0:
+        raise OwnerDataError("%s 뒤에 { 가 없음: %s" % (OWNER_DATA_MARKER, ap))
+    try:
+        obj, _end = json.JSONDecoder().raw_decode(text, j)
+    except Exception as e:
+        raise OwnerDataError("OWNER_DATA JSON 이 깨짐: %s — %s" % (ap, str(e)[:80]))
+    if not isinstance(obj, dict) or any(k not in obj for k in OWNER_DATA_KEYS):
+        raise OwnerDataError("OWNER_DATA 에 db·area·dates·pre·geo 5개가 다 있지 않음: %s" % ap)
+    db = obj.get("db")
+    if (not isinstance(db, dict) or not isinstance(db.get("cases"), list)
+            or not isinstance(db.get("courts"), list) or not isinstance(db.get("maxNum"), dict)
+            or not isinstance(db.get("source"), str)):
+        raise OwnerDataError("OWNER_DATA.db(cases·courts·maxNum·source) 모양이 다름: %s" % ap)
+    for nm in ("area", "dates", "pre", "geo"):
+        if not isinstance(obj.get(nm), dict):
+            raise OwnerDataError("OWNER_DATA.%s 가 객체(dict)가 아님: %s" % (nm, ap))
+    _OWNER_DATA_CACHE[ap] = obj
+    return obj
+
+
+def _owner_data(html_path):
+    """owner-sample.html 경로 → 그 옆 assets/owner-data.js 를 읽어 {db, area, dates, pre, geo}."""
+    return _owner_data_file(_owner_data_path(html_path))
+
+
 def load_owner(path):
-    txt = open(path, encoding="utf-8").read()
-    m = re.search(r'<script id="case-db" type="application/json">([\s\S]*?)</script>', txt)
-    db = json.loads(m.group(1)) if m else {"courts": [], "cases": []}
-    ma = re.search(r'<script id="case-area" type="application/json">([\s\S]*?)</script>', txt)
-    area = json.loads(ma.group(1)) if ma else {}
+    """5b(2027-01-01) — 데이터를 HTML 인라인 상자(#case-*)가 아니라 옆 파일 assets/owner-data.js(OWNER_DATA)에서 읽는다.
+    파일이 없거나 깨졌으면 OwnerDataError — 부르는 쪽(run)이 «차단»으로 잡는다(조용히 빈 값으로 넘어가지 않음)."""
+    od = _owner_data(path)
+    db = od["db"]
     return {"db": db, "cases": db.get("cases") or [], "courts": db.get("courts") or [],
-            "area": area, "groups": {"owner-db": db.get("cases") or []}, "path": path}
+            "area": od["area"], "dates": od["dates"], "pre": od["pre"], "geo": od["geo"],
+            "groups": {"owner-db": db.get("cases") or []}, "path": path}
 
 
 def owner_hasCases(ctx):
@@ -3798,20 +3861,14 @@ def owner_preCourtKey(ctx):
             bad.append("preInfoFor에 법원 열쇠 우선 확인(hasOwnProperty·courtBubCd)이 없음")
         elif "preInfoFor()" not in txt[i + 20:]:
             bad.append("preInfoFor를 화면에서 쓰는 곳이 없음")
-    pre = {}
-    dates = {}
-    for name in ("case-pre", "case-dates"):
-        m = re.search(r'<script id="%s" type="application/json">([\s\S]*?)</script>' % name, txt)
-        if not m:
-            bad.append("%s 표가 없음" % name)
-            continue
-        try:
-            if name == "case-pre":
-                pre.update(json.loads(m.group(1)))
-            else:
-                dates.update(json.loads(m.group(1)))
-        except Exception:
-            bad.append("%s 표를 읽지 못함" % name)
+    # 5b(2027-01-01) — case-pre·case-dates 표는 HTML 인라인 상자가 아니라 assets/owner-data.js(OWNER_DATA)에서 읽는다.
+    _od = _owner_data(ctx["path"])
+    pre = _od["pre"] if isinstance(_od.get("pre"), dict) else {}
+    dates = _od["dates"] if isinstance(_od.get("dates"), dict) else {}
+    if not pre:
+        bad.append("case-pre 표가 없음")
+    if not dates:
+        bad.append("case-dates 표가 없음")
     rows = {}
     for r in ctx["cases"]:
         bub = ctx["courts"][r[0]][2]
@@ -3856,15 +3913,13 @@ PRE_NO_CLAIM = {                     # 원자료 청구액이 0 또는 «-» 라
 }
 
 
-def _pre_tables(txt):
-    out = []
-    for name in ("case-pre", "case-dates"):
-        m = re.search(r'<script id="%s" type="application/json">([\s\S]*?)</script>' % name, txt)
-        try:
-            out.append(json.loads(m.group(1)) if m else {})
-        except Exception:
-            out.append({})
-    return out
+def _pre_tables(ctx):
+    """5b(2027-01-01) — case-pre·case-dates 표를 옆 파일 assets/owner-data.js(OWNER_DATA)에서 읽어 [pre, dates].
+    전에는 owner-sample.html 안 인라인 <script id="case-…"> 상자를 정규식으로 뗐다.
+    파일이 없거나 깨졌으면 OwnerDataError — 빈 표로 넘어가지 않는다."""
+    od = _owner_data(ctx["path"])
+    return (od["pre"] if isinstance(od.get("pre"), dict) else {}), \
+           (od["dates"] if isinstance(od.get("dates"), dict) else {})
 
 
 def _known(v):
@@ -3873,8 +3928,7 @@ def _known(v):
 
 def owner_preHasDetail(ctx):
     """개시일 사건마다 case-pre에 경매종류·지분·채권자·청구금액이 다 차 있는지 검사 (누락·빈칸이면 차단)"""
-    txt = open(ctx["path"], encoding="utf-8").read()
-    pre, dates = _pre_tables(txt)
+    pre, dates = _pre_tables(ctx)
     if not pre:
         return [("Ⅰ 물건기본 정보", "case-pre 표가 없음")]
     if not dates:
@@ -3995,8 +4049,7 @@ _PRE_BIZ_RE = re.compile(r'(주식회사|유한회사|합자회사|㈜|\(주\)|�
 
 def owner_preNoRealName(ctx):
     """경매개시 case-pre «채권자» 칸에 개인 실명이 가려지지 않고 남았는지 검사 (성 1글자 + 나머지 ○) — 2026-12-18"""
-    txt = open(ctx["path"], encoding="utf-8").read()
-    pre, _dates = _pre_tables(txt)
+    pre, _dates = _pre_tables(ctx)
     if not pre:
         return [("채권자", "case-pre 표가 없음")]
     bad = []
@@ -4068,8 +4121,7 @@ def owner_preSyncWithDm(ctx):
     · GitHub Actions 처럼 원본 파일이 없는 곳: owner-sample.html 자체 meta(case-db.source)의
       «경매개시일 N일치 M건(날짜…)» 와 case-pre 의 날짜·건수를 대조 (DM_URL_PASSWORD 없이도 안전)
     """
-    txt = open(ctx["path"], encoding="utf-8").read()
-    pre, _dates = _pre_tables(txt)
+    pre, _dates = _pre_tables(ctx)
     if not pre:
         return [("전체", "case-pre 표가 없음")]
     own, own_raw = {}, {}
@@ -20024,20 +20076,15 @@ def _cb_calc_d13(start, due, sale, bid):
 
 
 def _cb_expected_keys(d):
-    """owner-sample.html #case-db + assets/home/data.js PKH_CASES(중 case-db 에 없는 것) → 기대 키 집합."""
+    """assets/owner-data.js OWNER_DATA.db + assets/home/data.js PKH_CASES(중 db 에 없는 것) → 기대 키 집합.
+    5b(2027-01-01) — 전에는 owner-sample.html 안 #case-db 상자를 정규식으로 읽었다.
+    owner-data.js 가 없거나 깨졌으면 OwnerDataError 를 그대로 올려 보낸다(부르는 쪽이 «차단»으로 잡는다)."""
     owner = os.path.join(d, "owner-sample.html")
     data_path = os.path.join(d, "assets", "home", "data.js")
     if not (os.path.exists(owner) and os.path.exists(data_path)):
         return None, "원본(owner-sample.html·assets/home/data.js)이 없는 폴더라 기대 키 집합 대조는 건너뜀"
+    db = _owner_data(owner)["db"]
     try:
-        html = open(owner, encoding="utf-8", errors="ignore").read()
-    except Exception as e:
-        return None, "owner-sample.html 을 읽지 못함: %s" % str(e)[:60]
-    m = re.search(r'<script id="case-db"[^>]*>(.*?)</script>', html, re.S)
-    if not m:
-        return None, "owner-sample.html 에서 #case-db 를 찾지 못함"
-    try:
-        db = json.loads(m.group(1))
         courts = db.get("courts") or []
         by_name = {c[1]: c[2] for c in courts}
         keys = set()
@@ -20072,11 +20119,16 @@ def search_caseBasic_270101(ctx):
     if not isinstance(cb, dict) or not cb:
         return [("파일", "assets/case-basic.js 에서 window.CASE_BASIC(JSON)을 읽지 못했습니다")]
     out = []
-    expected, note = _cb_expected_keys(d)
+    try:
+        expected, note = _cb_expected_keys(d)
+    except OwnerDataError as e:
+        # 5b — owner-data.js 가 없거나 깨졌으면 «건너뜀»이 아니라 분명히 차단한다.
+        out.append(("파일", "assets/owner-data.js 를 읽지 못했습니다: %s" % e))
+        expected, note = None, None
     if expected is None:
         if len(cb) != _CB_TOTAL:
             out.append(("키", "case-basic.js 키가 %d건입니다 (기대 %d건)" % (len(cb), _CB_TOTAL)))
-        _note(ctx, "물건기본 원본 검사: %s — 키 %d건" % (note, len(cb)))
+        _note(ctx, "물건기본 원본 검사: %s — 키 %d건" % (note or "원본 대조 생략(owner-data.js 를 읽지 못함)", len(cb)))
     else:
         miss = sorted(expected - set(cb))
         extra = sorted(set(cb) - expected)
@@ -20219,7 +20271,19 @@ def run(items_path, target, only_from=None, only_to=None):
     elif spec.get("대상") == "dm_pre_html":
         ctx = load_pre(target)
     elif spec.get("대상") == "owner_html":
-        ctx = load_owner(target)
+        # 5b(2027-01-01) — 데이터는 assets/owner-data.js(OWNER_DATA). 없거나 깨졌으면 여기서 분명히 차단한다
+        #   (조용히 빈 값으로 넘어가 36개 항목이 «사건 수 부족» 같은 엉뚱한 이유로 막히지 않게).
+        try:
+            ctx = load_owner(target)
+        except OwnerDataError as e:
+            print("=" * 70)
+            print("차단 — 소유자 화면 데이터 원본(assets/owner-data.js)을 읽지 못했습니다.")
+            print("  이유: %s" % e)
+            print("  고치기: python3 tmp/daily_build/build_owner_data.py --write  (owner_src 5개 JSON 그대로 다시 생성)")
+            print("  ※ owner-sample.html 은 5b(2027-01-01)부터 이 파일을 불러 씁니다 — 파일이 없거나 깨지면 화면도 검사도 멈춥니다.")
+            print("=" * 70)
+            log_result(target, items_path, 1)
+            return 1
     elif spec.get("대상") == "search_html":
         ctx = load_search(target)
     elif spec.get("대상") == "registry_html":
