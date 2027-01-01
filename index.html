@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script>(function(){window.PKH_ADMIN=false;try{localStorage.removeItem("pkh_admin");}catch(e){}document.documentElement.classList.remove("pkh-admin");})();</script>
-<script src="assets/home/data.js"></script>
 <script src="assets/case-basic.js"></script>
 <script id="cb-link-270101">
 /* 2027-01-01 2a — ①#pre·②#bid 3페이지 Ⅰ. 물건기본 정보와 노선도가 읽는 물건기본 정보 원본(window.CASE_BASIC) 연결.
@@ -30297,7 +30296,8 @@ function warnSum16(c, n) {
 <script src="assets/subway.js"></script>
 
 <script id="v61-pre-bridge">
-/* 2026-12-25 낙찰 전 5건 — #pre=<key> 해시 브리지. data.js 의 window.PKH_PRE[key] = { case, site, basic } 를 읽어
+/* 2026-12-25 낙찰 전 5건(2027-01-01 현재 15건) — #pre=<key> 해시 브리지. 2027-01-01 3단계부터 assets/case-basic.js 의
+   window.CASE_BASIC_PRE[key] = { case, site, basic } 를 읽는다(홈 데이터 파일 로드 삭제 — index.html 은 그 파일을 불러오지 않는다).
    CASES·window.v12.site·window.v5BasicOf 를 채운 뒤 3페이지를 연다. 기존 CASES 41건·#bid= 경로는 건드리지 않는다. */
 (function () {
   'use strict';
@@ -30306,7 +30306,7 @@ function warnSum16(c, n) {
   function basicMap() {
     if (PB) return PB;
     PB = {};
-    var pre = W.PKH_PRE || {};
+    var pre = W.CASE_BASIC_PRE || {};
     for (var k in pre) {
       if (Object.prototype.hasOwnProperty.call(pre, k) && pre[k] && pre[k].case && pre[k].basic) PB[pre[k].case.uid] = pre[k].basic;
     }
@@ -30328,7 +30328,7 @@ function warnSum16(c, n) {
     var h = String(location.hash || '');
     if (h.indexOf('#pre=') !== 0) return false;
     var key = decodeURIComponent(h.slice(5));
-    var obj = (W.PKH_PRE || {})[key] || null;
+    var obj = (W.CASE_BASIC_PRE || {})[key] || null;
     if (!obj || !obj.case) return false;
     var c = obj.case;
     try {
