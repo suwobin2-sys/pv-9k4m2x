@@ -3,7 +3,50 @@
    결제는 «테스트 결제»(실제 청구·실제 PG 없음). */
 (function () {
   'use strict';
-  var CASES = window.PKH_CASES || [];
+  /* 2027-01-01 4단계 — 물건기본정보 정본(case-basic.js → window.CASE_BASIC) 연결.
+     목록 카드에 보이는 물건기본정보(종류 u·소재지 a·도로명 road·최초매각가 ap·최저매각가 mn·낙찰가 w·유찰 횟수 f·입찰일 d·법원 court)는
+     CASE_BASIC 레코드가 정본이다. 스크립트가 없거나(다른 화면) 레코드가 없거나 값이 비면 data.js(PKH_CASES) 값 그대로.
+     CASE_BASIC 키 = <법원 bub 코드>|<사건번호>|<물건번호> — PKH_CASES 에는 bub 코드가 없어 «법원명|사건번호|물건번호» 색인으로
+     찾는다(index.html __cbOf 와 같은 규칙 · 2027-01-01 기준 180/180 매칭).
+     k·no·item·multi·tn·r·h(data.js 3페이지 해시)는 data.js 그대로 — CASE_BASIC 에 없는 항목이다(검색 해시 h·SAMPLE_KEYS 유지). */
+  var BASIC = null;
+  function basicIndex() {
+    if (BASIC) return BASIC;
+    BASIC = {};
+    var CB = window.CASE_BASIC || {};
+    for (var key in CB) {
+      if (!Object.prototype.hasOwnProperty.call(CB, key)) continue;
+      var r = CB[key];
+      BASIC[key] = r;
+      BASIC[r.court + '|' + r.caseNo + '|' + r.item] = r;
+    }
+    return BASIC;
+  }
+  function basicOf(c) {
+    if (!c || !window.CASE_BASIC) return null;
+    var m = /^(\d{4})타경(\d+)$/.exec(String(c.no || ''));
+    if (!m) return null;
+    return basicIndex()[c.court + '|' + m[1] + '-' + m[2] + '|' + Number(c.item)] || null;
+  }
+  function keeps(v, fallback) { return (v === undefined || v === null || v === '') ? fallback : v; }
+  /* 표시용 필드만 정본 값으로 바꾼 사본을 돌려준다 — data.js 원본 개체(PKH_CASES)는 건드리지 않는다. */
+  function canonCase(c) {
+    var b = basicOf(c);
+    if (!b) return c;
+    var x = {};
+    for (var key in c) if (Object.prototype.hasOwnProperty.call(c, key)) x[key] = c[key];
+    x.court = keeps(b.court, c.court);
+    x.u = keeps(b.kind, c.u);
+    x.a = keeps(b.jibun || b.addr, c.a);
+    x.road = keeps(b.road, c.road);
+    x.ap = keeps(b.first, c.ap);
+    x.mn = keeps(b.lowest, c.mn);
+    if (b.bid !== undefined && b.bid !== null) x.w = (b.bid > 0) ? b.bid : null;
+    x.f = keeps(b.fail, c.f);
+    x.d = keeps(b.saleDate, c.d);
+    return x;
+  }
+  var CASES = (window.PKH_CASES || []).map(canonCase);
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return (MEM[k] !== undefined ? MEM[k] : d); } },
     set: function (k, v) { MEM[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },

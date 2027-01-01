@@ -22,7 +22,7 @@
   },
   {
    "번호": 4,
-   "이름": "바깥 스크립트·iframe·바깥 이미지/CSS 0 — assets/home/ 안의 우리 파일만 (인터넷 없이 열림)",
+   "이름": "바깥 스크립트·iframe·바깥 이미지/CSS 0 — assets/home/ 안의 우리 파일과 물건기본정보 원본(assets/case-basic.js · 2027-01-01 4단계)만 (인터넷 없이 열림)",
    "검사": "home_noExternal",
    "차단": true
   },

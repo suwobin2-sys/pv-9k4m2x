@@ -18459,10 +18459,13 @@ def home_links(ctx):
 
 
 def home_noExternal(ctx):
+    """2027-01-01 4단계 — 사건 카드를 그리는 화면(search-result.html·mypage-b2c.html)은 물건기본정보 원본
+    assets/case-basic.js 를 data.js 뒤·app.js 앞에 읽는다. 우리 파일(assets/home/ + assets/case-basic.js)만 허용,
+    바깥(인터넷) 스크립트·CSS·이미지·iframe 은 여전히 0."""
     html = ctx["html"]
     out = []
     for src in re.findall(r"<script\b[^>]*\bsrc\s*=\s*[\"']([^\"']+)[\"']", html, re.I):
-        if not src.startswith("assets/home/"):
+        if not (src.startswith("assets/home/") or src == "assets/case-basic.js"):
             out.append(("스크립트", "우리 공통 파일 밖의 스크립트를 불러옴: %s" % src[:80]))
     for href in re.findall(r"<link\b[^>]*\bhref\s*=\s*[\"']([^\"']+)[\"']", html, re.I):
         if href.startswith("http://") or href.startswith("https://") or href.startswith("//"):
