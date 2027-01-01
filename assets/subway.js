@@ -514,8 +514,8 @@ function playIc(lg) { return '<span class="pl-tri' + (lg ? ' lg' : '') + '" aria
 W.playIc = playIc;
 
 /* ────────────────────────────────────────────────────────────────
-   사건 상태 계산 — owner-sample.html initCaseView 계산식 그대로
-   (경매개시일·낙찰 건, 공휴일 보정 backToWorkday·forwardToWorkday, 현재 역 CUR)
+   사건 상태 계산 — 13역 날짜는 물건기본 정보 원본(CASE_BASIC.d13 → dates13) 정본,
+   현재 역 CUR·1차 이의 마감(PASSED1)은 오늘 날짜와 비교해 정한다.
    ──────────────────────────────────────────────────────────────── */
 function buildState(CASE) {
   CASE = CASE || {};
@@ -525,11 +525,10 @@ function buildState(CASE) {
   var firstPrice = Number(CASE.firstPrice || 0);
   var saleDate = CASE.bidDate || CASE.winDate || CASE.saleDate || null;
   var BASE = saleDate ? parseIso(saleDate) : (CASE.claimDate ? addMon(parseIso(CASE.claimDate), 3) : null);
-  function addA(n) { return BASE ? DateU.addDays(BASE, n) : null; }
-  /* 2027-01-01 2a — 13역 날짜 정본(dates13 = 물건기본 정보 원본 CASE_BASIC.d13)이 넘어오면 D[1..11]·PER[12,13]을 그 값으로 채운다.
-     없으면 종전 계산(owner-sample.html 이 아직 옛 입력을 넘긴다). */
+  /* 2027-01-01 1단계 — 13역 날짜 정본(dates13 = 물건기본 정보 원본 CASE_BASIC.d13)만 쓴다. 옛 날짜 계산식(else 폴백)은 제거했다.
+     dates13 이 없는 호출(방어)은 빈 D·빈 기간으로 두어 화면이 «확인 필요»로 표시된다. */
   var D13 = CASE.dates13 || null;
-  var D = {}, PER;
+  var D = {}, PER = { 12: { from: null, to: null }, 13: { from: null, to: null } };
   if (D13) {
     for (var k13 = 1; k13 <= 11; k13++) D[k13] = parseIso(D13[String(k13)]);
     PER = {
@@ -537,29 +536,6 @@ function buildState(CASE) {
       13: { from: (D13['13'] && D13['13'].from) ? parseIso(D13['13'].from) : null, to: (D13['13'] && D13['13'].to) ? parseIso(D13['13'].to) : null }
     };
     BASE = D[3] || BASE;
-  } else {
-    D = {
-      1: parseIso(CASE.startDate),
-      2: parseIso(CASE.claimDate),
-      3: BASE,
-      4: addA(7),
-      5: addA(14),
-      6: addA(15),
-      7: addA(45),
-      8: addA(52),
-      10: addA(75),
-      9: addA(72),
-      11: addA(82)
-    };
-    if (CASE.bidPrice > 0 && BASE) {
-      D[4] = backToWorkday(addA(7));
-      D[5] = forwardToWorkday(DateU.addDays(D[4], 7));
-      D[6] = forwardToWorkday(DateU.addDays(D[5], 1));
-    }
-    PER = {
-      12: { from: addMon(addA(52), 1), to: addMon(addA(52), 2) },
-      13: { from: addMon(addA(52), 2), to: addMon(addA(52), 3) }
-    };
   }
   PER[12].txt = (PER[12].from ? period(PER[12].from, PER[12].to) : '확인 필요');
   PER[13].txt = (PER[13].from ? period(PER[13].from, PER[13].to) : '확인 필요');

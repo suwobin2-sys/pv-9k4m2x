@@ -3372,19 +3372,25 @@ def _subway_shared_txt(ctx):
 def owner_soldHoliday(ctx):
     """낙찰 건 4~6번 역이 주말·공휴일을 건너뛰는지(12-17 낙찰 → 6번 역 2027. 01. 04) 실제 화면으로 검사"""
     txt = _subway_shared_txt(ctx)
+    # 2027-01-01 1단계 — 13역 날짜는 물건기본 정보 원본(CASE_BASIC.d13 → dates13)만 쓴다.
+    #   옛 날짜 계산식(else 폴백)은 제거했으므로 소스 검사는 «d13 정본 경로 있음»과 «옛 계산식 없음»을 본다.
     need = [
         ("공휴일 조회 함수 없음(kdHolOf)", "function kdHolOf(d)"),
         ("공휴일 판정 함수 없음(isOff)", "function isOff(d)"),
         ("직전 평일 보정 함수 없음(backToWorkday)", "function backToWorkday(d)"),
         ("다음 평일 보정 함수 없음(forwardToWorkday)", "function forwardToWorkday(d)"),
-        ("낙찰 건 조건 없음", "if (CASE.bidPrice > 0 && BASE) {"),
-        ("4번 역 직전 평일 보정 없음", "D[4] = backToWorkday(addA(7));"),
-        ("5번 역 4번 역 기준 +7일·다음 평일 보정 없음", "D[5] = forwardToWorkday(DateU.addDays(D[4], 7));"),
-        ("6번 역 5번 역 기준 +1일·다음 평일 보정 없음", "D[6] = forwardToWorkday(DateU.addDays(D[5], 1));"),
+        ("13역 날짜 정본(dates13) 읽기 없음", "var D13 = CASE.dates13 || null;"),
+        ("13역 날짜를 d13 에서 채우는 자리 없음", "D[k13] = parseIso(D13[String(k13)]);"),
+        ("소유자 화면 dates13 전달 없음", "dates13: CASE.d13"),
+        ("낙찰 후 화면 dates13 전달 없음", "data.dates13 = cbr.d13;"),
     ]
     miss = [lbl for lbl, s in need if s not in txt]
-    if miss:
-        return [("노선도", "공휴일 보정: " + ", ".join(miss))]
+    old = [lbl for lbl, s in [
+        ("옛 날짜 계산식 else 폴백 되살아남(addA(7))", "addA(7)"),
+        ("옛 날짜 계산식 else 폴백 되살아남(addMon(addA(52)))", "addMon(addA(52)"),
+    ] if s in txt]
+    if miss or old:
+        return [("노선도", "공휴일 보정: " + ", ".join(miss + old))]
     try:
         import dm_holidays as H
     except Exception:
